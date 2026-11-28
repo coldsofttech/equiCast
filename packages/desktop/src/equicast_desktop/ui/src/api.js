@@ -67,6 +67,19 @@ export const updateSettings = (id, settings) =>
     body: JSON.stringify(settings),
   });
 
+/** @param {number} userId */
+export const listAccounts = (userId) => request(`/api/v1/users/${userId}/accounts`);
+
+/**
+ * @param {number} userId
+ * @param {{name: string, description: string, account_type: string, vendor: string, icon: string | null}} account
+ */
+export const createAccount = (userId, account) =>
+  request(`/api/v1/users/${userId}/accounts`, {
+    method: 'POST',
+    body: JSON.stringify(account),
+  });
+
 /**
  * @param {number} id
  * @param {string} password

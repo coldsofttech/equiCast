@@ -1,172 +1,64 @@
-"""Sign-in and account creation, served under ``/api/v1/auth``."""
+"""Investment accounts (ISA, GIA and so on), served under ``/api/v1/users/{user_id}/accounts``."""
 
-import base64
-import binascii
 from functools import lru_cache
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from equicast_api.schemas.v1 import (
-    AccountDelete,
-    AuthStatusResponse,
-    Credentials,
-    ProfileUpdate,
-    SettingsUpdate,
-    UserResponse,
-)
-from equicast import (
-    InvalidCredentialsError,
-    UnknownUserError,
-    User,
-    UserExistsError,
-    UserStore,
-)
+from equicast_api.schemas.v1 import AccountCreate, AccountResponse
+from equicast import Account, AccountExistsError, AccountStore, UnknownUserError
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/users/{user_id}/accounts", tags=["accounts"])
 
-UNAUTHORIZED: dict[int | str, dict[str, Any]] = {
-    status.HTTP_401_UNAUTHORIZED: {"description": "Invalid username or password."}
-}
-REGISTER_ERRORS: dict[int | str, dict[str, Any]] = {
-    status.HTTP_409_CONFLICT: {"description": "Username is already taken."},
-    status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid username or password."},
+CREATE_ERRORS: dict[int | str, dict[str, Any]] = {
+    status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+    status.HTTP_409_CONFLICT: {"description": "The user already has an account with this name."},
+    status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid account details."},
 }
 
 
 @lru_cache
-def get_user_store() -> UserStore:
-    """Return the user store, created once per process in the user's app data folder."""
-    return UserStore()
+def get_account_store() -> AccountStore:
+    """Return the account store, created once per process in the user's app data folder."""
+    return AccountStore()
 
 
-Users = Annotated[UserStore, Depends(get_user_store)]
+Accounts = Annotated[AccountStore, Depends(get_account_store)]
 
 
-def _response(user: User) -> UserResponse:
-    picture = None
-    if user.picture is not None:
-        encoded = base64.b64encode(user.picture).decode("ascii")
-        picture = f"data:{user.picture_type};base64,{encoded}"
-    return UserResponse(
-        id=user.id,
-        username=user.username,
-        first_name=user.first_name,
-        last_name=user.last_name,
-        picture=picture,
-        currency=user.currency,
-        transaction_type=user.transaction_type,
-        tax_residency=user.tax_residency,
-        income_tax_band=user.income_tax_band,
+def _response(account: Account) -> AccountResponse:
+    return AccountResponse(
+        id=account.id,
+        name=account.name,
+        description=account.description,
+        account_type=account.account_type,
+        vendor=account.vendor,
+        icon=account.icon,
     )
 
 
-def _decode_picture(data_url: str | None) -> tuple[bytes | None, str | None]:
-    if data_url is None:
-        return None, None
-    header, _, payload = data_url.partition(",")
-    if not header.startswith("data:") or not header.endswith(";base64"):
-        raise ValueError("picture must be a base64 data URL")
-    try:
-        return base64.b64decode(payload, validate=True), header[5:-7]
-    except binascii.Error:
-        raise ValueError("picture is not valid base64") from None
-
-
-@router.get("/status", summary="Does any account exist?")
-def auth_status(users: Users) -> AuthStatusResponse:
-    """Tell the sign-in screen which form to show first."""
-    return AuthStatusResponse(registered=users.has_users())
+@router.get("", summary="List accounts")
+def list_accounts(user_id: int, accounts: Accounts) -> list[AccountResponse]:
+    """Return the user's accounts, oldest first."""
+    return [_response(account) for account in accounts.for_user(user_id)]
 
 
 @router.post(
-    "/register",
+    "",
     summary="Create an account",
     status_code=status.HTTP_201_CREATED,
-    responses=REGISTER_ERRORS,
+    responses=CREATE_ERRORS,
 )
-def register(body: Credentials, users: Users) -> UserResponse:
-    """Create an account. Refused if the username is taken."""
+def create_account(user_id: int, body: AccountCreate, accounts: Accounts) -> AccountResponse:
+    """Add an account. Refused if the user already has one with this name."""
     try:
-        return _response(users.register(body.username, body.password))
-    except UserExistsError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-
-
-@router.post("/login", summary="Sign in", responses=UNAUTHORIZED)
-def login(body: Credentials, users: Users) -> UserResponse:
-    """Check the username and password."""
-    try:
-        return _response(users.authenticate(body.username, body.password))
-    except InvalidCredentialsError as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
-
-
-@router.put(
-    "/users/{user_id}/profile",
-    summary="Update a profile",
-    responses={
-        **REGISTER_ERRORS,
-        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
-    },
-)
-def update_profile(user_id: int, body: ProfileUpdate, users: Users) -> UserResponse:
-    """Change the names, username and picture of an account."""
-    try:
-        picture, picture_type = _decode_picture(body.picture)
-        user = users.update_profile(
-            user_id, body.username, body.first_name, body.last_name, picture, picture_type
+        account = accounts.create(
+            user_id, body.name, body.account_type, body.description, body.vendor, body.icon
         )
     except UnknownUserError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except UserExistsError as exc:
+    except AccountExistsError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return _response(user)
-
-
-@router.put(
-    "/users/{user_id}/settings",
-    summary="Update settings",
-    responses={
-        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
-        status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Unsupported choice."},
-    },
-)
-def update_settings(user_id: int, body: SettingsUpdate, users: Users) -> UserResponse:
-    """Change the currency, transaction type and tax details of an account."""
-    try:
-        user = users.update_settings(
-            user_id,
-            body.currency,
-            body.transaction_type,
-            body.tax_residency,
-            body.income_tax_band,
-        )
-    except UnknownUserError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return _response(user)
-
-
-@router.delete(
-    "/users/{user_id}",
-    summary="Delete an account",
-    status_code=status.HTTP_204_NO_CONTENT,
-    responses={
-        **UNAUTHORIZED,
-        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
-    },
-)
-def delete_account(user_id: int, body: AccountDelete, users: Users) -> None:
-    """Permanently remove an account once its password is confirmed."""
-    try:
-        users.delete_account(user_id, body.password)
-    except UnknownUserError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except InvalidCredentialsError as exc:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    return _response(account)

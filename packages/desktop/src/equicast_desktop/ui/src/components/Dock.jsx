@@ -65,6 +65,61 @@ function SearchTool() {
   );
 }
 
+/** Info icon: legal links and data disclaimers, shown on hover, focus or click. */
+function InfoTool() {
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const ref = useRef(null);
+  useDismiss(pinned, ref, () => setPinned(false));
+  const open = pinned || hovered;
+
+  return (
+    <div
+      className="dock-slot"
+      ref={ref}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <button
+        type="button"
+        className="dock-button"
+        aria-label="About equiCast data"
+        aria-expanded={open}
+        onClick={() => setPinned(!pinned)}
+      >
+        <Icon>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8h.01" />
+        </Icon>
+      </button>
+      {open && (
+        <div className="dock-popover info-popover" role="tooltip">
+          <p className="info-links">
+            <span>© {new Date().getFullYear()} equiCast</span>
+            <a href="#/terms">Terms and Conditions</a>
+            <a href="#/privacy">Privacy Policy</a>
+            <a href="#/cookies">Cookie Policy</a>
+          </p>
+          <p className="disclaimer disclaimer-strong">
+            Market data refreshes on a periodic ingestion cycle (once a day), not a live real-time
+            feed — prices and figures shown may lag the market by up to a day. equiCast is built for
+            long-term investment analysis and forecasting, not intraday or high-frequency trading.
+          </p>
+          <p className="disclaimer">
+            Market, dividend and corporate-events data referenced on this page is sourced via Yahoo
+            Finance (through the open-source yfinance library), for educational and informational
+            purposes only — this is not financial advice, and equiCast is not a registered
+            investment adviser or broker-dealer. Risk and valuation metrics such as volatility,
+            Sharpe ratio, max drawdown and CAGR are calculated by equiCast itself where Yahoo
+            Finance doesn&apos;t provide them directly, and are not sourced from a licensed data
+            provider.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AccountTool({ user, onLogout }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -92,6 +147,14 @@ function AccountTool({ user, onLogout }) {
             <span className="muted">Signed in as</span>
             <strong>{user?.username}</strong>
           </p>
+          <a
+            href="#/accounts"
+            role="menuitem"
+            className="account-item"
+            onClick={() => setOpen(false)}
+          >
+            Accounts
+          </a>
           <a
             href="#/profile"
             role="menuitem"
@@ -134,6 +197,7 @@ export function Dock({
       </a>
       <span className="dock-divider" aria-hidden="true" />
       <SearchTool />
+      <InfoTool />
       <span className="chip" title="Display currency">
         {currency}
       </span>

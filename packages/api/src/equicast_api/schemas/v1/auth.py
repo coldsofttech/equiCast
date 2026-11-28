@@ -1,0 +1,50 @@
+"""Models for ``/api/v1/auth``."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class AuthStatusResponse(BaseModel):
+    registered: bool = Field(description="Whether an account exists yet.")
+
+
+class Credentials(BaseModel):
+    username: str = Field(max_length=100, examples=["ada"])
+    password: str = Field(max_length=200)
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    first_name: str = ""
+    last_name: str = ""
+    picture: str | None = Field(default=None, description="Profile picture as a data URL.")
+    currency: str = "GBP"
+    transaction_type: str = "average_cost"
+    tax_residency: str = "UK"
+    income_tax_band: str = "basic"
+
+
+class ProfileUpdate(BaseModel):
+    username: str = Field(max_length=100)
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    picture: str | None = Field(
+        default=None, max_length=1_500_000, description="Profile picture as a data URL, or null."
+    )
+
+
+class SettingsUpdate(BaseModel):
+    currency: Literal["GBP", "USD", "EUR", "INR"] = Field(description="Default currency.")
+    transaction_type: Literal["average_cost", "per_transaction"] = Field(
+        description="How the cost of a holding is worked out."
+    )
+    tax_residency: Literal["UK"] = Field(description="Country of tax residency.")
+    income_tax_band: Literal["basic", "higher", "additional"] = Field(
+        description="Income tax band: 20%, 40% or 45%."
+    )
+
+
+class AccountDelete(BaseModel):
+    password: str = Field(max_length=200, description="The account password, to confirm.")

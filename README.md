@@ -76,6 +76,8 @@ The window starts on a sign-in screen. You can sign in or create an account; acc
 
 Click your avatar and choose **Profile** to change your first name, last name, username and profile picture; the picture then shows on your avatar. Choose **Settings** to pick your default currency (GBP, USD, EUR or INR), transaction type (average cost or per-transaction), tax residency (UK) and income tax band (basic 20%, higher 40% or additional 45%), or to delete your account after confirming your password. Updating from an earlier version resets the account database, so create your account again.
 
+Choose **Accounts** to create an ISA, GIA, SIPP, LISA or JISA account. Give it a name (unique among your accounts) and, if you like, a description, vendor and icon.
+
 `equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the API works everywhere.
 
 See the [API guide](docs/api.md) to run the API on its own.

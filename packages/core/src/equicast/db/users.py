@@ -94,6 +94,7 @@ class UserRepository:
     def delete(self, user_id: int) -> bool:
         """Remove the user and return whether one existed."""
         with self._database.connect() as db:
+            db.execute("DELETE FROM accounts WHERE user_id = ?", (user_id,))
             cursor = db.execute("DELETE FROM users WHERE id = ?", (user_id,))
             db.commit()
         return cursor.rowcount > 0

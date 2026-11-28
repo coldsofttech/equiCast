@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { EmptyState } from '../components/EmptyState.jsx';
 
 function greeting(date = new Date()) {
@@ -8,7 +9,8 @@ function greeting(date = new Date()) {
 }
 
 export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
-  const netWorth = balancesHidden ? '••••••' : '0.00';
+  const navigate = useNavigate();
+  const netWorth =balancesHidden ? '••••••' : '0.00';
   return (
     <>
       <section className="hero" aria-labelledby="dashboard-title">
@@ -33,6 +35,7 @@ export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
             title="No accounts yet"
             description="Create an account to start tracking pies and holdings against it."
             action="Create an account"
+            onAction={() => navigate('/accounts', { state: { create: true } })}
           />
         </section>
 

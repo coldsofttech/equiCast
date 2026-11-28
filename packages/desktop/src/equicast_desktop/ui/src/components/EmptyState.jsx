@@ -3,9 +3,11 @@ export function EmptyState({ title, description, action, onAction }) {
     <div className="empty-state">
       <h3>{title}</h3>
       <p>{description}</p>
-      <button type="button" className="button-primary" onClick={onAction}>
-        {action}
-      </button>
+      {action && (
+        <button type="button" className="button-primary" onClick={onAction}>
+          {action}
+        </button>
+      )}
     </div>
   );
 }
