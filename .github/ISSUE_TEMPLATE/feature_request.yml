@@ -9,7 +9,7 @@ body:
       options:
         - Command line (example-cli)
         - API
-        - UI window (example-ui)
+        - UI window (equicast-desktop)
         - Not sure
     validations:
       required: true

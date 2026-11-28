@@ -81,6 +81,6 @@ jobs:
             --body "Replaces the template owner and repository name and renames the example packages and commands to \`$APP_NAME\`. Review and merge, then:
 
           - delete \`.github/workflows/init.yml\`
-          - replace the icon in \`packages/ui/src/${UI_PACKAGE}/ui/public/icon.png\`
+          - replace the icon in \`packages/desktop/src/${UI_PACKAGE}/ui/public/icon.png\`
           - add an email to the author in \`pyproject.toml\` and your contact details in \`CODE_OF_CONDUCT.md\`
           - apply the protections from \`docs/repo-setup.md\`"

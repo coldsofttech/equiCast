@@ -25,7 +25,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: npm
-    directory: /packages/ui/src/example_ui/ui
+    directory: /packages/desktop/src/equicast_desktop/ui
     schedule:
       interval: weekly
     cooldown:

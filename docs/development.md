@@ -6,8 +6,8 @@
 packages/core/src/example_package/   library: all the logic, never prints or exits (typed)
 packages/cli/src/example_cli/       Typer + Rich command line: parses input, calls the library, shows output
 packages/api/src/example_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
-packages/ui/src/example_ui/        Cornea Shell wiring and the `example-ui` command (see ui.md)
-packages/ui/src/example_ui/ui/     React + Vite frontend (JavaScript)
+packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command (see ui.md)
+packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript)
 tests/                 shared test helpers (frozen-build lookup); each package keeps its own tests/ with an integration/ folder
 installer/             PyInstaller specs, NSIS scripts, nfpm config, pinned tool versions (see packaging.md)
 scripts/               repository settings, OpenAPI export, installer build, release manifests
@@ -17,7 +17,7 @@ packages/*/pyproject.toml   metadata and dependencies of each package (core, cli
 uv.lock                locked dependencies (commit this file)
 ```
 
-The example names are `example_package` (library), `example_cli` (command line package), `example_api`, `example_ui`, and the commands `example-cli` and `example-ui`. After creating a repo from this template, run the **Init** workflow with a short lowercase `name` (for example `acme`) and a display `title` (for example "Acme Studio"). It opens a pull request that:
+The example names are `example_package` (library), `example_cli` (command line package), `example_api`, `equicast_desktop`, and the commands `example-cli` and `equicast-desktop`. After creating a repo from this template, run the **Init** workflow with a short lowercase `name` (for example `acme`) and a display `title` (for example "Acme Studio"). It opens a pull request that:
 
 - replaces the owner and repository name;
 - renames the packages (`acme_package`, `acme_cli`, `acme_api`, `acme_ui`), the commands (`acme-cli`, `acme-ui`), the settings prefix (`ACME_API_`) and the app id, and replaces "Example App" with your title;
@@ -27,7 +27,7 @@ The rename is `scripts/init_template.py` (it replaces only those exact patterns,
 
 What is left for you:
 
-1. Replace the window icon (`packages/ui/src/<ui package>/ui/public/icon.png`).
+1. Replace the window icon (`packages/desktop/src/<ui package>/ui/public/icon.png`).
 2. Set the description and URLs, and add an email to the author, in `packages/cli/pyproject.toml` (and the other packages).
 3. Review the pull request for lines that still say "example" (the script lists them).
 4. Replace the example React app, API routes and window action.
@@ -46,7 +46,7 @@ Commands, options and exit codes are documented in [CLI reference](cli.md).
 | Tests and coverage | pytest with pytest-cov (80% minimum) |
 | API | FastAPI, uvicorn, pydantic-settings; Schemathesis for contract tests |
 | Window | `cornea-shell` (Windows only) |
-| Frontend | Node 22 or newer, Vite, React, Vitest, ESLint, Prettier |
+| Frontend | Node 26 or newer, Vite, React, Vitest, ESLint, Prettier |
 
 ```bash
 uv sync                    # create .venv and install dev dependencies
@@ -58,11 +58,11 @@ uv run mypy                # type check
 uv build                   # build the sdist and wheel (core library and command line only)
 ```
 
-Frontend, from `packages/ui/src/example_ui/ui` (or with `--prefix`):
+Frontend, from `packages/desktop/src/equicast_desktop/ui` (or with `--prefix`):
 
 ```bash
 npm ci                     # install exactly what package-lock.json says
-npm run dev                # Vite dev server; `uv run python -m example_ui --dev` wraps it in the window
+npm run dev                # Vite dev server; `uv run python -m equicast_desktop --dev` wraps it in the window
 npm run build              # writes dist/, which the window serves and the Windows installer freezes in
 npm run lint && npm test   # ESLint, Vitest
 npm run format             # Prettier
@@ -73,12 +73,12 @@ Other useful commands:
 ```bash
 uv run python -m example_api              # run the API on its own (see api.md)
 uv run python scripts/export_openapi.py   # regenerate docs/openapi.json
-uv run python -m example_ui --no-window   # serve the UI for a browser
+uv run python -m equicast_desktop --no-window   # serve the UI for a browser
 ```
 
 ## Integration tests
 
-Tests are grouped by component: `packages/core/tests/`, `packages/cli/tests/`, `packages/api/tests/` and `packages/ui/tests/`. Each has an `integration/` folder, and tests in any `integration/` folder are marked `integration` automatically by the root `conftest.py`. Run one component with, for example, `uv run pytest packages/api --no-cov`. They are excluded from the default `pytest` run, and therefore from the pre-commit hook, and run as their own job in CI. Put slower or end-to-end tests there. They include a real API server, a Schemathesis contract test and, on Windows with a built frontend, a real Cornea server without a window.
+Tests are grouped by component: `packages/core/tests/`, `packages/cli/tests/`, `packages/api/tests/` and `packages/desktop/tests/`. Each has an `integration/` folder, and tests in any `integration/` folder are marked `integration` automatically by the root `conftest.py`. Run one component with, for example, `uv run pytest packages/api --no-cov`. They are excluded from the default `pytest` run, and therefore from the pre-commit hook, and run as their own job in CI. Put slower or end-to-end tests there. They include a real API server, a Schemathesis contract test and, on Windows with a built frontend, a real Cornea server without a window.
 
 ## Continuous integration
 

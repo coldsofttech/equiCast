@@ -20,7 +20,7 @@ A ready-to-use starting point for public Python tools that come with a command l
 ## What you get
 
 - A command line with `--help`, `--version`, `--verbose`, `--quiet`, `--no-color` and shell completion
-- A desktop window (Windows) with an example React app that talks to Python, started with `example-ui`
+- A desktop window (Windows) with an example React app that talks to Python, started with `equicast-desktop`
 - An HTTP API you can also run on its own, on any system
 - A separate typed library, so your logic is reused by the command line, the API and the window
 - Fast, reproducible setup with [uv](https://docs.astral.sh/uv/)
@@ -73,10 +73,10 @@ The window needs Windows 10 or 11 with the Microsoft Edge WebView2 runtime, whic
 ```console
 $ example-cli hello Ada
 Hello, Ada!
-$ example-ui
+$ equicast-desktop
 ```
 
-`example-ui` opens the app window. `example-ui --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the command line and the API work everywhere.
+`equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the command line and the API work everywhere.
 
 See the [CLI reference](docs/cli.md) for every command, option and exit code, and the [API guide](docs/api.md) to run the API on its own.
 
@@ -88,9 +88,9 @@ See the [CLI reference](docs/cli.md) for every command, option and exit code, an
 git clone https://github.com/coldsofttech/python-cornea-ui-public-repo-template.git
 cd python-cornea-ui-public-repo-template
 uv sync
-npm ci --prefix packages/ui/src/example_ui/ui
-npm run build --prefix packages/ui/src/example_ui/ui
-uv run python -m example_ui
+npm ci --prefix packages/desktop/src/equicast_desktop/ui
+npm run build --prefix packages/desktop/src/equicast_desktop/ui
+uv run python -m equicast_desktop
 ```
 
 See the [development guide](docs/development.md) for testing, hot reload, linting and releasing.

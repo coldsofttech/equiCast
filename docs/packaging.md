@@ -7,7 +7,7 @@ How the installers are built. For publishing them, see [releasing](releasing.md)
 | Product | Contents | Windows | Linux |
 | --- | --- | --- | --- |
 | CLI | `example-cli` | `example-cli-<version>.setup.exe`, and a portable `…-windows-x64.zip` | `.deb` and `.rpm` |
-| UI | `example-ui` (window) | `example-<version>.setup.exe` | none (the window needs Windows) |
+| UI | `equicast-desktop` (window) | `example-<version>.setup.exe` | none (the window needs Windows) |
 
 macOS gets no installer. Install the PyPI package, or use Homebrew once it is switched on.
 
@@ -23,7 +23,7 @@ scripts/build_installer.py   runs the steps above
 scripts/update_manifests.py  release notes and the Homebrew and Scoop manifests
 ```
 
-Names, version, icon and description are never repeated: executable names are the `[project.scripts]` keys, the version is `__version__`, the title is `TITLE` in `example_ui/app.py`, the icon and setup art are in `brand/`, and the rest comes from `[project]` in `packages/cli/pyproject.toml`. Each of these is defined once and read by the installer files through `installer/projectinfo.py`, which takes the command and window names from `[project.scripts]` and `[tool.installer]` in `pyproject.toml`. Renaming the project (the Init workflow does it) therefore needs no edit in the installer files.
+Names, version, icon and description are never repeated: executable names are the `[project.scripts]` keys, the version is `__version__`, the title is `TITLE` in `equicast_desktop/app.py`, the icon and setup art are in `brand/`, and the rest comes from `[project]` in `packages/cli/pyproject.toml`. Each of these is defined once and read by the installer files through `installer/projectinfo.py`, which takes the command and window names from `[project.scripts]` and `[tool.installer]` in `pyproject.toml`. Renaming the project (the Init workflow does it) therefore needs no edit in the installer files.
 
 ## Building locally
 
@@ -51,7 +51,7 @@ Results are in `dist/installer/`; the PyInstaller folders are in `build/installe
 Both specs make one-folder builds (no one-file build), each with its own executable and `lib/`.
 
 - `cli.spec` builds `example-cli` alone, on any OS, with none of the window's libraries (about 37 MB).
-- `ui.spec` (Windows only) builds `example-cli` and `example-ui` side by side (about 69 MB). The window has no console, and the built frontend is frozen into `lib/`.
+- `ui.spec` (Windows only) builds `example-cli` and `equicast-desktop` side by side (about 69 MB). The window has no console, and the built frontend is frozen into `lib/`.
 - `common.py` holds what they share. The entry scripts are generated from the `[project.scripts]` targets.
 
 The Windows executables carry the icon and file properties (name, version, description), also taken from the project.
@@ -102,7 +102,7 @@ The window uses the Microsoft Edge WebView2 runtime, which is already part of Wi
 
 ## Checks
 
-- `packages/cli/tests/integration/test_frozen_cli.py` and `packages/ui/tests/integration/test_frozen_ui.py` start the built programs (the window without a window) and check they answer.
+- `packages/cli/tests/integration/test_frozen_cli.py` and `packages/desktop/tests/integration/test_frozen_ui.py` start the built programs (the window without a window) and check they answer.
 - `build.yml` runs on pull requests that touch the installers. It builds on Windows and Linux, installs each package, runs the program and uninstalls it. It is not part of the required `ci` check.
 
 Windows may refuse to start a freshly built, unsigned program (Smart App Control or application control returns error 4551). The smoke tests skip in that case. Signing removes the problem (see [releasing](releasing.md)).

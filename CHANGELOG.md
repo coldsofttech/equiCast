@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - The library and the command line are now published as two packages, `example-package` and `example-cli`; installing the command line brings in the library.
+- The desktop app is now `equicast-desktop` and opens on a new Dashboard page, with a light and a dark theme.
 
 ## [0.1.2] - 2026-11-11
 

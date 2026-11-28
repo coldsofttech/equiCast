@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from example_package import __version__
-from example_ui import app as ui_app
+from equicast_desktop import app as ui_app
 
 
 class FakeShell:

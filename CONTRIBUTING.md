@@ -22,7 +22,7 @@ Open an issue using one of the provided forms. Search existing issues first. For
 | Any Python | `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy` |
 | The command line | `uv run pytest packages/cli/tests`; if commands or options changed, regenerate `docs/cli-reference.md` (the command is in `docs/cli.md`) |
 | The API | `uv run pytest packages/api/tests`, then `uv run python scripts/export_openapi.py` and commit `docs/openapi.json` |
-| The frontend (`packages/ui/src/<ui package>/ui`) | `npm ci`, `npm run lint`, `npm test` and `npm run build` in that folder |
+| The frontend (`packages/desktop/src/<ui package>/ui`) | `npm ci`, `npm run lint`, `npm test` and `npm run build` in that folder |
 | The installers (`installer/`) | `uv sync --group installer`, then `uv run python scripts/build_installer.py --smoke` |
 
 You need Node for frontend work and Windows only to open the real window. The UI's Python tests use a stand-in for the window and run anywhere. See `docs/development.md` for the details.

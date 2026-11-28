@@ -48,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: ["22", "24"]
+        node-version: ["26"]
     steps:
       - uses: actions/checkout@v7
       - name: Read project names
@@ -70,7 +70,7 @@ jobs:
       - run: npm run build
         working-directory: ${{ env.UI_DIR }}
       - uses: actions/upload-artifact@v7
-        if: matrix.node-version == '24'
+        if: matrix.node-version == '26'
         with:
           name: ui-dist
           path: ${{ env.UI_DIR }}/dist/
@@ -147,7 +147,7 @@ jobs:
           name: ui-dist
           path: ${{ env.UI_DIR }}/dist/
       - run: uv sync --locked
-      - run: uv run pytest -m integration packages/ui/tests/integration/test_ui_window.py --no-cov
+      - run: uv run pytest -m integration packages/desktop/tests/integration/test_ui_window.py --no-cov
 
   build:
     runs-on: ubuntu-latest

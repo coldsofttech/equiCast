@@ -91,7 +91,7 @@ What to tell your users, once the channels are on:
 
 ## Before the first release
 
-- Replace the window icon (`packages/ui/src/<ui package>/ui/public/icon.png`) with yours. Init has already generated new product GUIDs in `installer/windows/nsis/cli.nsi` and `ui.nsi`; keep them from now on.
+- Replace the window icon (`packages/desktop/src/<ui package>/ui/public/icon.png`) with yours. Init has already generated new product GUIDs in `installer/windows/nsis/cli.nsi` and `ui.nsi`; keep them from now on.
 - Pin the NSIS and nfpm versions you want in `installer/tools.toml`, and check the `choco` version exists.
 - Add an email to the author in `pyproject.toml`, which Debian expects in the maintainer field.
 - Decide on signing, and on which channels to switch on.

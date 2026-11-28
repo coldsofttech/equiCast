@@ -23,7 +23,7 @@ UI_DIR = Path(__file__).parent / "ui"
 DEV_URL = "http://localhost:5173"
 DEV_COMMAND = "npm run dev"
 APP_ID = "com.example.app"
-TITLE = "Example App"
+TITLE = "equiCast"
 VERSION = __version__
 # Window and taskbar icon: public/icon.png is copied into dist by the build. Replace it with yours.
 ICON = UI_DIR / "dist" / "icon.png"
@@ -64,7 +64,7 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
     if sys.platform != "win32":
         raise UiUnavailableError("The UI needs Windows. The CLI and API work on every system.")
     try:
-        from cornea import DEV_CSP, App, Process, Security, Shell, Static, Window
+        from cornea import DEV_CSP, App, Loading, Process, Security, Shell, Static, Window
     except ImportError as exc:
         raise UiUnavailableError("The UI needs the 'cornea-shell' package.") from exc
 
@@ -74,7 +74,7 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
         source = Process(DEV_COMMAND, url=DEV_URL, cwd=UI_DIR, mode="proxy")
         security = Security(csp=DEV_CSP)
     else:
-        source = Static(package="example_ui", package_path="ui/dist")
+        source = Static(package="equicast_desktop", package_path="ui/dist")
 
     shell = Shell(
         source,
@@ -86,6 +86,13 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
             else None
         ),
         identity=App(id=APP_ID),
+        loading=Loading(
+            title=TITLE,
+            subtitle="Getting things ready",
+            theme="dark",
+            background="#0b0e14",
+            min_display=5,
+        ),
     )
     shell.action("app_info")(app_info)
     return shell

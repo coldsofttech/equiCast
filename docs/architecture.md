@@ -32,8 +32,8 @@ flowchart LR
 packages/core/src/example_package/   typed library: all the logic, never prints or exits
 packages/cli/src/example_cli/       Typer + Rich command line over the library
 packages/api/src/example_api/       FastAPI app over the library: routers, schemas, errors, settings
-packages/ui/src/example_ui/        Cornea Shell wiring and the `example-ui` command
-packages/ui/src/example_ui/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
+packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command
+packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
 installer/               PyInstaller specs, NSIS scripts, nfpm config and pinned tool versions
 scripts/                 repository settings, OpenAPI export, installer build and manifest generation
 packages/<component>/tests/   pytest unit tests with coverage (80% minimum), one package each for package, cli, api and ui
@@ -64,15 +64,15 @@ flowchart LR
 flowchart LR
     W[Window: React] -->|fetch| S[Cornea Shell]
     S -->|mounts| A[example_api]
-    S -->|actions| U[example_ui]
+    S -->|actions| U[equicast_desktop]
     B[Browser, other client] -->|HTTP| A
     A -->|calls| L[example_package]
     U -->|calls| L
 ```
 
 - `example_api` validates input, calls `example_package` and shapes responses. It runs on its own on any system, or is mounted inside Cornea.
-- `example_ui` only wires Cornea to the API and the library, and holds the `example-ui` entry point. It is the one place there that shows output and sets exit codes.
-- `example_package` and `example_api` never import `example_ui`, and `example_package` never imports `example_api`. The Windows-only dependency (`cornea-shell`) is imported lazily.
+- `equicast_desktop` only wires Cornea to the API and the library, and holds the `equicast-desktop` entry point. It is the one place there that shows output and sets exit codes.
+- `example_package` and `example_api` never import `equicast_desktop`, and `example_package` never imports `example_api`. The Windows-only dependency (`cornea-shell`) is imported lazily.
 
 ## Workflows
 

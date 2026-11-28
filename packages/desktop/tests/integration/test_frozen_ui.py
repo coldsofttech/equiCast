@@ -20,8 +20,8 @@ STARTUP_SECONDS = 30
 
 @pytest.fixture
 def address(tmp_path: Path) -> Iterator[str]:
-    """Start ``example-ui --no-window`` and return its first URL; stop it afterwards."""
-    exe = locate("example-ui", "example-ui")
+    """Start ``equicast-desktop --no-window`` and return its first URL; stop it afterwards."""
+    exe = locate("equicast-desktop", "equicast-desktop")
     out = tmp_path / "out.txt"
     with out.open("w", encoding="utf-8") as stdout:
         try:
@@ -37,9 +37,9 @@ def address(tmp_path: Path) -> Iterator[str]:
                     yield str(json.loads(lines[0])["url"])
                     return
                 if process.poll() is not None:
-                    pytest.fail(f"example-ui exited early: {out.read_text(encoding='utf-8')}")
+                    pytest.fail(f"equicast-desktop exited early: {out.read_text(encoding='utf-8')}")
                 time.sleep(0.2)
-            pytest.fail("example-ui did not report an address in time")
+            pytest.fail("equicast-desktop did not report an address in time")
         finally:
             process.terminate()
             try:
