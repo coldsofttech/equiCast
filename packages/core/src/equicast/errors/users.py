@@ -1,13 +1,15 @@
-"""Errors about user accounts."""
+"""Errors about users."""
+
+from equicast.errors.base import AlreadyExistsError, AuthenticationError, NotFoundError
 
 
-class InvalidCredentialsError(Exception):
+class InvalidCredentialsError(AuthenticationError):
     """Raised when the username or password is wrong."""
 
 
-class UserExistsError(Exception):
+class UserExistsError(AlreadyExistsError):
     """Raised when the username is already taken."""
 
 
-class UnknownUserError(Exception):
+class UnknownUserError(NotFoundError):
     """Raised when no account has the given id."""

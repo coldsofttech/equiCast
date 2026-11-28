@@ -1,6 +1,26 @@
 """Errors raised by the library."""
 
-from equicast.errors.accounts import AccountExistsError
+from equicast.errors.accounts import AccountExistsError, UnknownAccountError
+from equicast.errors.base import (
+    AlreadyExistsError,
+    AuthenticationError,
+    DatabaseError,
+    EquiCastError,
+    NotFoundError,
+    ValidationError,
+)
 from equicast.errors.users import InvalidCredentialsError, UnknownUserError, UserExistsError
 
-__all__ = ["AccountExistsError", "InvalidCredentialsError", "UnknownUserError", "UserExistsError"]
+__all__ = [
+    "AccountExistsError",
+    "AlreadyExistsError",
+    "AuthenticationError",
+    "DatabaseError",
+    "EquiCastError",
+    "InvalidCredentialsError",
+    "NotFoundError",
+    "UnknownAccountError",
+    "UnknownUserError",
+    "UserExistsError",
+    "ValidationError",
+]

@@ -1,9 +1,12 @@
 """Reads and writes of the ``accounts`` table."""
 
-import sqlite3
 from typing import NamedTuple
 
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+
 from equicast.db.database import Database
+from equicast.db.models import AccountTable
 from equicast.errors import AccountExistsError
 
 
@@ -19,7 +22,16 @@ class AccountRow(NamedTuple):
     icon: str | None
 
 
-_COLUMNS = "id, user_id, name, account_type, description, vendor, icon"
+def _row(account: AccountTable) -> AccountRow:
+    return AccountRow(
+        account.id,
+        account.user_id,
+        account.name,
+        account.account_type,
+        account.description,
+        account.vendor,
+        account.icon,
+    )
 
 
 class AccountRepository:
@@ -42,25 +54,83 @@ class AccountRepository:
         Raises:
             AccountExistsError: If the user already has an account with this name.
         """
-        with self._database.connect() as db:
+        account = AccountTable(
+            user_id=user_id,
+            name=name,
+            account_type=account_type,
+            description=description,
+            vendor=vendor,
+            icon=icon,
+        )
+        with self._database.session() as session:
+            session.add(account)
             try:
-                cursor = db.execute(
-                    "INSERT INTO accounts "
-                    "(user_id, name, account_type, description, vendor, icon) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (user_id, name, account_type, description, vendor, icon),
-                )
-            except sqlite3.IntegrityError:
+                session.commit()
+            except IntegrityError:
                 raise AccountExistsError("you already have an account with this name") from None
-            db.commit()
-            account_id = int(cursor.lastrowid or 0)
-        return AccountRow(account_id, user_id, name, account_type, description, vendor, icon)
+            return _row(account)
 
     def for_user(self, user_id: int) -> list[AccountRow]:
         """Return the user's accounts, oldest first."""
-        with self._database.connect() as db:
-            rows = db.execute(
-                f"SELECT {_COLUMNS} FROM accounts WHERE user_id = ? ORDER BY id",
-                (user_id,),
-            ).fetchall()
-        return [AccountRow(*row) for row in rows]
+        with self._database.session() as session:
+            accounts = session.scalars(
+                select(AccountTable)
+                .where(AccountTable.user_id == user_id)
+                .order_by(AccountTable.id)
+            )
+            return [_row(account) for account in accounts]
+
+    def find(self, user_id: int, account_id: int) -> AccountRow | None:
+        """Return the user's account with this id, or ``None``."""
+        with self._database.session() as session:
+            account = session.scalar(
+                select(AccountTable).where(
+                    AccountTable.id == account_id, AccountTable.user_id == user_id
+                )
+            )
+            return _row(account) if account else None
+
+    def update(
+        self,
+        user_id: int,
+        account_id: int,
+        name: str,
+        account_type: str,
+        description: str,
+        vendor: str,
+        icon: str | None,
+    ) -> AccountRow | None:
+        """Overwrite an account's details and return the stored row, or ``None`` if missing.
+
+        Raises:
+            AccountExistsError: If the user already has another account with this name.
+        """
+        with self._database.session() as session:
+            account = session.scalar(
+                select(AccountTable).where(
+                    AccountTable.id == account_id, AccountTable.user_id == user_id
+                )
+            )
+            if account is None:
+                return None
+            account.name = name
+            account.account_type = account_type
+            account.description = description
+            account.vendor = vendor
+            account.icon = icon
+            try:
+                session.commit()
+            except IntegrityError:
+                raise AccountExistsError("you already have an account with this name") from None
+            return _row(account)
+
+    def delete(self, user_id: int, account_id: int) -> bool:
+        """Remove an account. Return whether one was removed."""
+        with self._database.session() as session:
+            result = session.execute(
+                delete(AccountTable).where(
+                    AccountTable.id == account_id, AccountTable.user_id == user_id
+                )
+            )
+            session.commit()
+            return result.rowcount > 0

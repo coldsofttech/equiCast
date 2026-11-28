@@ -4,6 +4,8 @@ import hashlib
 import hmac
 import os
 
+from equicast.errors import ValidationError
+
 MIN_PASSWORD_LENGTH = 8
 _SALT_BYTES = 16
 _SCRYPT = {"n": 2**14, "r": 8, "p": 1}
@@ -25,6 +27,6 @@ def verify_password(password: str, salt: bytes, expected: bytes) -> bool:
 
 
 def check_password(password: str) -> None:
-    """Raise ``ValueError`` if ``password`` is too short."""
+    """Raise ``ValidationError`` if ``password`` is too short."""
     if len(password) < MIN_PASSWORD_LENGTH:
-        raise ValueError(f"password must be at least {MIN_PASSWORD_LENGTH} characters")
+        raise ValidationError(f"password must be at least {MIN_PASSWORD_LENGTH} characters")

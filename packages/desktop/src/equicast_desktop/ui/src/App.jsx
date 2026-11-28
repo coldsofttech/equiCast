@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Dock } from './components/Dock.jsx';
+import { AccountDetail } from './pages/AccountDetail.jsx';
 import { Accounts } from './pages/Accounts.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Login } from './pages/Login.jsx';
@@ -49,6 +50,10 @@ export function App() {
         <Routes>
           <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
           <Route path="/accounts" element={<Accounts user={user} balancesHidden={balancesHidden} />} />
+          <Route
+            path="/accounts/:accountId"
+            element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
+          />
           <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
           <Route
             path="/settings"

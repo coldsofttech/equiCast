@@ -6,12 +6,27 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from equicast_api.schemas.v1 import AccountCreate, AccountResponse
-from equicast import Account, AccountExistsError, AccountStore, UnknownUserError
+from equicast import (
+    Account,
+    AccountExistsError,
+    AccountStore,
+    UnknownAccountError,
+    UnknownUserError,
+)
 
 router = APIRouter(prefix="/users/{user_id}/accounts", tags=["accounts"])
 
 CREATE_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+    status.HTTP_409_CONFLICT: {"description": "The user already has an account with this name."},
+    status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid account details."},
+}
+
+ACCOUNT_ERRORS: dict[int | str, dict[str, Any]] = {
+    status.HTTP_404_NOT_FOUND: {"description": "No such account."},
+}
+UPDATE_ERRORS: dict[int | str, dict[str, Any]] = {
+    **ACCOUNT_ERRORS,
     status.HTTP_409_CONFLICT: {"description": "The user already has an account with this name."},
     status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid account details."},
 }
@@ -62,3 +77,50 @@ def create_account(user_id: int, body: AccountCreate, accounts: Accounts) -> Acc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _response(account)
+
+
+@router.get("/{account_id}", summary="Get an account", responses=ACCOUNT_ERRORS)
+def get_account(user_id: int, account_id: int, accounts: Accounts) -> AccountResponse:
+    """Return one of the user's accounts."""
+    try:
+        return _response(accounts.get(user_id, account_id))
+    except UnknownAccountError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.put("/{account_id}", summary="Change an account", responses=UPDATE_ERRORS)
+def update_account(
+    user_id: int, account_id: int, body: AccountCreate, accounts: Accounts
+) -> AccountResponse:
+    """Replace an account's details. Refused if another account already has the name."""
+    try:
+        account = accounts.update(
+            user_id,
+            account_id,
+            body.name,
+            body.account_type,
+            body.description,
+            body.vendor,
+            body.icon,
+        )
+    except UnknownAccountError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except AccountExistsError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return _response(account)
+
+
+@router.delete(
+    "/{account_id}",
+    summary="Delete an account",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=ACCOUNT_ERRORS,
+)
+def delete_account(user_id: int, account_id: int, accounts: Accounts) -> None:
+    """Permanently remove an account."""
+    try:
+        accounts.delete(user_id, account_id)
+    except UnknownAccountError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

@@ -1,9 +1,12 @@
 """Reads and writes of the ``users`` table."""
 
-import sqlite3
 from typing import NamedTuple
 
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+
 from equicast.db.database import Database
+from equicast.db.models import AccountTable, UserTable
 from equicast.errors import UserExistsError
 
 
@@ -24,10 +27,21 @@ class UserRow(NamedTuple):
     income_tax_band: str = "basic"
 
 
-_COLUMNS = (
-    "id, username, salt, password_hash, first_name, last_name, picture, picture_type, "
-    "currency, transaction_type, tax_residency, income_tax_band"
-)
+def _row(user: UserTable) -> UserRow:
+    return UserRow(
+        user.id,
+        user.username,
+        user.salt,
+        user.password_hash,
+        user.first_name,
+        user.last_name,
+        user.picture,
+        user.picture_type,
+        user.currency,
+        user.transaction_type,
+        user.tax_residency,
+        user.income_tax_band,
+    )
 
 
 class UserRepository:
@@ -38,8 +52,8 @@ class UserRepository:
 
     def any(self) -> bool:
         """Return whether any user exists."""
-        with self._database.connect() as db:
-            return db.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
+        with self._database.session() as session:
+            return session.scalar(select(UserTable.id).limit(1)) is not None
 
     def add(self, username: str, salt: bytes, password_hash: bytes) -> int:
         """Insert a user and return its id.
@@ -47,31 +61,26 @@ class UserRepository:
         Raises:
             UserExistsError: If the username is already taken.
         """
-        with self._database.connect() as db:
+        user = UserTable(username=username, salt=salt, password_hash=password_hash)
+        with self._database.session() as session:
+            session.add(user)
             try:
-                cursor = db.execute(
-                    "INSERT INTO users (username, salt, password_hash) VALUES (?, ?, ?)",
-                    (username, salt, password_hash),
-                )
-            except sqlite3.IntegrityError:
+                session.commit()
+            except IntegrityError:
                 raise UserExistsError("username is already taken") from None
-            db.commit()
-            return int(cursor.lastrowid or 0)
+            return user.id
 
     def find(self, username: str) -> UserRow | None:
         """Return the user with this username, or ``None``."""
-        with self._database.connect() as db:
-            row = db.execute(
-                f"SELECT {_COLUMNS} FROM users WHERE username = ?",
-                (username,),
-            ).fetchone()
-        return UserRow(*row) if row else None
+        with self._database.session() as session:
+            user = session.scalar(select(UserTable).where(UserTable.username == username))
+            return _row(user) if user else None
 
     def find_by_id(self, user_id: int) -> UserRow | None:
         """Return the user with this id, or ``None``."""
-        with self._database.connect() as db:
-            row = db.execute(f"SELECT {_COLUMNS} FROM users WHERE id = ?", (user_id,)).fetchone()
-        return UserRow(*row) if row else None
+        with self._database.session() as session:
+            user = session.get(UserTable, user_id)
+            return _row(user) if user else None
 
     def update_settings(
         self,
@@ -82,22 +91,24 @@ class UserRepository:
         income_tax_band: str,
     ) -> UserRow | None:
         """Overwrite the settings and return the updated row, or ``None`` if unknown."""
-        with self._database.connect() as db:
-            cursor = db.execute(
-                "UPDATE users SET currency = ?, transaction_type = ?, tax_residency = ?, "
-                "income_tax_band = ? WHERE id = ?",
-                (currency, transaction_type, tax_residency, income_tax_band, user_id),
-            )
-            db.commit()
-        return self.find_by_id(user_id) if cursor.rowcount else None
+        with self._database.session() as session:
+            user = session.get(UserTable, user_id)
+            if user is None:
+                return None
+            user.currency = currency
+            user.transaction_type = transaction_type
+            user.tax_residency = tax_residency
+            user.income_tax_band = income_tax_band
+            session.commit()
+            return _row(user)
 
     def delete(self, user_id: int) -> bool:
         """Remove the user and return whether one existed."""
-        with self._database.connect() as db:
-            db.execute("DELETE FROM accounts WHERE user_id = ?", (user_id,))
-            cursor = db.execute("DELETE FROM users WHERE id = ?", (user_id,))
-            db.commit()
-        return cursor.rowcount > 0
+        with self._database.session() as session:
+            session.execute(delete(AccountTable).where(AccountTable.user_id == user_id))
+            result = session.execute(delete(UserTable).where(UserTable.id == user_id))
+            session.commit()
+            return result.rowcount > 0
 
     def update_profile(
         self,
@@ -113,20 +124,17 @@ class UserRepository:
         Raises:
             UserExistsError: If the username belongs to another user.
         """
-        with self._database.connect() as db:
-            try:
-                cursor = db.execute(
-                    "UPDATE users SET username = ?, first_name = ?, last_name = ?, "
-                    "picture = ?, picture_type = ? WHERE id = ?",
-                    (username, first_name, last_name, picture, picture_type, user_id),
-                )
-            except sqlite3.IntegrityError:
-                raise UserExistsError("username is already taken") from None
-            db.commit()
-            if cursor.rowcount == 0:
+        with self._database.session() as session:
+            user = session.get(UserTable, user_id)
+            if user is None:
                 return None
-            row = db.execute(
-                f"SELECT {_COLUMNS} FROM users WHERE id = ?",
-                (user_id,),
-            ).fetchone()
-        return UserRow(*row)
+            user.username = username
+            user.first_name = first_name
+            user.last_name = last_name
+            user.picture = picture
+            user.picture_type = picture_type
+            try:
+                session.commit()
+            except IntegrityError:
+                raise UserExistsError("username is already taken") from None
+            return _row(user)

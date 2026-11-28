@@ -89,3 +89,28 @@ export const deleteAccount = (id, password) =>
     method: 'DELETE',
     body: JSON.stringify({ password }),
   });
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ */
+export const getAccount = (userId, accountId) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}`);
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {{name: string, description: string, account_type: string, vendor: string, icon: string | null}} account
+ */
+export const updateAccount = (userId, accountId, account) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}`, {
+    method: 'PUT',
+    body: JSON.stringify(account),
+  });
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ */
+export const removeAccount = (userId, accountId) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}`, { method: 'DELETE' });

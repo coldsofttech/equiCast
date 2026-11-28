@@ -1,4 +1,7 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { listAccounts } from '../api.js';
+import { AccountIcon } from '../components/accountIcons.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 
 function greeting(date = new Date()) {
@@ -10,6 +13,27 @@ function greeting(date = new Date()) {
 
 export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
   const navigate = useNavigate();
+  const money = (amount) =>
+    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP' }).format(
+      amount,
+    );
+  const [accounts, setAccounts] = useState([]);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    listAccounts(user.id)
+      .then((items) => {
+        if (current) setAccounts(items);
+      })
+      .catch((err) => {
+        if (current) setLoadError(err.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [user.id]);
+
   const netWorth =balancesHidden ? '••••••' : '0.00';
   return (
     <>
@@ -29,14 +53,42 @@ export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
       <div className="bento">
         <section className="bento-wide" aria-labelledby="accounts-title">
           <h2 id="accounts-title" className="section-title">
-            Accounts
+            <Link className="section-title-link" to="/accounts">
+              Accounts
+            </Link>
           </h2>
-          <EmptyState
-            title="No accounts yet"
-            description="Create an account to start tracking pies and holdings against it."
-            action="Create an account"
-            onAction={() => navigate('/accounts', { state: { create: true } })}
-          />
+          {loadError && (
+            <p className="login-error" role="alert">
+              {loadError}
+            </p>
+          )}
+          {accounts.length === 0 ? (
+            <EmptyState
+              title="No accounts yet"
+              description="Create an account to start tracking pies and holdings against it."
+              action="Create an account"
+              onAction={() => navigate('/accounts', { state: { create: true } })}
+            />
+          ) : (
+            <ul className="account-tiles">
+              {accounts.map((account) => (
+                <li key={account.id} className="account-tile">
+                  <div className="account-tile-head">
+                    <AccountIcon name={account.icon} />
+                    <Link className="account-card-link" to={`/accounts/${account.id}`}>
+                      <strong>{account.name}</strong>
+                    </Link>
+                    <span className="chip">{account.account_type}</span>
+                  </div>
+                  <p className="account-tile-value">{balancesHidden ? '••••••' : money(0)}</p>
+                  <p className="account-tile-change muted">
+                    {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
+                  </p>
+                  <p className="account-tile-counts muted">0 pies · 0 holdings</p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section aria-labelledby="goals-title">

@@ -15,7 +15,10 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "alembic>=1.13",
+    "sqlalchemy>=2",
+]
 
 [project.urls]
 Homepage = "https://github.com/coldsofttech/equiCast"
@@ -29,7 +32,7 @@ version = { attr = "equicast.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-"*" = ["py.typed"]
+"*" = ["py.typed", "*.mako"]
 
 # Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
 [tool.cibuildwheel]

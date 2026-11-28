@@ -1,0 +1,28 @@
+"""The ``users`` table."""
+
+from sqlalchemy import LargeBinary, String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from equicast.db.models.base import Base
+
+
+class UserTable(Base):
+    """The ``users`` table."""
+
+    __tablename__ = "users"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(collation="NOCASE"), unique=True)
+    salt: Mapped[bytes] = mapped_column(LargeBinary)
+    password_hash: Mapped[bytes] = mapped_column(LargeBinary)
+    first_name: Mapped[str] = mapped_column(default="", server_default="")
+    last_name: Mapped[str] = mapped_column(default="", server_default="")
+    picture: Mapped[bytes | None] = mapped_column(LargeBinary)
+    picture_type: Mapped[str | None]
+    currency: Mapped[str] = mapped_column(default="GBP", server_default="GBP")
+    transaction_type: Mapped[str] = mapped_column(
+        default="average_cost", server_default="average_cost"
+    )
+    tax_residency: Mapped[str] = mapped_column(default="UK", server_default="UK")
+    income_tax_band: Mapped[str] = mapped_column(default="basic", server_default="basic")

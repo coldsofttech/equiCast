@@ -567,7 +567,7 @@ input {
 
 .bento {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -742,6 +742,7 @@ input {
 }
 
 .account-card {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -931,4 +932,177 @@ input {
   display: inline-flex;
   width: 1.5rem;
   justify-content: center;
+}
+
+.account-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link's box is stretched over its card, so the whole card is clickable. */
+.account-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.account-card:hover,
+.account-tile:hover {
+  border-color: var(--accent);
+}
+
+.account-card:has(.account-card-link:focus-visible),
+.account-tile:has(.account-card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.account-detail-heading {
+  margin-top: 0.75rem;
+}
+
+.account-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.account-summary .profile-card {
+  align-content: start;
+  margin-top: 0;
+}
+
+.account-summary dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.account-summary dd {
+  margin: 0.25rem 0 0;
+}
+
+.account-summary-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.account-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.account-section-title {
+  font-size: 1.1rem;
+}
+
+.account-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #ff6b6b;
+  border-radius: var(--radius);
+}
+
+@media (max-width: 760px) {
+  .account-summary,
+  .account-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.account-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+  gap: 1rem;
+}
+
+.account-tile {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.account-tile p {
+  margin: 0;
+}
+
+.account-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-tile-head .chip {
+  margin-left: auto;
+}
+
+.account-tile-value {
+  font-family: ui-monospace, monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+.account-tile-change,
+.account-tile-counts {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.account-tile-counts {
+  margin-top: 0.5rem;
+  text-align: right;
+}
+
+.section-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-title-link:hover {
+  text-decoration: underline;
+}
+
+.account-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--accent);
+}
+
+.icon-button-danger {
+  color: #ff6b6b;
+}
+
+.icon-button-danger:hover {
+  border-color: #ff6b6b;
 }

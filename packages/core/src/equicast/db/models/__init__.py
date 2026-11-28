@@ -1,0 +1,7 @@
+"""The tables, declared once; Alembic migrations are written against these."""
+
+from equicast.db.models.account import AccountTable
+from equicast.db.models.base import Base
+from equicast.db.models.user import UserTable
+
+__all__ = ["AccountTable", "Base", "UserTable"]

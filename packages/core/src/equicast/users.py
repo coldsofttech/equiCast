@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from equicast.db import Database, UserRepository, UserRow
-from equicast.errors import InvalidCredentialsError, UnknownUserError
+from equicast.errors import InvalidCredentialsError, UnknownUserError, ValidationError
 from equicast.models import User
 from equicast.security import (
     check_password,
@@ -56,12 +56,12 @@ class UserStore:
         """Create an account.
 
         Raises:
-            ValueError: If the username is empty or the password is too short.
+            ValidationError: If the username is empty or the password is too short.
             UserExistsError: If the username is already taken.
         """
         username = username.strip()
         if not username:
-            raise ValueError("username must not be empty")
+            raise ValidationError("username must not be empty")
         check_password(password)
         salt = new_salt()
         user_id = self._users.add(username, salt, hash_password(password, salt))
@@ -94,18 +94,18 @@ class UserStore:
         """Change the names, username and picture of an account.
 
         Raises:
-            ValueError: If the username is empty, or the picture is too large or not an image.
+            ValidationError: If the username is empty, or the picture is too large or not an image.
             UserExistsError: If the username is taken by another account.
             UnknownUserError: If no account has this id.
         """
         username = username.strip()
         if not username:
-            raise ValueError("username must not be empty")
+            raise ValidationError("username must not be empty")
         if picture is not None:
             if picture_type not in PICTURE_TYPES:
-                raise ValueError("picture must be a PNG, JPEG or WebP image")
+                raise ValidationError("picture must be a PNG, JPEG or WebP image")
             if len(picture) > MAX_PICTURE_BYTES:
-                raise ValueError("picture is too large")
+                raise ValidationError("picture is too large")
         else:
             picture_type = None
         row = self._users.update_profile(
@@ -126,7 +126,7 @@ class UserStore:
         """Change the preferences of an account.
 
         Raises:
-            ValueError: If a value is not one of the supported choices.
+            ValidationError: If a value is not one of the supported choices.
             UnknownUserError: If no account has this id.
         """
         choices = (
@@ -137,7 +137,7 @@ class UserStore:
         )
         for name, value, allowed in choices:
             if value not in allowed:
-                raise ValueError(f"{name} must be one of: {', '.join(allowed)}")
+                raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
         row = self._users.update_settings(
             user_id, currency, transaction_type, tax_residency, income_tax_band
         )
