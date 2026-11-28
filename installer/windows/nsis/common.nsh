@@ -3,7 +3,7 @@
 ; A product file defines what is specific to it, then includes this file:
 ;
 ;   GUID          stable id of the product (upgrades replace an earlier install), "{...}"
-;   MAIN_EXE      the program the Start Menu shortcut starts, e.g. "example-ui.exe"
+;   MAIN_EXE      the program the Start Menu shortcut starts, e.g. "equicast-ui.exe"
 ;   HAS_PATH      optional: offer to add the install folder to PATH (command line product)
 ;   HAS_DESKTOP   optional: offer a desktop shortcut and "run now" (window product)
 ;   INSTALL_SUBDIR  "CLI" or "UI": the product's folder under <PUBLISHER>\<FOLDER_NAME>, so the
@@ -14,8 +14,8 @@
 ;   APP_NAME      product name; also the shortcut name
 ;   FOLDER_NAME   optional: Start Menu folder and install folder shared by the products (default: APP_NAME)
 ;   APP_VERSION   e.g. 0.1.0 (APP_VERSION_NUMERIC "0.1.0.0" is derived if not given)
-;   SOURCE_DIR    the PyInstaller folder to install (build/installer/example-cli)
-;   OUT_FILE      the installer to write (e.g. dist/example-cli-0.1.0.setup.exe)
+;   SOURCE_DIR    the PyInstaller folder to install (build/installer/equicast-cli)
+;   OUT_FILE      the installer to write (e.g. dist/equicast-cli-0.1.0.setup.exe)
 ;   PUBLISHER (default: APP_NAME; also the install folder's parent), URL, ICON_FILE (.ico), LICENSE_FILE   optional
 ;   HEADER_IMAGE (.bmp, 150x57), WELCOME_IMAGE (.bmp, 164x314)   optional, from brand/
 ;   USER_DATA_DIR optional: folder with settings and data; the uninstaller asks before removing it
