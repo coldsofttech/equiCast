@@ -267,9 +267,9 @@ def sync(products: list[str]) -> None:
 # ---- smoke test --------------------------------------------------------------------------------
 def smoke(products: list[str]) -> None:
     """Start each built executable and check it answers (the test_frozen_*.py integration tests)."""
-    tests = ["tests/cli/integration/test_frozen_cli.py"]
+    tests = ["packages/cli/tests/integration/test_frozen_cli.py"]
     if "ui" in products:
-        tests.append("tests/ui/integration/test_frozen_ui.py")
+        tests.append("packages/ui/tests/integration/test_frozen_ui.py")
     run([sys.executable, "-m", "pytest", "-m", "integration", "--no-cov", "-p", "no:cacheprovider",
          *tests])  # fmt: skip
 

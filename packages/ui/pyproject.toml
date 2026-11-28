@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example-ui"
+dynamic = ["version"]
+description = "Native Windows window of the example tool, built on Cornea Shell."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "coldsofttech" }]
+dependencies = [
+  "example-api",
+  "example-package",
+  "cornea-shell>=0.1.1 ; sys_platform == 'win32'",
+]
+
+[tool.uv.sources]
+example-api = { workspace = true }
+example-package = { workspace = true }
+
+# Not published to PyPI: the Windows installer carries it. It shares the library's version.
+[tool.hatch.version]
+path = "../core/src/example_package/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/example_ui"]
+# The built frontend is not committed; the installer freezes it separately.
+artifacts = ["src/example_ui/ui/dist/**"]

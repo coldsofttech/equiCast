@@ -8,6 +8,35 @@ resolution-markers = [
     "python_full_version < '3.15' and sys_platform != 'win32'",
 ]
 
+[manifest]
+members = [
+    "example-api",
+    "example-cli",
+    "example-package",
+    "example-ui",
+]
+
+[manifest.dependency-groups]
+dev = [
+    { name = "cornea-shell", extras = ["proxy"], specifier = ">=0.1.1" },
+    { name = "example-api", editable = "packages/api" },
+    { name = "example-cli", editable = "packages/cli" },
+    { name = "example-package", editable = "packages/core" },
+    { name = "example-ui", editable = "packages/ui" },
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "pre-commit", specifier = ">=4.0" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+    { name = "schemathesis", specifier = ">=4.32.7" },
+]
+installer = [
+    { name = "hatchling", specifier = ">=1.33.0" },
+    { name = "pyinstaller", specifier = ">=6.22.3" },
+]
+
 [[package]]
 name = "altgraph"
 version = "0.17.5"
@@ -509,6 +538,60 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/68/bc/d36966de7304047a1001a7559fbf266c464bb5d8cc85464536ef8c9bcc32/distlib-0.4.4.tar.gz", hash = "sha256:ca4175b4ac7f71223cc30ed7248c45d2b38c2439d8ee6e498ab67ed63cf3508d", size = 621304, upload-time = "2026-10-16T13:56:34.203Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c1/2b/238f02a4927fa2e27aa995371d240a468b52e42eae44a678434aff736b38/distlib-0.4.4-py2.py3-none-any.whl", hash = "sha256:cf09d55b1e85a89576b036aeb71550bfd68320f3f21761ca329eadadad918638", size = 472099, upload-time = "2026-10-16T13:56:32.053Z" },
+]
+
+[[package]]
+name = "example-api"
+source = { editable = "packages/api" }
+dependencies = [
+    { name = "example-package" },
+    { name = "fastapi" },
+    { name = "pydantic-settings" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "example-package", editable = "packages/core" },
+    { name = "fastapi", specifier = ">=0.162.0" },
+    { name = "pydantic-settings", specifier = ">=2.16.2" },
+    { name = "uvicorn", specifier = ">=0.54.0" },
+]
+
+[[package]]
+name = "example-cli"
+source = { editable = "packages/cli" }
+dependencies = [
+    { name = "example-package" },
+    { name = "rich" },
+    { name = "typer" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "example-package", editable = "packages/core" },
+    { name = "rich", specifier = ">=13.9" },
+    { name = "typer", specifier = ">=0.15" },
+]
+
+[[package]]
+name = "example-package"
+source = { editable = "packages/core" }
+
+[[package]]
+name = "example-ui"
+source = { editable = "packages/ui" }
+dependencies = [
+    { name = "cornea-shell", marker = "sys_platform == 'win32'" },
+    { name = "example-api" },
+    { name = "example-package" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cornea-shell", marker = "sys_platform == 'win32'", specifier = ">=0.1.1" },
+    { name = "example-api", editable = "packages/api" },
+    { name = "example-package", editable = "packages/core" },
 ]
 
 [[package]]
@@ -1498,75 +1581,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/78/b4/439b179d1ff526791
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ca/31/d4e37e9e550c2b92a9cbc2e4d0b7420a27224968580b5a447f420847c975/pytest_xdist-3.8.0-py3-none-any.whl", hash = "sha256:202ca578cfeb7370784a8c33d6d05bc6e13b4f25b5053c30a152269fd10f0b88", size = 46396, upload-time = "2025-07-01T13:30:56.632Z" },
 ]
-
-[[package]]
-name = "python-cornea-ui-public-repo-template"
-source = { editable = "." }
-dependencies = [
-    { name = "rich" },
-    { name = "typer" },
-]
-
-[package.dev-dependencies]
-api = [
-    { name = "fastapi" },
-    { name = "pydantic-settings" },
-    { name = "uvicorn" },
-]
-dev = [
-    { name = "cornea-shell", extra = ["proxy"] },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "mypy" },
-    { name = "pre-commit" },
-    { name = "pydantic-settings" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist" },
-    { name = "ruff" },
-    { name = "schemathesis" },
-    { name = "uvicorn" },
-]
-installer = [
-    { name = "hatchling" },
-    { name = "pyinstaller" },
-]
-ui = [
-    { name = "cornea-shell", marker = "sys_platform == 'win32'" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "rich", specifier = ">=13.9" },
-    { name = "typer", specifier = ">=0.15" },
-]
-
-[package.metadata.requires-dev]
-api = [
-    { name = "fastapi", specifier = ">=0.162.0" },
-    { name = "pydantic-settings", specifier = ">=2.16.2" },
-    { name = "uvicorn", specifier = ">=0.54.0" },
-]
-dev = [
-    { name = "cornea-shell", marker = "sys_platform == 'win32'", specifier = ">=0.1.1" },
-    { name = "cornea-shell", extras = ["proxy"], specifier = ">=0.1.1" },
-    { name = "fastapi", specifier = ">=0.162.0" },
-    { name = "httpx", specifier = ">=0.28.1" },
-    { name = "mypy", specifier = ">=1.13" },
-    { name = "pre-commit", specifier = ">=4.0" },
-    { name = "pydantic-settings", specifier = ">=2.16.2" },
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "pytest-cov", specifier = ">=6.0" },
-    { name = "pytest-xdist", specifier = ">=3.6" },
-    { name = "ruff", specifier = ">=0.8" },
-    { name = "schemathesis", specifier = ">=4.32.7" },
-    { name = "uvicorn", specifier = ">=0.54.0" },
-]
-installer = [
-    { name = "hatchling", specifier = ">=1.33.0" },
-    { name = "pyinstaller", specifier = ">=6.22.3" },
-]
-ui = [{ name = "cornea-shell", marker = "sys_platform == 'win32'", specifier = ">=0.1.1" }]
 
 [[package]]
 name = "python-discovery"

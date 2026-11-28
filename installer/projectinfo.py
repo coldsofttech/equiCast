@@ -12,9 +12,12 @@ What is read:
   no script) and the API package (``api``); the command-line and window packages come from the
   targets of the two entry points; the optional ``publisher`` is the name shown in Add/Remove
   Programs and the file properties (the first ``[project] authors`` name when it is not set)
-- ``[tool.hatch.version] path`` gives the core package, and ``__version__`` is read from that file
+- the command line's own ``packages/cli/pyproject.toml`` holds ``[project]`` (description, license,
+  authors, urls) and ``[project.scripts]``
+- ``[tool.hatch.version] path`` of ``packages/core/pyproject.toml`` gives the core package, and
+  ``__version__`` is read from that file
 - the window's title is ``TITLE`` in ``<ui package>/app.py``
-- the frontend lives in ``src/<ui package>/ui``
+- the frontend lives in ``packages/<ui folder>/src/<ui package>/ui``
 
 Usage in a workflow step: ``python installer/projectinfo.py github`` adds the values to
 ``GITHUB_ENV`` (``UI_DIR``, ``CLI_NAME``, ``UI_NAME``, ...); with no argument it prints them.
@@ -49,7 +52,7 @@ class ProjectInfo:
 
     @property
     def ui_dir(self) -> Path:
-        return self.root / "src" / self.ui_package / "ui"
+        return package_dir(self.root, self.ui_package) / "ui"
 
     @property
     def api_env_prefix(self) -> str:
@@ -73,6 +76,23 @@ class ProjectInfo:
         }
 
 
+def package_dir(root: Path, package: str) -> Path:
+    """The folder of an import package: ``packages/<folder>/src/<package>``."""
+    found = sorted((root / "packages").glob(f"*/src/{package}"))
+    if not found:
+        raise SystemExit(f"{package} not found under {root / 'packages'}")
+    return found[0]
+
+
+def cli_folder(root: Path, cli: str) -> str:
+    """The folder under packages/ whose pyproject.toml has the command in [project.scripts]."""
+    for path in sorted((root / "packages").glob("*/pyproject.toml")):
+        scripts = tomllib.loads(path.read_text(encoding="utf-8"))["project"].get("scripts", {})
+        if cli in scripts:
+            return path.parent.name
+    raise SystemExit(f"No packages/*/pyproject.toml has {cli!r} in [project.scripts].")
+
+
 def _read(path: Path, pattern: str, what: str) -> str:
     match = re.search(pattern, path.read_text(encoding="utf-8"), re.MULTILINE)
     if not match:
@@ -81,9 +101,12 @@ def _read(path: Path, pattern: str, what: str) -> str:
 
 
 def load(root: Path = ROOT) -> ProjectInfo:
-    data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    root_data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    settings = root_data.get("tool", {}).get("installer", {})
+    folder = cli_folder(root, settings.get("cli", ""))
+    cli_file = root / "packages" / folder / "pyproject.toml"
+    data = tomllib.loads(cli_file.read_text(encoding="utf-8"))
     project: dict[str, Any] = data["project"]
-    settings = data.get("tool", {}).get("installer", {})
     scripts: dict[str, str] = project["scripts"]
     try:
         cli, ui, api = settings["cli"], settings["ui"], settings["api"]
@@ -94,7 +117,9 @@ def load(root: Path = ROOT) -> ProjectInfo:
             f"in [project.scripts] ({missing} is missing)."
         ) from None
 
-    version_file = root / data["tool"]["hatch"]["version"]["path"]
+    # The core package owns the version; the other packages read the same file.
+    version_path = data["tool"]["hatch"]["version"]["path"]
+    version_file = (root / "packages" / folder / version_path).resolve()
     ui_package = ui_target.split(":")[0].split(".")[0]
     return ProjectInfo(
         root=root,
@@ -108,7 +133,7 @@ def load(root: Path = ROOT) -> ProjectInfo:
         ui_package=ui_package,
         api_package=api,
         version=_read(version_file, r'^__version__\s*=\s*"([^"]+)"', "__version__"),
-        title=_read(root / "src" / ui_package / "app.py", r'^TITLE\s*=\s*"([^"]+)"', "TITLE"),
+        title=_read(package_dir(root, ui_package) / "app.py", r'^TITLE\s*=\s*"([^"]+)"', "TITLE"),
         publisher=settings.get("publisher") or (project.get("authors") or [{}])[0].get("name", ""),
     )
 

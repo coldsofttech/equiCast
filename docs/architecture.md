@@ -29,20 +29,21 @@ flowchart LR
 ## Source layout
 
 ```text
-src/example_package/   typed library: all the logic, never prints or exits
-src/example_cli/       Typer + Rich command line over the library
-src/example_api/       FastAPI app over the library: routers, schemas, errors, settings
-src/example_ui/        Cornea Shell wiring and the `example-ui` command
-src/example_ui/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
+packages/core/src/example_package/   typed library: all the logic, never prints or exits
+packages/cli/src/example_cli/       Typer + Rich command line over the library
+packages/api/src/example_api/       FastAPI app over the library: routers, schemas, errors, settings
+packages/ui/src/example_ui/        Cornea Shell wiring and the `example-ui` command
+packages/ui/src/example_ui/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
 installer/               PyInstaller specs, NSIS scripts, nfpm config and pinned tool versions
 scripts/                 repository settings, OpenAPI export, installer build and manifest generation
-tests/<component>/     pytest unit tests with coverage (80% minimum), one folder each for core, cli, api and ui
-tests/<component>/integration/   tests marked `integration`: skipped by default and in pre-commit, run in CI
-pyproject.toml         metadata, dev dependencies and tool configuration
+packages/<component>/tests/   pytest unit tests with coverage (80% minimum), one package each for package, cli, api and ui
+packages/<component>/tests/integration/   tests marked `integration`: skipped by default and in pre-commit, run in CI
+pyproject.toml         uv workspace root: dev dependencies and tool configuration
+packages/<component>/pyproject.toml   metadata and dependencies of each package
 uv.lock                locked dependency set, checked by CI with --locked
 ```
 
-The version lives in one place, `__version__` in the package, and Hatchling reads it at build time. The release workflow compares it with the release tag.
+The version lives in one place, `__version__` in the core package (the other packages read the same file), and Hatchling reads it at build time. The release workflow compares it with the release tag.
 
 ## Library and CLI layers
 

@@ -65,7 +65,7 @@ jobs:
           BASE: ${{ github.event.repository.default_branch }}
           APP_NAME: ${{ inputs.name }}
         run: |
-          git rm --quiet scripts/init_template.py TEMPLATE_CHANGELOG.md
+          git rm --quiet scripts/init_template.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c chore/init-template
@@ -81,6 +81,6 @@ jobs:
             --body "Replaces the template owner and repository name and renames the example packages and commands to \`$APP_NAME\`. Review and merge, then:
 
           - delete \`.github/workflows/init.yml\`
-          - replace the icon in \`src/${UI_PACKAGE}/ui/public/icon.png\`
+          - replace the icon in \`packages/ui/src/${UI_PACKAGE}/ui/public/icon.png\`
           - add an email to the author in \`pyproject.toml\` and your contact details in \`CODE_OF_CONDUCT.md\`
           - apply the protections from \`docs/repo-setup.md\`"

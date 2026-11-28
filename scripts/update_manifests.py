@@ -16,6 +16,7 @@ setup.exe through winget-releaser.
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -83,7 +84,14 @@ def closure(packages: dict[str, dict[str, Any]], roots: list[str]) -> list[str]:
     return sorted(seen)
 
 
-def resources(version: str) -> list[tuple[str, str, str]]:
+def pypi_sdist_url(project: str, version: str) -> str:
+    filename = f"{project.replace('-', '_')}-{version}.tar.gz"
+    return f"https://files.pythonhosted.org/packages/source/{project[0]}/{project}/{filename}"
+
+
+def resources(version: str, dist_dir: Path) -> list[tuple[str, str, str]]:
+    """The formula's resources: locked dependencies from uv.lock, and the other packages of this
+    workspace (the core library) from the source distributions built for this release."""
     packages = locked_packages()
     project = normalise(PROJECT["name"])
     names = closure(packages, [project, BUILD_BACKEND])
@@ -92,6 +100,13 @@ def resources(version: str) -> list[tuple[str, str, str]]:
         if name == project:
             continue
         sdist = packages[name].get("sdist")
+        if not sdist and packages[name].get("source", {}).get("editable"):
+            built = dist_dir / f"{name.replace('-', '_')}-{version}.tar.gz"
+            if not built.is_file():
+                raise SystemExit(f"{built} not found; build it with uv build first.")
+            digest = hashlib.sha256(built.read_bytes()).hexdigest()
+            result.append((name, pypi_sdist_url(name, version), digest))
+            continue
         if not sdist:
             raise SystemExit(f"{name} has no source distribution in uv.lock; Homebrew needs one.")
         result.append((name, sdist["url"], sdist["hash"].removeprefix("sha256:")))
@@ -102,14 +117,13 @@ def class_name(formula: str) -> str:
     return "".join(part.capitalize() for part in re.split(r"[-_]", formula))
 
 
-def homebrew_formula(version: str, sdist_sha256: str) -> str:
+def homebrew_formula(version: str, sdist_sha256: str, dist_dir: Path) -> str:
     project = PROJECT["name"]
-    filename = f"{project.replace('-', '_')}-{version}.tar.gz"
-    url = f"https://files.pythonhosted.org/packages/source/{project[0]}/{project}/{filename}"
+    url = pypi_sdist_url(project, version)
     homepage = (PROJECT.get("urls") or {}).get("Homepage", "")
     blocks = "\n".join(
         f'  resource "{name}" do\n    url "{resource_url}"\n    sha256 "{digest}"\n  end\n'
-        for name, resource_url, digest in resources(version)
+        for name, resource_url, digest in resources(version, dist_dir)
     )
     return f"""class {class_name(CLI_SCRIPT)} < Formula
   include Language::Python::Virtualenv
@@ -167,6 +181,9 @@ def main() -> None:
         command.add_argument("--version", required=True)
         command.add_argument("--out", type=Path, help="write here instead of stdout")
     sub.choices["homebrew"].add_argument("--sdist-sha256", required=True)
+    sub.choices["homebrew"].add_argument(
+        "--dist-dir", type=Path, default=ROOT / "dist", help="the built source distributions"
+    )
     sub.choices["scoop"].add_argument("--zip-sha256", required=True)
     sub.choices["scoop"].add_argument("--repo", required=True, help="owner/name of the repository")
     args = parser.parse_args()
@@ -177,7 +194,7 @@ def main() -> None:
     if args.command == "notes":
         text = release_notes(args.version) + "\n"
     elif args.command == "homebrew":
-        text = homebrew_formula(args.version, args.sdist_sha256)
+        text = homebrew_formula(args.version, args.sdist_sha256, args.dist_dir)
     else:
         text = scoop_manifest(args.version, args.zip_sha256, args.repo)
 

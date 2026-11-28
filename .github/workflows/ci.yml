@@ -118,16 +118,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
-      # One step per component (tests/<component>/integration), so a failure names its area. The
+      # One step per component (packages/<component>/tests/integration), so a failure names its area. The
       # UI's integration test needs the built frontend and Windows, so the ui-windows job runs it.
       - name: Integration tests (core)
-        run: uv run pytest -m integration tests/core --no-cov
+        run: uv run pytest -m integration packages/core --no-cov
       - name: Integration tests (cli)
         if: ${{ !cancelled() }}
-        run: uv run pytest -m integration tests/cli --no-cov
+        run: uv run pytest -m integration packages/cli --no-cov
       - name: Integration tests (api)
         if: ${{ !cancelled() }}
-        run: uv run pytest -m integration tests/api --no-cov
+        run: uv run pytest -m integration packages/api --no-cov
 
   # The UI Python tests need the built frontend and Windows, where Cornea Shell runs.
   ui-windows:
@@ -147,7 +147,7 @@ jobs:
           name: ui-dist
           path: ${{ env.UI_DIR }}/dist/
       - run: uv sync --locked
-      - run: uv run pytest -m integration tests/ui/integration/test_ui_window.py --no-cov
+      - run: uv run pytest -m integration packages/ui/tests/integration/test_ui_window.py --no-cov
 
   build:
     runs-on: ubuntu-latest
@@ -158,18 +158,20 @@ jobs:
         shell: bash
         run: python3 installer/projectinfo.py github || python installer/projectinfo.py github
       - uses: astral-sh/setup-uv@v10.3.3
-      - run: uv build
+      # Only the core library and the command line are published; the API and the window are not.
+      - run: uv build --package "${CORE_PACKAGE//_/-}" --package "$CLI_NAME"
       - run: uvx twine check --strict dist/*
-      - name: Check the package holds the core library and command line only
+      - name: Check each wheel holds only its own package
         run: |
-          unzip -l dist/*.whl > wheel.txt
-          grep -q " ${CORE_PACKAGE}/" wheel.txt
-          grep -q " ${CLI_PACKAGE}/" wheel.txt
-          if grep -E " (${API_PACKAGE}|${UI_PACKAGE})/" wheel.txt; then
-            echo "the wheel must not contain the API or the window"; exit 1
+          unzip -l dist/${CORE_PACKAGE}-*.whl > core.txt
+          unzip -l dist/${CLI_PACKAGE}-*.whl > cli.txt
+          grep -q " ${CORE_PACKAGE}/" core.txt
+          grep -q " ${CLI_PACKAGE}/" cli.txt
+          if grep -E " (${CLI_PACKAGE}|${API_PACKAGE}|${UI_PACKAGE})/" core.txt cli.txt | grep -v "cli.txt:.* ${CLI_PACKAGE}/"; then
+            echo "a wheel holds another package, the API or the window"; exit 1
           fi
-      - name: Smoke test the built wheel
-        run: uvx --from dist/*.whl "$CLI_NAME" --version
+      - name: Smoke test the built wheels
+        run: uvx --find-links dist --from dist/${CLI_PACKAGE}-*.whl "$CLI_NAME" --version
 
   # Single required status check for the branch ruleset.
   ci:

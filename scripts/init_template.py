@@ -26,7 +26,7 @@ SKIP_DIRS = {
 }  # fmt: skip
 # Not renamed: the lock file is regenerated, the license is not ours to change, and the workflows
 # read their names from pyproject.toml.
-SKIP_FILES = {"uv.lock", "LICENSE", "TEMPLATE_CHANGELOG.md"}
+SKIP_FILES = {"uv.lock", "LICENSE"}
 SKIP_PREFIXES = (".github/workflows/", "scripts/init_template.py")
 GUID = re.compile(r'(!define GUID ")\{[0-9A-Fa-f-]{36}\}(")')
 
@@ -138,8 +138,10 @@ def main() -> None:
     publisher = args.publisher or args.title
     if not valid_title(publisher):
         raise SystemExit("--publisher must be 1 to 60 characters, without quotes or backslashes.")
-    if not (args.root / "src" / "example_package").is_dir():
-        raise SystemExit("src/example_package not found: this repository is already initialised.")
+    if not (args.root / "packages" / "core" / "src" / "example_package").is_dir():
+        raise SystemExit(
+            "packages/core/src/example_package not found: this repository is already initialised."
+        )
 
     changed = rewrite(args.root, args.name, args.title, publisher, dry_run=args.dry_run)
     renamed = rename_paths(args.root, args.name, dry_run=args.dry_run)

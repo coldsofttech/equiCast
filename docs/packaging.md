@@ -15,7 +15,7 @@ macOS gets no installer. Install the PyPI package, or use Homebrew once it is sw
 
 ```text
 installer/pyinstaller/       cli.spec, ui.spec, common.py   freeze the programs (both OSs; ui.spec is Windows only)
-installer/projectinfo.py       names, version and title read from pyproject.toml and the code
+installer/projectinfo.py       names, version and title read from the pyproject.toml files and the code
 installer/windows/nsis/      cli.nsi, ui.nsi, common.nsh, path.ps1   Windows setup.exe files
 installer/linux/             nfpm.yaml   .deb and .rpm
 installer/tools.toml         pinned versions of NSIS and nfpm
@@ -23,7 +23,7 @@ scripts/build_installer.py   runs the steps above
 scripts/update_manifests.py  release notes and the Homebrew and Scoop manifests
 ```
 
-Names, version, icon and description are never repeated: executable names are the `[project.scripts]` keys, the version is `__version__`, the title is `TITLE` in `example_ui/app.py`, the icon and setup art are in `brand/`, and the rest comes from `[project]`. Each of these is defined once and read by the installer files through `installer/projectinfo.py`, which takes the command and window names from `[project.scripts]` and `[tool.installer]` in `pyproject.toml`. Renaming the project (the Init workflow does it) therefore needs no edit in the installer files.
+Names, version, icon and description are never repeated: executable names are the `[project.scripts]` keys, the version is `__version__`, the title is `TITLE` in `example_ui/app.py`, the icon and setup art are in `brand/`, and the rest comes from `[project]` in `packages/cli/pyproject.toml`. Each of these is defined once and read by the installer files through `installer/projectinfo.py`, which takes the command and window names from `[project.scripts]` and `[tool.installer]` in `pyproject.toml`. Renaming the project (the Init workflow does it) therefore needs no edit in the installer files.
 
 ## Building locally
 
@@ -102,7 +102,7 @@ The window uses the Microsoft Edge WebView2 runtime, which is already part of Wi
 
 ## Checks
 
-- `tests/cli/integration/test_frozen_cli.py` and `tests/ui/integration/test_frozen_ui.py` start the built programs (the window without a window) and check they answer.
+- `packages/cli/tests/integration/test_frozen_cli.py` and `packages/ui/tests/integration/test_frozen_ui.py` start the built programs (the window without a window) and check they answer.
 - `build.yml` runs on pull requests that touch the installers. It builds on Windows and Linux, installs each package, runs the program and uninstalls it. It is not part of the required `ci` check.
 
 Windows may refuse to start a freshly built, unsigned program (Smart App Control or application control returns error 4551). The smoke tests skip in that case. Signing removes the problem (see [releasing](releasing.md)).

@@ -3,16 +3,17 @@
 ## Layout
 
 ```text
-src/example_package/   library: all the logic, never prints or exits (typed)
-src/example_cli/       Typer + Rich command line: parses input, calls the library, shows output
-src/example_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
-src/example_ui/        Cornea Shell wiring and the `example-ui` command (see ui.md)
-src/example_ui/ui/     React + Vite frontend (JavaScript)
-tests/                 pytest tests, one folder per component: core/, cli/, api/, ui/ (each with integration/)
+packages/core/src/example_package/   library: all the logic, never prints or exits (typed)
+packages/cli/src/example_cli/       Typer + Rich command line: parses input, calls the library, shows output
+packages/api/src/example_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
+packages/ui/src/example_ui/        Cornea Shell wiring and the `example-ui` command (see ui.md)
+packages/ui/src/example_ui/ui/     React + Vite frontend (JavaScript)
+tests/                 shared test helpers (frozen-build lookup); each package keeps its own tests/ with an integration/ folder
 installer/             PyInstaller specs, NSIS scripts, nfpm config, pinned tool versions (see packaging.md)
 scripts/               repository settings, OpenAPI export, installer build, release manifests
 docs/                  documentation, including the generated openapi.json and cli-reference.md
-pyproject.toml         metadata, dependencies and tool configuration
+pyproject.toml         uv workspace root: dev dependencies and tool configuration
+packages/*/pyproject.toml   metadata and dependencies of each package (core, cli, api, ui)
 uv.lock                locked dependencies (commit this file)
 ```
 
@@ -22,12 +23,12 @@ The example names are `example_package` (library), `example_cli` (command line p
 - renames the packages (`acme_package`, `acme_cli`, `acme_api`, `acme_ui`), the commands (`acme-cli`, `acme-ui`), the settings prefix (`ACME_API_`) and the app id, and replaces "Example App" with your title;
 - generates new product GUIDs for the Windows installers, then regenerates `uv.lock`, `docs/cli-reference.md` and `docs/openapi.json`.
 
-The rename is `scripts/init_template.py` (it replaces only those exact patterns, so prose such as "for example" is left alone, and it deletes itself afterwards, along with `TEMPLATE_CHANGELOG.md`, which records the template's own changes and is not meant for your repository). The workflows and the installer scripts read names from `pyproject.toml` (`[project.scripts]` and `[tool.installer]`, through `installer/projectinfo.py`), so they need no renaming. If you add a new place that uses an example name, keep it in one of the patterns the script knows.
+The rename is `scripts/init_template.py` (it replaces only those exact patterns, so prose such as "for example" is left alone, and it deletes itself afterwards). The workflows and the installer scripts read names from `pyproject.toml` (`packages/cli/pyproject.toml` `[project.scripts]` and the root `[tool.installer]`, through `installer/projectinfo.py`), so they need no renaming. If you add a new place that uses an example name, keep it in one of the patterns the script knows.
 
 What is left for you:
 
-1. Replace the window icon (`src/<ui package>/ui/public/icon.png`).
-2. Set the description and URLs, and add an email to the author, in `pyproject.toml`.
+1. Replace the window icon (`packages/ui/src/<ui package>/ui/public/icon.png`).
+2. Set the description and URLs, and add an email to the author, in `packages/cli/pyproject.toml` (and the other packages).
 3. Review the pull request for lines that still say "example" (the script lists them).
 4. Replace the example React app, API routes and window action.
 
@@ -57,7 +58,7 @@ uv run mypy                # type check
 uv build                   # build the sdist and wheel (core library and command line only)
 ```
 
-Frontend, from `src/example_ui/ui` (or with `--prefix`):
+Frontend, from `packages/ui/src/example_ui/ui` (or with `--prefix`):
 
 ```bash
 npm ci                     # install exactly what package-lock.json says
@@ -77,7 +78,7 @@ uv run python -m example_ui --no-window   # serve the UI for a browser
 
 ## Integration tests
 
-Tests are grouped by component: `tests/core/`, `tests/cli/`, `tests/api/` and `tests/ui/`. Each has an `integration/` folder, and tests in any `integration/` folder are marked `integration` automatically by `tests/conftest.py`. Run one component with, for example, `uv run pytest tests/api --no-cov`. They are excluded from the default `pytest` run, and therefore from the pre-commit hook, and run as their own job in CI. Put slower or end-to-end tests there. They include a real API server, a Schemathesis contract test and, on Windows with a built frontend, a real Cornea server without a window.
+Tests are grouped by component: `packages/core/tests/`, `packages/cli/tests/`, `packages/api/tests/` and `packages/ui/tests/`. Each has an `integration/` folder, and tests in any `integration/` folder are marked `integration` automatically by the root `conftest.py`. Run one component with, for example, `uv run pytest packages/api --no-cov`. They are excluded from the default `pytest` run, and therefore from the pre-commit hook, and run as their own job in CI. Put slower or end-to-end tests there. They include a real API server, a Schemathesis contract test and, on Windows with a built frontend, a real Cornea server without a window.
 
 ## Continuous integration
 
@@ -91,5 +92,5 @@ Publishing uses [trusted publishing](https://docs.pypi.org/trusted-publishers/),
 
 1. On PyPI, add a trusted publisher for this repository: workflow `release.yml`, environment `pypi`.
 2. Create an environment named `pypi`. The settings script does this and restricts it to `v*` tags.
-3. Bump `__version__` in `src/<package>/__init__.py` and update `CHANGELOG.md`.
+3. Bump `__version__` in `packages/core/src/<package>/__init__.py` and update `CHANGELOG.md`.
 4. Publish a GitHub release tagged `v<version>`. The workflow fails if the tag and version differ.

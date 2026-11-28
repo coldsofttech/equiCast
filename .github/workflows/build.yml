@@ -8,7 +8,7 @@ on:
     paths:
       - installer/**
       - scripts/build_installer.py
-      - src/**
+      - packages/**
       - pyproject.toml
       - uv.lock
       - .github/workflows/build.yml

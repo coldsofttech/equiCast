@@ -216,7 +216,7 @@ def executable(
     parts = [collected, *shared]
     analysis = Analysis(
         [_entry_script(script)],
-        pathex=[str(REPO_ROOT / "src")],
+        pathex=[str(path) for path in sorted((REPO_ROOT / "packages").glob("*/src"))],
         binaries=[item for part in parts for item in part.binaries],
         datas=[item for part in parts for item in part.datas],
         hiddenimports=[item for part in parts for item in part.hiddenimports],
