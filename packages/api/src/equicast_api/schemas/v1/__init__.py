@@ -11,12 +11,15 @@ from equicast_api.schemas.v1.auth import (
 )
 from equicast_api.schemas.v1.holdings import HoldingCreate, HoldingResponse
 from equicast_api.schemas.v1.market import InstrumentResponse
+from equicast_api.schemas.v1.pies import PieCreate, PieResponse
 from equicast_api.schemas.v1.whoami import WhoAmIResponse
 
 __all__ = [
     "InstrumentResponse",
     "HoldingCreate",
     "HoldingResponse",
+    "PieCreate",
+    "PieResponse",
     "AccountCreate",
     "AccountResponse",
     "AccountDelete",

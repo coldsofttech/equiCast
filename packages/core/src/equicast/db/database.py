@@ -1,5 +1,6 @@
 """The SQLite file: creates it, brings its tables up to date and hands out sessions."""
 
+import threading
 from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, inspect, text
@@ -13,6 +14,8 @@ MIGRATIONS = Path(__file__).parent / "migrations"
 BASELINE = "0001"
 # Databases from before Alembic recorded their version in ``PRAGMA user_version``.
 _PRE_ALEMBIC_VERSION = 4
+# Alembic keeps its state in module globals, so only one thread may migrate at a time.
+_MIGRATE_LOCK = threading.Lock()
 
 
 class Database:
@@ -50,7 +53,7 @@ class Database:
         config = Config()
         config.set_main_option("script_location", str(MIGRATIONS))
         try:
-            with self._engine.begin() as connection:
+            with _MIGRATE_LOCK, self._engine.begin() as connection:
                 config.attributes["connection"] = connection
                 tables = set(inspect(connection).get_table_names())
                 if "alembic_version" not in tables and tables & {"users", "accounts"}:

@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - A new Accounts page, opened from your avatar, lets you create ISA, GIA, SIPP, LISA or JISA accounts with an optional description, vendor and icon. This also resets the local database.
 - Click an account to open its page, where you can see its value, profit and loss, and income, edit its details or delete it.
 - An account's Holdings section now has an Add Holding button that opens a ticker search; type a ticker or name and press Enter to see matching instruments from Yahoo Finance, each with its company icon and a Stock or ETF badge. Click a result to add it to the account. Repeated searches are answered from a one-day cache kept on your computer.
+- An account's Pies section now has an Add Pie button that opens a form for a name, an optional description and an icon, and lists the pies you add. This adds a table to the local database.
 
 ### Removed
 

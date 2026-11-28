@@ -12,6 +12,7 @@ from equicast.errors import (
     EquiCastError,
     InvalidCredentialsError,
     NotFoundError,
+    PieExistsError,
     UnknownAccountError,
     UnknownUserError,
     UserExistsError,
@@ -20,7 +21,8 @@ from equicast.errors import (
 )
 from equicast.holdings import HoldingStore
 from equicast.market import MarketSearch
-from equicast.models import Account, Holding, User
+from equicast.models import Account, Holding, Pie, User
+from equicast.pies import PieStore
 from equicast.users import UserStore
 
 __all__ = [
@@ -37,6 +39,9 @@ __all__ = [
     "InvalidCredentialsError",
     "MarketSearch",
     "NotFoundError",
+    "Pie",
+    "PieExistsError",
+    "PieStore",
     "UnknownAccountError",
     "UnknownUserError",
     "User",

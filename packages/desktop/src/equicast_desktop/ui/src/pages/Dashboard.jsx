@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { listAccounts } from '../api.js';
-import { AccountIcon } from '../components/accountIcons.jsx';
+import { Icon } from '../components/icons.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 
 function greeting(date = new Date()) {
@@ -74,7 +74,7 @@ export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
               {accounts.map((account) => (
                 <li key={account.id} className="account-tile">
                   <div className="account-tile-head">
-                    <AccountIcon name={account.icon} />
+                    <Icon name={account.icon} />
                     <Link className="account-card-link" to={`/accounts/${account.id}`}>
                       <strong>{account.name}</strong>
                     </Link>

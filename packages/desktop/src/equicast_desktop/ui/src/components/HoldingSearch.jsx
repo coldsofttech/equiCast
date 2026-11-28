@@ -4,8 +4,9 @@ import { searchMarket } from '../api.js';
 import { InstrumentLabel } from './InstrumentLabel.jsx';
 
 /**
- * The drawer body for finding a ticker to hold directly in an account. Clicking a result calls
- * `onSelect` with it; a rejection is shown here so the drawer can stay open.
+ * The spotlight body for searching the market by ticker or name. With `onSelect`, clicking a result
+ * calls it and a rejection is shown here so the spotlight can stay open; without it, results are
+ * only listed.
  */
 export function HoldingSearch({ onSelect }) {
   const [query, setQuery] = useState('');
@@ -41,14 +42,14 @@ export function HoldingSearch({ onSelect }) {
   }
 
   return (
-    <form className="drawer-form" onSubmit={search}>
-      <p>Search for a ticker to add it directly to this account, outside of any pie.</p>
+    <form className="spotlight-form" onSubmit={search}>
       <label className="holding-search">
         <span className="visually-hidden">Search ticker or name</span>
         <BsSearch aria-hidden="true" />
         <input
           type="search"
           placeholder="Search ticker or name, then press Enter…"
+          autoComplete="off"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -68,14 +69,20 @@ export function HoldingSearch({ onSelect }) {
         <ul className="holding-list" aria-label="Search results">
           {results.map((item) => (
             <li key={`${item.symbol}-${item.exchange}`}>
-              <button
-                type="button"
-                className="holding-item holding-choice"
-                disabled={busy}
-                onClick={() => choose(item)}
-              >
-                <InstrumentLabel instrument={item} />
-              </button>
+              {onSelect ? (
+                <button
+                  type="button"
+                  className="holding-item holding-choice"
+                  disabled={busy}
+                  onClick={() => choose(item)}
+                >
+                  <InstrumentLabel instrument={item} />
+                </button>
+              ) : (
+                <div className="holding-item holding-choice holding-result">
+                  <InstrumentLabel instrument={item} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

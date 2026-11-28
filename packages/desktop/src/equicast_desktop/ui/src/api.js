@@ -136,3 +136,21 @@ export const createHolding = (userId, accountId, holding) =>
     method: 'POST',
     body: JSON.stringify(holding),
   });
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ */
+export const listPies = (userId, accountId) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}/pies`);
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {{name: string, description: string, icon: string | null}} pie
+ */
+export const createPie = (userId, accountId, pie) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}/pies`, {
+    method: 'POST',
+    body: JSON.stringify(pie),
+  });

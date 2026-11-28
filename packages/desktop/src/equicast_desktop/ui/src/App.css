@@ -1006,20 +1006,70 @@ input {
   min-height: 2.75rem;
 }
 
-.drawer-form .holding-search {
+.spotlight-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 1rem;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14vh 1.5rem 1.5rem;
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+  animation: spotlight-fade 0.15s ease-out;
 }
 
-.drawer-form .holding-search input {
+.spotlight {
+  display: flex;
+  flex-direction: column;
+  width: min(42rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+  animation: spotlight-in 0.18s ease-out;
+}
+
+@keyframes spotlight-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.spotlight-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.spotlight-form > p {
+  margin: 0;
+  padding: 0.9rem 1.25rem;
+}
+
+.spotlight-form .holding-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.spotlight-form .holding-search input {
   flex: 1;
   min-width: 0;
-  padding: 0.75rem 0;
+  padding: 1.1rem 0;
+  font: inherit;
   color: var(--text);
   background: transparent;
   border: 0;
@@ -1027,9 +1077,26 @@ input {
   outline: 0;
 }
 
-.drawer-form .holding-search:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.spotlight-form .holding-list {
+  min-height: 0;
+  padding: 0.5rem;
+  margin: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+
+.spotlight-form .holding-choice {
+  border-color: transparent;
+}
+
+.spotlight-form .holding-result {
+  cursor: default;
+}
+
+.spotlight-form .holding-choice:hover:not(:disabled),
+.spotlight-form .holding-choice:focus-visible {
+  background: var(--bg);
+  border-color: var(--border);
 }
 
 .holding-position {

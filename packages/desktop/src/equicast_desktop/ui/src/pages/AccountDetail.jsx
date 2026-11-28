@@ -1,13 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BsPencil, BsTrash } from 'react-icons/bs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { createHolding, getAccount, listHoldings, removeAccount, updateAccount } from '../api.js';
+import {
+  createHolding,
+  createPie,
+  getAccount,
+  listHoldings,
+  listPies,
+  removeAccount,
+  updateAccount,
+} from '../api.js';
 import { AccountForm } from '../components/AccountForm.jsx';
-import { AccountIcon } from '../components/accountIcons.jsx';
+import { Icon } from '../components/icons.jsx';
 import { Drawer } from '../components/Drawer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { HoldingSearch } from '../components/HoldingSearch.jsx';
 import { InstrumentIcon, TypeBadge } from '../components/InstrumentLabel.jsx';
+import { PieForm } from '../components/PieForm.jsx';
+import { Spotlight } from '../components/Spotlight.jsx';
 
 /** One investment account: its totals, its pies and holdings, and where to edit or delete it. */
 export function AccountDetail({ user, balancesHidden = false }) {
@@ -25,7 +35,10 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const [busy, setBusy] = useState(false);
   const [holdings, setHoldings] = useState([]);
   const [addingHolding, setAddingHolding] = useState(false);
+  const [pies, setPies] = useState([]);
+  const [addingPie, setAddingPie] = useState(false);
   const closeEditor = useCallback(() => setEditing(false), []);
+  const closePieForm = useCallback(() => setAddingPie(false), []);
   const closeHoldingForm = useCallback(() => setAddingHolding(false), []);
   const closeConfirm = useCallback(() => {
     setConfirming(false);
@@ -36,12 +49,18 @@ export function AccountDetail({ user, balancesHidden = false }) {
     let current = true;
     setAccount(null);
     setHoldings([]);
+    setPies([]);
     setLoadError('');
-    Promise.all([getAccount(user.id, accountId), listHoldings(user.id, accountId)])
-      .then(([item, items]) => {
+    Promise.all([
+      getAccount(user.id, accountId),
+      listHoldings(user.id, accountId),
+      listPies(user.id, accountId),
+    ])
+      .then(([item, items, pieItems]) => {
         if (!current) return;
         setAccount(item);
         setHoldings(items);
+        setPies(pieItems);
       })
       .catch((err) => {
         if (current) setLoadError(err.message);
@@ -80,7 +99,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
     <section className="profile" aria-labelledby="account-title">
       <div className="page-heading">
         <div className="account-card-summary">
-          <AccountIcon name={account.icon} />
+          <Icon name={account.icon} />
           <div>
             <h2 className="eyebrow">Account</h2>
             <h1 id="account-title" className="page-title">
@@ -136,13 +155,43 @@ export function AccountDetail({ user, balancesHidden = false }) {
             <h2 id="pies-title" className="account-section-title">
               Pies
             </h2>
+            <button type="button" className="button-outline" onClick={() => setAddingPie(true)}>
+              Add Pie
+            </button>
           </div>
-          <div className="profile-card">
-            <EmptyState
-              title="No pies yet"
-              description="A pie holds a 100%-allocated slice of this account across one or more tickers."
-            />
-          </div>
+          {pies.length === 0 ? (
+            <div className="profile-card">
+              <EmptyState
+                title="No pies yet"
+                description="A pie holds a 100%-allocated slice of this account across one or more tickers."
+              />
+            </div>
+          ) : (
+            <ul className="holding-list">
+              {pies.map((pie) => (
+                <li
+                  key={pie.id}
+                  className="profile-card holding-item holding-position"
+                  title={pie.description || undefined}
+                >
+                  <span className="holding-main">
+                    <span className="instrument-name">
+                      <Icon name={pie.icon} />
+                      <strong>{pie.name}</strong>
+                    </span>
+                    {/* Pies cannot hold tickers yet, so every pie is empty and worth nothing. */}
+                    <span className="muted">0 holdings</span>
+                  </span>
+                  <span className="holding-figures">
+                    <strong>{balancesHidden ? hidden : money(0)}</strong>
+                    <span className="muted">
+                      {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <section aria-labelledby="holdings-title">
           <div className="account-section-heading">
@@ -203,7 +252,18 @@ export function AccountDetail({ user, balancesHidden = false }) {
         />
       </Drawer>
 
-      <Drawer open={addingHolding} title="Add holding" onClose={closeHoldingForm}>
+      <Drawer open={addingPie} title="Add pie" onClose={closePieForm}>
+        <PieForm
+          submitLabel="Add pie"
+          onSubmit={async (details) => {
+            const pie = await createPie(user.id, account.id, details);
+            setPies((current) => [...current, pie]);
+            closePieForm();
+          }}
+        />
+      </Drawer>
+
+      <Spotlight open={addingHolding} label="Add holding" onClose={closeHoldingForm}>
         <HoldingSearch
           onSelect={async (item) => {
             const holding = await createHolding(user.id, account.id, {
@@ -217,7 +277,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
             closeHoldingForm();
           }}
         />
-      </Drawer>
+      </Spotlight>
 
       <Drawer open={confirming} title="Delete account" onClose={closeConfirm}>
         <div className="drawer-form">

@@ -10,6 +10,7 @@ from equicast.errors.base import (
     ValidationError,
 )
 from equicast.errors.holdings import HoldingExistsError
+from equicast.errors.pies import PieExistsError
 from equicast.errors.users import InvalidCredentialsError, UnknownUserError, UserExistsError
 
 __all__ = [
@@ -21,6 +22,7 @@ __all__ = [
     "HoldingExistsError",
     "InvalidCredentialsError",
     "NotFoundError",
+    "PieExistsError",
     "UnknownAccountError",
     "UnknownUserError",
     "UserExistsError",

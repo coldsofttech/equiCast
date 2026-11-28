@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { HoldingSearch } from './HoldingSearch.jsx';
 import { LogoMark } from './Logo.jsx';
+import { Spotlight } from './Spotlight.jsx';
 
 function Icon({ children }) {
   return (
@@ -36,11 +38,10 @@ function useDismiss(open, ref, close) {
 
 function SearchTool() {
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useDismiss(open, ref, () => setOpen(false));
+  const close = useCallback(() => setOpen(false), []);
 
   return (
-    <div className="dock-slot" ref={ref}>
+    <div className="dock-slot">
       <button
         type="button"
         className="dock-button"
@@ -53,14 +54,9 @@ function SearchTool() {
           <path d="m20 20-3.5-3.5" />
         </Icon>
       </button>
-      {open && (
-        <div className="dock-popover">
-          <label className="search">
-            <span className="visually-hidden">Ticker</span>
-            <input type="search" placeholder="Search tickers…" />
-          </label>
-        </div>
-      )}
+      <Spotlight open={open} label="Search tickers" onClose={close}>
+        <HoldingSearch />
+      </Spotlight>
     </div>
   );
 }

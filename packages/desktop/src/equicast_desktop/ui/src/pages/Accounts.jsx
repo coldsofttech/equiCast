@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { createAccount, listAccounts } from '../api.js';
 import { AccountForm } from '../components/AccountForm.jsx';
-import { AccountIcon } from '../components/accountIcons.jsx';
+import { Icon } from '../components/icons.jsx';
 import { Drawer } from '../components/Drawer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
 
@@ -61,7 +61,7 @@ export function Accounts({ user, balancesHidden = false }) {
             {accounts.map((account) => (
               <li key={account.id} className="account-card">
                 <div className="account-card-summary">
-                  <AccountIcon name={account.icon} />
+                  <Icon name={account.icon} />
                   <span>
                     <Link className="account-card-link" to={`/accounts/${account.id}`}>
                       <strong>{account.name}</strong>

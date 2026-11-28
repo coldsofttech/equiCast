@@ -1,10 +1,15 @@
-import { useEffect, useId, useRef, useState } from 'react';
-import { ACCOUNT_ICONS, AccountIcon } from './accountIcons.jsx';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Icon } from './icons.jsx';
 
-const OPTIONS = [['', 'No icon'], ...Object.entries(ACCOUNT_ICONS).map(([key, { label }]) => [key, label])];
-
-/** A dropdown that shows each icon next to its name. `value` is a stored icon key, or ''. */
-export function IconPicker({ value, onChange, labelledBy }) {
+/**
+ * A dropdown that shows each icon next to its name. `icons` is one of the sets from `icons.jsx`;
+ * `value` is a stored icon key, or ''.
+ */
+export function IconPicker({ icons, value, onChange, labelledBy }) {
+  const OPTIONS = useMemo(
+    () => [['', 'No icon'], ...icons.map(({ key, label }) => [key, label])],
+    [icons],
+  );
   const listId = useId();
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -94,7 +99,7 @@ export function IconPicker({ value, onChange, labelledBy }) {
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
       >
-        <AccountIcon name={value} />
+        <Icon name={value} />
         <span className="icon-picker-text">{OPTIONS[selected][1]}</span>
         <span className="icon-picker-caret" aria-hidden="true">
           ▾
@@ -115,7 +120,7 @@ export function IconPicker({ value, onChange, labelledBy }) {
               onClick={() => choose(index)}
             >
               <span className="icon-picker-glyph">
-                <AccountIcon name={key} />
+                <Icon name={key} />
               </span>
               {label}
             </li>
