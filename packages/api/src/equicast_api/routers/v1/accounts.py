@@ -1,13 +1,16 @@
 """Sign-in and account creation, served under ``/api/v1/auth``."""
 
+import base64
+import binascii
 from functools import lru_cache
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from equicast_api.schemas import AuthStatusResponse, Credentials, UserResponse
+from equicast_api.schemas.v1 import AuthStatusResponse, Credentials, ProfileUpdate, UserResponse
 from equicast import (
     InvalidCredentialsError,
+    UnknownUserError,
     User,
     UserExistsError,
     UserStore,
@@ -34,7 +37,29 @@ Users = Annotated[UserStore, Depends(get_user_store)]
 
 
 def _response(user: User) -> UserResponse:
-    return UserResponse(id=user.id, username=user.username)
+    picture = None
+    if user.picture is not None:
+        encoded = base64.b64encode(user.picture).decode("ascii")
+        picture = f"data:{user.picture_type};base64,{encoded}"
+    return UserResponse(
+        id=user.id,
+        username=user.username,
+        first_name=user.first_name,
+        last_name=user.last_name,
+        picture=picture,
+    )
+
+
+def _decode_picture(data_url: str | None) -> tuple[bytes | None, str | None]:
+    if data_url is None:
+        return None, None
+    header, _, payload = data_url.partition(",")
+    if not header.startswith("data:") or not header.endswith(";base64"):
+        raise ValueError("picture must be a base64 data URL")
+    try:
+        return base64.b64decode(payload, validate=True), header[5:-7]
+    except binascii.Error:
+        raise ValueError("picture is not valid base64") from None
 
 
 @router.get("/status", summary="Does any account exist?")
@@ -66,3 +91,27 @@ def login(body: Credentials, users: Users) -> UserResponse:
         return _response(users.authenticate(body.username, body.password))
     except InvalidCredentialsError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+
+
+@router.put(
+    "/users/{user_id}/profile",
+    summary="Update a profile",
+    responses={
+        **REGISTER_ERRORS,
+        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+    },
+)
+def update_profile(user_id: int, body: ProfileUpdate, users: Users) -> UserResponse:
+    """Change the names, username and picture of an account."""
+    try:
+        picture, picture_type = _decode_picture(body.picture)
+        user = users.update_profile(
+            user_id, body.username, body.first_name, body.last_name, picture, picture_type
+        )
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except UserExistsError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return _response(user)

@@ -4,6 +4,7 @@ import { Dock } from './components/Dock.jsx';
 import { Footer } from './components/Footer.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Login } from './pages/Login.jsx';
+import { Profile } from './pages/Profile.jsx';
 
 const THEME_KEY = 'equicast.theme';
 
@@ -45,6 +46,7 @@ export function App() {
       <main className="page">
         <Routes>
           <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
+          <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

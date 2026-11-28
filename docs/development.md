@@ -5,7 +5,7 @@
 ```text
 packages/core/src/example_package/   library: all the logic, never prints or exits (typed)
 packages/cli/src/example_cli/       Typer + Rich command line: parses input, calls the library, shows output
-packages/api/src/equicast_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
+packages/api/src/equicast_api/       FastAPI app: routers, schemas (schemas/v1), errors, settings (see api.md)
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command (see ui.md)
 packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript)
 tests/                 shared test helpers (frozen-build lookup); each package keeps its own tests/ with an integration/ folder

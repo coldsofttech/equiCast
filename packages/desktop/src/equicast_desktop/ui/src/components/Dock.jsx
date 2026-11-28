@@ -80,7 +80,11 @@ function AccountTool({ user, onLogout }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <span className="avatar" aria-hidden="true" />
+        <span
+          className="avatar"
+          aria-hidden="true"
+          style={user?.picture ? { backgroundImage: `url(${user.picture})` } : undefined}
+        />
       </button>
       {open && (
         <div className="dock-popover account-dropdown" role="menu">
@@ -88,6 +92,14 @@ function AccountTool({ user, onLogout }) {
             <span className="muted">Signed in as</span>
             <strong>{user?.username}</strong>
           </p>
+          <a
+            href="#/profile"
+            role="menuitem"
+            className="account-item"
+            onClick={() => setOpen(false)}
+          >
+            Profile
+          </a>
           <button type="button" role="menuitem" className="account-item" onClick={onLogout}>
             Log out
           </button>

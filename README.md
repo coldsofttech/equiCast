@@ -74,6 +74,8 @@ $ equicast-desktop
 
 The window starts on a sign-in screen. You can sign in or create an account; accounts are saved in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast\equiCast.db` and you sign in with it on every launch.
 
+Click your avatar and choose **Profile** to change your first name, last name, username and profile picture; the picture then shows on your avatar. Updating from an earlier version resets the account database, so create your account again.
+
 `equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the API works everywhere.
 
 See the [API guide](docs/api.md) to run the API on its own.

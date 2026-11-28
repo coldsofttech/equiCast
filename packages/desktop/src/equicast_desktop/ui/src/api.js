@@ -46,3 +46,13 @@ export const login = (username, password) =>
     method: 'POST',
     body: JSON.stringify({ username, password }),
   });
+
+/**
+ * @param {number} id
+ * @param {{username: string, first_name: string, last_name: string, picture: string | null}} profile
+ */
+export const updateProfile = (id, profile) =>
+  request(`/api/v1/auth/users/${id}/profile`, {
+    method: 'PUT',
+    body: JSON.stringify(profile),
+  });

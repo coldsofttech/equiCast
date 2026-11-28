@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from equicast.db import Database, UserRepository
-from equicast.errors import InvalidCredentialsError
+from equicast.db import Database, UserRepository, UserRow
+from equicast.errors import InvalidCredentialsError, UnknownUserError
 from equicast.models import User
 from equicast.security import (
     check_password,
@@ -13,6 +13,19 @@ from equicast.security import (
 )
 
 _UNKNOWN_SALT = b"\0" * 16
+MAX_PICTURE_BYTES = 1_000_000
+PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp")
+
+
+def _user(row: UserRow) -> User:
+    return User(
+        id=row.id,
+        username=row.username,
+        first_name=row.first_name,
+        last_name=row.last_name,
+        picture=row.picture,
+        picture_type=row.picture_type,
+    )
 
 
 class UserStore:
@@ -59,4 +72,37 @@ class UserStore:
             raise InvalidCredentialsError("invalid username or password")
         if not verify_password(password, row.salt, row.password_hash):
             raise InvalidCredentialsError("invalid username or password")
-        return User(id=row.id, username=row.username)
+        return _user(row)
+
+    def update_profile(
+        self,
+        user_id: int,
+        username: str,
+        first_name: str,
+        last_name: str,
+        picture: bytes | None,
+        picture_type: str | None,
+    ) -> User:
+        """Change the names, username and picture of an account.
+
+        Raises:
+            ValueError: If the username is empty, or the picture is too large or not an image.
+            UserExistsError: If the username is taken by another account.
+            UnknownUserError: If no account has this id.
+        """
+        username = username.strip()
+        if not username:
+            raise ValueError("username must not be empty")
+        if picture is not None:
+            if picture_type not in PICTURE_TYPES:
+                raise ValueError("picture must be a PNG, JPEG or WebP image")
+            if len(picture) > MAX_PICTURE_BYTES:
+                raise ValueError("picture is too large")
+        else:
+            picture_type = None
+        row = self._users.update_profile(
+            user_id, username, first_name.strip(), last_name.strip(), picture, picture_type
+        )
+        if row is None:
+            raise UnknownUserError("user not found")
+        return _user(row)

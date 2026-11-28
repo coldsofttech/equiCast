@@ -151,6 +151,8 @@ input {
   height: 34px;
   border-radius: 50%;
   background: conic-gradient(from 200deg, #8a5cf6, #5ec2ff, #e85fa8, #8a5cf6);
+  background-size: cover;
+  background-position: center;
 }
 
 /* Page */
@@ -478,7 +480,10 @@ input {
   background: none;
   border: 0;
   border-radius: 8px;
+  color: inherit;
+  font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -579,4 +584,110 @@ input {
 
 .bento .section-title {
   margin-top: 0;
+}
+
+/* Profile */
+.profile-card {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.profile-card label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+
+.profile-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.profile-picture {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 88px;
+  height: 88px;
+}
+
+.profile-initials {
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.profile-picture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.profile-button {
+  padding: 0.5rem 0.9rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.profile-button:hover,
+.profile-button:focus-within {
+  border-color: var(--accent);
+}
+
+.profile-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.profile-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.profile-link:hover {
+  color: var(--text);
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-save {
+  padding: 0.7rem 1.4rem;
+}
+
+.profile-saved {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .profile-row {
+    grid-template-columns: 1fr;
+  }
 }

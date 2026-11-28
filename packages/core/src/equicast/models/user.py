@@ -9,3 +9,7 @@ class User:
 
     id: int
     username: str
+    first_name: str = ""
+    last_name: str = ""
+    picture: bytes | None = None
+    picture_type: str | None = None

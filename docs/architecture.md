@@ -31,7 +31,7 @@ flowchart LR
 ```text
 packages/core/src/equicast/   typed library: all the logic, never prints or exits
 packages/cli/src/example_cli/       Typer + Rich command line over the library
-packages/api/src/equicast_api/       FastAPI app over the library: routers, schemas, errors, settings
+packages/api/src/equicast_api/       FastAPI app over the library: routers, schemas (schemas/v1), errors, settings
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command
 packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
 installer/               PyInstaller specs, NSIS scripts, nfpm config and pinned tool versions

@@ -6,12 +6,18 @@ from pathlib import Path
 
 from equicast.db.paths import default_db_path
 
+# Bump when the table changes. An older database is dropped and recreated, not migrated.
+_SCHEMA_VERSION = 2
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS users ("
     "id INTEGER PRIMARY KEY AUTOINCREMENT, "
     "username TEXT NOT NULL UNIQUE COLLATE NOCASE, "
     "salt BLOB NOT NULL, "
-    "password_hash BLOB NOT NULL)"
+    "password_hash BLOB NOT NULL, "
+    "first_name TEXT NOT NULL DEFAULT '', "
+    "last_name TEXT NOT NULL DEFAULT '', "
+    "picture BLOB, "
+    "picture_type TEXT)"
 )
 
 
@@ -22,6 +28,9 @@ class Database:
         self._path = path or default_db_path()
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as db:
+            if db.execute("PRAGMA user_version").fetchone()[0] < _SCHEMA_VERSION:
+                db.execute("DROP TABLE IF EXISTS users")
+                db.execute(f"PRAGMA user_version = {_SCHEMA_VERSION}")
             db.execute(_SCHEMA)
 
     @property

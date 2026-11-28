@@ -14,6 +14,10 @@ class UserRow(NamedTuple):
     username: str
     salt: bytes
     password_hash: bytes
+    first_name: str = ""
+    last_name: str = ""
+    picture: bytes | None = None
+    picture_type: str | None = None
 
 
 class UserRepository:
@@ -48,7 +52,41 @@ class UserRepository:
         """Return the user with this username, or ``None``."""
         with self._database.connect() as db:
             row = db.execute(
-                "SELECT id, username, salt, password_hash FROM users WHERE username = ?",
+                "SELECT id, username, salt, password_hash, first_name, last_name, "
+                "picture, picture_type FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
         return UserRow(*row) if row else None
+
+    def update_profile(
+        self,
+        user_id: int,
+        username: str,
+        first_name: str,
+        last_name: str,
+        picture: bytes | None,
+        picture_type: str | None,
+    ) -> UserRow | None:
+        """Overwrite the profile fields and return the updated row, or ``None`` if unknown.
+
+        Raises:
+            UserExistsError: If the username belongs to another user.
+        """
+        with self._database.connect() as db:
+            try:
+                cursor = db.execute(
+                    "UPDATE users SET username = ?, first_name = ?, last_name = ?, "
+                    "picture = ?, picture_type = ? WHERE id = ?",
+                    (username, first_name, last_name, picture, picture_type, user_id),
+                )
+            except sqlite3.IntegrityError:
+                raise UserExistsError("username is already taken") from None
+            db.commit()
+            if cursor.rowcount == 0:
+                return None
+            row = db.execute(
+                "SELECT id, username, salt, password_hash, first_name, last_name, "
+                "picture, picture_type FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+        return UserRow(*row)

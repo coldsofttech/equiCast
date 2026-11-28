@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 
 from equicast_api.auth import Principal, authenticate
-from equicast_api.schemas import WhoAmIResponse
+from equicast_api.schemas.v1 import WhoAmIResponse
 
 router = APIRouter()
 

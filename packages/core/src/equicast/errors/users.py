@@ -7,3 +7,7 @@ class InvalidCredentialsError(Exception):
 
 class UserExistsError(Exception):
     """Raised when the username is already taken."""
+
+
+class UnknownUserError(Exception):
+    """Raised when no account has the given id."""
