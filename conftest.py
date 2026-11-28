@@ -1,9 +1,10 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
-from example_api.config import get_settings
-from example_api.routers.v1 import get_store
+from equicast_api.config import get_settings
+from equicast_api.routers.v1.accounts import get_user_store
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
@@ -14,12 +15,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _fresh_state(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Give every test new settings and an empty greeting store, with no API key needed."""
+def _fresh_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
+    """Give every test new settings and an empty user store in a temporary app data folder, with no API key needed."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setenv("EXAMPLE_API_AUTH_MODE", "none")
     monkeypatch.delenv("EXAMPLE_API_API_KEYS", raising=False)
     get_settings.cache_clear()
-    get_store.cache_clear()
+    get_user_store.cache_clear()
     yield
     get_settings.cache_clear()
-    get_store.cache_clear()
+    get_user_store.cache_clear()

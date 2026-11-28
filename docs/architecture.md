@@ -29,9 +29,9 @@ flowchart LR
 ## Source layout
 
 ```text
-packages/core/src/example_package/   typed library: all the logic, never prints or exits
+packages/core/src/equicast/   typed library: all the logic, never prints or exits
 packages/cli/src/example_cli/       Typer + Rich command line over the library
-packages/api/src/example_api/       FastAPI app over the library: routers, schemas, errors, settings
+packages/api/src/equicast_api/       FastAPI app over the library: routers, schemas, errors, settings
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command
 packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript); `dist/` is built, not committed
 installer/               PyInstaller specs, NSIS scripts, nfpm config and pinned tool versions
@@ -50,29 +50,29 @@ The version lives in one place, `__version__` in the core package (the other pac
 ```mermaid
 flowchart LR
     U[User] --> C[example_cli]
-    C -->|calls| L[example_package]
+    C -->|calls| L[equicast]
     C --> O[Rich consoles]
 ```
 
-- `example_cli` parses arguments with Typer, calls `example_package`, and writes all output through the shared Rich consoles: data to stdout, messages and errors to stderr.
-- `example_package` holds the logic. It raises exceptions instead of printing or exiting, so other front ends can reuse it.
-- The console script `example-cli` and `python -m example_cli` both enter through `example_cli.cli:app`. Both packages ship in one wheel and share the version in `example_package.__version__`.
+- `example_cli` parses arguments with Typer, calls `equicast`, and writes all output through the shared Rich consoles: data to stdout, messages and errors to stderr.
+- `equicast` holds the logic. It raises exceptions instead of printing or exiting, so other front ends can reuse it.
+- The console script `example-cli` and `python -m example_cli` both enter through `example_cli.cli:app`. Both packages ship in one wheel and share the version in `equicast.__version__`.
 
 ## UI and API layers
 
 ```mermaid
 flowchart LR
     W[Window: React] -->|fetch| S[Cornea Shell]
-    S -->|mounts| A[example_api]
+    S -->|mounts| A[equicast_api]
     S -->|actions| U[equicast_desktop]
     B[Browser, other client] -->|HTTP| A
-    A -->|calls| L[example_package]
+    A -->|calls| L[equicast]
     U -->|calls| L
 ```
 
-- `example_api` validates input, calls `example_package` and shapes responses. It runs on its own on any system, or is mounted inside Cornea.
+- `equicast_api` validates input, calls `equicast` and shapes responses. It runs on its own on any system, or is mounted inside Cornea.
 - `equicast_desktop` only wires Cornea to the API and the library, and holds the `equicast-desktop` entry point. It is the one place there that shows output and sets exit codes.
-- `example_package` and `example_api` never import `equicast_desktop`, and `example_package` never imports `example_api`. The Windows-only dependency (`cornea-shell`) is imported lazily.
+- `equicast` and `equicast_api` never import `equicast_desktop`, and `equicast` never imports `equicast_api`. The Windows-only dependency (`cornea-shell`) is imported lazily.
 
 ## Workflows
 

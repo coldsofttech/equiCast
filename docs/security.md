@@ -15,7 +15,7 @@ Cornea's `SecurityMiddleware` guards every mounted route, so the API adds no tok
 
 ## Standalone API
 
-When run alone (`python -m example_api`), Cornea is absent, so the API protects itself:
+When run alone (`python -m equicast_api`), Cornea is absent, so the API protects itself:
 
 - **API key:** protected routes need an `X-API-Key` header matching `EXAMPLE_API_API_KEYS`. The app will not start without a key unless `EXAMPLE_API_AUTH_MODE=none`, which is for local development only. Keys are compared in constant time and never logged.
 - **Headers:** `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive CSP, `Cache-Control: no-store` on `/api/` and HSTS over HTTPS.

@@ -8,7 +8,7 @@ import argparse
 import sys
 from collections.abc import Sequence
 
-from example_package import __version__
+from equicast_desktop import __version__
 from equicast_desktop.app import UiUnavailableError, run_ui
 
 

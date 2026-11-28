@@ -10,7 +10,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-import example_package
+import equicast_desktop
 from tests.frozen import locate, skip_if_blocked
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the UI is built on Windows only")
@@ -55,14 +55,14 @@ def test_serves_the_page_the_api_and_the_native_action(address: str) -> None:
         assert page.status_code == 200
         assert '<div id="root">' in page.text
 
-        hello = client.get(f"{base}/api/v1/hello/Ada")
-        assert hello.json() == {"message": "Hello, Ada!"}
+        whoami = client.get(f"{base}/api/v1/whoami")
+        assert whoami.status_code == 200
 
         info = client.post(f"{base}/api/bridge/app_info", json={}, headers={"Origin": base})
-        assert info.json()["result"]["version"] == example_package.__version__
+        assert info.json()["result"]["version"] == equicast_desktop.__version__
 
 
 def test_refuses_requests_without_the_session(address: str) -> None:
     base = address.split("/?", 1)[0]
 
-    assert httpx.get(f"{base}/api/v1/hello/Ada").status_code in (401, 403)
+    assert httpx.get(f"{base}/api/v1/whoami").status_code in (401, 403)

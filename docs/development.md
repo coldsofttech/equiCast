@@ -5,7 +5,7 @@
 ```text
 packages/core/src/example_package/   library: all the logic, never prints or exits (typed)
 packages/cli/src/example_cli/       Typer + Rich command line: parses input, calls the library, shows output
-packages/api/src/example_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
+packages/api/src/equicast_api/       FastAPI app: routers, schemas, errors, settings (see api.md)
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command (see ui.md)
 packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript)
 tests/                 shared test helpers (frozen-build lookup); each package keeps its own tests/ with an integration/ folder
@@ -17,7 +17,7 @@ packages/*/pyproject.toml   metadata and dependencies of each package (core, cli
 uv.lock                locked dependencies (commit this file)
 ```
 
-The example names are `example_package` (library), `example_cli` (command line package), `example_api`, `equicast_desktop`, and the commands `example-cli` and `equicast-desktop`. After creating a repo from this template, run the **Init** workflow with a short lowercase `name` (for example `acme`) and a display `title` (for example "Acme Studio"). It opens a pull request that:
+The example names are `example_package` (library), `example_cli` (command line package), `equicast_api`, `equicast_desktop`, and the commands `example-cli` and `equicast-desktop`. After creating a repo from this template, run the **Init** workflow with a short lowercase `name` (for example `acme`) and a display `title` (for example "Acme Studio"). It opens a pull request that:
 
 - replaces the owner and repository name;
 - renames the packages (`acme_package`, `acme_cli`, `acme_api`, `acme_ui`), the commands (`acme-cli`, `acme-ui`), the settings prefix (`ACME_API_`) and the app id, and replaces "Example App" with your title;
@@ -71,7 +71,7 @@ npm run format             # Prettier
 Other useful commands:
 
 ```bash
-uv run python -m example_api              # run the API on its own (see api.md)
+uv run python -m equicast_api              # run the API on its own (see api.md)
 uv run python scripts/export_openapi.py   # regenerate docs/openapi.json
 uv run python -m equicast_desktop --no-window   # serve the UI for a browser
 ```

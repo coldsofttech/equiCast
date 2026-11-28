@@ -1,6 +1,6 @@
 import httpx
 
-import example_package
+import equicast
 
 
 def test_health(base_url: str) -> None:
@@ -8,16 +8,11 @@ def test_health(base_url: str) -> None:
 
 
 def test_ready_reports_version(base_url: str) -> None:
-    assert httpx.get(f"{base_url}/ready").json()["version"] == example_package.__version__
+    assert httpx.get(f"{base_url}/ready").json()["version"] == equicast.__version__
 
 
-def test_greeting_round_trip(base_url: str) -> None:
-    created = httpx.post(f"{base_url}/api/v1/greetings", json={"name": "Ada"})
-    assert created.status_code == 201
-
-    url = f"{base_url}/api/v1/greetings/{created.json()['id']}"
-    assert httpx.get(url).json()["message"] == "Hello, Ada!"
-    assert httpx.delete(url).status_code == 204
+def test_auth_status(base_url: str) -> None:
+    assert "registered" in httpx.get(f"{base_url}/api/v1/auth/status").json()
 
 
 def test_security_headers(base_url: str) -> None:

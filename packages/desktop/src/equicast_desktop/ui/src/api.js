@@ -18,21 +18,31 @@ async function request(path, options) {
   return body;
 }
 
-/** @param {string} name */
-export const hello = (name) => request(`/api/v1/hello/${encodeURIComponent(name)}`);
-
-export const listGreetings = () => request('/api/v1/greetings');
-
-/** @param {string} name */
-export const createGreeting = (name) =>
-  request('/api/v1/greetings', { method: 'POST', body: JSON.stringify({ name }) });
-
-/** @param {number} id */
-export const deleteGreeting = (id) => request(`/api/v1/greetings/${id}`, { method: 'DELETE' });
-
 /** Native action registered in Python: returns the app name and version. */
 export async function appInfo() {
   const body = await request('/api/bridge/app_info', { method: 'POST', body: '{}' });
   if (!body.available) throw new Error(body.reason || 'Not available here');
   return body.result;
 }
+
+export const authStatus = () => request('/api/v1/auth/status');
+
+/**
+ * @param {string} username
+ * @param {string} password
+ */
+export const register = (username, password) =>
+  request('/api/v1/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  });
+
+/**
+ * @param {string} username
+ * @param {string} password
+ */
+export const login = (username, password) =>
+  request('/api/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  });

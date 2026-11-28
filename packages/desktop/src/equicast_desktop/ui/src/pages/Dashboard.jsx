@@ -1,7 +1,5 @@
 import { EmptyState } from '../components/EmptyState.jsx';
 
-const USER_NAME = 'ColdSoft';
-
 function greeting(date = new Date()) {
   const hour = date.getHours();
   if (hour < 12) return 'Good morning';
@@ -9,38 +7,46 @@ function greeting(date = new Date()) {
   return 'Good evening';
 }
 
-export function Dashboard() {
+export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
+  const netWorth = balancesHidden ? '••••••' : '0.00';
   return (
     <>
-      <section className="welcome">
-        <h1 className="greeting">
-          {greeting()}, {USER_NAME}
-        </h1>
-        <p className="muted">Hope you&apos;re having a good day</p>
-      </section>
-
-      <section aria-labelledby="dashboard-title">
-        <h2 id="dashboard-title" className="page-title">
+      <section className="hero" aria-labelledby="dashboard-title">
+        <h2 id="dashboard-title" className="eyebrow">
           Dashboard
         </h2>
-        <p className="muted">Every account you&apos;re tracking, at a glance.</p>
-        <EmptyState
-          title="No accounts yet"
-          description="Create an account to start tracking pies and holdings against it."
-          action="Create an account"
-        />
+        <h1 className="greeting">
+          {greeting()}, {user?.username}
+        </h1>
+        <p className="hero-figure">
+          <span className="hero-currency">{currency}</span> {netWorth}
+        </p>
+        <p className="muted">Net worth across every account you&apos;re tracking.</p>
       </section>
 
-      <section aria-labelledby="goals-title">
-        <h2 id="goals-title" className="section-title">
-          Goals
-        </h2>
-        <EmptyState
-          title="No active goals"
-          description="Set a goal and map accounts or pies to it to track progress toward it."
-          action="Set a goal"
-        />
-      </section>
+      <div className="bento">
+        <section className="bento-wide" aria-labelledby="accounts-title">
+          <h2 id="accounts-title" className="section-title">
+            Accounts
+          </h2>
+          <EmptyState
+            title="No accounts yet"
+            description="Create an account to start tracking pies and holdings against it."
+            action="Create an account"
+          />
+        </section>
+
+        <section aria-labelledby="goals-title">
+          <h2 id="goals-title" className="section-title">
+            Goals
+          </h2>
+          <EmptyState
+            title="No active goals"
+            description="Set a goal and map accounts or pies to it to track progress toward it."
+            action="Set a goal"
+          />
+        </section>
+      </div>
     </>
   );
 }

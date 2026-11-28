@@ -1,28 +1,82 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=84.2.1", "nuitka>=4.3.5", "mypy>=1.13"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "example-api"
+name = "equicast-api"
 dynamic = ["version"]
-description = "HTTP API of the example tool, built with FastAPI."
+description = "equiCast HTTP API, built with FastAPI."
 readme = "README.md"
-requires-python = ">=3.11"
-license = "MIT"
+requires-python = ">=3.15"
+license = "Apache-2.0"
 authors = [{ name = "coldsofttech" }]
+classifiers = [
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
 dependencies = [
-  "example-package",
-  "fastapi>=0.162.0",
-  "pydantic-settings>=2.16.2",
+  "equicast",
+  "fastapi>=0.162.4",
+  "pydantic-settings>=2.16.3",
   "uvicorn>=0.54.0",
 ]
 
+[project.scripts]
+equicast-api = "equicast_api.__main__:serve"
+
+[project.urls]
+Homepage = "https://github.com/coldsofttech/equiCast"
+Issues = "https://github.com/coldsofttech/equiCast/issues"
+Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
+
 [tool.uv.sources]
-example-package = { workspace = true }
+equicast = { workspace = true }
 
-# Not published to PyPI: the installers and the source tree carry it. It shares the library's version.
-[tool.hatch.version]
-path = "../core/src/example_package/__init__.py"
+[tool.setuptools.dynamic]
+version = { attr = "equicast_api.__version__" }
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/example_api"]
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+# Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
+[tool.cibuildwheel]
+build = "cp315-*"
+environment = { PYD_BUILD = "1" }
+
+# 64-bit only: some dependencies publish no 32-bit Windows wheel.
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.16.2",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "pytest-xdist>=3.6",
+  "ruff>=0.17.4",
+  "schemathesis>=4.33.2",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py315"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
+"scripts/**" = ["T201"]  # scripts print what they did
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+mypy_path = "src"
+files = ["src", "tests"]

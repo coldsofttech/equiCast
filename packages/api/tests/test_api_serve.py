@@ -1,8 +1,8 @@
 import pytest
 import uvicorn
 
-from example_api import __main__ as api_main
-from example_api.config import get_settings
+from equicast_api import __main__ as api_main
+from equicast_api.config import get_settings
 
 
 def test_serve_uses_settings_unless_overridden(monkeypatch: pytest.MonkeyPatch) -> None:

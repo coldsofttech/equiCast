@@ -4,9 +4,9 @@ The desktop window is hosted by [Cornea Shell](https://github.com/coldsofttech/C
 
 ## Static files, dynamic app
 
-Cornea serves the built files in `packages/desktop/src/equicast_desktop/ui/dist`, but the page is a normal single-page app that talks to Python while it runs. `ui/` holds only the interface; everything dynamic lives in `example_api` and `example_package`:
+Cornea serves the built files in `packages/desktop/src/equicast_desktop/ui/dist`, but the page is a normal single-page app that talks to Python while it runs. `ui/` holds only the interface; everything dynamic lives in `equicast_api` and `equicast`:
 
-- **Data:** `fetch('/api/v1/...')` calls the `example_api` routes and gets JSON.
+- **Data:** `fetch('/api/v1/...')` calls the `equicast_api` routes and gets JSON.
 - **Native actions:** `POST /api/bridge/<action>` runs a Python function registered in `equicast_desktop/app.py`. The example is `app_info`. Cornea also provides file and folder pickers, opening links and platform info.
 - **State:** lives in React in the page, and in Python behind the routes.
 
@@ -21,7 +21,7 @@ packages/desktop/src/equicast_desktop/ui/           React + Vite (JavaScript): s
 packages/desktop/src/equicast_desktop/ui/dist/      build output, not committed; frozen into the Windows build
 ```
 
-`app.py` only wires things together. It must not hold business logic, and `example_api` and `example_package` must never import `equicast_desktop`.
+`app.py` only wires things together. It must not hold business logic, and `equicast_api` and `equicast` must never import `equicast_desktop`.
 
 ## Running it
 

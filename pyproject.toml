@@ -1,20 +1,18 @@
-# Workspace root: not published itself. The distributions live in packages/ (core -> example-package,
-# cli -> example-cli, api -> example-api, ui -> equicast-desktop). The library and the command line are
+# Workspace root: not published itself. The distributions live in packages/ (core -> equicast,
+# api -> equicast-api, ui -> equicast-desktop). The library is
 # published to PyPI; the API and the window ship in the installers.
 [tool.uv.workspace]
-members = ["packages/core", "packages/cli", "packages/api", "packages/desktop"]
+members = ["packages/core", "packages/api", "packages/desktop"]
 
 [tool.uv.sources]
-example-package = { workspace = true }
-example-cli = { workspace = true }
-example-api = { workspace = true }
+equicast = { workspace = true }
+equicast-api = { workspace = true }
 equicast-desktop = { workspace = true }
 
 [dependency-groups]
 dev = [
-  "example-package",
-  "example-cli",
-  "example-api",
+  "equicast",
+  "equicast-api",
   "equicast-desktop",
   "cornea-shell[proxy]>=0.1.1",
   "httpx>=0.28.1",
@@ -41,18 +39,17 @@ publisher = "Example App"
 cli = "example-cli"
 ui = "equicast-desktop"
 ui-target = "equicast_desktop.__main__:main"
-api = "example_api"
+api = "equicast_api"
 
 [tool.ruff]
 line-length = 100
 src = [
   "packages/core/src",
-  "packages/cli/src",
   "packages/api/src",
   "packages/desktop/src",
   "tests",
 ]
-target-version = "py311"
+target-version = "py315"
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
@@ -65,14 +62,14 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src:packages/cli/src:packages/api/src:packages/desktop/src"
+mypy_path = "packages/core/src:packages/api/src:packages/desktop/src"
 files = ["packages", "tests", "conftest.py"]
 exclude = ["/build/", "/node_modules/"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages"]
 pythonpath = ["."]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=example_package --cov=example_cli --cov=example_api --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov=equicast_api --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
 markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
 
 [tool.coverage.run]

@@ -1,12 +1,12 @@
 # API
 
-`example_api` is a FastAPI app over `example_package`. It runs on its own on any system, and the same routes are mounted inside the UI window (see [UI](ui.md)). Routes only validate input, call the library and shape the response; logic stays in `example_package`.
+`equicast_api` is a FastAPI app over `equicast`. It runs on its own on any system, and the same routes are mounted inside the UI window (see [UI](ui.md)). Routes only validate input, call the library and shape the response; logic stays in `equicast`.
 
 ## Running it
 
 ```bash
 cp .env.example .env              # set EXAMPLE_API_API_KEYS, or EXAMPLE_API_AUTH_MODE=none
-uv run python -m example_api      # http://127.0.0.1:8000
+uv run python -m equicast_api      # http://127.0.0.1:8000
 ```
 
 The app refuses to start without an API key unless authentication is switched off. This is on purpose, so the API is never open by accident. See [security](security.md).
@@ -31,12 +31,11 @@ Read from `EXAMPLE_API_*` environment variables or a `.env` file. List values ar
 | Method and path | Purpose |
 | --- | --- |
 | `GET /health`, `GET /ready` | Liveness and readiness probes, no authentication |
-| `GET /api/v1/hello/{name}` | Greet someone without storing it |
 | `GET /api/v1/whoami` | Show the caller; needs an API key when authentication is on |
-| `GET`, `POST /api/v1/greetings` | List greetings, create one |
-| `GET`, `PUT`, `PATCH`, `DELETE /api/v1/greetings/{id}` | Read, replace, update, delete one |
+| `GET /api/v1/auth/status` | Whether any account exists |
+| `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Create an account, sign in |
 
-The greetings are kept in memory and stand in for your own storage. Errors use the problem-details format (`application/problem+json`).
+Accounts are kept in a local SQLite database. Errors use the problem-details format (`application/problem+json`).
 
 ## The contract
 

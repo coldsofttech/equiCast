@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Dock } from './components/Dock.jsx';
 import { Footer } from './components/Footer.jsx';
-import { Header } from './components/Header.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
+import { Login } from './pages/Login.jsx';
 
 const THEME_KEY = 'equicast.theme';
 
@@ -16,6 +17,9 @@ function initialTheme() {
 
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
+  // Held in memory only, so the login screen shows on every launch.
+  const [user, setUser] = useState(null);
+  const [balancesHidden, setBalancesHidden] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -26,12 +30,21 @@ export function App() {
     }
   }, [theme]);
 
+  if (!user) return <Login onSignedIn={setUser} />;
+
   return (
     <HashRouter>
-      <Header theme={theme} onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+      <Dock
+        theme={theme}
+        onToggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        balancesHidden={balancesHidden}
+        onToggleBalances={() => setBalancesHidden(!balancesHidden)}
+        user={user}
+        onLogout={() => setUser(null)}
+      />
       <main className="page">
         <Routes>
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The desktop app now opens on a sign-in screen. You can sign in or create an account, which is kept in a local database in your app data folder.
+
+### Removed
+
+- The command line (`example-cli`) is no longer part of the project.
+
 ### Changed
 
 - The library and the command line are now published as two packages, `example-package` and `example-cli`; installing the command line brings in the library.
@@ -14,6 +22,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - Optional `publisher` setting for the name shown in Add/Remove Programs and the file properties, and an optional `--publisher` for the init script.
+
+### Removed
+
+- The command line (`example-cli`) is no longer part of the project.
 
 ### Changed
 
@@ -35,6 +47,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.1.1] - 2026-11-08
 
+### Removed
+
+- The command line (`example-cli`) is no longer part of the project.
+
 ### Changed
 
 - Updated the `oasdiff` GitHub Action used to check API changes.
@@ -44,6 +60,10 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - The API, window and installer layers.
+
+### Removed
+
+- The command line (`example-cli`) is no longer part of the project.
 
 ### Changed
 

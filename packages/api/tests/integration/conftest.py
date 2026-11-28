@@ -27,7 +27,7 @@ def base_url() -> Iterator[str]:
         # The contract test reads the OpenAPI document from the running server.
         "EXAMPLE_API_DOCS_ENABLED": "true",
     }
-    process = subprocess.Popen([sys.executable, "-m", "example_api"], env=env)
+    process = subprocess.Popen([sys.executable, "-m", "equicast_api"], env=env)
     url = f"http://127.0.0.1:{port}"
     try:
         deadline = time.monotonic() + 30

@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from example_package import __version__
+from equicast_desktop import __version__
 from equicast_desktop import app as ui_app
 
 
@@ -123,9 +123,9 @@ def test_api_router_is_mounted_under_cornea_prefix() -> None:
     app = FastAPI()
     app.include_router(ui_app.api_router(), prefix="/api")
 
-    response = TestClient(app).get("/api/v1/hello/Ada")
+    response = TestClient(app).get("/api/v1/whoami")
 
-    assert response.json() == {"message": "Hello, Ada!"}
+    assert response.status_code == 200
 
 
 def test_api_router_leaves_authentication_to_cornea(monkeypatch: pytest.MonkeyPatch) -> None:

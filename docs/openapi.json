@@ -197,7 +197,7 @@
     }
   },
   "info": {
-    "description": "Example HTTP API built on **example_package**.",
+    "description": "Example HTTP API built on **equicast**.",
     "title": "example-api",
     "version": "0.1.0"
   },

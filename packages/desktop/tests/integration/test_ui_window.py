@@ -23,8 +23,8 @@ def test_page_api_and_native_action_work_through_cornea() -> None:
         assert page.status_code == 200
         assert '<div id="root">' in page.text
 
-        hello = client.get(f"{shell.base_url}/api/v1/hello/Ada")
-        assert hello.json() == {"message": "Hello, Ada!"}
+        whoami = client.get(f"{shell.base_url}/api/v1/whoami")
+        assert whoami.status_code == 200
 
         info = client.post(
             f"{shell.base_url}/api/bridge/app_info",

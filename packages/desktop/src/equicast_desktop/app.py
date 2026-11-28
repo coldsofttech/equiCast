@@ -1,4 +1,4 @@
-"""Wire Cornea Shell to ``example_api`` and ``example_package``. It holds no business logic.
+"""Wire Cornea Shell to ``equicast_api`` and ``equicast``. It holds no business logic.
 
 Cornea serves the built frontend, gates every mounted router behind its session cookie and
 registers the native actions. It never prints or exits; the CLI shows errors and picks exit codes.
@@ -12,21 +12,26 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter
 
-from example_api.config import AuthMode, get_settings
-from example_api.routers import v1
-from example_package import __version__
+from equicast_api.config import AuthMode, get_settings
+from equicast_api.routers import v1
+from equicast_desktop import __version__
 
 if TYPE_CHECKING:
     from cornea import Shell
 
-UI_DIR = Path(__file__).parent / "ui"
+PACKAGE_DIR = Path(__file__).parent
+UI_DIR = PACKAGE_DIR / "ui"
+# The compiled build ships the built front end in assets/ beside the binary; a source checkout has
+# it in ui/dist.
+ASSETS_DIR = PACKAGE_DIR / "assets"
+ASSETS_PATH = "assets" if ASSETS_DIR.is_dir() else "ui/dist"
 DEV_URL = "http://localhost:5173"
 DEV_COMMAND = "npm run dev"
 APP_ID = "com.example.app"
 TITLE = "equiCast"
 VERSION = __version__
 # Window and taskbar icon: public/icon.png is copied into dist by the build. Replace it with yours.
-ICON = UI_DIR / "dist" / "icon.png"
+ICON = PACKAGE_DIR / ASSETS_PATH / "icon.png"
 
 
 class UiUnavailableError(RuntimeError):
@@ -34,7 +39,7 @@ class UiUnavailableError(RuntimeError):
 
 
 def api_router() -> APIRouter:
-    """Return the ``example_api`` routes as Cornea mounts them: ``/api/v1/...``.
+    """Return the ``equicast_api`` routes as Cornea mounts them: ``/api/v1/...``.
 
     Cornea adds the ``/api`` prefix itself and its session gate has already authenticated the
     request, so the standalone API key check is switched off for this process.
@@ -74,7 +79,12 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
         source = Process(DEV_COMMAND, url=DEV_URL, cwd=UI_DIR, mode="proxy")
         security = Security(csp=DEV_CSP)
     else:
-        source = Static(package="equicast_desktop", package_path="ui/dist")
+        # Cornea cannot look inside a compiled package, so the compiled build gets the folder.
+        source = (
+            Static(ASSETS_DIR)
+            if ASSETS_DIR.is_dir()
+            else Static(package="equicast_desktop", package_path=ASSETS_PATH)
+        )
 
     shell = Shell(
         source,
