@@ -2,9 +2,15 @@
 # api -> equicast-api, ui -> equicast-desktop). The library is
 # published to PyPI; the API and the window ship in the installers.
 [tool.uv.workspace]
-members = ["packages/core", "packages/api", "packages/desktop"]
+members = [
+  "packages/market",
+  "packages/core",
+  "packages/api",
+  "packages/desktop",
+]
 
 [tool.uv.sources]
+equicast-market = { workspace = true }
 equicast = { workspace = true }
 equicast-api = { workspace = true }
 equicast-desktop = { workspace = true }
@@ -44,6 +50,7 @@ api = "equicast_api"
 [tool.ruff]
 line-length = 100
 src = [
+  "packages/market/src",
   "packages/core/src",
   "packages/api/src",
   "packages/desktop/src",
@@ -62,14 +69,14 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src:packages/api/src:packages/desktop/src"
+mypy_path = "packages/market/src:packages/core/src:packages/api/src:packages/desktop/src"
 files = ["packages", "tests", "conftest.py"]
 exclude = ["/build/", "/node_modules/"]
 
 [tool.pytest.ini_options]
 testpaths = ["packages"]
 pythonpath = ["."]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov=equicast_api --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov=equicast_market --cov=equicast_api --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
 markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
 
 [tool.coverage.run]

@@ -2,6 +2,7 @@
 
 from equicast.db.models.account import AccountTable
 from equicast.db.models.base import Base
+from equicast.db.models.holding import HoldingTable
 from equicast.db.models.user import UserTable
 
-__all__ = ["AccountTable", "Base", "UserTable"]
+__all__ = ["AccountTable", "Base", "HoldingTable", "UserTable"]

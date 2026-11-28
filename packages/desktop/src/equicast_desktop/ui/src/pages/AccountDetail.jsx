@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BsPencil, BsTrash } from 'react-icons/bs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { getAccount, removeAccount, updateAccount } from '../api.js';
+import { createHolding, getAccount, listHoldings, removeAccount, updateAccount } from '../api.js';
 import { AccountForm } from '../components/AccountForm.jsx';
 import { AccountIcon } from '../components/accountIcons.jsx';
 import { Drawer } from '../components/Drawer.jsx';
 import { EmptyState } from '../components/EmptyState.jsx';
+import { HoldingSearch } from '../components/HoldingSearch.jsx';
+import { InstrumentIcon, TypeBadge } from '../components/InstrumentLabel.jsx';
 
 /** One investment account: its totals, its pies and holdings, and where to edit or delete it. */
 export function AccountDetail({ user, balancesHidden = false }) {
@@ -21,7 +23,10 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const [confirming, setConfirming] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [holdings, setHoldings] = useState([]);
+  const [addingHolding, setAddingHolding] = useState(false);
   const closeEditor = useCallback(() => setEditing(false), []);
+  const closeHoldingForm = useCallback(() => setAddingHolding(false), []);
   const closeConfirm = useCallback(() => {
     setConfirming(false);
     setDeleteError('');
@@ -30,10 +35,13 @@ export function AccountDetail({ user, balancesHidden = false }) {
   useEffect(() => {
     let current = true;
     setAccount(null);
+    setHoldings([]);
     setLoadError('');
-    getAccount(user.id, accountId)
-      .then((item) => {
-        if (current) setAccount(item);
+    Promise.all([getAccount(user.id, accountId), listHoldings(user.id, accountId)])
+      .then(([item, items]) => {
+        if (!current) return;
+        setAccount(item);
+        setHoldings(items);
       })
       .catch((err) => {
         if (current) setLoadError(err.message);
@@ -124,9 +132,11 @@ export function AccountDetail({ user, balancesHidden = false }) {
 
       <div className="account-sections">
         <section aria-labelledby="pies-title">
-          <h2 id="pies-title" className="account-section-title">
-            Pies
-          </h2>
+          <div className="account-section-heading">
+            <h2 id="pies-title" className="account-section-title">
+              Pies
+            </h2>
+          </div>
           <div className="profile-card">
             <EmptyState
               title="No pies yet"
@@ -135,15 +145,50 @@ export function AccountDetail({ user, balancesHidden = false }) {
           </div>
         </section>
         <section aria-labelledby="holdings-title">
-          <h2 id="holdings-title" className="account-section-title">
-            Holdings
-          </h2>
-          <div className="profile-card">
-            <EmptyState
-              title="No direct holdings"
-              description="Holdings added straight to this account (not inside a pie) will show up here."
-            />
+          <div className="account-section-heading">
+            <h2 id="holdings-title" className="account-section-title">
+              Holdings
+            </h2>
+            <button type="button" className="button-outline" onClick={() => setAddingHolding(true)}>
+              Add Holding
+            </button>
           </div>
+          {holdings.length === 0 ? (
+            <div className="profile-card">
+              <EmptyState
+                title="No direct holdings"
+                description="Holdings added straight to this account (not inside a pie) will show up here."
+              />
+            </div>
+          ) : (
+            <ul className="holding-list">
+                {holdings.map((holding) => {
+                  // There are no live prices yet, so a holding is valued at what it cost.
+                  const value = holding.quantity * holding.average_price;
+                  return (
+                    <li key={holding.id} className="profile-card holding-item holding-position">
+                      <span className="holding-main">
+                        <span className="instrument-name">
+                          <InstrumentIcon url={holding.icon_url} />
+                          <strong>{holding.ticker}</strong>
+                          {holding.name && <span className="muted">{holding.name}</span>}
+                          <TypeBadge type={holding.instrument_type} />
+                        </span>
+                        <span className="muted">
+                          {holding.quantity} {holding.quantity === 1 ? 'share' : 'shares'}
+                        </span>
+                      </span>
+                      <span className="holding-figures">
+                        <strong>{balancesHidden ? hidden : money(value)}</strong>
+                        <span className="muted">
+                          {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
         </section>
       </div>
 
@@ -154,6 +199,22 @@ export function AccountDetail({ user, balancesHidden = false }) {
           onSubmit={async (details) => {
             setAccount(await updateAccount(user.id, account.id, details));
             closeEditor();
+          }}
+        />
+      </Drawer>
+
+      <Drawer open={addingHolding} title="Add holding" onClose={closeHoldingForm}>
+        <HoldingSearch
+          onSelect={async (item) => {
+            const holding = await createHolding(user.id, account.id, {
+              ticker: item.symbol,
+              name: item.name,
+              exchange: item.exchange,
+              instrument_type: item.instrument_type,
+              website: item.website,
+            });
+            setHoldings((current) => [...current, holding]);
+            closeHoldingForm();
           }}
         />
       </Drawer>

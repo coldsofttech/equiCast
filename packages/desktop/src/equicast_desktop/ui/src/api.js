@@ -114,3 +114,25 @@ export const updateAccount = (userId, accountId, account) =>
  */
 export const removeAccount = (userId, accountId) =>
   request(`/api/v1/users/${userId}/accounts/${accountId}`, { method: 'DELETE' });
+
+/** @param {string} query A ticker or name. */
+export const searchMarket = (query) =>
+  request(`/api/v1/market/search?q=${encodeURIComponent(query)}`);
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ */
+export const listHoldings = (userId, accountId) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}/holdings`);
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {{ticker: string, name: string, exchange: string, instrument_type: string, website: string}} holding
+ */
+export const createHolding = (userId, accountId, holding) =>
+  request(`/api/v1/users/${userId}/accounts/${accountId}/holdings`, {
+    method: 'POST',
+    body: JSON.stringify(holding),
+  });

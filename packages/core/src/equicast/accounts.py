@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from equicast.db import AccountRepository, AccountRow, Database, UserRepository
+from equicast.db import AccountRepository, AccountRow, Database, HoldingRepository, UserRepository
 from equicast.errors import UnknownAccountError, UnknownUserError, ValidationError
 from equicast.models import Account
 
@@ -56,6 +56,7 @@ class AccountStore:
         database = Database(path)
         self._users = UserRepository(database)
         self._accounts = AccountRepository(database)
+        self._holdings = HoldingRepository(database)
 
     def create(
         self,
@@ -126,3 +127,4 @@ class AccountStore:
         """
         if not self._accounts.delete(user_id, account_id):
             raise UnknownAccountError("account not found")
+        self._holdings.delete_for_account(account_id)

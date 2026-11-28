@@ -15,12 +15,18 @@ from equicast.errors import (
     UnknownAccountError,
     UnknownUserError,
     UserExistsError,
+    HoldingExistsError,
     ValidationError,
 )
-from equicast.models import Account, User
+from equicast.holdings import HoldingStore
+from equicast.market import MarketSearch
+from equicast.models import Account, Holding, User
 from equicast.users import UserStore
 
 __all__ = [
+    "Holding",
+    "HoldingExistsError",
+    "HoldingStore",
     "Account",
     "AccountExistsError",
     "AlreadyExistsError",
@@ -29,6 +35,7 @@ __all__ = [
     "EquiCastError",
     "AccountStore",
     "InvalidCredentialsError",
+    "MarketSearch",
     "NotFoundError",
     "UnknownAccountError",
     "UnknownUserError",

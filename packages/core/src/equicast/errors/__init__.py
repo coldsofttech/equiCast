@@ -9,6 +9,7 @@ from equicast.errors.base import (
     NotFoundError,
     ValidationError,
 )
+from equicast.errors.holdings import HoldingExistsError
 from equicast.errors.users import InvalidCredentialsError, UnknownUserError, UserExistsError
 
 __all__ = [
@@ -17,6 +18,7 @@ __all__ = [
     "AuthenticationError",
     "DatabaseError",
     "EquiCastError",
+    "HoldingExistsError",
     "InvalidCredentialsError",
     "NotFoundError",
     "UnknownAccountError",
