@@ -7,7 +7,14 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from equicast_api.schemas.v1 import AuthStatusResponse, Credentials, ProfileUpdate, UserResponse
+from equicast_api.schemas.v1 import (
+    AccountDelete,
+    AuthStatusResponse,
+    Credentials,
+    ProfileUpdate,
+    SettingsUpdate,
+    UserResponse,
+)
 from equicast import (
     InvalidCredentialsError,
     UnknownUserError,
@@ -47,6 +54,10 @@ def _response(user: User) -> UserResponse:
         first_name=user.first_name,
         last_name=user.last_name,
         picture=picture,
+        currency=user.currency,
+        transaction_type=user.transaction_type,
+        tax_residency=user.tax_residency,
+        income_tax_band=user.income_tax_band,
     )
 
 
@@ -115,3 +126,47 @@ def update_profile(user_id: int, body: ProfileUpdate, users: Users) -> UserRespo
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _response(user)
+
+
+@router.put(
+    "/users/{user_id}/settings",
+    summary="Update settings",
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Unsupported choice."},
+    },
+)
+def update_settings(user_id: int, body: SettingsUpdate, users: Users) -> UserResponse:
+    """Change the currency, transaction type and tax details of an account."""
+    try:
+        user = users.update_settings(
+            user_id,
+            body.currency,
+            body.transaction_type,
+            body.tax_residency,
+            body.income_tax_band,
+        )
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return _response(user)
+
+
+@router.delete(
+    "/users/{user_id}",
+    summary="Delete an account",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **UNAUTHORIZED,
+        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+    },
+)
+def delete_account(user_id: int, body: AccountDelete, users: Users) -> None:
+    """Permanently remove an account once its password is confirmed."""
+    try:
+        users.delete_account(user_id, body.password)
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc

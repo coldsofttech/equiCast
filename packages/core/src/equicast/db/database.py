@@ -7,7 +7,7 @@ from pathlib import Path
 from equicast.db.paths import default_db_path
 
 # Bump when the table changes. An older database is dropped and recreated, not migrated.
-_SCHEMA_VERSION = 2
+_SCHEMA_VERSION = 3
 _SCHEMA = (
     "CREATE TABLE IF NOT EXISTS users ("
     "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -17,7 +17,11 @@ _SCHEMA = (
     "first_name TEXT NOT NULL DEFAULT '', "
     "last_name TEXT NOT NULL DEFAULT '', "
     "picture BLOB, "
-    "picture_type TEXT)"
+    "picture_type TEXT, "
+    "currency TEXT NOT NULL DEFAULT 'GBP', "
+    "transaction_type TEXT NOT NULL DEFAULT 'average_cost', "
+    "tax_residency TEXT NOT NULL DEFAULT 'UK', "
+    "income_tax_band TEXT NOT NULL DEFAULT 'basic')"
 )
 
 

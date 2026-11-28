@@ -56,3 +56,23 @@ export const updateProfile = (id, profile) =>
     method: 'PUT',
     body: JSON.stringify(profile),
   });
+
+/**
+ * @param {number} id
+ * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string}} settings
+ */
+export const updateSettings = (id, settings) =>
+  request(`/api/v1/auth/users/${id}/settings`, {
+    method: 'PUT',
+    body: JSON.stringify(settings),
+  });
+
+/**
+ * @param {number} id
+ * @param {string} password
+ */
+export const deleteAccount = (id, password) =>
+  request(`/api/v1/auth/users/${id}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ password }),
+  });

@@ -686,6 +686,53 @@ input {
   color: var(--muted);
 }
 
+/* Settings */
+.login-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: inherit;
+}
+
+.login-field select option {
+  background: var(--surface);
+  color: inherit;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 34rem));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .settings-layout {
+    grid-template-columns: minmax(0, 34rem);
+  }
+}
+
+.settings-danger-title {
+  margin: 0;
+}
+
+.settings-delete {
+  padding: 0.7rem 1.4rem;
+  background: none;
+  border: 1px solid #ff6b6b;
+  border-radius: 10px;
+  color: #ff6b6b;
+  cursor: pointer;
+}
+
+.settings-delete:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 @media (max-width: 560px) {
   .profile-row {
     grid-template-columns: 1fr;

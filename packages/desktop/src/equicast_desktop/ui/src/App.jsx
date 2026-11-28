@@ -5,6 +5,7 @@ import { Footer } from './components/Footer.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Login } from './pages/Login.jsx';
 import { Profile } from './pages/Profile.jsx';
+import { Settings } from './pages/Settings.jsx';
 
 const THEME_KEY = 'equicast.theme';
 
@@ -41,12 +42,17 @@ export function App() {
         balancesHidden={balancesHidden}
         onToggleBalances={() => setBalancesHidden(!balancesHidden)}
         user={user}
+        currency={user.currency}
         onLogout={() => setUser(null)}
       />
       <main className="page">
         <Routes>
           <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
           <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
+          <Route
+            path="/settings"
+            element={<Settings user={user} onSaved={setUser} onDeleted={() => setUser(null)} />}
+          />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

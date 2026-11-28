@@ -13,3 +13,7 @@ class User:
     last_name: str = ""
     picture: bytes | None = None
     picture_type: str | None = None
+    currency: str = "GBP"
+    transaction_type: str = "average_cost"
+    tax_residency: str = "UK"
+    income_tax_band: str = "basic"

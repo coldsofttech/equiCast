@@ -13,6 +13,10 @@ from equicast.security import (
 )
 
 _UNKNOWN_SALT = b"\0" * 16
+CURRENCIES = ("GBP", "USD", "EUR", "INR")
+TRANSACTION_TYPES = ("average_cost", "per_transaction")
+TAX_RESIDENCIES = ("UK",)
+INCOME_TAX_BANDS = ("basic", "higher", "additional")
 MAX_PICTURE_BYTES = 1_000_000
 PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp")
 
@@ -25,6 +29,10 @@ def _user(row: UserRow) -> User:
         last_name=row.last_name,
         picture=row.picture,
         picture_type=row.picture_type,
+        currency=row.currency,
+        transaction_type=row.transaction_type,
+        tax_residency=row.tax_residency,
+        income_tax_band=row.income_tax_band,
     )
 
 
@@ -106,3 +114,47 @@ class UserStore:
         if row is None:
             raise UnknownUserError("user not found")
         return _user(row)
+
+    def update_settings(
+        self,
+        user_id: int,
+        currency: str,
+        transaction_type: str,
+        tax_residency: str,
+        income_tax_band: str,
+    ) -> User:
+        """Change the preferences of an account.
+
+        Raises:
+            ValueError: If a value is not one of the supported choices.
+            UnknownUserError: If no account has this id.
+        """
+        choices = (
+            ("currency", currency, CURRENCIES),
+            ("transaction type", transaction_type, TRANSACTION_TYPES),
+            ("tax residency", tax_residency, TAX_RESIDENCIES),
+            ("income tax band", income_tax_band, INCOME_TAX_BANDS),
+        )
+        for name, value, allowed in choices:
+            if value not in allowed:
+                raise ValueError(f"{name} must be one of: {', '.join(allowed)}")
+        row = self._users.update_settings(
+            user_id, currency, transaction_type, tax_residency, income_tax_band
+        )
+        if row is None:
+            raise UnknownUserError("user not found")
+        return _user(row)
+
+    def delete_account(self, user_id: int, password: str) -> None:
+        """Permanently remove an account after checking its password.
+
+        Raises:
+            UnknownUserError: If no account has this id.
+            InvalidCredentialsError: If the password is wrong.
+        """
+        row = self._users.find_by_id(user_id)
+        if row is None:
+            raise UnknownUserError("user not found")
+        if not verify_password(password, row.salt, row.password_hash):
+            raise InvalidCredentialsError("invalid password")
+        self._users.delete(user_id)

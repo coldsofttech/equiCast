@@ -100,6 +100,14 @@ function AccountTool({ user, onLogout }) {
           >
             Profile
           </a>
+          <a
+            href="#/settings"
+            role="menuitem"
+            className="account-item"
+            onClick={() => setOpen(false)}
+          >
+            Settings
+          </a>
           <button type="button" role="menuitem" className="account-item" onClick={onLogout}>
             Log out
           </button>

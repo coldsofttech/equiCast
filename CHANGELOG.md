@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The desktop app now opens on a sign-in screen. You can sign in or create an account, which is kept in a local database in your app data folder.
 - A new Profile page, opened from your avatar, lets you change your first name, last name, username and profile picture. This release resets the local account database, so create your account again.
+- A new Settings page, opened from your avatar, lets you choose your default currency, transaction type, tax residency and income tax band, or delete your account. This also resets the local account database.
 
 ### Removed
 
