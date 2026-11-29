@@ -16,6 +16,7 @@ const GLYPHS = {
     'M12 14c-3 0-4-2-4-4',
     'M12 14c3 0 4-2 4-4',
   ],
+  currency: ['M4 8h14', 'M14 4l4 4-4 4', 'M20 16H6', 'M10 12l-4 4 4 4'],
 };
 
 // Futures root symbols by commodity group; anything else gets the chart glyph.
@@ -27,6 +28,7 @@ const FUTURE_GROUPS = {
 
 /** The glyph kind for an instrument that has no provider icon. */
 function glyphKind(symbol, type) {
+  if ((type ?? '').toLowerCase() === 'currency') return 'currency';
   if ((type ?? '').toLowerCase() !== 'future') return 'chart';
   const letters = (symbol ?? '').toUpperCase().match(/^[A-Z]+/)?.[0] ?? '';
   // A contract symbol is a root, a month code and a year (GCZ26), so try the longest root first.

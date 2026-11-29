@@ -182,12 +182,13 @@ export function HoldingDetail({ user }) {
         <div className="holding-split-col">
           <CagrCard
             symbol={instrument.symbol}
+            rateChange={normalise(instrument.quote_type) === 'currency'}
             // Only a total-return index (e.g. ^SP500TR) reinvests dividends; other indices are price-only.
             priceOnly={normalise(instrument.quote_type) === 'index' && !/TR$/i.test(instrument.symbol)}
             // Funds pay capital gain distributions as well as dividends.
             income={['etf', 'mutualfund'].includes(normalise(instrument.quote_type)) ? 'distributions' : 'dividends'}
           />
-          {!['mutualfund', 'future'].includes(normalise(instrument.quote_type)) && (
+          {!['mutualfund', 'future', 'currency'].includes(normalise(instrument.quote_type)) && (
             <PressureCard
               symbol={instrument.symbol}
               isIndex={normalise(instrument.quote_type) === 'index'}
@@ -198,7 +199,7 @@ export function HoldingDetail({ user }) {
           <StatsCard symbol={instrument.symbol} />
         </div>
       </div>
-      {!['index', 'future'].includes(normalise(instrument.quote_type)) && (
+      {!['index', 'future', 'currency'].includes(normalise(instrument.quote_type)) && (
         <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />
       )}
       <AboutCard symbol={instrument.symbol} />

@@ -48,6 +48,16 @@ const COMPARISONS = {
     currency: NOT_REQUIRED,
     option: NOT_REQUIRED,
   },
+  currency: {
+    currency: REQUIRED,
+    index: OPTIONAL,
+    future: OPTIONAL,
+    etf: OPTIONAL,
+    cryptocurrency: OPTIONAL,
+    equity: NOT_REQUIRED,
+    mutualfund: NOT_REQUIRED,
+    option: NOT_REQUIRED,
+  },
 };
 
 // Yahoo spells the same type differently, e.g. ``MUTUALFUND`` and ``Mutual Fund``.

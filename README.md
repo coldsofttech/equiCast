@@ -84,6 +84,8 @@ Press **Ctrl+K** (**Cmd+K** on macOS) anywhere in the app to open the ticker sea
 
 Futures (for example `GC=F` for gold) have their own page with the price chart, news, CAGR and stats; key events, buy/sell rating and dividends are left out because they don't apply. Anything without a provider icon shows a chart icon, and futures show a gold, oil or grain icon by commodity.
 
+Currency pairs (for example `EURUSD=X`) have their own page with the price chart, news, rate change (CAGR) and stats; key events, buy/sell rating and dividends are left out because they don't apply. They show an exchange-arrows icon, and can be compared with other currencies, indexes, futures, ETFs and crypto.
+
 `equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the API works everywhere.
 
 See the [API guide](docs/api.md) to run the API on its own.
