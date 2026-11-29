@@ -66,6 +66,7 @@ class ScreenerSync:
         self._done = 0
         self._total = 0
         self._error = ""
+        self._phase = "prices"
 
     @property
     def refresh_mode(self) -> str:
@@ -113,6 +114,7 @@ class ScreenerSync:
                 refresh_mode=self.refresh_mode,
                 ready=ready,
                 error=self._error,
+                phase=self._phase,
             )
 
     def start(self, *, force: bool = False) -> bool:
@@ -141,6 +143,7 @@ class ScreenerSync:
             self._state = "running"
             self._done = self._total = 0
             self._error = ""
+            self._phase = "prices"
         return True
 
     def _run(self, force: bool) -> bool:
@@ -195,6 +198,7 @@ class ScreenerSync:
             return True
         symbols = self._store.unprofiled(PROFILE_LIMIT)
         with self._lock:
+            self._phase = "profiles"
             self._done = 0
             self._total = len(symbols)
         for symbol in symbols:

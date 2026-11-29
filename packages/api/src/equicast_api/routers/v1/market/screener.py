@@ -145,6 +145,7 @@ def get_screener_status(sync: Sync) -> ScreenerStatusResponse:
         ),
         refresh_mode=current.refresh_mode,  # type: ignore[arg-type]
         error=current.error[:200],
+        phase=current.phase,  # type: ignore[arg-type]
     )
 
 

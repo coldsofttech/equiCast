@@ -61,6 +61,10 @@ class ScreenerStatusResponse(BaseModel):
         description="When the data refreshes on its own."
     )
     error: str = Field(default="", max_length=200, description="Why the last refresh failed.")
+    phase: Literal["prices", "profiles"] = Field(
+        default="prices",
+        description="Which step a running refresh is on: prices, then sectors and industries.",
+    )
 
 
 class RefreshModeRequest(BaseModel):

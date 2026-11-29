@@ -82,3 +82,4 @@ class SyncStatus:
     refresh_mode: str
     ready: int
     error: str = ""
+    phase: str = "prices"  # while running: "prices", then "profiles" (sector and industry)

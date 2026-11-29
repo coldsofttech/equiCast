@@ -75,7 +75,8 @@ function DataStatus({ status, error, onRefresh }) {
       <div className="screener-data" role="status">
         <PieProgress value={status.done} max={status.total} label="Refresh progress" />
         <span>
-          Updating data… {status.done.toLocaleString()} of {status.total.toLocaleString()}
+          {status.phase === 'profiles' ? 'Looking up sectors…' : 'Downloading prices…'}{' '}
+          {status.done.toLocaleString()} of {status.total.toLocaleString()}
         </span>
       </div>
     );
