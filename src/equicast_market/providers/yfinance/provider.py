@@ -127,13 +127,13 @@ class YahooProvider:
         return load_history(symbol)
 
     @_one_at_a_time
-    def intraday(self, symbol: str) -> IntradaySeries:
-        """Return the last six months of hourly bars Yahoo Finance has, oldest first.
+    def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
+        """Return the hourly (six months) or ``5m`` (60 days) bars Yahoo Finance has, oldest first.
 
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
-        return load_intraday(symbol)
+        return load_intraday(symbol, interval)
 
     @_one_at_a_time
     def news(self, symbol: str) -> list[NewsArticle]:

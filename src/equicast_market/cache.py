@@ -134,13 +134,13 @@ class CachedProvider:
             self._cache.set(key, tuple(articles), expire=min(self._ttl, NEWS_TTL_SECONDS))
         return articles
 
-    def intraday(self, symbol: str) -> IntradaySeries:
-        """Return the hourly bars; never cached, so every call asks the vendor.
+    def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
+        """Return the bars of the given size; never cached, so every call asks the vendor.
 
         Raises:
             MarketDataError: If the vendor cannot be reached.
         """
-        return self._provider.intraday(symbol)
+        return self._provider.intraday(symbol, interval)
 
     def quote(self, symbol: str) -> Quote | None:
         """Return the latest price; never cached, so every call asks the vendor.

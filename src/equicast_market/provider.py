@@ -59,8 +59,10 @@ class MarketDataProvider(Protocol):
         """
         ...
 
-    def intraday(self, symbol: str) -> IntradaySeries:
-        """Return the last six months of hourly bars, oldest first, and the latest day's session.
+    def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
+        """Return hourly (``1h``, six months) or five-minute (``5m``, 60 days) bars, oldest first.
+
+        The series also carries the latest day's session.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.
