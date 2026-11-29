@@ -6,7 +6,12 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from equicast.db.database import Database
-from equicast.db.models import AccountTable, PasswordHistoryTable, UserTable
+from equicast.db.models import (
+    AccountTable,
+    PasswordHistoryTable,
+    RecoveryAnswerTable,
+    UserTable,
+)
 from equicast.errors import UserExistsError
 
 PASSWORD_HISTORY = 3
@@ -70,6 +75,16 @@ class UserRepository:
         with self._database.session() as session:
             return list(session.scalars(select(UserTable.username).order_by(UserTable.id)))
 
+    def profiles(self) -> list[tuple[str, bytes | None, str | None]]:
+        """Return each ``(username, picture, picture type)``, oldest account first."""
+        with self._database.session() as session:
+            rows = session.execute(
+                select(UserTable.username, UserTable.picture, UserTable.picture_type).order_by(
+                    UserTable.id
+                )
+            )
+            return [(username, picture, picture_type) for username, picture, picture_type in rows]
+
     def add(self, username: str, salt: bytes, password_hash: bytes) -> int:
         """Insert a user and return its id.
 
@@ -104,9 +119,44 @@ class UserRepository:
             session.execute(
                 delete(PasswordHistoryTable).where(PasswordHistoryTable.user_id == user_id)
             )
+            session.execute(
+                delete(RecoveryAnswerTable).where(RecoveryAnswerTable.user_id == user_id)
+            )
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
             session.commit()
             return result.rowcount > 0
+
+    def recovery_answers(self, user_id: int) -> list[tuple[int, bytes, bytes]]:
+        """Return the ``(question, salt, hash)`` of each answer, in question set order."""
+        with self._database.session() as session:
+            rows = session.execute(
+                select(
+                    RecoveryAnswerTable.question,
+                    RecoveryAnswerTable.salt,
+                    RecoveryAnswerTable.answer_hash,
+                )
+                .where(RecoveryAnswerTable.user_id == user_id)
+                .order_by(RecoveryAnswerTable.question_set)
+            )
+            return [(question, salt, answer_hash) for question, salt, answer_hash in rows]
+
+    def set_recovery_answers(self, user_id: int, answers: list[tuple[int, bytes, bytes]]) -> None:
+        """Replace the answers with ``(question, salt, hash)`` rows, one per question set."""
+        with self._database.session() as session:
+            session.execute(
+                delete(RecoveryAnswerTable).where(RecoveryAnswerTable.user_id == user_id)
+            )
+            session.add_all(
+                RecoveryAnswerTable(
+                    user_id=user_id,
+                    question_set=question_set,
+                    question=question,
+                    salt=salt,
+                    answer_hash=answer_hash,
+                )
+                for question_set, (question, salt, answer_hash) in enumerate(answers)
+            )
+            session.commit()
 
     def password_history(self, user_id: int) -> list[tuple[bytes, bytes]]:
         """Return the ``(salt, hash)`` of the passwords this user replaced, newest first."""

@@ -7,6 +7,14 @@ class InvalidCredentialsError(AuthenticationError):
     """Raised when the username or password is wrong."""
 
 
+class RecoveryNotSetError(NotFoundError):
+    """Raised when an account has no security questions to reset its password with."""
+
+
+class TooManyAttemptsError(AuthenticationError):
+    """Raised when a password reset is locked after too many wrong answers."""
+
+
 class UserExistsError(AlreadyExistsError):
     """Raised when the username is already taken."""
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { getRecovery } from './api/api.js';
 import { Dock } from './components/Dock/Dock.jsx';
 import { AccountDetail } from './pages/AccountDetail/AccountDetail.jsx';
 import { Accounts } from './pages/Accounts/Accounts.jsx';
@@ -7,6 +8,7 @@ import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
 import { HoldingDetail } from './pages/HoldingDetail/HoldingDetail.jsx';
 import { Login } from './pages/Login/Login.jsx';
 import { Profile } from './pages/Profile/Profile.jsx';
+import { RecoverySetup } from './pages/RecoverySetup/RecoverySetup.jsx';
 import { Settings } from './pages/Settings/Settings.jsx';
 
 const THEME_KEY = 'equicast.theme';
@@ -23,6 +25,8 @@ export function App() {
   const [theme, setTheme] = useState(initialTheme);
   // Held in memory only, so the login screen shows on every launch.
   const [user, setUser] = useState(null);
+  // null while it is being checked after sign-in.
+  const [hasRecovery, setHasRecovery] = useState(null);
   const [balancesHidden, setBalancesHidden] = useState(false);
 
   useEffect(() => {
@@ -34,7 +38,17 @@ export function App() {
     }
   }, [theme]);
 
-  if (!user) return <Login onSignedIn={setUser} />;
+  // After sign-in, accounts without security questions must set them before anything else.
+  function signedIn(signedInUser) {
+    setUser(signedInUser);
+    setHasRecovery(null);
+    getRecovery(signedInUser.id)
+      .then((body) => setHasRecovery(body.questions.length > 0))
+      .catch(() => setUser(null));
+  }
+
+  if (!user) return <Login onSignedIn={signedIn} />;
+  if (hasRecovery === null) return null;
 
   return (
     <HashRouter>
@@ -48,6 +62,9 @@ export function App() {
         onLogout={() => setUser(null)}
       />
       <main className="page">
+        {!hasRecovery ? (
+          <RecoverySetup user={user} onDone={() => setHasRecovery(true)} />
+        ) : (
         <Routes>
           <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
           <Route path="/accounts" element={<Accounts user={user} balancesHidden={balancesHidden} />} />
@@ -63,6 +80,7 @@ export function App() {
           />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        )}
       </main>
     </HashRouter>
   );

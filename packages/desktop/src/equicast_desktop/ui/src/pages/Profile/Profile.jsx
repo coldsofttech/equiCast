@@ -1,7 +1,12 @@
 import './Profile.css';
-import { useState } from 'react';
-import { changePassword, updateProfile } from '../../api/api.js';
+import { useEffect, useState } from 'react';
+import { changePassword, getRecovery, setRecovery, updateProfile } from '../../api/api.js';
 import { PasswordInput } from '../../components/PasswordInput/PasswordInput.jsx';
+import {
+  RecoveryQuestions,
+  emptyChoices,
+  useRecoveryQuestions,
+} from '../../components/RecoveryQuestions/RecoveryQuestions.jsx';
 
 const PICTURE_SIZE = 256;
 
@@ -144,8 +149,78 @@ export function Profile({ user, onSaved }) {
         </div>
       </form>
       <PasswordCard userId={user.id} />
+      <RecoveryCard userId={user.id} />
       </div>
     </section>
+  );
+}
+
+/** Set or change the security questions used to reset a forgotten password. */
+function RecoveryCard({ userId }) {
+  const { sets, error: setsError } = useRecoveryQuestions();
+  const [choices, setChoices] = useState(emptyChoices);
+  const [configured, setConfigured] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getRecovery(userId)
+      .then((body) => {
+        if (!active || body.questions.length === 0) return;
+        setConfigured(true);
+        setChoices(body.questions.map((question) => ({ question, answer: '' })));
+      })
+      .catch((err) => active && setError(err.message));
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setSaved(false);
+    setBusy(true);
+    try {
+      await setRecovery(userId, choices);
+      setConfigured(true);
+      setSaved(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="profile-card profile-card-wide" aria-labelledby="recovery-title" onSubmit={submit}>
+      <h2 id="recovery-title" className="profile-card-title">
+        Security questions
+      </h2>
+      <p className="muted">
+        {configured
+          ? 'Your questions are set. Enter the answers again to change them.'
+          : 'Not set up yet. Add them so you can reset your password if you forget it.'}
+      </p>
+      {sets.length > 0 && <RecoveryQuestions sets={sets} value={choices} onChange={setChoices} />}
+      {(error || setsError) && (
+        <p className="login-error" role="alert">
+          {error || setsError}
+        </p>
+      )}
+      <div className="profile-actions">
+        <button type="submit" className="login-submit profile-save" disabled={busy}>
+          Save questions
+        </button>
+        {saved && (
+          <p className="profile-saved" role="status">
+            Security questions saved
+          </p>
+        )}
+      </div>
+    </form>
   );
 }
 

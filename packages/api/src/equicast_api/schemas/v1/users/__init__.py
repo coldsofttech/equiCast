@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from equicast_api.schemas.v1.auth import RecoveryChoice
+
 
 class UserResponse(BaseModel):
     id: int
@@ -56,6 +58,20 @@ class SettingsUpdate(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str = Field(max_length=200, description="The current account password.")
     new_password: str = Field(max_length=200, description="The new account password.")
+
+
+class RecoveryUpdate(BaseModel):
+    recovery: list[RecoveryChoice] = Field(
+        min_length=3,
+        max_length=3,
+        description="One security question and answer from each of the 3 sets.",
+    )
+
+
+class RecoveryStatusResponse(BaseModel):
+    questions: list[int] = Field(
+        description="Position of the question chosen in each set; empty if none were set."
+    )
 
 
 class AccountDelete(BaseModel):

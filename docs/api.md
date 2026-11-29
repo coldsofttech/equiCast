@@ -33,7 +33,12 @@ Read from `EXAMPLE_API_*` environment variables or a `.env` file. List values ar
 | `GET /health`, `GET /ready` | Liveness and readiness probes, no authentication |
 | `GET /api/v1/whoami` | Show the caller; needs an API key when authentication is on |
 | `GET /api/v1/auth/status` | Whether any account exists |
-| `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Create an account, sign in |
+| `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Create an account (with its security answers), sign in |
+| `GET /api/v1/auth/recovery/questions` | The 3 sets of security questions |
+| `GET /api/v1/auth/recovery/{username}` | The questions an account chose |
+| `POST /api/v1/auth/recovery/verify` | Check the answers before asking for a new password (shares the lock below) |
+| `POST /api/v1/auth/recovery/reset` | Reset a forgotten password with the answers (locks for 5 minutes after 5 wrong tries) |
+| `GET`, `PUT /api/v1/users/{id}/recovery` | See or replace an account's security questions |
 
 Accounts are kept in a local SQLite database. Errors use the problem-details format (`application/problem+json`).
 

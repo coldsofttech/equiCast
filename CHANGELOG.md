@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Forgot your password? Answer three security questions you set when creating your account (or later in Profile) to choose a new one.
 - The sign-in screen shows profile tiles to pick from when there are one or two accounts.
 - Crypto pages now skip key events, the buy/sell rating and dividends, show only market cap and risk stats with their own icon, and can be compared with other crypto, stocks, ETFs, futures, indexes and currencies.
 - Currency pages now skip key events, the buy/sell rating and dividends, show CAGR as rate change with their own icon, and can be compared with other currencies, indexes, futures, ETFs and crypto.

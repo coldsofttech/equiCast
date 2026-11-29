@@ -11,6 +11,8 @@ from equicast_api.schemas.v1 import (
     AccountDelete,
     PasswordChange,
     ProfileUpdate,
+    RecoveryStatusResponse,
+    RecoveryUpdate,
     SettingsUpdate,
     UserResponse,
 )
@@ -54,11 +56,14 @@ def get_settings_store() -> SettingsStore:
 Settings = Annotated[SettingsStore, Depends(get_settings_store)]
 
 
+def picture_data_url(picture: bytes | None, picture_type: str | None) -> str | None:
+    if picture is None:
+        return None
+    return f"data:{picture_type};base64,{base64.b64encode(picture).decode('ascii')}"
+
+
 def user_response(user: User) -> UserResponse:
-    picture = None
-    if user.picture is not None:
-        encoded = base64.b64encode(user.picture).decode("ascii")
-        picture = f"data:{user.picture_type};base64,{encoded}"
+    picture = picture_data_url(user.picture, user.picture_type)
     return UserResponse(
         id=user.id,
         username=user.username,
@@ -160,6 +165,40 @@ def change_password(user_id: int, body: PasswordChange, users: Users) -> None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except InvalidCredentialsError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+
+
+@router.get(
+    "/{user_id}/recovery",
+    summary="Get the chosen security questions",
+    responses={status.HTTP_404_NOT_FOUND: {"description": "No such user."}},
+)
+def get_recovery(user_id: int, users: Users) -> RecoveryStatusResponse:
+    """Return which question the account picked in each set, or none if not set up yet."""
+    try:
+        return RecoveryStatusResponse(questions=users.recovery_choices(user_id))
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.put(
+    "/{user_id}/recovery",
+    summary="Set the security questions",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid questions or answers."},
+    },
+)
+def set_recovery(user_id: int, body: RecoveryUpdate, users: Users) -> None:
+    """Set or replace the security answers of an account."""
+    try:
+        users.set_recovery(
+            user_id, [(choice.question, choice.answer) for choice in body.recovery]
+        )
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 

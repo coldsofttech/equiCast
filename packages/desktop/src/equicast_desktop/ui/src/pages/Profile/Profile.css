@@ -11,6 +11,10 @@
   }
 }
 
+.profile-card-wide {
+  grid-column: 1 / -1;
+}
+
 .profile-card-title {
   margin: 0;
   font-size: 1.1rem;

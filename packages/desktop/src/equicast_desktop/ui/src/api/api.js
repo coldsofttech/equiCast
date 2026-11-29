@@ -44,12 +44,54 @@ export const authStatus = () => request('/api/v1/auth/status');
 /**
  * @param {string} username
  * @param {string} password
+ * @param {{question: number, answer: string}[]} [recovery] One security answer per question set.
  */
-export const register = (username, password) =>
+export const register = (username, password, recovery) =>
   request('/api/v1/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username, password, recovery }),
   }).then(remember);
+
+/** The 3 sets of security questions an account picks from. */
+export const recoveryQuestions = () => request('/api/v1/auth/recovery/questions');
+
+/** @param {string} username The questions this account chose. */
+export const recoveryPrompt = (username) =>
+  request(`/api/v1/auth/recovery/${encodeURIComponent(username)}`);
+
+/**
+ * @param {string} username
+ * @param {string[]} answers
+ */
+export const verifyRecovery = (username, answers) =>
+  request('/api/v1/auth/recovery/verify', {
+    method: 'POST',
+    body: JSON.stringify({ username, answers }),
+  });
+
+/**
+ * @param {string} username
+ * @param {string[]} answers
+ * @param {string} newPassword
+ */
+export const resetPassword = (username, answers, newPassword) =>
+  request('/api/v1/auth/recovery/reset', {
+    method: 'POST',
+    body: JSON.stringify({ username, answers, new_password: newPassword }),
+  });
+
+/** @param {number} id The question picked in each set, or an empty list. */
+export const getRecovery = (id) => request(`/api/v1/users/${id}/recovery`);
+
+/**
+ * @param {number} id
+ * @param {{question: number, answer: string}[]} recovery
+ */
+export const setRecovery = (id, recovery) =>
+  request(`/api/v1/users/${id}/recovery`, {
+    method: 'PUT',
+    body: JSON.stringify({ recovery }),
+  });
 
 /**
  * @param {string} username

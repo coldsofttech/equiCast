@@ -1,7 +1,17 @@
 """Models for version 1 of the API."""
 
 from equicast_api.schemas.v1.users.accounts.accounts import AccountCreate, AccountResponse
-from equicast_api.schemas.v1.auth import AuthStatusResponse, Credentials
+from equicast_api.schemas.v1.auth import (
+    AuthStatusResponse,
+    Credentials,
+    PasswordReset,
+    ProfileTile,
+    RecoveryCheck,
+    RecoveryChoice,
+    RecoveryPromptResponse,
+    RecoveryQuestionsResponse,
+    Registration,
+)
 from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, HoldingResponse
 from equicast_api.schemas.v1.market import InstrumentResponse
 from equicast_api.schemas.v1.market.instruments import (
@@ -38,6 +48,8 @@ from equicast_api.schemas.v1.users import (
     AccountDelete,
     PasswordChange,
     ProfileUpdate,
+    RecoveryStatusResponse,
+    RecoveryUpdate,
     SettingsUpdate,
     UserResponse,
 )
@@ -71,13 +83,22 @@ __all__ = [
     "NewsWindowResponse",
     "OfficerResponse",
     "PasswordChange",
+    "PasswordReset",
     "PieCreate",
     "PieResponse",
     "PressureResponse",
     "ProfileResponse",
+    "ProfileTile",
     "ProfileUpdate",
     "RangeResponse",
     "RatingEventResponse",
+    "RecoveryCheck",
+    "RecoveryChoice",
+    "RecoveryPromptResponse",
+    "RecoveryQuestionsResponse",
+    "RecoveryStatusResponse",
+    "RecoveryUpdate",
+    "Registration",
     "SettingsOptionsResponse",
     "SettingsUpdate",
     "SplitEventResponse",
