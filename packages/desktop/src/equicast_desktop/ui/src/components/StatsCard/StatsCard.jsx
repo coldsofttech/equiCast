@@ -2,13 +2,16 @@ import './StatsCard.css';
 import { useEffect, useState } from 'react';
 import { getStats } from '../../api/api.js';
 import { RangeBar } from '../../charts/range/RangeBar.jsx';
+import { normalise } from '../../charts/price/compareTypes.js';
 
 const percent = (value) => `${(value * 100).toFixed(2)}%`;
 const ratio = (value) => value.toFixed(2);
 const oneDecimal = (value) => `${(value * 100).toFixed(1)}%`;
 
 /** Key figures for one instrument, led by its day and 52-week ranges. Loads on its own. */
-export function StatsCard({ symbol }) {
+export function StatsCard({ symbol, type }) {
+  // A coin has no earnings, dividends or balance sheet, so only its market cap and risk figures apply.
+  const crypto = normalise(type) === 'cryptocurrency';
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -47,13 +50,17 @@ export function StatsCard({ symbol }) {
   const rows = stats
     ? [
         ['Market cap', stats.market_cap, (v) => money(v, { notation: 'compact', maximumFractionDigits: 2 })],
-        ['P/E ratio', stats.pe_ratio, ratio],
+        ...(crypto ? [] : [['P/E ratio', stats.pe_ratio, ratio]]),
         ['Beta', stats.beta, ratio],
         ['Volatility', stats.volatility, (v) => `${(v * 100).toFixed(1)}%`],
-        ['Dividend yield', stats.dividend_yield, percent],
-        ['Dividend rate', stats.dividend_rate, money],
-        ['Dividend frequency', stats.dividend_frequency, String],
-        ['Payout ratio', stats.payout_ratio, percent],
+        ...(crypto
+          ? []
+          : [
+              ['Dividend yield', stats.dividend_yield, percent],
+              ['Dividend rate', stats.dividend_rate, money],
+              ['Dividend frequency', stats.dividend_frequency, String],
+              ['Payout ratio', stats.payout_ratio, percent],
+            ]),
       ].filter(([, value]) => value != null)
     : [];
 
@@ -86,8 +93,8 @@ export function StatsCard({ symbol }) {
         ],
       }
     : {};
-  const tabs = Object.keys(sections).filter((name) =>
-    sections[name].some(([, value]) => value != null),
+  const tabs = Object.keys(sections).filter(
+    (name) => (!crypto || name === 'Risk') && sections[name].some(([, value]) => value != null),
   );
   const current = tabs.includes(section) ? section : tabs[0];
   const tiles = current ? sections[current].filter(([, value]) => value != null) : [];

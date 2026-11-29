@@ -86,6 +86,8 @@ Futures (for example `GC=F` for gold) have their own page with the price chart, 
 
 Currency pairs (for example `EURUSD=X`) have their own page with the price chart, news, rate change (CAGR) and stats; key events, buy/sell rating and dividends are left out because they don't apply. They show an exchange-arrows icon, and can be compared with other currencies, indexes, futures, ETFs and crypto.
 
+Cryptocurrencies (for example `BTC-USD`) have their own page with the price chart, news, CAGR and a stats card limited to market cap and risk; key events, buy/sell rating and dividends are left out because they don't apply. They show a coin icon, and can be compared with other crypto, stocks, ETFs, futures, indexes and currencies.
+
 `equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the API works everywhere.
 
 See the [API guide](docs/api.md) to run the API on its own.

@@ -213,8 +213,8 @@ export function PriceChart({
   const [openId, setOpenId] = useState(null);
   const { events, error: eventsError } = useEvents(
     symbol,
-    // An index, a future or a currency has no splits, dividends, earnings or analyst actions to mark.
-    !['index', 'future', 'currency'].includes(normalise(instrumentType)),
+    // An index, a future, a currency or a coin has no splits, dividends, earnings or analyst actions to mark.
+    !['index', 'future', 'currency', 'cryptocurrency'].includes(normalise(instrumentType)),
   );
   // The switch only appears for an instrument that has events to show.
   const eventsOn = showEvents && events?.length > 0;

@@ -188,7 +188,7 @@ export function HoldingDetail({ user }) {
             // Funds pay capital gain distributions as well as dividends.
             income={['etf', 'mutualfund'].includes(normalise(instrument.quote_type)) ? 'distributions' : 'dividends'}
           />
-          {!['mutualfund', 'future', 'currency'].includes(normalise(instrument.quote_type)) && (
+          {!['mutualfund', 'future', 'currency', 'cryptocurrency'].includes(normalise(instrument.quote_type)) && (
             <PressureCard
               symbol={instrument.symbol}
               isIndex={normalise(instrument.quote_type) === 'index'}
@@ -196,10 +196,10 @@ export function HoldingDetail({ user }) {
           )}
         </div>
         <div className="holding-split-col">
-          <StatsCard symbol={instrument.symbol} />
+          <StatsCard symbol={instrument.symbol} type={instrument.quote_type} />
         </div>
       </div>
-      {!['index', 'future', 'currency'].includes(normalise(instrument.quote_type)) && (
+      {!['index', 'future', 'currency', 'cryptocurrency'].includes(normalise(instrument.quote_type)) && (
         <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />
       )}
       <AboutCard symbol={instrument.symbol} />

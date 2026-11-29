@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Crypto pages now skip key events, the buy/sell rating and dividends, show only market cap and risk stats with their own icon, and can be compared with other crypto, stocks, ETFs, futures, indexes and currencies.
 - Currency pages now skip key events, the buy/sell rating and dividends, show CAGR as rate change with their own icon, and can be compared with other currencies, indexes, futures, ETFs and crypto.
 - Futures pages now skip key events, the buy/sell rating and dividends, and can be compared with indexes, ETFs, stocks and crypto.
 - Instruments without a provider icon now show a chart icon, and futures show a gold, oil or grain icon by commodity.
