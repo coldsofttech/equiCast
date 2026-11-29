@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from equicast_api.config import get_settings
-from equicast_api.routers.v1.accounts import get_user_store
+from equicast_api.routers.v1.users import get_user_store
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

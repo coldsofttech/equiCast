@@ -18,7 +18,7 @@ const INCOME_TAX_BANDS = [
   ['additional', 'Additional rate (45%)'],
 ];
 
-const PROVIDERS = [['yahoo', 'Yahoo Finance']];
+const PROVIDERS = [['yahoo_finance', 'Yahoo Finance']];
 const NEWS_DAYS = [7, 14, 30, 60, 90].map((days) => [String(days), `Last ${days} days`]);
 
 function Select({ label, value, options, onChange, disabled = false }) {
@@ -45,6 +45,7 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
   const [incomeTaxBand, setIncomeTaxBand] = useState(user.income_tax_band);
   const [newsDays, setNewsDays] = useState(String(user.news_days ?? 30));
+  const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,6 +88,7 @@ export function Settings({ user, onSaved, onDeleted }) {
         tax_residency: taxResidency,
         income_tax_band: incomeTaxBand,
         news_days: Number(newsDays),
+        market_provider: provider,
       });
       onSaved(updated);
       setSaved(true);
@@ -149,9 +151,9 @@ export function Settings({ user, onSaved, onDeleted }) {
         </h3>
         <Select
           label="Provider"
-          value={PROVIDERS[0][0]}
+          value={provider}
           options={PROVIDERS}
-          onChange={() => {}}
+          onChange={edit(setProvider)}
           disabled={PROVIDERS.length === 1}
         />
         <Select

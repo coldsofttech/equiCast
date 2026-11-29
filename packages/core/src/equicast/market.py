@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Self
 
 from equicast_market import (
     CompanyProfile,
@@ -11,6 +13,8 @@ from equicast_market import (
     NewsArticle,
     PriceBar,
 )
+from equicast_market.cache import CachedProvider
+from equicast_market.providers import Provider, create_provider
 
 from equicast.errors import ValidationError
 from equicast.metrics import (
@@ -84,6 +88,20 @@ class MarketSearch:
 
     def __init__(self, provider: MarketDataProvider) -> None:
         self._provider = provider
+
+    @classmethod
+    def for_provider(cls, provider: Provider, cache_directory: Path) -> Self:
+        """Return a search over the named vendor, with its answers cached under a directory.
+
+        Raises:
+            ImportError: If the vendor's extra is not installed.
+        """
+        return cls(create_provider(provider, cache_directory))
+
+    def clear_cache(self) -> None:
+        """Forget the cached answers, so the next lookups ask the vendor again."""
+        if isinstance(self._provider, CachedProvider):
+            self._provider.clear()
 
     def search(self, query: str, limit: int = 10) -> list[Instrument]:
         """Return the instruments matching a ticker or name, best match first.

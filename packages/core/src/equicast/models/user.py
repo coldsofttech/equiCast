@@ -18,3 +18,4 @@ class User:
     tax_residency: str = "UK"
     income_tax_band: str = "basic"
     news_days: int = 30
+    market_provider: str = "yahoo_finance"

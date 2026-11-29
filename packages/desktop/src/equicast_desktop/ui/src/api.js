@@ -1,13 +1,27 @@
 // Calls to Python. Cornea serves the page and the API from one address, so paths are relative and
 // the session cookie is sent automatically.
 
+// The market data provider the signed-in user chose, sent with every request.
+let marketProvider = 'yahoo_finance';
+
+/**
+ * Remembers the provider from a user the API returned.
+ * @template {{market_provider?: string}} T
+ * @param {T} user
+ * @returns {T}
+ */
+function remember(user) {
+  marketProvider = user.market_provider ?? marketProvider;
+  return user;
+}
+
 /**
  * @param {string} path
  * @param {RequestInit} [options]
  */
 async function request(path, options) {
   const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Market-Provider': marketProvider },
     ...options,
   });
   if (response.status === 204) return null;
@@ -35,7 +49,7 @@ export const register = (username, password) =>
   request('/api/v1/auth/register', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
-  });
+  }).then(remember);
 
 /**
  * @param {string} username
@@ -45,27 +59,27 @@ export const login = (username, password) =>
   request('/api/v1/auth/login', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
-  });
+  }).then(remember);
 
 /**
  * @param {number} id
  * @param {{username: string, first_name: string, last_name: string, picture: string | null}} profile
  */
 export const updateProfile = (id, profile) =>
-  request(`/api/v1/auth/users/${id}/profile`, {
+  request(`/api/v1/users/${id}/profile`, {
     method: 'PUT',
     body: JSON.stringify(profile),
   });
 
 /**
  * @param {number} id
- * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number}} settings
+ * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number, market_provider: string}} settings
  */
 export const updateSettings = (id, settings) =>
-  request(`/api/v1/auth/users/${id}/settings`, {
+  request(`/api/v1/users/${id}/settings`, {
     method: 'PUT',
     body: JSON.stringify(settings),
-  });
+  }).then(remember);
 
 /** @param {number} userId */
 export const listAccounts = (userId) => request(`/api/v1/users/${userId}/accounts`);
@@ -85,7 +99,7 @@ export const createAccount = (userId, account) =>
  * @param {string} password
  */
 export const deleteAccount = (id, password) =>
-  request(`/api/v1/auth/users/${id}`, {
+  request(`/api/v1/users/${id}`, {
     method: 'DELETE',
     body: JSON.stringify({ password }),
   });

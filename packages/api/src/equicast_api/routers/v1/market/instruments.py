@@ -1,21 +1,15 @@
-"""Market data, served under ``/api/v1/market``."""
+"""Instruments, served under ``/api/v1/market/instruments``."""
 
-from functools import lru_cache
-from typing import Annotated, Any
+from typing import Annotated
 
 from equicast_market import MarketDataError
-from equicast_market.icons import domain_of, fetch_news_image
-from equicast_market.cache import CachedProvider
-from equicast_market.yfinance import YahooProvider
-from urllib.parse import quote
+from fastapi import APIRouter, HTTPException, Path, Query, status
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
-
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Market, icon_url
 from equicast_api.schemas.v1 import (
     CagrResponse,
     HistoryResponse,
     InstrumentDetailsResponse,
-    InstrumentResponse,
     NewsArticleResponse,
     NewsResponse,
     OfficerResponse,
@@ -24,70 +18,12 @@ from equicast_api.schemas.v1 import (
     RangeResponse,
     StatsResponse,
 )
-from equicast import MarketSearch, default_db_path
 
-router = APIRouter(prefix="/market", tags=["market"])
-
-ICON_ERRORS: dict[int | str, dict[str, Any]] = {
-    status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},
-    status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid website."},
-    status.HTTP_502_BAD_GATEWAY: {"description": "The icon service could not be reached."},
-}
-SEARCH_ERRORS: dict[int | str, dict[str, Any]] = {
-    status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid search."},
-    status.HTTP_502_BAD_GATEWAY: {"description": "The market data vendor could not be reached."},
-}
-
-
-@lru_cache
-def get_market_provider() -> CachedProvider:
-    """Return the market data vendor, cached on disk in the user's app data folder."""
-    return CachedProvider(YahooProvider(), default_db_path().parent / "cache" / "market")
-
-
-def get_market_search(
-    provider: Annotated[CachedProvider, Depends(get_market_provider)],
-) -> MarketSearch:
-    """Return a search over the configured market data vendor."""
-    return MarketSearch(provider)
-
-
-Market = Annotated[MarketSearch, Depends(get_market_search)]
-
-
-def icon_url(website: str) -> str | None:
-    if domain_of(website) is None:
-        return None
-    return f"/api/v1/market/icon?website={quote(website, safe='')}"
-
-
-@router.get("/search", summary="Search instruments", responses=SEARCH_ERRORS)
-def search_instruments(
-    market: Market,
-    q: Annotated[str, Query(max_length=50, description="Ticker or name.", examples=["AAPL"])],
-) -> list[InstrumentResponse]:
-    """Return the instruments matching a ticker or name, best match first."""
-    try:
-        instruments = market.search(q)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return [
-        InstrumentResponse(
-            symbol=item.symbol,
-            name=item.name,
-            exchange=item.exchange,
-            instrument_type=item.instrument_type,
-            website=item.website,
-            icon_url=icon_url(item.website),
-        )
-        for item in instruments
-    ]
+router = APIRouter(prefix="/instruments")
 
 
 @router.get(
-    "/instruments/{symbol}",
+    "/{symbol}",
     summary="Get an instrument",
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "No instrument with this symbol."},
@@ -120,7 +56,7 @@ def get_instrument(
 
 
 @router.get(
-    "/instruments/{symbol}/cagr",
+    "/{symbol}/cagr",
     summary="Get an instrument's growth",
     responses=SEARCH_ERRORS,
 )
@@ -139,7 +75,7 @@ def get_instrument_cagr(
 
 
 @router.get(
-    "/instruments/{symbol}/history",
+    "/{symbol}/history",
     summary="Get an instrument's price history",
     responses=SEARCH_ERRORS,
 )
@@ -164,7 +100,7 @@ def get_instrument_history(
 
 
 @router.get(
-    "/instruments/{symbol}/stats",
+    "/{symbol}/stats",
     summary="Get an instrument's key figures",
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "No instrument with this symbol."},
@@ -217,7 +153,7 @@ def get_instrument_stats(
 
 
 @router.get(
-    "/instruments/{symbol}/profile",
+    "/{symbol}/profile",
     summary="Get a company profile",
     responses={
         status.HTTP_404_NOT_FOUND: {"description": "No instrument with this symbol."},
@@ -252,7 +188,7 @@ def get_instrument_profile(
 
 
 @router.get(
-    "/instruments/{symbol}/pressure",
+    "/{symbol}/pressure",
     summary="Get an instrument's buy and sell pressure",
     responses=SEARCH_ERRORS,
 )
@@ -276,7 +212,7 @@ def get_instrument_pressure(
 
 
 @router.get(
-    "/instruments/{symbol}/news",
+    "/{symbol}/news",
     summary="Get an instrument's recent news",
     responses=SEARCH_ERRORS,
 )
@@ -305,65 +241,3 @@ def get_instrument_news(
             for article in found
         ]
     )
-
-
-@router.get(
-    "/news-image",
-    summary="Get a news thumbnail",
-    responses={
-        **ICON_ERRORS,
-        status.HTTP_200_OK: {"content": {"image/*": {}}},
-    },
-    response_class=Response,
-)
-def get_news_image(
-    url: Annotated[str, Query(max_length=2000, description="Thumbnail address from a news article.")],
-) -> Response:
-    """Return a news thumbnail, fetched here so the app never loads it from another site."""
-    try:
-        found = fetch_news_image(url)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    if found is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no image at this address")
-    body, kind = found
-    return Response(body, media_type=kind, headers={"Cache-Control": "max-age=86400"})
-
-
-@router.get(
-    "/icon",
-    summary="Get a company icon",
-    responses={**ICON_ERRORS, status.HTTP_200_OK: {"content": {"image/png": {}}}},
-    response_class=Response,
-)
-def get_icon(
-    market: Market,
-    website: Annotated[
-        str,
-        Query(max_length=253, description="Company website.", examples=["https://www.apple.com"]),
-    ],
-) -> Response:
-    """Return the company's icon image, fetched once and kept on this computer."""
-    try:
-        image = market.icon(website)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    if image is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no icon for this website")
-    return Response(image, media_type="image/png", headers={"Cache-Control": "max-age=86400"})
-
-
-@router.delete(
-    "/cache",
-    summary="Reset the market data cache",
-    status_code=status.HTTP_204_NO_CONTENT,
-    response_class=Response,
-)
-def reset_cache(
-    provider: Annotated[CachedProvider, Depends(get_market_provider)],
-) -> Response:
-    """Delete the market data kept on this computer; it is downloaded again when next needed."""
-    provider.clear()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)

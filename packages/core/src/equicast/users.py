@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from equicast_market.providers import Provider
+
 from equicast.db import Database, UserRepository, UserRow
 from equicast.errors import InvalidCredentialsError, UnknownUserError, ValidationError
 from equicast.models import User
@@ -18,6 +20,7 @@ TRANSACTION_TYPES = ("average_cost", "per_transaction")
 TAX_RESIDENCIES = ("UK",)
 INCOME_TAX_BANDS = ("basic", "higher", "additional")
 NEWS_DAYS = (7, 14, 30, 60, 90)
+MARKET_PROVIDERS = tuple(provider.value for provider in Provider)
 MAX_PICTURE_BYTES = 1_000_000
 PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp")
 
@@ -35,6 +38,7 @@ def _user(row: UserRow) -> User:
         tax_residency=row.tax_residency,
         income_tax_band=row.income_tax_band,
         news_days=row.news_days,
+        market_provider=row.market_provider,
     )
 
 
@@ -125,6 +129,7 @@ class UserStore:
         tax_residency: str,
         income_tax_band: str,
         news_days: int = 30,
+        market_provider: str = Provider.YAHOO_FINANCE.value,
     ) -> User:
         """Change the preferences of an account.
 
@@ -138,12 +143,19 @@ class UserStore:
             ("tax residency", tax_residency, TAX_RESIDENCIES),
             ("income tax band", income_tax_band, INCOME_TAX_BANDS),
             ("news days", news_days, NEWS_DAYS),
+            ("market provider", market_provider, MARKET_PROVIDERS),
         )
         for name, value, allowed in choices:
             if value not in allowed:
                 raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
         row = self._users.update_settings(
-            user_id, currency, transaction_type, tax_residency, income_tax_band, news_days
+            user_id,
+            currency,
+            transaction_type,
+            tax_residency,
+            income_tax_band,
+            news_days,
+            market_provider,
         )
         if row is None:
             raise UnknownUserError("user not found")

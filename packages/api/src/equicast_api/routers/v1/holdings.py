@@ -6,7 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from equicast_api.routers.v1.market import icon_url
+from equicast_api.routers.v1.market.common import icon_url
 from equicast_api.schemas.v1 import HoldingCreate, HoldingResponse
 from equicast import Holding, HoldingExistsError, HoldingStore, UnknownAccountError
 

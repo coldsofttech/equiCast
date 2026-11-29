@@ -1,5 +1,7 @@
 """The ``users`` table."""
 
+from typing import ClassVar
+
 from sqlalchemy import LargeBinary, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -10,7 +12,7 @@ class UserTable(Base):
     """The ``users`` table."""
 
     __tablename__ = "users"
-    __table_args__ = {"sqlite_autoincrement": True}
+    __table_args__: ClassVar[dict[str, bool]] = {"sqlite_autoincrement": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(collation="NOCASE"), unique=True)
@@ -27,3 +29,6 @@ class UserTable(Base):
     tax_residency: Mapped[str] = mapped_column(default="UK", server_default="UK")
     income_tax_band: Mapped[str] = mapped_column(default="basic", server_default="basic")
     news_days: Mapped[int] = mapped_column(default=30, server_default="30")
+    market_provider: Mapped[str] = mapped_column(
+        default="yahoo_finance", server_default="yahoo_finance"
+    )
