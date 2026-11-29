@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A holding's page now keeps a slim header with its name, exchange, quote type and price visible as you scroll.
 - The price chart has a 1D period, and 1D, 1W, 1M (and YTD in the first six months of the year) now use hourly prices refreshed at your live price refresh rate; longer periods, including the new 3M, use daily prices. Settings has a Default prices series option, from 1D to MAX (MAX by default). This adds a setting to the local database.
 - A holding's page now shows its live price (with currency symbol) and day change at the top right, and the chart's current price line follows it. Settings has a Live price refresh option, from 1 to 60 minutes (5 by default). This adds a setting to the local database.
 - A holding's page now shows a green Market open or grey Market closed badge beside its title.

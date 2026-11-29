@@ -1,0 +1,82 @@
+.login-field {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.login-field:focus-within {
+  border-color: var(--accent);
+}
+
+.login-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+/* Hide the browser's own reveal control; the eye button below replaces it. */
+.login-field input::-ms-reveal,
+.login-field input::-ms-clear {
+  display: none;
+}
+
+.login-submit {
+  padding: 0.75rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.login-error {
+  margin: 0;
+  color: #ff6b6b;
+}
+
+.login-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: inherit;
+}
+
+.login-field select option {
+  background: var(--surface);
+  color: inherit;
+}
+
+.drawer-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.drawer-form label,
+.drawer-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.drawer-form .login-field {
+  min-width: 0;
+}
+
+.required-mark {
+  color: var(--accent);
+}

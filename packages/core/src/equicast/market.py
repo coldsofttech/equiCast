@@ -120,8 +120,8 @@ class MarketSearch:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
         return self._provider.history(symbol)
 
-    def intraday(self, symbol: str) -> IntradaySeries:
-        """Return the last six months of hourly bars for a symbol, oldest first.
+    def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
+        """Return hourly (``1h``, six months) or five-minute (``5m``, 60 days) bars, oldest first.
 
         Raises:
             ValidationError: If the symbol is empty or too long.
@@ -130,7 +130,7 @@ class MarketSearch:
         symbol = symbol.strip()
         if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
-        return self._provider.intraday(symbol)
+        return self._provider.intraday(symbol, interval)
 
     def stats(self, symbol: str) -> InstrumentStats | None:
         """Return the key figures for a symbol, or ``None`` if the vendor does not know it.

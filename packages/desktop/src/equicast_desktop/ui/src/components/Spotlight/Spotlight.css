@@ -1,0 +1,38 @@
+.spotlight-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14vh 1.5rem 1.5rem;
+  background: rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+  animation: spotlight-fade 0.15s ease-out;
+}
+
+.spotlight {
+  display: flex;
+  flex-direction: column;
+  width: min(42rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.45);
+  animation: spotlight-in 0.18s ease-out;
+}
+
+@keyframes spotlight-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}

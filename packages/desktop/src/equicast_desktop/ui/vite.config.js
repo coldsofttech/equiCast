@@ -8,11 +8,14 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rolldownOptions: {
       output: {
-        // Icons and the chart cards each get their own assets/*.js file, apart from the app code.
+        // Icons, the chart cards, the components, the pages and the API client each get their own assets/*.js file, apart from the app code.
         codeSplitting: {
           groups: [
-            { name: 'icons', test: /node_modules[\\/]react-icons/ },
-            { name: 'charts', test: /src[\\/]components[\\/]charts[\\/]/ },
+            { name: 'icons', test: /node_modules[\\/]react-icons|src[\\/]icons[\\/]/ },
+            { name: 'charts', test: /src[\\/]charts[\\/]/ },
+            { name: 'components', test: /src[\\/]components[\\/]/ },
+            { name: 'pages', test: /src[\\/]pages[\\/]/ },
+            { name: 'api', test: /src[\\/]api[\\/]/ },
           ],
         },
       },

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Dock } from './components/Dock.jsx';
-import { AccountDetail } from './pages/AccountDetail.jsx';
-import { Accounts } from './pages/Accounts.jsx';
-import { Dashboard } from './pages/Dashboard.jsx';
-import { HoldingDetail } from './pages/HoldingDetail.jsx';
-import { Login } from './pages/Login.jsx';
-import { Profile } from './pages/Profile.jsx';
-import { Settings } from './pages/Settings.jsx';
+import { Dock } from './components/Dock/Dock.jsx';
+import { AccountDetail } from './pages/AccountDetail/AccountDetail.jsx';
+import { Accounts } from './pages/Accounts/Accounts.jsx';
+import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
+import { HoldingDetail } from './pages/HoldingDetail/HoldingDetail.jsx';
+import { Login } from './pages/Login/Login.jsx';
+import { Profile } from './pages/Profile/Profile.jsx';
+import { Settings } from './pages/Settings/Settings.jsx';
 
 const THEME_KEY = 'equicast.theme';
 

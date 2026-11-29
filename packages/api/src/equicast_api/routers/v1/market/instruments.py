@@ -1,6 +1,6 @@
 """Instruments, served under ``/api/v1/market/instruments``."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from equicast_market import MarketDataError
 from equicast_market.providers import Provider
@@ -162,16 +162,20 @@ def get_instrument_history(
 
 @router.get(
     "/{symbol}/intraday",
-    summary="Get an instrument's hourly prices",
+    summary="Get an instrument's intraday prices",
     responses=SEARCH_ERRORS,
 )
 def get_instrument_intraday(
     market: Market,
     symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    interval: Annotated[
+        Literal["1h", "5m"],
+        Query(description="Bar size: hourly for six months, or five-minute for 60 days."),
+    ] = "1h",
 ) -> IntradayResponse:
-    """Return the last six months of hourly prices, oldest first."""
+    """Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first."""
     try:
-        series = market.intraday(symbol)
+        series = market.intraday(symbol, interval)
     except MarketDataError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     except ValueError as exc:

@@ -1,0 +1,117 @@
+import './Accounts.css';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { createAccount, listAccounts } from '../../api/api.js';
+import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
+import { Icon } from '../../icons/icons.jsx';
+import { Drawer } from '../../components/Drawer/Drawer.jsx';
+import { EmptyState } from '../../components/EmptyState/EmptyState.jsx';
+
+/** The user's investment accounts. New ones are added from a side drawer. */
+export function Accounts({ user, balancesHidden = false }) {
+  const location = useLocation();
+  const money = (amount) =>
+    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP', currencyDisplay: 'narrowSymbol' }).format(
+      amount,
+    );
+  const [accounts, setAccounts] = useState([]);
+  const [loadError, setLoadError] = useState('');
+  const [drawerOpen, setDrawerOpen] = useState(Boolean(location.state?.create));
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
+  useEffect(() => {
+    let current = true;
+    listAccounts(user.id)
+      .then((items) => {
+        if (current) setAccounts(items);
+      })
+      .catch((err) => {
+        if (current) setLoadError(err.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [user.id]);
+
+  return (
+    <section className="profile" aria-labelledby="accounts-page-title">
+      <h2 id="accounts-page-title" className="eyebrow">
+        Accounts
+      </h2>
+      <div className="page-heading">
+        <h1 className="page-title">Your accounts</h1>
+        <button type="button" className="button-primary" onClick={() => setDrawerOpen(true)}>
+          Create account
+        </button>
+      </div>
+      <p className="muted">Track your ISAs, GIAs and pensions.</p>
+
+      <div className="profile-card">
+        {loadError && (
+          <p className="login-error" role="alert">
+            {loadError}
+          </p>
+        )}
+        {accounts.length === 0 && !loadError ? (
+          <EmptyState
+            title="No accounts yet"
+            description="Create an account to start tracking pies and holdings against it."
+          />
+        ) : (
+          <ul className="account-list">
+            {accounts.map((account) => (
+              <li key={account.id} className="account-card">
+                <div className="account-card-summary">
+                  <Icon name={account.icon} />
+                  <span>
+                    <Link className="account-card-link" to={`/accounts/${account.id}`}>
+                      <strong>{account.name}</strong>
+                    </Link>{' '}
+                    <span className="chip">{account.account_type}</span>
+                    {account.vendor && <span className="muted"> {account.vendor}</span>}
+                    {account.description && (
+                      <span className="account-card-meta muted">{account.description}</span>
+                    )}
+                  </span>
+                </div>
+                <dl className="account-card-stats">
+                  <div>
+                    <dt>Total value</dt>
+                    <dd>{balancesHidden ? '••••••' : money(0)}</dd>
+                  </div>
+                  <div>
+                    <dt>Profit / loss</dt>
+                    <dd>{balancesHidden ? '••••••' : `+${money(0)}`}</dd>
+                  </div>
+                  <div>
+                    <dt>Profit / loss %</dt>
+                    <dd>{balancesHidden ? '••••' : '+0.0%'}</dd>
+                  </div>
+                  <div>
+                    <dt>Pies</dt>
+                    <dd>0</dd>
+                  </div>
+                  <div>
+                    <dt>Holdings</dt>
+                    <dd>0</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Drawer open={drawerOpen} title="Create account" onClose={closeDrawer}>
+        <AccountForm
+          submitLabel="Create account"
+          onSubmit={async (details) => {
+            const created = await createAccount(user.id, details);
+            setAccounts((items) => [...items, created]);
+            closeDrawer();
+          }}
+        />
+      </Drawer>
+    </section>
+  );
+}

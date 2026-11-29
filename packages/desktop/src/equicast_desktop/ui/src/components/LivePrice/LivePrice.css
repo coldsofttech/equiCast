@@ -1,0 +1,23 @@
+.live-price {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+  text-align: right;
+}
+
+.live-price-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.live-price-up {
+  color: #22c55e;
+}
+
+.live-price-down {
+  color: #ef4444;
+}
+
+.live-price-time {
+  font-size: 0.8rem;
+}

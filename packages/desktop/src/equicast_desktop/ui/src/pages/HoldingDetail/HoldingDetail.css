@@ -1,0 +1,107 @@
+.chip.market-open {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.chip.market-closed {
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--muted);
+}
+
+.holding-compact {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 2.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.holding-compact-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.holding-compact-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.holding-compact-price {
+  margin-left: auto;
+}
+
+.holding-compact-price .live-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.holding-compact-price .live-price-value {
+  font-size: 1.25rem;
+}
+
+.holding-logo {
+  border-radius: 16px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.holding-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+
+.holding-heading {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.holding-loading {
+  display: flex;
+  justify-content: center;
+  padding-top: 20vh;
+}
+
+.holding-spinner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+}
+
+.holding-spinner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--chip-bg);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: holding-spin 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holding-spinner::before {
+    animation-duration: 3s;
+  }
+}
+
+@keyframes holding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

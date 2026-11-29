@@ -1,0 +1,97 @@
+.greeting {
+  margin: 0;
+  color: var(--accent);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.section-title {
+  margin: 40px 0 16px;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-figure {
+  margin: 12px 0 4px;
+  font-size: 4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.hero-currency {
+  color: var(--muted);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.bento .section-title {
+  margin-top: 0;
+}
+
+.account-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+  gap: 1rem;
+}
+
+.account-tile {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.account-tile p {
+  margin: 0;
+}
+
+.account-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-tile-value {
+  font-family: ui-monospace, monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+.account-tile-change,
+.account-tile-counts {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
+
+.account-tile-counts {
+  margin-top: 0.5rem;
+  text-align: right;
+}
+
+.section-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.section-title-link:hover {
+  text-decoration: underline;
+}
