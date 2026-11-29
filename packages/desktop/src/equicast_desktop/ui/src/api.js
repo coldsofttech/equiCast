@@ -59,7 +59,7 @@ export const updateProfile = (id, profile) =>
 
 /**
  * @param {number} id
- * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string}} settings
+ * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number}} settings
  */
 export const updateSettings = (id, settings) =>
   request(`/api/v1/auth/users/${id}/settings`, {
@@ -119,6 +119,30 @@ export const removeAccount = (userId, accountId) =>
 export const searchMarket = (query) =>
   request(`/api/v1/market/search?q=${encodeURIComponent(query)}`);
 
+/** @param {string} symbol A ticker. */
+export const getInstrument = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}`);
+
+/** @param {string} symbol A ticker. */
+export const getCagr = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/cagr`);
+
+/** @param {string} symbol A ticker. */
+export const getHistory = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/history`);
+
+/** @param {string} symbol A ticker. */
+export const getStats = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/stats`);
+
+/** @param {string} symbol A ticker. */
+export const getProfile = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/profile`);
+
+/** @param {string} symbol A ticker. */
+export const getPressure = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/pressure`);
+
 /**
  * @param {number} userId
  * @param {number} accountId
@@ -154,3 +178,13 @@ export const createPie = (userId, accountId, pie) =>
     method: 'POST',
     body: JSON.stringify(pie),
   });
+
+/** Deletes the market data kept on this computer. */
+export const resetCache = () => request('/api/v1/market/cache', { method: 'DELETE' });
+
+/**
+ * @param {string} symbol A ticker.
+ * @param {number} days How many days back to look.
+ */
+export const getNews = (symbol, days) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/news?days=${days}`);

@@ -1,12 +1,82 @@
 """Searching market data for instruments, whichever vendor supplies it."""
 
-from equicast_market import Instrument, MarketDataProvider
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from equicast_market import (
+    CompanyProfile,
+    Instrument,
+    InstrumentDetails,
+    MarketDataProvider,
+    NewsArticle,
+    PriceBar,
+)
 
 from equicast.errors import ValidationError
+from equicast.metrics import (
+    CAGR_YEARS,
+    annualized_volatility,
+    buy_sell_pressure,
+    cagr,
+    dividend_frequency,
+    max_drawdown,
+    sharpe_ratio,
+    trailing_range,
+)
 
 MAX_QUERY_LENGTH = 50
+MAX_SYMBOL_LENGTH = 20
 MAX_RESULTS = 25
 MAX_WEBSITE_LENGTH = 253
+MAX_NEWS_DAYS = 365
+
+
+@dataclass(frozen=True)
+class PriceRange:
+    """The lowest and highest price over a period."""
+
+    low: float
+    high: float
+
+
+@dataclass(frozen=True)
+class InstrumentStats:
+    """The key figures for one security. Ratios are fractions; any figure may be missing."""
+
+    currency: str = ""
+    price: float | None = None
+    market_cap: float | None = None
+    pe_ratio: float | None = None
+    beta: float | None = None
+    volatility: float | None = None
+    dividend_yield: float | None = None
+    dividend_rate: float | None = None
+    dividend_frequency: str | None = None
+    payout_ratio: float | None = None
+    forward_pe: float | None = None
+    peg_ratio: float | None = None
+    price_to_book: float | None = None
+    price_to_sales: float | None = None
+    ev_to_ebitda: float | None = None
+    trailing_eps: float | None = None
+    forward_eps: float | None = None
+    free_cash_flow_per_share: float | None = None
+    gross_margin: float | None = None
+    operating_margin: float | None = None
+    profit_margin: float | None = None
+    return_on_equity: float | None = None
+    return_on_assets: float | None = None
+    debt_to_equity: float | None = None
+    sharpe_ratio: float | None = None
+    max_drawdown: float | None = None
+    day: PriceRange | None = None
+    year: PriceRange | None = None
+
+
+def _range(low: float | None, high: float | None) -> PriceRange | None:
+    if low is None or high is None or low > high:
+        return None
+    return PriceRange(low, high)
 
 
 class MarketSearch:
@@ -30,6 +100,153 @@ class MarketSearch:
         if not 1 <= limit <= MAX_RESULTS:
             raise ValidationError(f"limit must be between 1 and {MAX_RESULTS}")
         return self._provider.search(query, limit)
+
+    def details(self, symbol: str) -> InstrumentDetails | None:
+        """Return the details of one instrument, or ``None`` if the vendor does not know it.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.details(symbol)
+
+    def cagr(self, symbol: str) -> dict[int, float | None]:
+        """Return the compound annual growth rate over each trailing window, keyed by years.
+
+        A window the instrument has no history for is ``None``.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        prices = self._provider.history(symbol)
+        return {years: cagr(prices, years) for years in CAGR_YEARS}
+
+    def history(self, symbol: str) -> list[PriceBar]:
+        """Return every daily bar for a symbol, oldest first; empty if the vendor has none.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.history(symbol)
+
+    def stats(self, symbol: str) -> InstrumentStats | None:
+        """Return the key figures for a symbol, or ``None`` if the vendor does not know it.
+
+        The dividend yield is the annual dividend over the price, and the P/E ratio is the price
+        over trailing earnings per share, so neither depends on how the vendor formats its own
+        ratios. The day and 52-week ranges fall back to the price history when the vendor has none.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        facts = self._provider.fundamentals(symbol)
+        if facts is None:
+            return None
+        bars = self._provider.history(symbol)
+        price = facts.price if facts.price is not None else (bars[-1].close if bars else None)
+        day = _range(facts.day_low, facts.day_high)
+        year = _range(facts.year_low, facts.year_high)
+        if bars:
+            if day is None:
+                day = _range(bars[-1].low, bars[-1].high)
+            if year is None:
+                span = trailing_range(bars)
+                year = _range(*span) if span else None
+        pe = facts.trailing_pe
+        if price is not None and facts.trailing_eps and facts.trailing_eps > 0:
+            pe = price / facts.trailing_eps
+        rate = facts.dividend_rate
+        return InstrumentStats(
+            currency=facts.currency,
+            price=price,
+            market_cap=facts.market_cap,
+            pe_ratio=pe,
+            beta=facts.beta,
+            volatility=annualized_volatility(bars),
+            dividend_yield=rate / price if rate and price else None,
+            dividend_rate=rate,
+            dividend_frequency=dividend_frequency(facts.dividends_last_year),
+            payout_ratio=facts.payout_ratio,
+            forward_pe=facts.forward_pe,
+            peg_ratio=facts.peg_ratio,
+            price_to_book=facts.price_to_book,
+            price_to_sales=facts.price_to_sales,
+            ev_to_ebitda=facts.ev_to_ebitda,
+            trailing_eps=facts.trailing_eps,
+            forward_eps=facts.forward_eps,
+            free_cash_flow_per_share=facts.free_cash_flow_per_share,
+            gross_margin=facts.gross_margin,
+            operating_margin=facts.operating_margin,
+            profit_margin=facts.profit_margin,
+            return_on_equity=facts.return_on_equity,
+            return_on_assets=facts.return_on_assets,
+            debt_to_equity=facts.debt_to_equity,
+            sharpe_ratio=sharpe_ratio(bars),
+            max_drawdown=max_drawdown(bars),
+            day=day,
+            year=year,
+        )
+
+    def profile(self, symbol: str) -> CompanyProfile | None:
+        """Return the company profile for a symbol, or ``None`` if the vendor has none.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.profile(symbol)
+
+    def pressure(self, symbol: str) -> tuple[float, float] | None:
+        """Return the ``(buyers, sellers)`` volume pressure over the last year, as fractions.
+
+        ``None`` if there is not enough trading history.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return buy_sell_pressure(self._provider.history(symbol))
+
+    def news(self, symbol: str, days: int = 30) -> list[NewsArticle]:
+        """Return the news from the last ``days`` days for a symbol, newest first.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long, or the days are out of range.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        if not 1 <= days <= MAX_NEWS_DAYS:
+            raise ValidationError(f"days must be between 1 and {MAX_NEWS_DAYS}")
+        since = datetime.now(UTC) - timedelta(days=days)
+        recent = [
+            article
+            for article in self._provider.news(symbol)
+            if article.published.astimezone(UTC) >= since
+        ]
+        return sorted(recent, key=lambda article: article.published, reverse=True)
 
     def icon(self, website: str) -> bytes | None:
         """Return the icon image for a company website, or ``None`` if there is none.

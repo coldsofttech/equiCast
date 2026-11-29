@@ -17,6 +17,7 @@ CURRENCIES = ("GBP", "USD", "EUR", "INR")
 TRANSACTION_TYPES = ("average_cost", "per_transaction")
 TAX_RESIDENCIES = ("UK",)
 INCOME_TAX_BANDS = ("basic", "higher", "additional")
+NEWS_DAYS = (7, 14, 30, 60, 90)
 MAX_PICTURE_BYTES = 1_000_000
 PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp")
 
@@ -33,6 +34,7 @@ def _user(row: UserRow) -> User:
         transaction_type=row.transaction_type,
         tax_residency=row.tax_residency,
         income_tax_band=row.income_tax_band,
+        news_days=row.news_days,
     )
 
 
@@ -122,6 +124,7 @@ class UserStore:
         transaction_type: str,
         tax_residency: str,
         income_tax_band: str,
+        news_days: int = 30,
     ) -> User:
         """Change the preferences of an account.
 
@@ -134,12 +137,13 @@ class UserStore:
             ("transaction type", transaction_type, TRANSACTION_TYPES),
             ("tax residency", tax_residency, TAX_RESIDENCIES),
             ("income tax band", income_tax_band, INCOME_TAX_BANDS),
+            ("news days", news_days, NEWS_DAYS),
         )
         for name, value, allowed in choices:
             if value not in allowed:
                 raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
         row = self._users.update_settings(
-            user_id, currency, transaction_type, tax_residency, income_tax_band
+            user_id, currency, transaction_type, tax_residency, income_tax_band, news_days
         )
         if row is None:
             raise UnknownUserError("user not found")

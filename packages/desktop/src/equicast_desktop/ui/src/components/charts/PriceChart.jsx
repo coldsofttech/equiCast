@@ -1,0 +1,435 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BsSearch, BsX } from 'react-icons/bs';
+import { getHistory, searchMarket } from '../../api.js';
+import { InstrumentLabel } from '../InstrumentLabel.jsx';
+import {
+  aggregate,
+  availablePeriods,
+  dateLabel,
+  nearest,
+  sliceBars,
+  toBars,
+} from './priceSeries.js';
+
+const DEFAULT_WIDTH = 900;
+const MARGIN = { top: 12, right: 16, bottom: 28, left: 60 };
+const TICKS = 5;
+const MAX_POINTS = 360;
+const MAX_CANDLES = 90;
+const MODES = ['Line', 'Area', 'Candles'];
+const DAY_MS = 86_400_000;
+
+const price = (value) =>
+  value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const change = (value) => `${value >= 0 ? '▲' : '▼'} ${Math.abs(value * 100).toFixed(1)}%`;
+
+/** Loads one instrument's daily history; `symbol` may be empty to load nothing. */
+function useHistory(symbol) {
+  const [state, setState] = useState({ bars: null, error: '' });
+
+  useEffect(() => {
+    setState({ bars: null, error: '' });
+    if (!symbol) return undefined;
+    let current = true;
+    getHistory(symbol)
+      .then((body) => {
+        if (current) setState({ bars: toBars(body), error: '' });
+      })
+      .catch((err) => {
+        if (current) setState({ bars: null, error: err.message });
+      });
+    return () => {
+      current = false;
+    };
+  }, [symbol]);
+
+  return state;
+}
+
+/** A search box that picks a second instrument to compare against. */
+function CompareSearch({ onPick }) {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState(null);
+  const [error, setError] = useState('');
+
+  async function search(event) {
+    event.preventDefault();
+    const text = query.trim();
+    if (!text) return;
+    setError('');
+    try {
+      setResults(await searchMarket(text));
+    } catch (err) {
+      setResults(null);
+      setError(err.message);
+    }
+  }
+
+  return (
+    <form className="chart-compare" onSubmit={search}>
+      <label className="chart-compare-field">
+        <BsSearch aria-hidden="true" />
+        <span className="visually-hidden">Compare against a stock or ETF</span>
+        <input
+          type="search"
+          placeholder="Compare against a stock, ETF…"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </label>
+      {error && (
+        <p className="login-error chart-compare-menu" role="alert">
+          {error}
+        </p>
+      )}
+      {results && (
+        <ul className="chart-compare-menu" aria-label="Comparison results">
+          {results.length === 0 && <li className="muted">No matches found.</li>}
+          {results.map((item) => (
+            <li key={`${item.symbol}-${item.exchange}`}>
+              <button
+                type="button"
+                onClick={() => {
+                  onPick(item);
+                  setResults(null);
+                  setQuery('');
+                }}
+              >
+                <InstrumentLabel instrument={item} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </form>
+  );
+}
+
+/**
+ * Price history for one instrument as a line, area or candle chart. The period buttons only
+ * offer ranges the history covers. Comparing against a second instrument switches to percentage
+ * change from the start of the period.
+ */
+export function PriceChart({ symbol, name = '' }) {
+  const { bars, error } = useHistory(symbol);
+  const [mode, setMode] = useState('Line');
+  const [period, setPeriod] = useState('MAX');
+  const [compare, setCompare] = useState(null);
+  const { bars: compareBars, error: compareError } = useHistory(compare?.symbol);
+  const [hover, setHover] = useState(null);
+  const svgRef = useRef(null);
+  // Drawn at its real pixel width so text and strokes keep their size on wide screens.
+  const [width, setWidth] = useState(DEFAULT_WIDTH);
+  const height = Math.round(Math.min(Math.max(width * 0.3, 240), 380));
+
+  const periods = useMemo(() => (bars ? availablePeriods(bars) : []), [bars]);
+  useEffect(() => {
+    if (periods.length > 0 && !periods.includes(period)) setPeriod('MAX');
+  }, [periods, period]);
+  useEffect(() => {
+    setCompare(null);
+    setHover(null);
+  }, [symbol]);
+
+  const comparing = Boolean(compare && compareBars);
+  const candles = mode === 'Candles' && !comparing;
+  const visible = useMemo(() => {
+    if (!bars) return [];
+    return aggregate(sliceBars(bars, period), candles ? MAX_CANDLES : MAX_POINTS);
+  }, [bars, period, candles]);
+  const compareVisible = useMemo(() => {
+    if (!comparing || visible.length === 0) return [];
+    const start = visible[0].date;
+    const slice = sliceBars(compareBars, period).filter((bar) => bar.date >= start);
+    return aggregate(slice, MAX_POINTS);
+  }, [comparing, compareBars, visible, period]);
+
+  const ready = visible.length > 0;
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (next > 0) setWidth(next);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [ready]);
+
+  if (error) {
+    return (
+      <section className="chart-card">
+        <p className="login-error" role="alert">
+          {error}
+        </p>
+      </section>
+    );
+  }
+  if (!bars) {
+    return (
+      <section className="chart-card" aria-busy="true">
+        <div role="status">
+          <span className="visually-hidden">Loading chart…</span>
+          <span className="chart-skeleton" />
+        </div>
+      </section>
+    );
+  }
+  if (visible.length === 0) {
+    return (
+      <section className="chart-card">
+        <p className="muted">No price history yet.</p>
+      </section>
+    );
+  }
+
+  const base = visible[0].close;
+  const compareBase = compareVisible[0]?.close;
+  // With a comparison both lines are shown as change since the period began.
+  const value = (bar, origin) => (comparing ? bar.close / origin - 1 : bar.close);
+  const lows = candles ? visible.map((bar) => bar.low) : visible.map((bar) => value(bar, base));
+  const highs = candles ? visible.map((bar) => bar.high) : visible.map((bar) => value(bar, base));
+  for (const bar of compareVisible) {
+    lows.push(value(bar, compareBase));
+    highs.push(value(bar, compareBase));
+  }
+  const rawMin = Math.min(...lows);
+  const rawMax = Math.max(...highs);
+  const pad = (rawMax - rawMin || Math.abs(rawMax) || 1) * 0.05;
+  // Prices never go below zero, so don't pad the axis under it.
+  const min = !comparing && rawMin >= 0 ? Math.max(rawMin - pad, 0) : rawMin - pad;
+  const max = rawMax + pad;
+
+  const t0 = visible[0].time;
+  const t1 = visible[visible.length - 1].time;
+  const plotW = width - MARGIN.left - MARGIN.right;
+  const plotH = height - MARGIN.top - MARGIN.bottom;
+  const x = (time) => MARGIN.left + (t1 === t0 ? plotW / 2 : ((time - t0) / (t1 - t0)) * plotW);
+  const y = (v) => MARGIN.top + (1 - (v - min) / (max - min)) * plotH;
+  const path = (series, origin) =>
+    series
+      .map(
+        (bar, i) =>
+          `${i === 0 ? 'M' : 'L'}${x(bar.time).toFixed(1)} ${y(value(bar, origin)).toFixed(1)}`,
+      )
+      .join(' ');
+
+  const last = visible[visible.length - 1];
+  const shown = hover != null && visible[hover] ? visible[hover] : last;
+  const spanDays = (t1 - t0) / DAY_MS;
+  const gain = last.close / base - 1;
+  const compareLast = compareVisible[compareVisible.length - 1];
+  const compareGain = compareLast ? compareLast.close / compareBase - 1 : 0;
+  const axis = (v) => (comparing ? `${(v * 100).toFixed(0)}%` : price(v));
+  const yTicks = Array.from({ length: TICKS }, (_, i) => min + ((max - min) * i) / (TICKS - 1));
+  const xTicks = Array.from({ length: 5 }, (_, i) => t0 + ((t1 - t0) * i) / 4);
+  const compareShown =
+    hover != null && compareVisible.length > 0
+      ? compareVisible[nearest(compareVisible, shown.time)]
+      : null;
+  const step = plotW / visible.length;
+
+  function track(event) {
+    const box = svgRef.current.getBoundingClientRect();
+    const px = ((event.clientX - box.left) / box.width) * width;
+    setHover(nearest(visible, t0 + ((px - MARGIN.left) / plotW) * (t1 - t0)));
+  }
+
+  return (
+    <section className="chart-card" aria-label={`${symbol} price chart`}>
+      <div className="chart-toolbar">
+        {comparing ? (
+          <span className="chart-chip">
+            {compare.name || compare.symbol}
+            <button
+              type="button"
+              aria-label={`Stop comparing with ${compare.symbol}`}
+              onClick={() => setCompare(null)}
+            >
+              <BsX aria-hidden="true" />
+            </button>
+          </span>
+        ) : (
+          <>
+            <div className="chart-modes" role="group" aria-label="Chart type">
+              {MODES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={mode === name}
+                  onClick={() => setMode(name)}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+            <CompareSearch onPick={setCompare} />
+          </>
+        )}
+      </div>
+      <div className="chart-periods" role="group" aria-label="Time period">
+        {periods.map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={period === key}
+            onClick={() => setPeriod(key)}
+          >
+            {key}
+          </button>
+        ))}
+      </div>
+      <p className="chart-legend">
+        <span className="chart-dot chart-dot-main" />
+        <strong>{name || symbol}</strong>
+        <span className={gain >= 0 ? 'cagr-up-text' : 'cagr-down-text'}>{change(gain)}</span>
+        {comparing ? (
+          <>
+            <span className="muted">cumulative</span>
+            <span className="chart-dot chart-dot-compare" />
+            <strong>{compare.name || compare.symbol}</strong>
+            <span className={compareGain >= 0 ? 'cagr-up-text' : 'cagr-down-text'}>
+              {change(compareGain)}
+            </span>
+            <span className="muted">cumulative</span>
+          </>
+        ) : (
+          <span className="chart-current">
+            <span className="chart-dash" /> Current price: <strong>{price(last.close)}</strong>
+          </span>
+        )}
+      </p>
+      {compareError && (
+        <p className="login-error" role="alert">
+          {compareError}
+        </p>
+      )}
+      <svg
+        ref={svgRef}
+        className="chart-svg"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${symbol} ${mode.toLowerCase()} chart, ${period}`}
+        onMouseMove={track}
+        onMouseLeave={() => setHover(null)}
+      >
+        <defs>
+          <linearGradient id="chart-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {yTicks.map((tick) => (
+          <g key={tick}>
+            <line
+              className="chart-grid"
+              x1={MARGIN.left}
+              x2={width - MARGIN.right}
+              y1={y(tick)}
+              y2={y(tick)}
+            />
+            <text className="chart-axis" x={MARGIN.left - 8} y={y(tick) + 4} textAnchor="end">
+              {axis(tick)}
+            </text>
+          </g>
+        ))}
+        {comparing && min < 0 && max > 0 && (
+          <line
+            className="chart-zero"
+            x1={MARGIN.left}
+            x2={width - MARGIN.right}
+            y1={y(0)}
+            y2={y(0)}
+          />
+        )}
+        {xTicks.map((time, i) => (
+          <text
+            key={time}
+            className="chart-axis"
+            x={x(time)}
+            y={height - 8}
+            textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}
+          >
+            {dateLabel(time, spanDays)}
+          </text>
+        ))}
+        {!comparing && !candles && (
+          <line
+            className="chart-current-line"
+            x1={MARGIN.left}
+            x2={width - MARGIN.right}
+            y1={y(last.close)}
+            y2={y(last.close)}
+          />
+        )}
+        <g key={`${symbol}-${mode}-${period}-${compare?.symbol ?? ''}`}>
+          {mode === 'Area' && !comparing && (
+            <path
+              className="chart-area chart-fade"
+              d={`${path(visible, base)} L${x(t1)} ${MARGIN.top + plotH} L${x(t0)} ${MARGIN.top + plotH} Z`}
+            />
+          )}
+          {candles ? (
+            <g className="chart-fade">
+              {visible.map((bar) => {
+                const top = y(Math.max(bar.open, bar.close));
+                const cx = x(bar.time);
+                return (
+                  <g
+                    key={bar.date}
+                    className={bar.close >= bar.open ? 'chart-candle-up' : 'chart-candle-down'}
+                  >
+                    <line x1={cx} x2={cx} y1={y(bar.high)} y2={y(bar.low)} />
+                    <rect
+                      x={cx - step * 0.3}
+                      width={step * 0.6}
+                      y={top}
+                      height={Math.max(y(Math.min(bar.open, bar.close)) - top, 1)}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+          ) : (
+            <path className="chart-line chart-reveal" d={path(visible, base)} />
+          )}
+          {compareVisible.length > 0 && (
+            <path
+              className="chart-line chart-line-compare chart-fade"
+              d={path(compareVisible, compareBase)}
+            />
+          )}
+        </g>
+        {hover != null && (
+          <g className="chart-hover" pointerEvents="none">
+            <line x1={x(shown.time)} x2={x(shown.time)} y1={MARGIN.top} y2={MARGIN.top + plotH} />
+            <circle cx={x(shown.time)} cy={y(candles ? shown.close : value(shown, base))} r="4" />
+          </g>
+        )}
+      </svg>
+      <p className="chart-readout">
+        <strong>{shown.date}</strong>
+        {comparing ? (
+          <>
+            <span>
+              {symbol} {price(shown.close)}
+            </span>
+            {compareShown && (
+              <span>
+                {compare.symbol} {price(compareShown.close)}
+              </span>
+            )}
+          </>
+        ) : (
+          <>
+            <span>O {price(shown.open)}</span>
+            <span>H {price(shown.high)}</span>
+            <span>L {price(shown.low)}</span>
+            <span>C {price(shown.close)}</span>
+          </>
+        )}
+      </p>
+    </section>
+  );
+}

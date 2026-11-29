@@ -24,6 +24,7 @@ class UserResponse(BaseModel):
     transaction_type: str = "average_cost"
     tax_residency: str = "UK"
     income_tax_band: str = "basic"
+    news_days: int = 30
 
 
 class ProfileUpdate(BaseModel):
@@ -43,6 +44,9 @@ class SettingsUpdate(BaseModel):
     tax_residency: Literal["UK"] = Field(description="Country of tax residency.")
     income_tax_band: Literal["basic", "higher", "additional"] = Field(
         description="Income tax band: 20%, 40% or 45%."
+    )
+    news_days: Literal[7, 14, 30, 60, 90] = Field(
+        default=30, description="How many days of news to show on a holding."
     )
 
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { HoldingSearch } from './HoldingSearch.jsx';
 import { LogoMark } from './Logo.jsx';
 import { Spotlight } from './Spotlight.jsx';
@@ -39,6 +40,7 @@ function useDismiss(open, ref, close) {
 function SearchTool() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
+  const navigate = useNavigate();
 
   return (
     <div className="dock-slot">
@@ -55,7 +57,12 @@ function SearchTool() {
         </Icon>
       </button>
       <Spotlight open={open} label="Search tickers" onClose={close}>
-        <HoldingSearch />
+        <HoldingSearch
+          onSelect={(item) => {
+            close();
+            navigate(`/holdings/${encodeURIComponent(item.symbol)}`);
+          }}
+        />
       </Spotlight>
     </div>
   );

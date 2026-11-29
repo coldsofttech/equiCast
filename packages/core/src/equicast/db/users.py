@@ -25,6 +25,7 @@ class UserRow(NamedTuple):
     transaction_type: str = "average_cost"
     tax_residency: str = "UK"
     income_tax_band: str = "basic"
+    news_days: int = 30
 
 
 def _row(user: UserTable) -> UserRow:
@@ -41,6 +42,7 @@ def _row(user: UserTable) -> UserRow:
         user.transaction_type,
         user.tax_residency,
         user.income_tax_band,
+        user.news_days,
     )
 
 
@@ -89,6 +91,7 @@ class UserRepository:
         transaction_type: str,
         tax_residency: str,
         income_tax_band: str,
+        news_days: int,
     ) -> UserRow | None:
         """Overwrite the settings and return the updated row, or ``None`` if unknown."""
         with self._database.session() as session:
@@ -99,6 +102,7 @@ class UserRepository:
             user.transaction_type = transaction_type
             user.tax_residency = tax_residency
             user.income_tax_band = income_tax_band
+            user.news_days = news_days
             session.commit()
             return _row(user)
 

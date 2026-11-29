@@ -8,9 +8,12 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rolldownOptions: {
       output: {
-        // Icons get their own assets/icons-*.js file, apart from the app code.
+        // Icons and the chart cards each get their own assets/*.js file, apart from the app code.
         codeSplitting: {
-          groups: [{ name: 'icons', test: /node_modules[\\/]react-icons/ }],
+          groups: [
+            { name: 'icons', test: /node_modules[\\/]react-icons/ },
+            { name: 'charts', test: /src[\\/]components[\\/]charts[\\/]/ },
+          ],
         },
       },
     },

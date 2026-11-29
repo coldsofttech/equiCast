@@ -26,3 +26,4 @@ class UserTable(Base):
     )
     tax_residency: Mapped[str] = mapped_column(default="UK", server_default="UK")
     income_tax_band: Mapped[str] = mapped_column(default="basic", server_default="basic")
+    news_days: Mapped[int] = mapped_column(default=30, server_default="30")

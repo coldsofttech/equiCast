@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Choosing a ticker in search now opens its holding page, showing its name, exchange, quote type, ISIN and tax domicile.
 - The desktop app now opens on a sign-in screen. You can sign in or create an account, which is kept in a local database in your app data folder.
 - A new Profile page, opened from your avatar, lets you change your first name, last name, username and profile picture. This release resets the local account database, so create your account again.
 - A new Settings page, opened from your avatar, lets you choose your default currency, transaction type, tax residency and income tax band, or delete your account. This also resets the local account database.
@@ -13,6 +14,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Click an account to open its page, where you can see its value, profit and loss, and income, edit its details or delete it.
 - An account's Holdings section now has an Add Holding button that opens a ticker search; type a ticker or name and press Enter to see matching instruments from Yahoo Finance, each with its company icon and a Stock or ETF badge. Click a result to add it to the account. Repeated searches are answered from a one-day cache kept on your computer.
 - An account's Pies section now has an Add Pie button that opens a form for a name, an optional description and an icon, and lists the pies you add. This adds a table to the local database.
+- Settings now has a Reset cache button that, after you confirm, deletes the market data stored on your computer.
+- A holding's page now shows a News section, between Stats and About, with the newest headlines as tiles; click one to read it, or See all for the full list with filters. Settings lets you choose how many days of news to show (default 30).
 
 ### Removed
 

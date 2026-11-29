@@ -58,6 +58,7 @@ def _response(user: User) -> UserResponse:
         transaction_type=user.transaction_type,
         tax_residency=user.tax_residency,
         income_tax_band=user.income_tax_band,
+        news_days=user.news_days,
     )
 
 
@@ -145,6 +146,7 @@ def update_settings(user_id: int, body: SettingsUpdate, users: Users) -> UserRes
             body.transaction_type,
             body.tax_residency,
             body.income_tax_band,
+            body.news_days,
         )
     except UnknownUserError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

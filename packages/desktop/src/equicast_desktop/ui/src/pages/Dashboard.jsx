@@ -11,10 +11,11 @@ function greeting(date = new Date()) {
   return 'Good evening';
 }
 
-export function Dashboard({ user, balancesHidden = false, currency = 'GBP' }) {
+export function Dashboard({ user, balancesHidden = false }) {
   const navigate = useNavigate();
+  const currency = user.currency || 'GBP';
   const money = (amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP' }).format(
+    new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay: 'narrowSymbol' }).format(
       amount,
     );
   const [accounts, setAccounts] = useState([]);

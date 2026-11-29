@@ -40,3 +40,34 @@ def fetch_favicon(website: str) -> bytes | None:
             return bytes(reply.read(MAX_ICON_BYTES)) or None
     except OSError as exc:
         raise MarketDataError("could not fetch the company icon") from exc
+
+
+NEWS_IMAGE_HOSTS = ("media.zenfs.com", "s.yimg.com")
+MAX_NEWS_IMAGE_BYTES = 3_000_000
+
+
+def fetch_news_image(url: str) -> tuple[bytes, str] | None:
+    """Return a news thumbnail and its content type, or ``None`` if the address is not allowed.
+
+    Only images on the hosts that Yahoo Finance serves its thumbnails from are fetched.
+
+    Raises:
+        MarketDataError: If the image cannot be fetched.
+    """
+    from urllib.request import Request, urlopen
+
+    try:
+        parts = urlparse(url)
+    except ValueError:
+        return None
+    if parts.scheme != "https" or parts.hostname not in NEWS_IMAGE_HOSTS:
+        return None
+    try:
+        # The scheme and host are checked against a fixed list above.
+        request = Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
+        with urlopen(request, timeout=TIMEOUT_SECONDS) as reply:  # noqa: S310
+            kind = reply.headers.get_content_type()
+            body = bytes(reply.read(MAX_NEWS_IMAGE_BYTES))
+    except OSError as exc:
+        raise MarketDataError("could not fetch the news image") from exc
+    return (body, kind) if body and kind.startswith("image/") else None

@@ -1,0 +1,50 @@
+import { useEffect, useState } from 'react';
+
+/**
+ * Where the current price sits between a period's low and high: a red-to-green track with a
+ * marker that slides to the price. `format` turns a price into text.
+ */
+export function RangeBar({ label, low, high, price, format }) {
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    setRevealed(false);
+    const frame = requestAnimationFrame(() => setRevealed(true));
+    return () => cancelAnimationFrame(frame);
+  }, [low, high, price]);
+
+  const span = high - low;
+  const position = span > 0 && price != null ? Math.min(Math.max((price - low) / span, 0), 1) : 0.5;
+  const offHigh = high > 0 && price != null ? (high - price) / high : null;
+  const aboveLow = low > 0 && price != null ? (price - low) / low : null;
+
+  return (
+    <div
+      className="range-bar"
+      role="img"
+      aria-label={`${label}: low ${format(low)}, high ${format(high)}${
+        price != null ? `, now ${format(price)}` : ''
+      }`}
+    >
+      <p className="range-heading">{label}</p>
+      <div className="range-track">
+        <span className="range-marker" style={{ left: `${revealed ? position * 100 : 0}%` }} />
+      </div>
+      <p className="range-ends">
+        <span>
+          <span className="range-end-label">Low</span>
+          <strong>{format(low)}</strong>
+        </span>
+        <span>
+          <span className="range-end-label">High</span>
+          <strong>{format(high)}</strong>
+        </span>
+      </p>
+      {offHigh != null && aboveLow != null && (
+        <p className="muted range-hint">
+          {(offHigh * 100).toFixed(1)}% below high · {(aboveLow * 100).toFixed(1)}% above low
+        </p>
+      )}
+    </div>
+  );
+}

@@ -24,7 +24,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const { accountId } = useParams();
   const navigate = useNavigate();
   const money = (amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP' }).format(
+    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP', currencyDisplay: 'narrowSymbol' }).format(
       amount,
     );
   const [account, setAccount] = useState(null);

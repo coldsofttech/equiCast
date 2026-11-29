@@ -10,7 +10,7 @@ import { EmptyState } from '../components/EmptyState.jsx';
 export function Accounts({ user, balancesHidden = false }) {
   const location = useLocation();
   const money = (amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP' }).format(
+    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP', currencyDisplay: 'narrowSymbol' }).format(
       amount,
     );
   const [accounts, setAccounts] = useState([]);

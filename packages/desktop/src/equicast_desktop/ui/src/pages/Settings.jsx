@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { deleteAccount, updateSettings } from '../api.js';
+import { deleteAccount, resetCache, updateSettings } from '../api.js';
 
 const CURRENCIES = [
   ['GBP', 'GBP — British pound'],
@@ -18,12 +18,15 @@ const INCOME_TAX_BANDS = [
   ['additional', 'Additional rate (45%)'],
 ];
 
-function Select({ label, value, options, onChange }) {
+const PROVIDERS = [['yahoo', 'Yahoo Finance']];
+const NEWS_DAYS = [7, 14, 30, 60, 90].map((days) => [String(days), `Last ${days} days`]);
+
+function Select({ label, value, options, onChange, disabled = false }) {
   return (
     <label>
       {label}
       <span className="login-field">
-        <select value={value} onChange={onChange}>
+        <select value={value} onChange={onChange} disabled={disabled}>
           {options.map(([id, text]) => (
             <option key={id} value={id}>
               {text}
@@ -41,12 +44,31 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [transactionType, setTransactionType] = useState(user.transaction_type);
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
   const [incomeTaxBand, setIncomeTaxBand] = useState(user.income_tax_band);
+  const [newsDays, setNewsDays] = useState(String(user.news_days ?? 30));
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
+  const [resettingCache, setResettingCache] = useState(false);
+  const [cacheStatus, setCacheStatus] = useState('');
+  const [cacheError, setCacheError] = useState('');
+
+  async function clearCache() {
+    setCacheError('');
+    setCacheStatus('');
+    setBusy(true);
+    try {
+      await resetCache();
+      setCacheStatus('Cache reset');
+      setResettingCache(false);
+    } catch (err) {
+      setCacheError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const edit = (setter) => (event) => {
     setter(event.target.value);
@@ -64,6 +86,7 @@ export function Settings({ user, onSaved, onDeleted }) {
         transaction_type: transactionType,
         tax_residency: taxResidency,
         income_tax_band: incomeTaxBand,
+        news_days: Number(newsDays),
       });
       onSaved(updated);
       setSaved(true);
@@ -95,7 +118,8 @@ export function Settings({ user, onSaved, onDeleted }) {
       <h1 className="page-title">Your settings</h1>
       <p className="muted">Choose how equiCast shows and works out your numbers.</p>
       <div className="settings-layout">
-      <form className="profile-card" onSubmit={submit}>
+      <form className="settings-main" onSubmit={submit}>
+      <div className="profile-card">
         <Select label="Default currency" value={currency} options={CURRENCIES} onChange={edit(setCurrency)} />
         <Select
           label="Transaction type"
@@ -117,22 +141,89 @@ export function Settings({ user, onSaved, onDeleted }) {
             onChange={edit(setIncomeTaxBand)}
           />
         </div>
-        {error && (
+      </div>
+
+      <div className="profile-card" role="group" aria-labelledby="market-title">
+        <h3 id="market-title" className="settings-danger-title">
+          Market data
+        </h3>
+        <Select
+          label="Provider"
+          value={PROVIDERS[0][0]}
+          options={PROVIDERS}
+          onChange={() => {}}
+          disabled={PROVIDERS.length === 1}
+        />
+        <Select
+          label="News shown on holdings"
+          value={newsDays}
+          options={NEWS_DAYS}
+          onChange={edit(setNewsDays)}
+        />
+      </div>
+      {error && (
+        <p className="login-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="profile-actions">
+        <button type="submit" className="login-submit profile-save" disabled={busy}>
+          Save changes
+        </button>
+        {saved && (
+          <p className="profile-saved" role="status">
+            Saved
+          </p>
+        )}
+      </div>
+      </form>
+
+      <div className="settings-side">
+      <section className="profile-card settings-danger" aria-labelledby="reset-cache-title">
+        <h3 id="reset-cache-title" className="settings-danger-title">
+          Reset cache
+        </h3>
+        <p className="muted">
+          Deletes the market data stored on this computer. It is downloaded again when needed.
+        </p>
+        {cacheError && (
           <p className="login-error" role="alert">
-            {error}
+            {cacheError}
           </p>
         )}
         <div className="profile-actions">
-          <button type="submit" className="login-submit profile-save" disabled={busy}>
-            Save changes
-          </button>
-          {saved && (
+          {resettingCache ? (
+            <>
+              <button type="button" className="settings-delete" disabled={busy} onClick={clearCache}>
+                Yes, reset cache
+              </button>
+              <button
+                type="button"
+                className="profile-link"
+                onClick={() => setResettingCache(false)}
+              >
+                Cancel
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="settings-delete"
+              onClick={() => {
+                setCacheStatus('');
+                setResettingCache(true);
+              }}
+            >
+              Reset cache
+            </button>
+          )}
+          {cacheStatus && (
             <p className="profile-saved" role="status">
-              Saved
+              {cacheStatus}
             </p>
           )}
         </div>
-      </form>
+      </section>
 
       <form className="profile-card settings-danger" onSubmit={remove}>
         <h3 className="settings-danger-title">Delete account</h3>
@@ -183,6 +274,7 @@ export function Settings({ user, onSaved, onDeleted }) {
           </div>
         )}
       </form>
+      </div>
       </div>
     </section>
   );

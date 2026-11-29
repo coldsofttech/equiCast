@@ -4,6 +4,7 @@ import { Dock } from './components/Dock.jsx';
 import { AccountDetail } from './pages/AccountDetail.jsx';
 import { Accounts } from './pages/Accounts.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
+import { HoldingDetail } from './pages/HoldingDetail.jsx';
 import { Login } from './pages/Login.jsx';
 import { Profile } from './pages/Profile.jsx';
 import { Settings } from './pages/Settings.jsx';
@@ -54,6 +55,7 @@ export function App() {
             path="/accounts/:accountId"
             element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
           />
+          <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
           <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
           <Route
             path="/settings"

@@ -2,14 +2,63 @@
 
 from typing import Protocol
 
-from equicast_market.models import Instrument
+from equicast_market.models import (
+    CompanyProfile,
+    Fundamentals,
+    Instrument,
+    InstrumentDetails,
+    NewsArticle,
+    PriceBar,
+)
 
 
 class MarketDataProvider(Protocol):
     """A source of market data."""
 
+    def details(self, symbol: str) -> InstrumentDetails | None:
+        """Return the details of one instrument, or ``None`` if the vendor does not know it.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
     def search(self, query: str, limit: int = 10) -> list[Instrument]:
         """Return the instruments matching a ticker or name, best match first.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def profile(self, symbol: str) -> CompanyProfile | None:
+        """Return the company profile for a symbol, or ``None`` if the vendor has none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def fundamentals(self, symbol: str) -> Fundamentals | None:
+        """Return the figures the vendor reports for a symbol, or ``None`` if it has none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def history(self, symbol: str) -> list[PriceBar]:
+        """Return every daily bar the vendor has, oldest first; empty if none.
+
+        A bar holds the day's open, high, low, close and volume.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def news(self, symbol: str) -> list[NewsArticle]:
+        """Return the recent news the vendor has for a symbol; empty if none.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.
