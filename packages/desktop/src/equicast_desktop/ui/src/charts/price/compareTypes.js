@@ -16,7 +16,6 @@ const COMPARISONS = {
     future: OPTIONAL,
     cryptocurrency: OPTIONAL,
     currency: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
   mutualfund: {
     mutualfund: REQUIRED,
@@ -26,7 +25,6 @@ const COMPARISONS = {
     future: OPTIONAL,
     cryptocurrency: OPTIONAL,
     currency: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
   index: {
     index: REQUIRED,
@@ -36,7 +34,6 @@ const COMPARISONS = {
     future: OPTIONAL,
     cryptocurrency: OPTIONAL,
     currency: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
   future: {
     future: REQUIRED,
@@ -46,7 +43,6 @@ const COMPARISONS = {
     mutualfund: NOT_REQUIRED,
     cryptocurrency: OPTIONAL,
     currency: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
   currency: {
     currency: REQUIRED,
@@ -56,7 +52,6 @@ const COMPARISONS = {
     cryptocurrency: OPTIONAL,
     equity: NOT_REQUIRED,
     mutualfund: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
   cryptocurrency: {
     cryptocurrency: REQUIRED,
@@ -66,7 +61,6 @@ const COMPARISONS = {
     future: OPTIONAL,
     index: OPTIONAL,
     mutualfund: NOT_REQUIRED,
-    option: NOT_REQUIRED,
   },
 };
 

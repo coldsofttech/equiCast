@@ -7,6 +7,8 @@ from equicast_market import Instrument, MarketDataError
 from equicast_market.families.fund import fund_family_website
 from equicast_market.families.index import index_provider_website
 
+_OPTION = "OPTION"
+
 
 def _website(symbol: str) -> str:
     """Return the company website Yahoo Finance has on record, or an empty string."""
@@ -39,7 +41,11 @@ def search_instruments(query: str, limit: int) -> list[Instrument]:
         ).quotes
     except Exception as exc:
         raise MarketDataError("could not search Yahoo Finance") from exc
-    found = [quote for quote in quotes if quote.get("symbol")]
+    found = [
+        quote
+        for quote in quotes
+        if quote.get("symbol") and str(quote.get("quoteType") or "").upper() != _OPTION
+    ]
     with ThreadPoolExecutor(max_workers=max(1, len(found))) as pool:
         websites = list(pool.map(lambda quote: _website(quote["symbol"]), found))
     return [
