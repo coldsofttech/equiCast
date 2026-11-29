@@ -6,10 +6,11 @@ from urllib.parse import quote
 
 from equicast_market.icons import domain_of
 from equicast_market.providers import Provider
+from equicast_screener import ScreenerStore, ScreenerSync
 from fastapi import Depends, Header, status
 
 from equicast_api.live import LiveQuotes
-from equicast import MarketSearch, ScreenerStore, ScreenerSync, default_db_path
+from equicast import MarketSearch, default_db_path
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},

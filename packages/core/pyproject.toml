@@ -18,6 +18,7 @@ classifiers = [
 dependencies = [
     "alembic>=1.13",
     "equicast-market",
+    "equicast-screener",
     "sqlalchemy>=2",
 ]
 
@@ -28,6 +29,7 @@ Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
 
 [tool.uv.sources]
 equicast-market = { workspace = true }
+equicast-screener = { workspace = true }
 
 [tool.setuptools.dynamic]
 version = { attr = "equicast.__version__" }

@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from equicast_market import Listing, Snapshot
 
-from equicast import ScreenerStore, ScreenFilter
-from equicast.screener.duplicates import Listed, secondary_listings, traded_dollars
+from equicast_screener import ScreenerStore, ScreenFilter
+from equicast_screener.duplicates import Listed, secondary_listings, traded_dollars
 
 RATES = {"USD": 1.0, "MXN": 0.05, "GBp": 1.25, "EUR": 1.1}
 

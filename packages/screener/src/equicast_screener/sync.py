@@ -7,13 +7,13 @@ from datetime import datetime
 
 from equicast_market import Listing, MarketDataError, Snapshot
 
-from equicast.config import catalog
-from equicast.errors import ValidationError
-from equicast.screener.currencies import DOLLAR, major_unit, rate_symbol
-from equicast.screener.models import SyncStatus
-from equicast.screener.store import ScreenerStore
+from equicast_screener.config import settings
+from equicast_screener.currencies import DOLLAR, major_unit, rate_symbol
+from equicast_screener.errors import ScreenerError
+from equicast_screener.models import SyncStatus
+from equicast_screener.store import ScreenerStore
 
-_SETTINGS = catalog.section("screener", catalog.SCREENER)
+_SETTINGS = settings()
 BATCH_SIZE: int = _SETTINGS["batch_size"]
 ROW_FRESH_HOURS: int = _SETTINGS["row_fresh_hours"]
 RETRY_UNKNOWN_DAYS: int = _SETTINGS["retry_unknown_days"]
@@ -73,10 +73,10 @@ class ScreenerSync:
         """Choose when the data refreshes on its own.
 
         Raises:
-            ValidationError: If the mode is not one of ``daily``, ``weekly`` or ``manual``.
+            ScreenerError: If the mode is not one of ``daily``, ``weekly`` or ``manual``.
         """
         if mode not in REFRESH_MODES:
-            raise ValidationError(f"refresh mode must be one of: {', '.join(REFRESH_MODES)}")
+            raise ScreenerError(f"refresh mode must be one of: {', '.join(REFRESH_MODES)}")
         self._store.set_meta(_MODE_KEY, mode)
 
     def last_completed(self) -> float | None:

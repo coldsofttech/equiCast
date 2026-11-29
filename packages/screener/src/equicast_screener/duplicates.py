@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from equicast.screener.currencies import MINOR_DIVISORS
+from equicast_screener.currencies import MINOR_DIVISORS
 
 # Two listings are the same company when they share a name and their market caps, converted to
 # dollars at the same moment, are this close; the rest of the gap is rounding and share classes.

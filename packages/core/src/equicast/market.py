@@ -21,6 +21,8 @@ from equicast_market import (
 )
 from equicast_market.cache import CachedProvider, CacheTtls
 from equicast_market.providers import Provider, create_provider
+from equicast_screener.currencies import MINOR_UNITS
+from equicast_screener.store import ScreenerStore
 
 from equicast.config import catalog
 from equicast.errors import ValidationError
@@ -35,8 +37,6 @@ from equicast.metrics import (
     trailing_range,
 )
 from equicast.models import DividendPayment, InstrumentStats, PriceRange
-from equicast.screener.currencies import MINOR_UNITS
-from equicast.screener.store import ScreenerStore
 
 _LIMITS = catalog.section("market_limits")
 MAX_QUERY_LENGTH: int = _LIMITS["query_length"]

@@ -3,8 +3,8 @@
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from equicast import ScreenFilter
 from equicast.community.tickers import request_url
+from equicast_screener import ScreenFilter
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store, Sync

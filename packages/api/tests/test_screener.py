@@ -4,8 +4,8 @@ from collections.abc import Callable
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from equicast import ScreenerSync
 from equicast_market import Listing, Snapshot
+from equicast_screener import ScreenerSync
 from fastapi.testclient import TestClient
 
 from equicast_api.main import create_app

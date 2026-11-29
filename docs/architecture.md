@@ -30,6 +30,7 @@ flowchart LR
 
 ```text
 packages/core/src/equicast/   typed library: all the logic, never prints or exits
+packages/screener/src/equicast_screener/   the Screener's own database and refresh job (depends on equicast-market only)
 packages/cli/src/example_cli/       Typer + Rich command line over the library
 packages/api/src/equicast_api/       FastAPI app over the library: routers, schemas (schemas/v1), errors, settings
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command

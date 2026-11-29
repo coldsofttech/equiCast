@@ -6,7 +6,7 @@ filtering data kept on the user's computer, so it answers at once and works with
 ## Data
 
 - **Universe**: every security in the shipped and community ticker lists (see `tickers.md`).
-- **Store**: `equicast.ScreenerStore`, a SQLite file (`cache/screener.db` beside the app's
+- **Store**: `equicast_screener.ScreenerStore`, a SQLite file (`cache/screener.db` beside the app's
   database). It holds each security's description and the figures last fetched: price, day change,
   market cap (as quoted and in US dollars), P/E and dividend yield. Everything in it can be fetched
   again, so deleting the file only means the next refresh starts from scratch.

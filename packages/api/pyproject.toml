@@ -19,6 +19,7 @@ classifiers = [
 dependencies = [
   "equicast",
   "equicast-market[cache,yfinance]",
+  "equicast-screener",
   "fastapi>=0.162.4",
   "pydantic-settings>=2.16.3",
   "uvicorn>=0.54.0",
@@ -35,6 +36,7 @@ Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
 [tool.uv.sources]
 equicast = { workspace = true }
 equicast-market = { workspace = true }
+equicast-screener = { workspace = true }
 
 [tool.setuptools.dynamic]
 version = { attr = "equicast_api.__version__" }

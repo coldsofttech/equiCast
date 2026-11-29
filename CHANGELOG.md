@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The Screener is now its own `equicast-screener` package; `ScreenerStore`, `ScreenerSync` and `ScreenFilter` are imported from `equicast_screener` instead of `equicast`.
+
 ### Added
 
 - A Screener in the bottom bar finds stocks, ETFs, funds, indexes, currencies, futures and crypto by region, exchange, size, price, day change, P/E and dividend yield, with live results, removable filter chips, sortable columns and preset screens. It works from data kept on your computer and refreshed in the background (daily, weekly or on request, chosen in Settings).

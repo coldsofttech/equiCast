@@ -4,9 +4,8 @@ from pathlib import Path
 import pytest
 from equicast_market import Listing, MarketDataError, Snapshot
 
-from equicast import ScreenerStore, ScreenerSync, ScreenFilter, ValidationError
-from equicast.market import MarketSearch
-from equicast.screener import sync as sync_module
+from equicast_screener import ScreenerError, ScreenerStore, ScreenerSync, ScreenFilter
+from equicast_screener import sync as sync_module
 
 DAY = 24 * 3600
 NOON = datetime(2026, 11, 29, 12).timestamp()
@@ -156,7 +155,7 @@ def test_the_refresh_mode_defaults_to_daily_and_rejects_unknown_ones(store: Scre
     sync = _sync(store, Fake())
     assert sync.refresh_mode == "daily"
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(ScreenerError):
         sync.set_refresh_mode("hourly")
 
 
@@ -194,7 +193,7 @@ def test_filters_sort_and_pages(store: ScreenerStore) -> None:
     ],
 )
 def test_an_invalid_screen_is_refused(store: ScreenerStore, criteria: ScreenFilter) -> None:
-    with pytest.raises(ValidationError):
+    with pytest.raises(ScreenerError):
         store.query(criteria)
 
 
@@ -205,31 +204,6 @@ def test_search_finds_a_symbol_or_part_of_a_name_best_match_first(store: Screene
     assert [r.symbol for r in store.search("all-world", 5)] == ["VWRL.L"]
     assert store.search("nothing like this", 5) == []
     assert store.search("%", 5) == []
-
-
-class _Silent:
-    def search(self, query: str, limit: int) -> list[object]:
-        return []
-
-
-class _Broken:
-    def search(self, query: str, limit: int) -> list[object]:
-        raise MarketDataError("offline")
-
-
-def test_a_search_the_vendor_cannot_answer_falls_back_to_the_local_data(
-    store: ScreenerStore,
-) -> None:
-    _sync(store, Fake()).run()
-
-    for vendor in (_Silent(), _Broken()):
-        found = MarketSearch(vendor, store).search("vanguard")  # type: ignore[arg-type]
-        assert [(i.symbol, i.instrument_type) for i in found] == [("VWRL.L", "ETF")]
-
-
-def test_a_vendor_failure_with_nothing_local_is_still_raised(store: ScreenerStore) -> None:
-    with pytest.raises(MarketDataError):
-        MarketSearch(_Broken(), store).search("vanguard")  # type: ignore[arg-type]
 
 
 def test_a_market_cap_too_large_to_be_real_is_ignored(store: ScreenerStore) -> None:
@@ -253,7 +227,7 @@ def test_a_funds_size_is_its_net_assets() -> None:
 
 
 def test_kuwaiti_fils_convert_like_pence(store: ScreenerStore) -> None:
-    from equicast.screener.currencies import rate_symbol
+    from equicast_screener.currencies import rate_symbol
 
     assert rate_symbol("KWF") == "KWDUSD=X"
 

@@ -13,7 +13,7 @@ from typing import Any
 
 from equicast_market import Listing, Snapshot
 
-from equicast.screener.models import ScreenerPage, ScreenerRow, ScreenFilter
+from equicast_screener.models import ScreenerPage, ScreenerRow, ScreenFilter
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS instruments (
@@ -82,28 +82,28 @@ def _row(record: sqlite3.Row) -> ScreenerRow:
 def _validate(criteria: ScreenFilter) -> None:
     from equicast_market.listings.catalog import INSTRUMENT_TYPES
 
-    from equicast.errors import ValidationError
-    from equicast.screener.sync import MAX_OFFSET, MAX_PAGE_SIZE
+    from equicast_screener.errors import ScreenerError
+    from equicast_screener.sync import MAX_OFFSET, MAX_PAGE_SIZE
 
     if criteria.instrument_type not in INSTRUMENT_TYPES:
-        raise ValidationError(f"type must be one of: {', '.join(sorted(INSTRUMENT_TYPES))}")
+        raise ScreenerError(f"type must be one of: {', '.join(sorted(INSTRUMENT_TYPES))}")
     if criteria.sort not in _SORTS:
-        raise ValidationError(f"sort must be one of: {', '.join(_SORTS)}")
+        raise ScreenerError(f"sort must be one of: {', '.join(_SORTS)}")
     if not 1 <= criteria.size <= MAX_PAGE_SIZE:
-        raise ValidationError(f"size must be between 1 and {MAX_PAGE_SIZE}")
+        raise ScreenerError(f"size must be between 1 and {MAX_PAGE_SIZE}")
     if not 0 <= criteria.offset <= MAX_OFFSET:
-        raise ValidationError(f"offset must be between 0 and {MAX_OFFSET}")
+        raise ScreenerError(f"offset must be between 0 and {MAX_OFFSET}")
     for name, low, high in (
         ("market cap", criteria.market_cap_min, criteria.market_cap_max),
         ("price", criteria.price_min, criteria.price_max),
         ("change", criteria.change_min, criteria.change_max),
     ):
         if low is not None and high is not None and low > high:
-            raise ValidationError(f"{name} minimum must not exceed its maximum")
+            raise ScreenerError(f"{name} minimum must not exceed its maximum")
 
 
 def _max_market_cap() -> float:
-    from equicast.screener.sync import MAX_MARKET_CAP_USD
+    from equicast_screener.sync import MAX_MARKET_CAP_USD
 
     return MAX_MARKET_CAP_USD
 
@@ -120,8 +120,8 @@ def _plausible(
     That is one larger than any company, or one far larger than what the stock trades: a company
     worth trillions that changes hands for a few hundred dollars a day is a data error.
     """
-    from equicast.screener.currencies import MINOR_DIVISORS
-    from equicast.screener.duplicates import MIN_TURNOVER
+    from equicast_screener.currencies import MINOR_DIVISORS
+    from equicast_screener.duplicates import MIN_TURNOVER
 
     if market_cap_usd is None or market_cap_usd > _max_market_cap():
         return None
@@ -265,9 +265,9 @@ class ScreenerStore:
         """Mark each stock listed on several exchanges as main or a copy; return the copies.
 
         A company's copies are hidden from a screen unless it asks for them (see
-        ``equicast.screener.duplicates``).
+        ``equicast_screener.duplicates``).
         """
-        from equicast.screener.duplicates import Listed, secondary_listings
+        from equicast_screener.duplicates import Listed, secondary_listings
 
         with self._connect() as db:
             records = db.execute(
@@ -311,8 +311,8 @@ class ScreenerStore:
         A market cap that cannot be real (see ``_plausible``) is left empty, as it was when the
         row was stored with a rate.
         """
-        from equicast.screener.currencies import MINOR_DIVISORS
-        from equicast.screener.duplicates import MIN_TURNOVER
+        from equicast_screener.currencies import MINOR_DIVISORS
+        from equicast_screener.duplicates import MIN_TURNOVER
 
         with self._connect() as db:
             for currency, rate in rates.items():
@@ -355,7 +355,7 @@ class ScreenerStore:
         """Return a page of the securities with figures that meet the criteria.
 
         Raises:
-            ValidationError: If the type or sort is not one the Screener offers, a range is
+            ScreenerError: If the type or sort is not one the Screener offers, a range is
                 reversed, or the page is out of range.
         """
         _validate(criteria)
