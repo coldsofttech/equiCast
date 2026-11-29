@@ -26,7 +26,7 @@ SEARCH_ERRORS: dict[int | str, dict[str, Any]] = {
 @lru_cache
 def get_screener_store() -> ScreenerStore:
     """Return the Screener's local data, created once per process next to the app's database."""
-    return ScreenerStore(default_db_path().parent / "cache" / "screener.db")
+    return ScreenerStore(default_db_path().parent / "cache" / "screener" / "cache.db")
 
 
 @lru_cache
