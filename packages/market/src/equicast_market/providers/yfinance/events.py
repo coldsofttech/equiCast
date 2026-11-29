@@ -15,7 +15,8 @@ from equicast_market.values import number, text
 _EARNINGS_LIMIT = 100
 
 # Yahoo quote types of funds, which report no earnings.
-_FUND_TYPES = {"ETF", "MUTUALFUND"}
+_MUTUAL_FUND = "MUTUALFUND"
+_FUND_TYPES = {"ETF", _MUTUAL_FUND}
 
 
 def _day(stamp: Any) -> Any:
@@ -23,12 +24,12 @@ def _day(stamp: Any) -> Any:
     return stamp.date()
 
 
-def _is_fund(ticker: Any) -> bool:
-    """Return whether Yahoo lists the ticker as a fund; an unreachable lookup counts as no."""
+def _quote_type(ticker: Any) -> str:
+    """Return Yahoo's quote type of the ticker; an unreachable lookup gives an empty one."""
     try:
-        return str((ticker.info or {}).get("quoteType") or "").upper() in _FUND_TYPES
+        return str((ticker.info or {}).get("quoteType") or "").upper()
     except Exception:
-        return False
+        return ""
 
 
 def _earnings(frame: Any) -> list[MarketEvent]:
@@ -72,8 +73,8 @@ def _splits(series: Any) -> list[MarketEvent]:
 def load_events(symbol: str) -> list[MarketEvent]:
     """Return the earnings, rating changes and splits Yahoo Finance has, oldest first.
 
-    Earnings are not requested for a fund, which reports none. A kind Yahoo has none of is left
-    out rather than failing.
+    Earnings are not requested for a fund, which reports none, nor splits for a mutual fund,
+    which has none. A kind Yahoo has none of is left out rather than failing.
 
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached for any of the kinds.
@@ -81,11 +82,11 @@ def load_events(symbol: str) -> list[MarketEvent]:
     import yfinance
 
     ticker = yfinance.Ticker(symbol)
-    loaders: list[tuple[Any, Any]] = [
-        (ticker.get_upgrades_downgrades, _ratings),
-        (ticker.get_splits, _splits),
-    ]
-    if not _is_fund(ticker):
+    quote_type = _quote_type(ticker)
+    loaders: list[tuple[Any, Any]] = [(ticker.get_upgrades_downgrades, _ratings)]
+    if quote_type != _MUTUAL_FUND:
+        loaders.append((ticker.get_splits, _splits))
+    if quote_type not in _FUND_TYPES:
         loaders.insert(0, (lambda: ticker.get_earnings_dates(limit=_EARNINGS_LIMIT), _earnings))
     events: list[MarketEvent] = []
     failures = 0

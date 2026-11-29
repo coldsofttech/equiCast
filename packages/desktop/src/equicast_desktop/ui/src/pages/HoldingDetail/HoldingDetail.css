@@ -22,6 +22,34 @@
   border-bottom: 1px solid var(--border);
 }
 
+.holding-compact.market-open {
+  border-bottom: 3px solid #22c55e;
+}
+
+.holding-compact.market-closed {
+  border-bottom: 3px solid var(--muted);
+}
+
+.holding-split,
+.holding-split-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* On wide windows, CAGR and buy/sell rating stack on the left and stats on the right. */
+@media (min-width: 1400px) {
+  .holding-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .holding-split .range-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .holding-compact-logo {
   width: 28px;
   height: 28px;

@@ -18,10 +18,20 @@ const COMPARISONS = {
     currency: NOT_REQUIRED,
     option: NOT_REQUIRED,
   },
+  mutualfund: {
+    mutualfund: REQUIRED,
+    etf: REQUIRED,
+    index: REQUIRED,
+    equity: OPTIONAL,
+    future: OPTIONAL,
+    cryptocurrency: OPTIONAL,
+    currency: NOT_REQUIRED,
+    option: NOT_REQUIRED,
+  },
 };
 
 // Yahoo spells the same type differently, e.g. ``MUTUALFUND`` and ``Mutual Fund``.
-const normalise = (type) => (type || '').toLowerCase().replace(/[^a-z]/g, '');
+export const normalise = (type) => (type || '').toLowerCase().replace(/[^a-z]/g, '');
 
 /** How relevant `candidateType` is to compare `subjectType` against. */
 export function relevance(subjectType, candidateType) {

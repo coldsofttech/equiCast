@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getInstrument, getMarketStatus } from '../../api/api.js';
 import { CagrCard } from '../../charts/cagr/CagrCard.jsx';
+import { normalise } from '../../charts/price/compareTypes.js';
 import { PriceChart } from '../../charts/price/PriceChart.jsx';
 import { PressureCard } from '../../charts/pressure/PressureCard.jsx';
 import { AboutCard } from '../../components/AboutCard/AboutCard.jsx';
@@ -91,7 +92,12 @@ export function HoldingDetail({ user }) {
   return (
     <section className="profile" aria-labelledby="holding-title">
       {compact && (
-        <div className="holding-compact">
+        <div
+          className={`holding-compact${
+            marketOpen === null ? '' : marketOpen ? ' market-open' : ' market-closed'
+          }`}
+          title={marketOpen === null ? undefined : marketOpen ? 'Market open' : 'Market closed'}
+        >
           {instrument.icon_url && !iconFailed && (
             <img className="holding-compact-logo" src={instrument.icon_url} alt="" />
           )}
@@ -155,9 +161,17 @@ export function HoldingDetail({ user }) {
         defaultPeriod={user?.default_period ?? 'MAX'}
       />
       <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
-      <CagrCard symbol={instrument.symbol} />
-      <PressureCard symbol={instrument.symbol} />
-      <StatsCard symbol={instrument.symbol} />
+      <div className="holding-split">
+        <div className="holding-split-col">
+          <CagrCard symbol={instrument.symbol} />
+          {normalise(instrument.quote_type) !== 'mutualfund' && (
+            <PressureCard symbol={instrument.symbol} />
+          )}
+        </div>
+        <div className="holding-split-col">
+          <StatsCard symbol={instrument.symbol} />
+        </div>
+      </div>
       <AboutCard symbol={instrument.symbol} />
     </section>
   );
