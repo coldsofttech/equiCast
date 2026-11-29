@@ -9,21 +9,24 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from equicast.config import catalog
 from equicast.db.database import Database
 from equicast.db.isin_overrides import IsinOverrideRepository
 from equicast.db.paths import APP_DIR, COMPANY_DIR
 from equicast.errors import ValidationError
 
-COMMUNITY_URL = "https://coldsofttech.github.io/equiCast/isin-overrides.json"
-ISSUES_URL = "https://github.com/coldsofttech/equiCast/issues/new"
-ISSUE_LABEL = "isin-missing"
-CONFIG_DIR = "Config"
-CACHE_FILE = "isin_overrides.json"
-SEED_FILE = Path(__file__).parent / "data" / "isin_overrides.json"
-MAX_LIST_BYTES = 2_000_000
-FETCH_TIMEOUT = 10
-MAX_TICKER_LENGTH = 20
-MAX_EXCHANGE_LENGTH = 20
+_ISIN_SETTINGS = catalog.section("isin", catalog.ISIN)
+COMMUNITY_URL: str = _ISIN_SETTINGS["community_url"]
+ISSUES_URL: str = _ISIN_SETTINGS["issues_url"]
+ISSUE_LABEL: str = _ISIN_SETTINGS["issue_label"]
+CONFIG_DIR: str = _ISIN_SETTINGS["config_dir"]
+CACHE_FILE: str = _ISIN_SETTINGS["cache_file"]
+SEED_FILE = catalog.path("isin_overrides.json")
+REPORT_TEMPLATE: str = _ISIN_SETTINGS["report_template"]
+MAX_LIST_BYTES: int = _ISIN_SETTINGS["max_list_bytes"]
+FETCH_TIMEOUT: int = _ISIN_SETTINGS["fetch_timeout"]
+MAX_TICKER_LENGTH: int = _ISIN_SETTINGS["max_ticker_length"]
+MAX_EXCHANGE_LENGTH: int = _ISIN_SETTINGS["max_exchange_length"]
 
 _ISIN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}[0-9]")
 
@@ -260,29 +263,26 @@ def report_url(
 
     ticker, exchange = _clean(ticker, exchange)
     subject = f"{ticker}.{exchange}" if exchange else ticker
-    lines = [
-        "A holding has no ISIN in equiCast.",
-        "",
-        "| Field | Value |",
-        "| --- | --- |",
-        f"| Ticker | {_cell(ticker)} |",
-        f"| Name | {_cell(name)} |",
-        f"| Exchange | {_cell(exchange)} |",
-        f"| Instrument type | {_cell(instrument_type)} |",
-        f"| Market provider | {_cell(provider)} |",
-        f"| ISIN (if known) | {_cell(isin)} |",
-        "",
-    ]
-    if isin:
-        lines.append("The ISIN above was entered by a user and has not been verified.")
-    lines.append(
-        "A maintainer can reply `/isin` to accept the ISIN above, or `/isin <ISIN>` to use another."
+    body = (
+        catalog.read_template(REPORT_TEMPLATE)
+        .rstrip("\n")
+        .format(
+            ticker=_cell(ticker),
+            name=_cell(name),
+            exchange=_cell(exchange),
+            instrument_type=_cell(instrument_type),
+            provider=_cell(provider),
+            isin=_cell(isin),
+            unverified=(
+                "The ISIN above was entered by a user and has not been verified.\n" if isin else ""
+            ),
+        )
     )
     query = urlencode(
         {
             "title": f"[ISIN] {subject}: missing ISIN",
             "labels": ISSUE_LABEL,
-            "body": "\n".join(lines),
+            "body": body,
         }
     )
     return f"{ISSUES_URL}?{query}"

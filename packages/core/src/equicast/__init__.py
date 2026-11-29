@@ -10,23 +10,25 @@ from equicast.errors import (
     AuthenticationError,
     DatabaseError,
     EquiCastError,
+    HoldingExistsError,
     InvalidCredentialsError,
     NotFoundError,
     PieExistsError,
     UnknownAccountError,
     UnknownUserError,
     UserExistsError,
-    HoldingExistsError,
     ValidationError,
 )
 from equicast.holdings import HoldingStore
 from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
 from equicast.market import MarketSearch
-from equicast.models import Account, Holding, Pie, User
+from equicast.models import Account, GeneralSettings, Holding, MarketSettings, Pie, User
 from equicast.pies import PieStore
+from equicast.settings import SettingsStore
 from equicast.users import UserStore
 
 __all__ = [
+    "GeneralSettings",
     "Holding",
     "HoldingExistsError",
     "HoldingStore",
@@ -41,11 +43,13 @@ __all__ = [
     "IsinSource",
     "IsinStore",
     "MarketSearch",
+    "MarketSettings",
     "NotFoundError",
     "Pie",
     "ResolvedIsin",
     "PieExistsError",
     "PieStore",
+    "SettingsStore",
     "UnknownAccountError",
     "UnknownUserError",
     "User",

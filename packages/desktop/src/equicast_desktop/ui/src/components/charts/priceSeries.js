@@ -10,6 +10,28 @@ export function toBars(history) {
   }));
 }
 
+/** A moment as local `YYYY-MM-DD HH:mm`, the way hourly bars are labelled. */
+export function stampLabel(time) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const at = new Date(time);
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())} ${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
+/** Turns the intraday API's parallel lists into one object per hourly bar. */
+export function toIntradayBars(intraday) {
+  return intraday.times.map((stamp, i) => {
+    const at = new Date(stamp);
+    return {
+      date: stampLabel(at.getTime()),
+      time: at.getTime(),
+      open: intraday.open[i],
+      high: intraday.high[i],
+      low: intraday.low[i],
+      close: intraday.close[i],
+    };
+  });
+}
+
 const iso = (date) => date.toISOString().slice(0, 10);
 
 function monthsBack(last, months) {
@@ -28,6 +50,7 @@ function daysBack(last, days) {
 const PERIODS = [
   { key: '1W', from: (last) => daysBack(last, 7) },
   { key: '1M', from: (last) => monthsBack(last, 1) },
+  { key: '3M', from: (last) => monthsBack(last, 3) },
   { key: '6M', from: (last) => monthsBack(last, 6) },
   { key: 'YTD', from: (last) => `${last.slice(0, 4)}-01-01` },
   { key: '1Y', from: (last) => monthsBack(last, 12) },
@@ -47,6 +70,36 @@ export function availablePeriods(bars) {
   const last = bars[bars.length - 1].date;
   const covered = PERIODS.filter((period) => first <= period.from(last)).map((period) => period.key);
   return [...covered, 'MAX'];
+}
+
+/**
+ * Whether a period is drawn from hourly data: 1D, 1W and 1M always are, and so is YTD while the
+ * year is less than six months old. Everything longer uses daily data.
+ */
+export function usesHourly(period, bars) {
+  if (['1D', '1W', '1M'].includes(period)) return true;
+  if (period !== 'YTD' || bars.length === 0) return false;
+  const last = bars[bars.length - 1].date;
+  return `${last.slice(0, 4)}-01-01` > monthsBack(last, 6);
+}
+
+/** The hourly bars inside a period, ending at the latest bar. */
+export function sliceHourly(hourly, period) {
+  if (hourly.length === 0) return hourly;
+  const last = hourly[hourly.length - 1];
+  const day = last.date.slice(0, 10);
+  const from = {
+    '1D': () => hourly.findIndex((bar) => bar.date.slice(0, 10) === day),
+    '1W': () => hourly.findIndex((bar) => bar.time >= last.time - 7 * 86_400_000),
+    '1M': () => {
+      const start = new Date(last.time);
+      start.setMonth(start.getMonth() - 1);
+      return hourly.findIndex((bar) => bar.time >= start.getTime());
+    },
+    YTD: () => hourly.findIndex((bar) => bar.date >= `${day.slice(0, 4)}-01-01`),
+  }[period];
+  const index = from ? from() : -1;
+  return index === -1 ? hourly : hourly.slice(index);
 }
 
 /** The bars inside a period (all of them for MAX). */
@@ -91,6 +144,9 @@ export function nearest(bars, time) {
 /** Axis label for a date, getting coarser as the span grows. */
 export function dateLabel(time, spanDays) {
   const date = new Date(time);
+  if (spanDays <= 1.5) {
+    return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(date);
+  }
   if (spanDays > 365 * 2) return String(date.getUTCFullYear());
   const options =
     spanDays > 90

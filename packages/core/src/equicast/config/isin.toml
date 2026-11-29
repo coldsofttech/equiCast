@@ -1,0 +1,16 @@
+# The community ISIN list and the issue a user raises for a missing ISIN.
+
+[isin]
+community_url = "https://coldsofttech.github.io/equiCast/isin-overrides.json"
+issues_url = "https://github.com/coldsofttech/equiCast/issues/new"
+issue_label = "isin-missing"
+# The folder and file the downloaded list is kept in.
+config_dir = "Config"
+cache_file = "isin_overrides.json"
+# The text of the issue, in templates/.
+report_template = "isin.md.tmpl"
+# Largest list accepted, in bytes, and how long to wait for it, in seconds.
+max_list_bytes = 2_000_000
+fetch_timeout = 10
+max_ticker_length = 20
+max_exchange_length = 20

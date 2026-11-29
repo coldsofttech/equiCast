@@ -8,6 +8,7 @@ from equicast_market.icons import domain_of
 from equicast_market.providers import Provider
 from fastapi import Depends, Header, status
 
+from equicast_api.live import LiveQuotes
 from equicast import MarketSearch, default_db_path
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
@@ -36,6 +37,15 @@ def get_market_search(
 
 
 Market = Annotated[MarketSearch, Depends(get_market_search)]
+
+
+@lru_cache
+def get_live_quotes() -> LiveQuotes:
+    """Return the background price refresher, created once per process."""
+    return LiveQuotes(lambda provider, symbol: _market_search(Provider(provider)).quote(symbol))
+
+
+Live = Annotated[LiveQuotes, Depends(get_live_quotes)]
 
 
 def icon_url(website: str) -> str | None:

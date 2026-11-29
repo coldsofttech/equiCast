@@ -15,6 +15,9 @@ from equicast_api.schemas.v1 import (
     UserResponse,
 )
 from equicast import (
+    GeneralSettings,
+    MarketSettings,
+    SettingsStore,
     InvalidCredentialsError,
     UnknownUserError,
     User,
@@ -42,6 +45,15 @@ def get_user_store() -> UserStore:
 Users = Annotated[UserStore, Depends(get_user_store)]
 
 
+@lru_cache
+def get_settings_store() -> SettingsStore:
+    """Return the settings store, created once per process in the user's app data folder."""
+    return SettingsStore()
+
+
+Settings = Annotated[SettingsStore, Depends(get_settings_store)]
+
+
 def user_response(user: User) -> UserResponse:
     picture = None
     if user.picture is not None:
@@ -59,6 +71,8 @@ def user_response(user: User) -> UserResponse:
         income_tax_band=user.income_tax_band,
         news_days=user.news_days,
         market_provider=user.market_provider,
+        live_refresh_minutes=user.live_refresh_minutes,
+        default_period=user.default_period,
     )
 
 
@@ -106,17 +120,20 @@ def update_profile(user_id: int, body: ProfileUpdate, users: Users) -> UserRespo
         status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Unsupported choice."},
     },
 )
-def update_settings(user_id: int, body: SettingsUpdate, users: Users) -> UserResponse:
+def update_settings(user_id: int, body: SettingsUpdate, settings: Settings) -> UserResponse:
     """Change the currency, transaction type and tax details of an account."""
     try:
-        user = users.update_settings(
+        user = settings.update(
             user_id,
-            body.currency,
-            body.transaction_type,
-            body.tax_residency,
-            body.income_tax_band,
-            body.news_days,
-            body.market_provider,
+            GeneralSettings(
+                body.currency, body.transaction_type, body.tax_residency, body.income_tax_band
+            ),
+            MarketSettings(
+                body.market_provider,
+                body.news_days,
+                body.default_period,
+                body.live_refresh_minutes,
+            ),
         )
     except UnknownUserError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

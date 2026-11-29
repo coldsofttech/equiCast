@@ -1,6 +1,5 @@
 """Models for ``/api/v1/users/{user_id}/accounts``."""
 
-from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -8,8 +7,8 @@ from pydantic import BaseModel, Field
 class AccountCreate(BaseModel):
     name: str = Field(max_length=100, examples=["Stocks & Shares ISA"])
     description: str = Field(default="", max_length=500, description="Optional notes.")
-    account_type: Literal["ISA", "GIA", "SIPP", "LISA", "JISA"] = Field(
-        description="Type of account."
+    account_type: str = Field(
+        max_length=20, description="Code of the account type, from the settings options."
     )
     vendor: str = Field(default="", max_length=100, examples=["Vanguard"])
     icon: str | None = Field(

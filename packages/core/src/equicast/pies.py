@@ -2,13 +2,15 @@
 
 from pathlib import Path
 
+from equicast.config import catalog
 from equicast.db import AccountRepository, Database, PieRepository, PieRow
 from equicast.errors import UnknownAccountError, ValidationError
 from equicast.models import Pie
 
-MAX_NAME_LENGTH = 100
-MAX_DESCRIPTION_LENGTH = 500
-MAX_ICON_LENGTH = 100
+_LIMITS = catalog.section("pie_limits")
+MAX_NAME_LENGTH: int = _LIMITS["name"]
+MAX_DESCRIPTION_LENGTH: int = _LIMITS["description"]
+MAX_ICON_LENGTH: int = _LIMITS["icon"]
 
 
 def _pie(row: PieRow) -> Pie:

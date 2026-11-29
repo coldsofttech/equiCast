@@ -3,12 +3,14 @@
 from math import isfinite
 from pathlib import Path
 
+from equicast.config import catalog
 from equicast.db import AccountRepository, Database, HoldingRepository, HoldingRow
 from equicast.errors import UnknownAccountError, ValidationError
 from equicast.models import Holding
 
-MAX_TICKER_LENGTH = 20
-MAX_TEXT_LENGTH = 253
+_LIMITS = catalog.section("holding_limits")
+MAX_TICKER_LENGTH: int = _LIMITS["ticker"]
+MAX_TEXT_LENGTH: int = _LIMITS["text"]
 
 
 def _holding(row: HoldingRow) -> Holding:

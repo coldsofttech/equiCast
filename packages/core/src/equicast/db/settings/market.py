@@ -1,0 +1,12 @@
+"""Writes of the market data settings columns of the ``users`` table."""
+
+from equicast.db.models import UserTable
+from equicast.models.settings import MarketSettings
+
+
+def apply_market(user: UserTable, settings: MarketSettings) -> None:
+    """Copy the market data settings onto the user row."""
+    user.market_provider = settings.market_provider
+    user.news_days = settings.news_days
+    user.default_period = settings.default_period
+    user.live_refresh_minutes = settings.live_refresh_minutes

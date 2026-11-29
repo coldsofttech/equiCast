@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from equicast.config import catalog
 from equicast.db import (
     AccountRepository,
     AccountRow,
@@ -12,12 +13,13 @@ from equicast.db import (
 )
 from equicast.errors import UnknownAccountError, UnknownUserError, ValidationError
 from equicast.models import Account
+from equicast.settings.general import ACCOUNT_TYPE_CODES
 
-ACCOUNT_TYPES = ("ISA", "GIA", "SIPP", "LISA", "JISA")
-MAX_NAME_LENGTH = 100
-MAX_DESCRIPTION_LENGTH = 500
-MAX_VENDOR_LENGTH = 100
-MAX_ICON_LENGTH = 100
+_LIMITS = catalog.section("account_limits")
+MAX_NAME_LENGTH: int = _LIMITS["name"]
+MAX_DESCRIPTION_LENGTH: int = _LIMITS["description"]
+MAX_VENDOR_LENGTH: int = _LIMITS["vendor"]
+MAX_ICON_LENGTH: int = _LIMITS["icon"]
 
 
 def _account(row: AccountRow) -> Account:
@@ -42,8 +44,8 @@ def _validate(
     icon = (icon or "").strip() or None
     if not name:
         raise ValidationError("name must not be empty")
-    if account_type not in ACCOUNT_TYPES:
-        raise ValidationError(f"account type must be one of: {', '.join(ACCOUNT_TYPES)}")
+    if account_type not in ACCOUNT_TYPE_CODES:
+        raise ValidationError(f"account type must be one of: {', '.join(ACCOUNT_TYPE_CODES)}")
     limits = (
         ("name", name, MAX_NAME_LENGTH),
         ("description", description, MAX_DESCRIPTION_LENGTH),

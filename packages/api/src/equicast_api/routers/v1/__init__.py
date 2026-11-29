@@ -2,11 +2,14 @@
 
 from fastapi import APIRouter
 
-from equicast_api.routers.v1 import accounts, auth, holdings, isin, market, pies, users, whoami
+from equicast_api.routers.v1 import auth, market, settings, users, whoami
+from equicast_api.routers.v1.users.accounts import accounts, holdings, pies
+from equicast_api.routers.v1.users import isin
 
 router = APIRouter(tags=["v1"])
 router.include_router(auth.router)
 router.include_router(users.router)
+router.include_router(settings.router)
 router.include_router(accounts.router)
 router.include_router(holdings.router)
 router.include_router(isin.router)

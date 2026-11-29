@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsSearch, BsX } from 'react-icons/bs';
-import { getHistory, searchMarket } from '../../api.js';
+import { getHistory, getIntraday, searchMarket } from '../../api.js';
 import { InstrumentLabel } from '../InstrumentLabel.jsx';
 import {
   aggregate,
@@ -8,7 +8,11 @@ import {
   dateLabel,
   nearest,
   sliceBars,
+  sliceHourly,
+  stampLabel,
   toBars,
+  toIntradayBars,
+  usesHourly,
 } from './priceSeries.js';
 
 const DEFAULT_WIDTH = 900;
@@ -44,6 +48,41 @@ function useHistory(symbol) {
   }, [symbol]);
 
   return state;
+}
+
+/**
+ * Loads the hourly bars, and the latest session's hours, while `enabled`, and again every `minutes` minutes
+ * so the chart stays live without the user doing anything.
+ */
+function useIntraday(symbol, enabled, minutes) {
+  const [series, setSeries] = useState(null);
+
+  useEffect(() => {
+    setSeries(null);
+    if (!symbol || !enabled) return undefined;
+    let current = true;
+    const load = () =>
+      getIntraday(symbol)
+        .then((body) => {
+          if (current) {
+            setSeries({
+              bars: toIntradayBars(body),
+              session: body.session_start
+                ? { start: Date.parse(body.session_start), end: Date.parse(body.session_end) }
+                : null,
+            });
+          }
+        })
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, minutes * 60_000);
+    return () => {
+      current = false;
+      clearInterval(timer);
+    };
+  }, [symbol, enabled, minutes]);
+
+  return series;
 }
 
 /** A search box that picks a second instrument to compare against. */
@@ -111,10 +150,16 @@ function CompareSearch({ onPick }) {
  * offer ranges the history covers. Comparing against a second instrument switches to percentage
  * change from the start of the period.
  */
-export function PriceChart({ symbol, name = '' }) {
+export function PriceChart({
+  symbol,
+  name = '',
+  livePrice = null,
+  refreshMinutes = 5,
+  defaultPeriod = 'MAX',
+}) {
   const { bars, error } = useHistory(symbol);
   const [mode, setMode] = useState('Line');
-  const [period, setPeriod] = useState('MAX');
+  const [period, setPeriod] = useState(defaultPeriod);
   const [compare, setCompare] = useState(null);
   const { bars: compareBars, error: compareError } = useHistory(compare?.symbol);
   const [hover, setHover] = useState(null);
@@ -123,7 +168,9 @@ export function PriceChart({ symbol, name = '' }) {
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const height = Math.round(Math.min(Math.max(width * 0.3, 240), 380));
 
-  const periods = useMemo(() => (bars ? availablePeriods(bars) : []), [bars]);
+  const hourlyPeriod = bars ? usesHourly(period, bars) : period === '1D';
+  const intraday = useIntraday(symbol, hourlyPeriod, refreshMinutes);
+  const periods = useMemo(() => (bars ? ['1D', ...availablePeriods(bars)] : []), [bars]);
   useEffect(() => {
     if (periods.length > 0 && !periods.includes(period)) setPeriod('MAX');
   }, [periods, period]);
@@ -132,12 +179,41 @@ export function PriceChart({ symbol, name = '' }) {
     setHover(null);
   }, [symbol]);
 
-  const comparing = Boolean(compare && compareBars);
+  // Hourly views have no matching comparison data, so comparing waits for a daily period.
+  const comparing = Boolean(compare && compareBars && !hourlyPeriod);
   const candles = mode === 'Candles' && !comparing;
+  // The day view is the last 24 hours up to now, fixed whenever new data or a new price arrives.
+  const dayNow = useMemo(() => Date.now(), [intraday, livePrice, period]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Candles show the latest session instead, since a weekend leaves this window empty.
+  const dayView = period === '1D' && hourlyPeriod && intraday?.bars.length > 0 && !candles;
   const visible = useMemo(() => {
     if (!bars) return [];
-    return aggregate(sliceBars(bars, period), candles ? MAX_CANDLES : MAX_POINTS);
-  }, [bars, period, candles]);
+    if (dayView) {
+      const from = dayNow - DAY_MS;
+      const all = intraday.bars;
+      const inDay = all.filter((bar) => bar.time >= from);
+      const price = livePrice ?? all[all.length - 1].close;
+      const flat = (time, close) => ({
+        date: stampLabel(time),
+        time,
+        open: close,
+        high: close,
+        low: close,
+        close,
+      });
+      // Where the vendor has no bars (overnight, weekends, or since the last bar) the line stays
+      // flat at the last known price instead of leaving the chart blank.
+      const before = all.filter((bar) => bar.time < from).pop();
+      const start = flat(from, before?.close ?? inDay[0]?.close ?? price);
+      return aggregate([start, ...inDay, flat(dayNow, price)], MAX_POINTS);
+    }
+    // Until the hourly bars arrive, show the daily ones so the chart never blanks.
+    const slice =
+      hourlyPeriod && intraday?.bars.length > 0
+        ? sliceHourly(intraday.bars, period)
+        : sliceBars(bars, period === '1D' ? '1W' : period);
+    return aggregate(slice, candles ? MAX_CANDLES : MAX_POINTS);
+  }, [bars, period, candles, intraday, hourlyPeriod, livePrice, dayView, dayNow]);
   const compareVisible = useMemo(() => {
     if (!comparing || visible.length === 0) return [];
     const start = visible[0].date;
@@ -201,11 +277,16 @@ export function PriceChart({ symbol, name = '' }) {
   const min = !comparing && rawMin >= 0 ? Math.max(rawMin - pad, 0) : rawMin - pad;
   const max = rawMax + pad;
 
-  const t0 = visible[0].time;
-  const t1 = visible[visible.length - 1].time;
+  const t0 = dayView ? dayNow - DAY_MS : visible[0].time;
+  const t1 = dayView ? dayNow : visible[visible.length - 1].time;
   const plotW = width - MARGIN.left - MARGIN.right;
   const plotH = height - MARGIN.top - MARGIN.bottom;
-  const x = (time) => MARGIN.left + (t1 === t0 ? plotW / 2 : ((time - t0) / (t1 - t0)) * plotW);
+  // Candles are spaced evenly, one slot per bar, so nights, weekends and holidays leave no gaps.
+  const slots = candles ? new Map(visible.map((bar, i) => [bar.time, i])) : null;
+  const x = (time) =>
+    slots?.has(time)
+      ? MARGIN.left + ((slots.get(time) + 0.5) / visible.length) * plotW
+      : MARGIN.left + (t1 === t0 ? plotW / 2 : ((time - t0) / (t1 - t0)) * plotW);
   const y = (v) => MARGIN.top + (1 - (v - min) / (max - min)) * plotH;
   const path = (series, origin) =>
     series
@@ -216,6 +297,7 @@ export function PriceChart({ symbol, name = '' }) {
       .join(' ');
 
   const last = visible[visible.length - 1];
+  const current = livePrice ?? last.close;
   const shown = hover != null && visible[hover] ? visible[hover] : last;
   const spanDays = (t1 - t0) / DAY_MS;
   const gain = last.close / base - 1;
@@ -223,17 +305,28 @@ export function PriceChart({ symbol, name = '' }) {
   const compareGain = compareLast ? compareLast.close / compareBase - 1 : 0;
   const axis = (v) => (comparing ? `${(v * 100).toFixed(0)}%` : price(v));
   const yTicks = Array.from({ length: TICKS }, (_, i) => min + ((max - min) * i) / (TICKS - 1));
-  const xTicks = Array.from({ length: 5 }, (_, i) => t0 + ((t1 - t0) * i) / 4);
+  const xTicks = Array.from({ length: 5 }, (_, i) =>
+    candles
+      ? visible[Math.round((i * (visible.length - 1)) / 4)].time
+      : t0 + ((t1 - t0) * i) / 4,
+  );
   const compareShown =
     hover != null && compareVisible.length > 0
       ? compareVisible[nearest(compareVisible, shown.time)]
       : null;
-  const step = plotW / visible.length;
+  const step = Math.min(plotW / visible.length, 48);
 
   function track(event) {
     const box = svgRef.current.getBoundingClientRect();
     const px = ((event.clientX - box.left) / box.width) * width;
-    setHover(nearest(visible, t0 + ((px - MARGIN.left) / plotW) * (t1 - t0)));
+    setHover(
+      candles
+        ? Math.min(
+            Math.max(Math.floor(((px - MARGIN.left) / plotW) * visible.length), 0),
+            visible.length - 1,
+          )
+        : nearest(visible, t0 + ((px - MARGIN.left) / plotW) * (t1 - t0)),
+    );
   }
 
   return (
@@ -296,7 +389,7 @@ export function PriceChart({ symbol, name = '' }) {
           </>
         ) : (
           <span className="chart-current">
-            <span className="chart-dash" /> Current price: <strong>{price(last.close)}</strong>
+            <span className="chart-dash" /> Current price: <strong>{price(current)}</strong>
           </span>
         )}
       </p>
@@ -320,16 +413,11 @@ export function PriceChart({ symbol, name = '' }) {
             <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
           </linearGradient>
         </defs>
-        {yTicks.map((tick) => (
-          <g key={tick}>
-            <line
-              className="chart-grid"
-              x1={MARGIN.left}
-              x2={width - MARGIN.right}
-              y1={y(tick)}
-              y2={y(tick)}
-            />
-            <text className="chart-axis" x={MARGIN.left - 8} y={y(tick) + 4} textAnchor="end">
+        {yTicks.map((tick, i) => (
+          // Keyed by position so the row glides to its new height when the scale changes.
+          <g key={i} className="chart-tick" style={{ transform: `translateY(${y(tick)}px)` }}>
+            <line className="chart-grid" x1={MARGIN.left} x2={width - MARGIN.right} />
+            <text className="chart-axis" x={MARGIN.left - 8} y={4} textAnchor="end">
               {axis(tick)}
             </text>
           </g>
@@ -359,11 +447,12 @@ export function PriceChart({ symbol, name = '' }) {
             className="chart-current-line"
             x1={MARGIN.left}
             x2={width - MARGIN.right}
-            y1={y(last.close)}
-            y2={y(last.close)}
+            style={{ transform: `translateY(${y(Math.min(Math.max(current, min), max))}px)` }}
           />
         )}
-        <g key={`${symbol}-${mode}-${period}-${compare?.symbol ?? ''}`}>
+        <g key={`${symbol}-${mode}-${compare?.symbol ?? ''}`}>
+          {/* Switching period only eases the new shape in, rather than replaying the draw-in. */}
+          <g key={period} className="chart-switch">
           {mode === 'Area' && !comparing && (
             <path
               className="chart-area chart-fade"
@@ -400,6 +489,7 @@ export function PriceChart({ symbol, name = '' }) {
               d={path(compareVisible, compareBase)}
             />
           )}
+          </g>
         </g>
         {hover != null && (
           <g className="chart-hover" pointerEvents="none">

@@ -93,7 +93,7 @@ export function IsinCard({ userId, instrument }) {
         onClick={() => setOpen((was) => !was)}
       >
         {missing && <BsExclamationTriangleFill aria-hidden="true" />}
-        {missing ? 'ISIN missing' : `ISIN: ${resolved.isin}`}
+        {missing ? 'ISIN missing' : resolved.isin}
         <BsChevronDown className="isin-chip-caret" aria-hidden="true" />
       </button>
       {open && <span className="isin-break" />}

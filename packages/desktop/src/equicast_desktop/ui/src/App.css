@@ -474,6 +474,16 @@ input {
   border-bottom: 1px solid var(--border);
 }
 
+.market-open {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+}
+
+.market-closed {
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--muted);
+}
+
 .account-divider {
   margin: 0.4rem 0.75rem 0;
   border: 0;
@@ -606,6 +616,19 @@ input {
   border-radius: var(--radius);
 }
 
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .profile-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .profile-card-title {
   margin: 0;
   font-size: 1.1rem;
@@ -722,13 +745,24 @@ input {
 
 .settings-layout {
   display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.settings-pair {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
   align-items: start;
 }
 
+/* The layout's gap already spaces the cards, so drop the card's own top margin. */
+.settings-layout .profile-card {
+  margin-top: 0;
+}
+
 @media (max-width: 960px) {
-  .settings-layout {
+  .settings-pair {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -811,6 +845,30 @@ input {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+}
+
+.live-price {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+  text-align: right;
+}
+
+.live-price-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.live-price-up {
+  color: #22c55e;
+}
+
+.live-price-down {
+  color: #ef4444;
+}
+
+.live-price-time {
+  font-size: 0.8rem;
 }
 
 .drawer-backdrop {
@@ -1973,6 +2031,26 @@ input {
   animation: chart-fade 0.8s ease both;
 }
 
+/* A period switch fades and rises the new shape in from the old one's dimmed state. */
+.chart-switch {
+  animation: chart-switch 0.45s ease-out both;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+/* The grid and current-price lines glide when a new period rescales the axis. */
+.chart-tick,
+.chart-current-line {
+  transition: transform 0.4s ease;
+}
+
+@keyframes chart-switch {
+  from {
+    opacity: 0.35;
+    transform: scaleY(0.94);
+  }
+}
+
 .chart-candle-up {
   fill: #22c55e;
   stroke: #22c55e;
@@ -2038,8 +2116,14 @@ input {
   .chart-card,
   .chart-reveal,
   .chart-fade,
+  .chart-switch,
   .chart-skeleton {
     animation: none;
+  }
+
+  .chart-tick,
+  .chart-current-line {
+    transition: none;
   }
 }
 
@@ -2461,17 +2545,6 @@ input {
   }
 }
 
-.settings-side {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-}
-
-/* The stack's gap already spaces the cards, so drop the card's own top margin. */
-.settings-side .profile-card {
-  margin-top: 0;
-}
-
 .news-card {
   margin-top: 1.5rem;
   padding: 1.5rem;
@@ -2646,10 +2719,3 @@ input {
   align-content: start;
 }
 
-.settings-main .profile-card {
-  margin-top: 1.5rem;
-}
-
-.settings-main .profile-card + .profile-card {
-  margin-top: 0;
-}

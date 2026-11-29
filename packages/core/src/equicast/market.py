@@ -1,6 +1,5 @@
 """Searching market data for instruments, whichever vendor supplies it."""
 
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Self
@@ -9,13 +8,16 @@ from equicast_market import (
     CompanyProfile,
     Instrument,
     InstrumentDetails,
+    IntradaySeries,
     MarketDataProvider,
     NewsArticle,
     PriceBar,
+    Quote,
 )
 from equicast_market.cache import CachedProvider
 from equicast_market.providers import Provider, create_provider
 
+from equicast.config import catalog
 from equicast.errors import ValidationError
 from equicast.metrics import (
     CAGR_YEARS,
@@ -27,54 +29,14 @@ from equicast.metrics import (
     sharpe_ratio,
     trailing_range,
 )
+from equicast.models import InstrumentStats, PriceRange
 
-MAX_QUERY_LENGTH = 50
-MAX_SYMBOL_LENGTH = 20
-MAX_RESULTS = 25
-MAX_WEBSITE_LENGTH = 253
-MAX_NEWS_DAYS = 365
-
-
-@dataclass(frozen=True)
-class PriceRange:
-    """The lowest and highest price over a period."""
-
-    low: float
-    high: float
-
-
-@dataclass(frozen=True)
-class InstrumentStats:
-    """The key figures for one security. Ratios are fractions; any figure may be missing."""
-
-    currency: str = ""
-    price: float | None = None
-    market_cap: float | None = None
-    pe_ratio: float | None = None
-    beta: float | None = None
-    volatility: float | None = None
-    dividend_yield: float | None = None
-    dividend_rate: float | None = None
-    dividend_frequency: str | None = None
-    payout_ratio: float | None = None
-    forward_pe: float | None = None
-    peg_ratio: float | None = None
-    price_to_book: float | None = None
-    price_to_sales: float | None = None
-    ev_to_ebitda: float | None = None
-    trailing_eps: float | None = None
-    forward_eps: float | None = None
-    free_cash_flow_per_share: float | None = None
-    gross_margin: float | None = None
-    operating_margin: float | None = None
-    profit_margin: float | None = None
-    return_on_equity: float | None = None
-    return_on_assets: float | None = None
-    debt_to_equity: float | None = None
-    sharpe_ratio: float | None = None
-    max_drawdown: float | None = None
-    day: PriceRange | None = None
-    year: PriceRange | None = None
+_LIMITS = catalog.section("market_limits")
+MAX_QUERY_LENGTH: int = _LIMITS["query_length"]
+MAX_SYMBOL_LENGTH: int = _LIMITS["symbol_length"]
+MAX_RESULTS: int = _LIMITS["results"]
+MAX_WEBSITE_LENGTH: int = _LIMITS["website_length"]
+MAX_NEWS_DAYS: int = _LIMITS["news_days"]
 
 
 def _range(low: float | None, high: float | None) -> PriceRange | None:
@@ -157,6 +119,18 @@ class MarketSearch:
         if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
         return self._provider.history(symbol)
+
+    def intraday(self, symbol: str) -> IntradaySeries:
+        """Return the last six months of hourly bars for a symbol, oldest first.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.intraday(symbol)
 
     def stats(self, symbol: str) -> InstrumentStats | None:
         """Return the key figures for a symbol, or ``None`` if the vendor does not know it.
@@ -265,6 +239,30 @@ class MarketSearch:
             if article.published.astimezone(UTC) >= since
         ]
         return sorted(recent, key=lambda article: article.published, reverse=True)
+
+    def quote(self, symbol: str) -> Quote | None:
+        """Return the latest price for a symbol, or ``None`` if the vendor has none.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.quote(symbol)
+
+    def market_open(self, symbol: str) -> bool | None:
+        """Return whether the symbol's market is open now, or ``None`` if the vendor does not say.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.market_open(symbol)
 
     def icon(self, website: str) -> bytes | None:
         """Return the icon image for a company website, or ``None`` if there is none.

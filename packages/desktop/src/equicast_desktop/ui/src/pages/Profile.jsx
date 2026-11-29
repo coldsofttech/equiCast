@@ -78,6 +78,7 @@ export function Profile({ user, onSaved }) {
       </h2>
       <h1 className="page-title">Your profile</h1>
       <p className="muted">Update how you appear in equiCast.</p>
+      <div className="profile-layout">
       <form className="profile-card" onSubmit={submit}>
         <div className="profile-picture">
           <span
@@ -142,6 +143,7 @@ export function Profile({ user, onSaved }) {
         </div>
       </form>
       <PasswordCard userId={user.id} />
+      </div>
     </section>
   );
 }

@@ -1,14 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { IconPicker } from './IconPicker.jsx';
+import { useAccountTypes } from '../hooks/useAccountTypes.js';
 import { ACCOUNT_ICONS } from './icons.jsx';
 
-export const ACCOUNT_TYPES = [
-  ['ISA', 'Individual Savings Account'],
-  ['GIA', 'General Investment Account'],
-  ['SIPP', 'Self-Invested Personal Pension'],
-  ['LISA', 'Lifetime Individual Savings Account'],
-  ['JISA', 'Junior Individual Savings Account'],
-];
 const WIDE_QUERY = '(min-width: 1100px)';
 
 /** True while the window is wide enough to spell account types out in full. */
@@ -38,7 +32,9 @@ export function AccountForm({ account, submitLabel, onSubmit }) {
   const iconLabelId = useId();
   const [name, setName] = useState(account?.name ?? '');
   const [description, setDescription] = useState(account?.description ?? '');
-  const [accountType, setAccountType] = useState(account?.account_type ?? ACCOUNT_TYPES[0][0]);
+  const accountTypes = useAccountTypes();
+  const [chosenType, setAccountType] = useState(account?.account_type ?? null);
+  const accountType = chosenType ?? accountTypes[0]?.code ?? '';
   const [vendor, setVendor] = useState(account?.vendor ?? '');
   const [icon, setIcon] = useState(account?.icon ?? '');
   const [error, setError] = useState('');
@@ -98,10 +94,10 @@ export function AccountForm({ account, submitLabel, onSubmit }) {
           <select
             required
             value={accountType}
-            title={ACCOUNT_TYPES.find(([code]) => code === accountType)?.[1]}
+            title={accountTypes.find(({ code }) => code === accountType)?.name}
             onChange={(event) => setAccountType(event.target.value)}
           >
-            {ACCOUNT_TYPES.map(([code, fullName]) => (
+            {accountTypes.map(({ code, name: fullName }) => (
               <option key={code} value={code} title={fullName}>
                 {wide ? `${code} — ${fullName}` : code}
               </option>

@@ -2,8 +2,7 @@
 
 from pathlib import Path
 
-from equicast_market.providers import Provider
-
+from equicast.config import catalog
 from equicast.db import Database, UserRepository, UserRow
 from equicast.errors import InvalidCredentialsError, UnknownUserError, ValidationError
 from equicast.models import User
@@ -15,17 +14,12 @@ from equicast.security import (
 )
 
 _UNKNOWN_SALT = b"\0" * 16
-CURRENCIES = ("GBP", "USD", "EUR", "INR")
-TRANSACTION_TYPES = ("average_cost", "per_transaction")
-TAX_RESIDENCIES = ("UK",)
-INCOME_TAX_BANDS = ("basic", "higher", "additional")
-NEWS_DAYS = (7, 14, 30, 60, 90)
-MARKET_PROVIDERS = tuple(provider.value for provider in Provider)
-MAX_PICTURE_BYTES = 1_000_000
-PICTURE_TYPES = ("image/png", "image/jpeg", "image/webp")
+_PICTURE = catalog.section("picture")
+MAX_PICTURE_BYTES: int = _PICTURE["max_bytes"]
+PICTURE_TYPES: tuple[str, ...] = tuple(_PICTURE["types"])
 
 
-def _user(row: UserRow) -> User:
+def user_from_row(row: UserRow) -> User:
     return User(
         id=row.id,
         username=row.username,
@@ -39,6 +33,8 @@ def _user(row: UserRow) -> User:
         income_tax_band=row.income_tax_band,
         news_days=row.news_days,
         market_provider=row.market_provider,
+        live_refresh_minutes=row.live_refresh_minutes,
+        default_period=row.default_period,
     )
 
 
@@ -86,7 +82,7 @@ class UserStore:
             raise InvalidCredentialsError("invalid username or password")
         if not verify_password(password, row.salt, row.password_hash):
             raise InvalidCredentialsError("invalid username or password")
-        return _user(row)
+        return user_from_row(row)
 
     def update_profile(
         self,
@@ -119,47 +115,7 @@ class UserStore:
         )
         if row is None:
             raise UnknownUserError("user not found")
-        return _user(row)
-
-    def update_settings(
-        self,
-        user_id: int,
-        currency: str,
-        transaction_type: str,
-        tax_residency: str,
-        income_tax_band: str,
-        news_days: int = 30,
-        market_provider: str = Provider.YAHOO_FINANCE.value,
-    ) -> User:
-        """Change the preferences of an account.
-
-        Raises:
-            ValidationError: If a value is not one of the supported choices.
-            UnknownUserError: If no account has this id.
-        """
-        choices = (
-            ("currency", currency, CURRENCIES),
-            ("transaction type", transaction_type, TRANSACTION_TYPES),
-            ("tax residency", tax_residency, TAX_RESIDENCIES),
-            ("income tax band", income_tax_band, INCOME_TAX_BANDS),
-            ("news days", news_days, NEWS_DAYS),
-            ("market provider", market_provider, MARKET_PROVIDERS),
-        )
-        for name, value, allowed in choices:
-            if value not in allowed:
-                raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
-        row = self._users.update_settings(
-            user_id,
-            currency,
-            transaction_type,
-            tax_residency,
-            income_tax_band,
-            news_days,
-            market_provider,
-        )
-        if row is None:
-            raise UnknownUserError("user not found")
-        return _user(row)
+        return user_from_row(row)
 
     def change_password(self, user_id: int, current_password: str, new_password: str) -> None:
         """Replace the password of an account after checking the current one.

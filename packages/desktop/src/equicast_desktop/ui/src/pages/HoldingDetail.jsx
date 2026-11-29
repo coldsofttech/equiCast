@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getInstrument } from '../api.js';
+import { getInstrument, getMarketStatus } from '../api.js';
 import { CagrCard } from '../components/charts/CagrCard.jsx';
 import { PriceChart } from '../components/charts/PriceChart.jsx';
 import { PressureCard } from '../components/charts/PressureCard.jsx';
@@ -8,13 +8,11 @@ import { AboutCard } from '../components/AboutCard.jsx';
 import { IsinCard } from '../components/IsinCard.jsx';
 import { NewsCard } from '../components/NewsCard.jsx';
 import { StatsCard } from '../components/StatsCard.jsx';
+import { LivePrice } from '../components/LivePrice.jsx';
 import { LogoMark } from '../components/Logo.jsx';
+import { useLiveQuote } from '../hooks/useLiveQuote.js';
 
-const BADGES = [
-  ['Exchange', 'exchange'],
-  ['Quote type', 'quote_type'],
-  ['Tax domicile', 'tax_domicile'],
-];
+const BADGES = ['exchange', 'quote_type', 'tax_domicile'];
 
 /** One security: its name, ticker, icon and identifying details. */
 export function HoldingDetail({ user }) {
@@ -22,6 +20,8 @@ export function HoldingDetail({ user }) {
   const [instrument, setInstrument] = useState(null);
   const [iconFailed, setIconFailed] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [marketOpen, setMarketOpen] = useState(null);
+  const live = useLiveQuote(symbol, user?.live_refresh_minutes ?? 5);
 
   useEffect(() => {
     let current = true;
@@ -34,6 +34,21 @@ export function HoldingDetail({ user }) {
       })
       .catch((err) => {
         if (current) setLoadError(err.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [symbol]);
+
+  useEffect(() => {
+    let current = true;
+    setMarketOpen(null);
+    getMarketStatus(symbol)
+      .then((status) => {
+        if (current) setMarketOpen(status.open);
+      })
+      .catch(() => {
+        if (current) setMarketOpen(null);
       });
     return () => {
       current = false;
@@ -83,9 +98,14 @@ export function HoldingDetail({ user }) {
             </h1>
             <p className="muted">{instrument.symbol}</p>
             <div className="holding-badges">
-              {BADGES.filter(([, key]) => instrument[key]).map(([label, key]) => (
+              {marketOpen !== null && (
+                <span className={`chip ${marketOpen ? 'market-open' : 'market-closed'}`}>
+                  {marketOpen ? 'Market open' : 'Market closed'}
+                </span>
+              )}
+              {BADGES.filter((key) => instrument[key]).map((key) => (
                 <span key={key} className="chip">
-                  {label}: {instrument[key]}
+                  {instrument[key]}
                 </span>
               ))}
               {user && (
@@ -98,8 +118,15 @@ export function HoldingDetail({ user }) {
             </div>
           </div>
         </div>
+        <LivePrice quote={live} />
       </div>
-      <PriceChart symbol={instrument.symbol} name={instrument.name} />
+      <PriceChart
+        symbol={instrument.symbol}
+        name={instrument.name}
+        livePrice={live?.price}
+        refreshMinutes={user?.live_refresh_minutes ?? 5}
+        defaultPeriod={user?.default_period ?? 'MAX'}
+      />
       <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
       <CagrCard symbol={instrument.symbol} />
       <PressureCard symbol={instrument.symbol} />

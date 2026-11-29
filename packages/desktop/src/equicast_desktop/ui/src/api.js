@@ -81,6 +81,9 @@ export const updateSettings = (id, settings) =>
     body: JSON.stringify(settings),
   }).then(remember);
 
+/** The currencies (code, name and symbol) an account can choose. */
+export const settingsOptions = () => request('/api/v1/settings/options');
+
 /** @param {number} userId */
 export const listAccounts = (userId) => request(`/api/v1/users/${userId}/accounts`);
 
@@ -157,12 +160,29 @@ export const getHistory = (symbol) =>
   request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/history`);
 
 /** @param {string} symbol A ticker. */
+export const getIntraday = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/intraday`);
+
+/** @param {string} symbol A ticker. */
 export const getStats = (symbol) =>
   request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/stats`);
 
 /** @param {string} symbol A ticker. */
 export const getProfile = (symbol) =>
   request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/profile`);
+
+/** @param {string} symbol A ticker. */
+export const getMarketStatus = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/market-status`);
+
+/**
+ * @param {string} symbol A ticker.
+ * @param {number} minutes How often the API refreshes the price.
+ */
+export const getLiveQuote = (symbol, minutes) =>
+  request(
+    `/api/v1/market/instruments/${encodeURIComponent(symbol)}/live?refresh_minutes=${minutes}`,
+  );
 
 /** @param {string} symbol A ticker. */
 export const getPressure = (symbol) =>

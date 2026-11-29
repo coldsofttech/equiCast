@@ -9,7 +9,7 @@ from equicast_market.providers import Provider
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Response, status
 
 from equicast_api.routers.v1.market.common import Market
-from equicast_api.schemas.v1.isin import CommunityRefreshResponse, IsinOverride, IsinResponse
+from equicast_api.schemas.v1.users.isin import CommunityRefreshResponse, IsinOverride, IsinResponse
 
 router = APIRouter(tags=["isin"])
 

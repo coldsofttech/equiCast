@@ -111,7 +111,7 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
 
 def _refresh_community_isins() -> None:
     """Fetch the community ISIN list in the background; the app works from its cache meanwhile."""
-    from equicast_api.routers.v1.isin import get_isin_store
+    from equicast_api.routers.v1.users.isin import get_isin_store
 
     get_isin_store().refresh_community()
 

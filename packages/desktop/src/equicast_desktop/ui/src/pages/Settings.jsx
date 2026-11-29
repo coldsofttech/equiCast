@@ -1,25 +1,14 @@
-import { useState } from 'react';
-import { deleteAccount, refreshCommunityIsins, resetCache, updateSettings } from '../api.js';
+import { useEffect, useState } from 'react';
+import {
+  deleteAccount,
+  refreshCommunityIsins,
+  resetCache,
+  settingsOptions,
+  updateSettings,
+} from '../api.js';
 
-const CURRENCIES = [
-  ['GBP', 'GBP — British pound'],
-  ['USD', 'USD — US dollar'],
-  ['EUR', 'EUR — Euro'],
-  ['INR', 'INR — Indian rupee'],
-];
-const TRANSACTION_TYPES = [
-  ['average_cost', 'Average cost'],
-  ['per_transaction', 'Per-transaction'],
-];
-const TAX_RESIDENCIES = [['UK', 'UK']];
-const INCOME_TAX_BANDS = [
-  ['basic', 'Basic rate (20%)'],
-  ['higher', 'Higher rate (40%)'],
-  ['additional', 'Additional rate (45%)'],
-];
 
 const PROVIDERS = [['yahoo_finance', 'Yahoo Finance']];
-const NEWS_DAYS = [7, 14, 30, 60, 90].map((days) => [String(days), `Last ${days} days`]);
 
 function Select({ label, value, options, onChange, disabled = false }) {
   return (
@@ -45,7 +34,15 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
   const [incomeTaxBand, setIncomeTaxBand] = useState(user.income_tax_band);
   const [newsDays, setNewsDays] = useState(String(user.news_days ?? 30));
+  const [defaultPeriod, setDefaultPeriod] = useState(user.default_period ?? 'MAX');
+  const [liveMinutes, setLiveMinutes] = useState(String(user.live_refresh_minutes ?? 5));
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
+  const [currencies, setCurrencies] = useState([]);
+  const [taxBands, setTaxBands] = useState([]);
+  const [transactionTypes, setTransactionTypes] = useState([]);
+  const [taxResidencies, setTaxResidencies] = useState([]);
+  const [newsWindows, setNewsWindows] = useState([]);
+  const [periods, setPeriods] = useState([]);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -88,6 +85,34 @@ export function Settings({ user, onSaved, onDeleted }) {
     }
   }
 
+  useEffect(() => {
+    settingsOptions()
+      .then((options) => {
+        setCurrencies(options.currencies);
+        setTaxBands(options.income_tax_bands);
+        setTransactionTypes(options.transaction_types);
+        setTaxResidencies(options.tax_residencies);
+        setNewsWindows(options.news_days);
+        setPeriods(options.price_periods);
+      })
+      .catch((err) => setError(err.message));
+  }, []);
+
+  const currencyOptions = currencies.length
+    ? currencies.map(({ code, name, symbol }) => [code, `${symbol} ${code} — ${name}`])
+    : [[currency, currency]];
+
+  const choiceOptions = (items, current) =>
+    items.length ? items.map(({ code, name }) => [code, name]) : [[current, current]];
+
+  const newsOptions = newsWindows.length
+    ? newsWindows.map(({ days, name }) => [String(days), name])
+    : [[newsDays, newsDays]];
+
+  const taxBandOptions = taxBands.length
+    ? taxBands.map(({ code, name, rate }) => [code, `${name} (${rate}%)`])
+    : [[incomeTaxBand, incomeTaxBand]];
+
   const edit = (setter) => (event) => {
     setter(event.target.value);
     setSaved(false);
@@ -105,6 +130,8 @@ export function Settings({ user, onSaved, onDeleted }) {
         tax_residency: taxResidency,
         income_tax_band: incomeTaxBand,
         news_days: Number(newsDays),
+        live_refresh_minutes: Number(liveMinutes),
+        default_period: defaultPeriod,
         market_provider: provider,
       });
       onSaved(updated);
@@ -138,25 +165,29 @@ export function Settings({ user, onSaved, onDeleted }) {
       <p className="muted">Choose how equiCast shows and works out your numbers.</p>
       <div className="settings-layout">
       <form className="settings-main" onSubmit={submit}>
-      <div className="profile-card">
-        <Select label="Default currency" value={currency} options={CURRENCIES} onChange={edit(setCurrency)} />
+      <div className="settings-pair">
+      <div className="profile-card" role="group" aria-labelledby="general-title">
+        <h3 id="general-title" className="settings-danger-title">
+          General
+        </h3>
+        <Select label="Default currency" value={currency} options={currencyOptions} onChange={edit(setCurrency)} />
         <Select
           label="Transaction type"
           value={transactionType}
-          options={TRANSACTION_TYPES}
+          options={choiceOptions(transactionTypes, transactionType)}
           onChange={edit(setTransactionType)}
         />
         <div className="profile-row">
           <Select
             label="Tax residency"
             value={taxResidency}
-            options={TAX_RESIDENCIES}
+            options={choiceOptions(taxResidencies, taxResidency)}
             onChange={edit(setTaxResidency)}
           />
           <Select
             label="Income tax band"
             value={incomeTaxBand}
-            options={INCOME_TAX_BANDS}
+            options={taxBandOptions}
             onChange={edit(setIncomeTaxBand)}
           />
         </div>
@@ -176,9 +207,30 @@ export function Settings({ user, onSaved, onDeleted }) {
         <Select
           label="News shown on holdings"
           value={newsDays}
-          options={NEWS_DAYS}
+          options={newsOptions}
           onChange={edit(setNewsDays)}
         />
+        <Select
+          label="Default prices series"
+          value={defaultPeriod}
+          options={choiceOptions(periods, defaultPeriod)}
+          onChange={edit(setDefaultPeriod)}
+        />
+        <label>
+          Live price refresh (minutes)
+          <span className="login-field">
+            <input
+              type="number"
+              min="1"
+              max="60"
+              step="1"
+              required
+              value={liveMinutes}
+              onChange={edit(setLiveMinutes)}
+            />
+          </span>
+        </label>
+      </div>
       </div>
       {error && (
         <p className="login-error" role="alert">
@@ -197,7 +249,32 @@ export function Settings({ user, onSaved, onDeleted }) {
       </div>
       </form>
 
-      <div className="settings-side">
+      <section className="profile-card" aria-labelledby="community-isins-title">
+        <h3 id="community-isins-title" className="settings-danger-title">
+          Community ISIN list
+        </h3>
+        <p className="muted">
+          ISINs the community has filled in, used when your market provider has none. It is
+          refreshed each time the app starts.
+        </p>
+        {isinError && (
+          <p className="login-error" role="alert">
+            {isinError}
+          </p>
+        )}
+        <div className="profile-actions">
+          <button type="button" className="profile-button" disabled={busy} onClick={refreshIsins}>
+            Refresh now
+          </button>
+          {isinStatus && (
+            <p className="profile-saved" role="status">
+              {isinStatus}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <div className="settings-pair">
       <section className="profile-card settings-danger" aria-labelledby="reset-cache-title">
         <h3 id="reset-cache-title" className="settings-danger-title">
           Reset cache
@@ -239,29 +316,6 @@ export function Settings({ user, onSaved, onDeleted }) {
           {cacheStatus && (
             <p className="profile-saved" role="status">
               {cacheStatus}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="profile-card" aria-labelledby="community-isins-title">
-        <h3 id="community-isins-title">Community ISIN list</h3>
-        <p className="muted">
-          ISINs the community has filled in, used when your market provider has none. It is
-          refreshed each time the app starts.
-        </p>
-        {isinError && (
-          <p className="login-error" role="alert">
-            {isinError}
-          </p>
-        )}
-        <div className="profile-actions">
-          <button type="button" className="profile-link" disabled={busy} onClick={refreshIsins}>
-            Refresh now
-          </button>
-          {isinStatus && (
-            <p className="profile-saved" role="status">
-              {isinStatus}
             </p>
           )}
         </div>

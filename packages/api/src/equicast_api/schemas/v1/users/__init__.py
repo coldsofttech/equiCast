@@ -17,6 +17,8 @@ class UserResponse(BaseModel):
     income_tax_band: str = "basic"
     news_days: int = 30
     market_provider: str = "yahoo_finance"
+    live_refresh_minutes: int = 5
+    default_period: str = "MAX"
 
 
 class ProfileUpdate(BaseModel):
@@ -43,6 +45,12 @@ class SettingsUpdate(BaseModel):
     market_provider: Literal["yahoo_finance"] = Field(
         default="yahoo_finance", description="Where market data comes from."
     )
+    live_refresh_minutes: int = Field(
+        default=5, ge=1, le=60, description="Minutes between live price refreshes."
+    )
+    default_period: Literal[
+        "1D", "1W", "1M", "3M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "MAX"
+    ] = Field(default="MAX", description="The period a price chart opens on.")
 
 
 class PasswordChange(BaseModel):

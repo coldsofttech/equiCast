@@ -29,6 +29,8 @@ class UserTable(Base):
     tax_residency: Mapped[str] = mapped_column(default="UK", server_default="UK")
     income_tax_band: Mapped[str] = mapped_column(default="basic", server_default="basic")
     news_days: Mapped[int] = mapped_column(default=30, server_default="30")
+    live_refresh_minutes: Mapped[int] = mapped_column(default=5, server_default="5")
+    default_period: Mapped[str] = mapped_column(default="MAX", server_default="MAX")
     market_provider: Mapped[str] = mapped_column(
         default="yahoo_finance", server_default="yahoo_finance"
     )

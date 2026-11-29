@@ -6,9 +6,12 @@ from datetime import date
 
 from equicast_market import PriceBar
 
-CAGR_YEARS = (1, 2, 3, 5, 10)
-PRESSURE_YEARS = 1
-TRADING_DAYS_PER_YEAR = 252
+from equicast.config import catalog
+
+_METRICS = catalog.section("metrics", catalog.METRICS)
+CAGR_YEARS: tuple[int, ...] = tuple(_METRICS["cagr_years"])
+PRESSURE_YEARS: int = _METRICS["pressure_years"]
+TRADING_DAYS_PER_YEAR: int = _METRICS["trading_days_per_year"]
 
 
 def _years_before(day: date, years: int) -> date:

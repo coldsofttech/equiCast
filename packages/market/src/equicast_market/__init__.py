@@ -8,9 +8,12 @@ from equicast_market.models import (
     Fundamentals,
     Instrument,
     InstrumentDetails,
+    IntradayBar,
+    IntradaySeries,
     NewsArticle,
     Officer,
     PriceBar,
+    Quote,
 )
 from equicast_market.provider import MarketDataProvider
 
@@ -19,10 +22,13 @@ __all__ = [
     "Fundamentals",
     "Instrument",
     "InstrumentDetails",
+    "IntradayBar",
+    "IntradaySeries",
     "MarketDataError",
     "MarketDataProvider",
     "NewsArticle",
     "Officer",
     "PriceBar",
+    "Quote",
     "__version__",
 ]

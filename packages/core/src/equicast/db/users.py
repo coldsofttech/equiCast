@@ -29,9 +29,11 @@ class UserRow(NamedTuple):
     income_tax_band: str = "basic"
     news_days: int = 30
     market_provider: str = "yahoo_finance"
+    live_refresh_minutes: int = 5
+    default_period: str = "MAX"
 
 
-def _row(user: UserTable) -> UserRow:
+def user_row(user: UserTable) -> UserRow:
     return UserRow(
         user.id,
         user.username,
@@ -47,6 +49,8 @@ def _row(user: UserTable) -> UserRow:
         user.income_tax_band,
         user.news_days,
         user.market_provider,
+        user.live_refresh_minutes,
+        user.default_period,
     )
 
 
@@ -80,37 +84,13 @@ class UserRepository:
         """Return the user with this username, or ``None``."""
         with self._database.session() as session:
             user = session.scalar(select(UserTable).where(UserTable.username == username))
-            return _row(user) if user else None
+            return user_row(user) if user else None
 
     def find_by_id(self, user_id: int) -> UserRow | None:
         """Return the user with this id, or ``None``."""
         with self._database.session() as session:
             user = session.get(UserTable, user_id)
-            return _row(user) if user else None
-
-    def update_settings(
-        self,
-        user_id: int,
-        currency: str,
-        transaction_type: str,
-        tax_residency: str,
-        income_tax_band: str,
-        news_days: int,
-        market_provider: str,
-    ) -> UserRow | None:
-        """Overwrite the settings and return the updated row, or ``None`` if unknown."""
-        with self._database.session() as session:
-            user = session.get(UserTable, user_id)
-            if user is None:
-                return None
-            user.currency = currency
-            user.transaction_type = transaction_type
-            user.tax_residency = tax_residency
-            user.income_tax_band = income_tax_band
-            user.news_days = news_days
-            user.market_provider = market_provider
-            session.commit()
-            return _row(user)
+            return user_row(user) if user else None
 
     def delete(self, user_id: int) -> bool:
         """Remove the user and return whether one existed."""
@@ -193,4 +173,4 @@ class UserRepository:
                 session.commit()
             except IntegrityError:
                 raise UserExistsError("username is already taken") from None
-            return _row(user)
+            return user_row(user)
