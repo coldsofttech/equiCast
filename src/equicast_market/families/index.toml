@@ -1,0 +1,58 @@
+# Index providers and their websites, matched against an index's name (first match wins, so a
+# specific keyword goes before a general one).
+
+[[provider]]
+keyword = "sensex"
+website = "https://www.bseindia.com"
+
+[[provider]]
+keyword = "s&p"
+website = "https://www.spglobal.com"
+
+[[provider]]
+keyword = "dow jones"
+website = "https://www.spglobal.com"
+
+[[provider]]
+keyword = "nasdaq"
+website = "https://www.nasdaq.com"
+
+[[provider]]
+keyword = "russell"
+website = "https://www.lseg.com"
+
+[[provider]]
+keyword = "ftse"
+website = "https://www.lseg.com"
+
+[[provider]]
+keyword = "msci"
+website = "https://www.msci.com"
+
+[[provider]]
+keyword = "cboe"
+website = "https://www.cboe.com"
+
+[[provider]]
+keyword = "stoxx"
+website = "https://www.stoxx.com"
+
+[[provider]]
+keyword = "dax"
+website = "https://www.deutsche-boerse.com"
+
+[[provider]]
+keyword = "cac"
+website = "https://www.euronext.com"
+
+[[provider]]
+keyword = "nikkei"
+website = "https://indexes.nikkei.co.jp"
+
+[[provider]]
+keyword = "hang seng"
+website = "https://www.hsi.com.hk"
+
+[[provider]]
+keyword = "nifty"
+website = "https://www.niftyindices.com"
