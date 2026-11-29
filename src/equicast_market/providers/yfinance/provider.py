@@ -9,6 +9,7 @@ from typing import Any
 
 from equicast_market import (
     CompanyProfile,
+    Dividend,
     Fundamentals,
     Instrument,
     InstrumentDetails,
@@ -27,6 +28,7 @@ from equicast_market.providers.yfinance.config import (
     MIN_INTERVAL_SECONDS,
 )
 from equicast_market.providers.yfinance.details import load_details
+from equicast_market.providers.yfinance.dividends import load_dividends
 from equicast_market.providers.yfinance.events import load_events
 from equicast_market.providers.yfinance.fundamentals import load_fundamentals
 from equicast_market.providers.yfinance.history import load_history
@@ -127,6 +129,15 @@ class YahooProvider:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
         return load_history(symbol)
+
+    @_one_at_a_time
+    def dividends(self, symbol: str) -> list[Dividend]:
+        """Return every dividend Yahoo Finance has for a symbol, oldest first.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_dividends(symbol)
 
     @_one_at_a_time
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from equicast_market.models import (
     CompanyProfile,
+    Dividend,
     Fundamentals,
     Instrument,
     InstrumentDetails,
@@ -17,7 +18,7 @@ from equicast_market.models import (
 from equicast_market.provider import MarketDataProvider
 
 # Raise this when the cached values change shape, so entries from older versions are not reused.
-CACHE_VERSION = 8
+CACHE_VERSION = 9
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class CacheTtls:
     # News goes stale quickly, so it is kept for far less time than most.
     news: float = 15 * 60
     events: float = 24 * 60 * 60
+    dividends: float = 24 * 60 * 60
     # Whether a market is open changes through the day, so it is kept for only a minute.
     market_open: float = 60
     icon: float = 24 * 60 * 60
@@ -162,6 +164,21 @@ class CachedProvider:
         found = self._provider.events(symbol)
         if found:
             self._cache.set(key, tuple(found), expire=self._ttls.events)
+        return found
+
+    def dividends(self, symbol: str) -> list[Dividend]:
+        """Return the cached dividends for this symbol, asking the vendor on a miss.
+
+        Raises:
+            MarketDataError: If the vendor is asked and cannot be reached.
+        """
+        key = (CACHE_VERSION, "dividends", symbol.strip().casefold())
+        cached = self._cache.get(key)
+        if cached is not None:
+            return list(cached)
+        found = self._provider.dividends(symbol)
+        if found:
+            self._cache.set(key, tuple(found), expire=self._ttls.dividends)
         return found
 
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
