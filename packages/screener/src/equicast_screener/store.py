@@ -11,9 +11,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from equicast_market import Listing, Snapshot
-
-from equicast_screener.models import ScreenerPage, ScreenerRow, ScreenFilter
+from equicast_market import Snapshot
+from equicast_screener.models import Listing, ScreenerPage, ScreenerRow, ScreenFilter
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS instruments (
@@ -31,6 +30,9 @@ CREATE TABLE IF NOT EXISTS instruments (
     dividend_yield REAL,
     avg_volume REAL,
     is_primary INTEGER NOT NULL DEFAULT 1,
+    sector TEXT NOT NULL DEFAULT '',
+    industry TEXT NOT NULL DEFAULT '',
+    profiled_at REAL,
     updated_at REAL,
     failed_at REAL
 );
@@ -58,6 +60,9 @@ def _add_missing_columns(db: sqlite3.Connection) -> None:
     for column, definition in (
         ("avg_volume", "REAL"),
         ("is_primary", "INTEGER NOT NULL DEFAULT 1"),
+        ("sector", "TEXT NOT NULL DEFAULT ''"),
+        ("industry", "TEXT NOT NULL DEFAULT ''"),
+        ("profiled_at", "REAL"),
     ):
         if column not in have:
             db.execute(f"ALTER TABLE instruments ADD COLUMN {column} {definition}")
@@ -80,7 +85,7 @@ def _row(record: sqlite3.Row) -> ScreenerRow:
 
 
 def _validate(criteria: ScreenFilter) -> None:
-    from equicast_market.listings.catalog import INSTRUMENT_TYPES
+    from equicast_screener.listings.catalog import INSTRUMENT_TYPES
 
     from equicast_screener.errors import ScreenerError
     from equicast_screener.sync import MAX_OFFSET, MAX_PAGE_SIZE
@@ -369,6 +374,12 @@ class ScreenerStore:
         if criteria.exchange:
             where.append("exchange = ?")
             args.append(criteria.exchange)
+        if criteria.sector:
+            where.append("sector = ?")
+            args.append(criteria.sector)
+        if criteria.industry:
+            where.append("industry = ?")
+            args.append(criteria.industry)
         if criteria.text:
             where.append("(symbol LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\')")
             args += [_like(criteria.text)] * 2
@@ -418,6 +429,53 @@ class ScreenerStore:
         sql += " GROUP BY exchange ORDER BY COUNT(*) DESC, exchange"
         with self._connect() as db:
             return [(str(record[0]), int(record[1])) for record in db.execute(sql, args)]
+
+    def sectors(self, instrument_type: str) -> list[tuple[str, int]]:
+        """Return the sectors of a type's securities with figures and how many each has, by name."""
+        return self._groups("sector", instrument_type, None)
+
+    def industries(self, instrument_type: str, sector: str | None = None) -> list[tuple[str, int]]:
+        """Return the industries of a type's securities, in one sector when given, by name."""
+        return self._groups("industry", instrument_type, sector)
+
+    def _groups(
+        self, column: str, instrument_type: str, sector: str | None
+    ) -> list[tuple[str, int]]:
+        sql = (
+            f"SELECT {column}, COUNT(*) FROM instruments"  # noqa: S608 - fixed names
+            f" WHERE type = ? AND price IS NOT NULL AND {column} != ''"
+        )
+        args: list[Any] = [instrument_type]
+        if sector:
+            sql += " AND sector = ?"
+            args.append(sector)
+        sql += f" GROUP BY {column} ORDER BY {column}"
+        with self._connect() as db:
+            return [(str(record[0]), int(record[1])) for record in db.execute(sql, args)]
+
+    def unprofiled(self, limit: int) -> list[str]:
+        """Return up to ``limit`` stocks with figures whose sector and industry were never looked up.
+
+        The largest companies come first.
+        """
+        with self._connect() as db:
+            return [
+                record[0]
+                for record in db.execute(
+                    "SELECT symbol FROM instruments WHERE type = 'EQUITY' AND price IS NOT NULL"
+                    " AND profiled_at IS NULL"
+                    " ORDER BY market_cap_usd IS NULL, market_cap_usd DESC, symbol LIMIT ?",
+                    (limit,),
+                )
+            ]
+
+    def set_profile(self, symbol: str, sector: str, industry: str, now: float) -> None:
+        """Store a stock's sector and industry (empty when the vendor has none)."""
+        with self._connect() as db:
+            db.execute(
+                "UPDATE instruments SET sector = ?, industry = ?, profiled_at = ? WHERE symbol = ?",
+                (sector, industry, now, symbol),
+            )
 
     def search(self, text: str, limit: int) -> list[ScreenerRow]:
         """Return the securities whose symbol or name contains the text, best match first."""

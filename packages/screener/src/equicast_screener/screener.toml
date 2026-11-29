@@ -11,6 +11,9 @@ retry_unknown_days = 7
 default_mode = "daily"
 daily_days = 1
 weekly_days = 7
+# Most stocks whose sector and industry are looked up (one request each) in one refresh. A stock's
+# sector and industry are kept once found, so the lookups finish over a few refreshes.
+profile_limit = 1500
 # A market cap above this many US dollars is a data error (no company is worth that much), so it
 # is ignored rather than allowed to top every ranking.
 max_market_cap_usd = 10_000_000_000_000

@@ -5,18 +5,20 @@ import time
 from collections.abc import Callable, Iterable
 from datetime import datetime
 
-from equicast_market import Listing, MarketDataError, Snapshot
+from equicast_market import MarketDataError, Snapshot
+from equicast_market.models import CompanyProfile
 
 from equicast_screener.config import settings
 from equicast_screener.currencies import DOLLAR, major_unit, rate_symbol
 from equicast_screener.errors import ScreenerError
-from equicast_screener.models import SyncStatus
+from equicast_screener.models import Listing, SyncStatus
 from equicast_screener.store import ScreenerStore
 
 _SETTINGS = settings()
 BATCH_SIZE: int = _SETTINGS["batch_size"]
 ROW_FRESH_HOURS: int = _SETTINGS["row_fresh_hours"]
 RETRY_UNKNOWN_DAYS: int = _SETTINGS["retry_unknown_days"]
+PROFILE_LIMIT: int = _SETTINGS["profile_limit"]
 DEFAULT_MODE: str = _SETTINGS["default_mode"]
 MODE_DAYS = {"daily": _SETTINGS["daily_days"], "weekly": _SETTINGS["weekly_days"]}
 REFRESH_MODES = (*MODE_DAYS, "manual")
@@ -31,7 +33,7 @@ _DAY = 24 * _HOUR
 
 
 def _all_listings() -> Iterable[Listing]:
-    from equicast_market.listings.catalog import all_listings
+    from equicast_screener.listings.catalog import all_listings
 
     return all_listings()
 
@@ -51,9 +53,11 @@ class ScreenerSync:
         snapshots: Callable[[list[str]], list[Snapshot]],
         listings: Callable[[], Iterable[Listing]] = _all_listings,
         clock: Callable[[], float] = time.time,
+        profiles: Callable[[str], CompanyProfile | None] | None = None,
     ) -> None:
         self._store = store
         self._snapshots = snapshots
+        self._profiles = profiles
         self._listings = listings
         self._clock = clock
         self._lock = threading.Lock()
@@ -90,7 +94,7 @@ class ScreenerSync:
         last = self.last_completed()
         if mode == "manual":
             return False
-        if last is None:
+        if last is None or (self._profiles is not None and self._store.unprofiled(1)):
             return True
         now = self._clock()
         if mode == "daily":
@@ -179,6 +183,32 @@ class ScreenerSync:
         self._store.convert_missing(rates)
         self._store.mark_primary(rates)
         self._store.set_meta(_COMPLETED_KEY, str(self._clock()))
+        return self._profile_stocks()
+
+    def _profile_stocks(self) -> bool:
+        """Look up the sector and industry of stocks that have none, a few at a time.
+
+        The figures are already saved, so a vendor that cannot be reached only ends this step; the
+        stocks left are tried at the next refresh.
+        """
+        if self._profiles is None:
+            return True
+        symbols = self._store.unprofiled(PROFILE_LIMIT)
+        with self._lock:
+            self._done = 0
+            self._total = len(symbols)
+        for symbol in symbols:
+            if self._stop.is_set():
+                return False
+            try:
+                profile = self._profiles(symbol)
+            except MarketDataError:
+                return True
+            sector = profile.sector if profile else ""
+            industry = profile.industry if profile else ""
+            self._store.set_profile(symbol, sector, industry, self._clock())
+            with self._lock:
+                self._done += 1
         return True
 
     def _rates(self, currencies: Iterable[str]) -> dict[str, float]:

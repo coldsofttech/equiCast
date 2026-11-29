@@ -34,7 +34,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed", "*.toml"]
-"equicast_market.listings" = ["*/*.toml"]
 
 # Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
 [tool.cibuildwheel]

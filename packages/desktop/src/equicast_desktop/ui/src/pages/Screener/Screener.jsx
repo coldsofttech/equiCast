@@ -2,7 +2,13 @@ import './Screener.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BsBoxArrowUpRight } from 'react-icons/bs';
-import { getScreenerExchanges, getTickerRequest, screenMarket } from '../../api/api.js';
+import {
+  getScreenerExchanges,
+  getScreenerIndustries,
+  getScreenerSectors,
+  getTickerRequest,
+  screenMarket,
+} from '../../api/api.js';
 import { useScreenerStatus } from '../../api/hooks/useScreenerStatus.js';
 import { EmptyState } from '../../components/EmptyState/EmptyState.jsx';
 import { PieProgress } from '../../components/PieProgress/PieProgress.jsx';
@@ -113,6 +119,9 @@ export function Screener() {
   const headRef = useRef(null);
   // The exchanges of what is being screened, with the type and region they were fetched for.
   const [exchanges, setExchanges] = useState({ key: '', list: [] });
+  // The sectors of stocks, and the industries of the chosen sector (all of them if none is).
+  const [sectors, setSectors] = useState([]);
+  const [industries, setIndustries] = useState({ sector: '', list: [] });
   // What the last request returned, with the request it answered; a different request is pending.
   const [settled, setSettled] = useState({ key: '', body: null, error: '', requestUrl: '' });
   const { status, error: statusError, refresh } = useScreenerStatus();
@@ -145,6 +154,32 @@ export function Screener() {
   }, [exchangeKey, dataVersion, filters.type, filters.region, info.exchange]);
 
   useEffect(() => {
+    if (!info.valuation) return undefined;
+    let current = true;
+    getScreenerSectors()
+      .then((list) => {
+        if (current) setSectors(list);
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [dataVersion, info.valuation]);
+
+  useEffect(() => {
+    if (!info.valuation) return undefined;
+    let current = true;
+    getScreenerIndustries(filters.sector)
+      .then((list) => {
+        if (current) setIndustries({ sector: filters.sector, list });
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [dataVersion, info.valuation, filters.sector]);
+
+  useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
       const query = new URLSearchParams(params);
@@ -171,11 +206,12 @@ export function Screener() {
   }, [params, dataVersion]);
 
   function change(field, value) {
-    // An exchange belongs to a country, so choosing another country clears it.
+    // An exchange belongs to a country, and an industry to a sector, so choosing another clears it.
     setFilters((current) => ({
       ...current,
       [field]: value,
       ...(field === 'region' ? { exchange: '' } : {}),
+      ...(field === 'sector' ? { industry: '' } : {}),
     }));
     setPage(0);
     setPreset('');
@@ -336,6 +372,39 @@ export function Screener() {
               />
               <span>Include other exchanges&apos; listings of the same company</span>
             </label>
+          )}
+
+          {info.valuation && (
+            <>
+              <label className="screener-field">
+                <span>Sector</span>
+                <select
+                  value={filters.sector}
+                  onChange={(event) => change('sector', event.target.value)}
+                >
+                  <option value="">All sectors</option>
+                  {sectors.map((item) => (
+                    <option key={item.name} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="screener-field">
+                <span>Industry</span>
+                <select
+                  value={filters.industry}
+                  onChange={(event) => change('industry', event.target.value)}
+                >
+                  <option value="">All industries</option>
+                  {(industries.sector === filters.sector ? industries.list : []).map((item) => (
+                    <option key={item.name} value={item.name}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
 
           {info.cap && (

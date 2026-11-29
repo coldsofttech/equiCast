@@ -1,7 +1,8 @@
 from pathlib import Path
 
 import pytest
-from equicast_market import Listing, MarketDataError, Snapshot
+from equicast_market import MarketDataError, Snapshot
+from equicast_screener import Listing
 from equicast_screener import ScreenerStore, ScreenerSync
 
 from equicast.market import MarketSearch

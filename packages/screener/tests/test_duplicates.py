@@ -2,7 +2,8 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-from equicast_market import Listing, Snapshot
+from equicast_market import Snapshot
+from equicast_screener import Listing
 
 from equicast_screener import ScreenerStore, ScreenFilter
 from equicast_screener.duplicates import Listed, secondary_listings, traded_dollars

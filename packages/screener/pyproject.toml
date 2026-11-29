@@ -35,3 +35,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed", "*.toml"]
+"equicast_screener.listings" = ["*/*.toml"]

@@ -27,6 +27,8 @@ export const EMPTY_FILTERS = {
   text: '',
   region: '',
   exchange: '',
+  sector: '',
+  industry: '',
   // 'true' to also list a company on every exchange it is listed on.
   duplicates: '',
   marketCapMin: '',
@@ -218,6 +220,8 @@ export function activeChips(filters) {
   if (filters.text) add('text', `“${filters.text}”`);
   if (filters.region) add('region', REGIONS[filters.region] ?? filters.region);
   if (filters.exchange) add('exchange', exchangeLabel(filters.exchange));
+  if (filters.sector) add('sector', filters.sector);
+  if (filters.industry) add('industry', filters.industry);
   if (filters.duplicates) add('duplicates', 'Including other exchanges');
   if (filters.marketCapMin) {
     const size = MARKET_CAPS.find((item) => item.value === filters.marketCapMin);
@@ -239,6 +243,8 @@ const PARAMS = new Map([
   ['text', 'q'],
   ['region', 'region'],
   ['exchange', 'exchange'],
+  ['sector', 'sector'],
+  ['industry', 'industry'],
   ['duplicates', 'include_duplicates'],
   ['marketCapMin', 'market_cap_min'],
   ['priceMin', 'price_min'],
@@ -253,7 +259,9 @@ const PARAMS = new Map([
 function appliesTo(field, info) {
   if (field === 'region') return Boolean(info.region);
   if (field === 'exchange') return Boolean(info.exchange);
-  if (field === 'duplicates') return Boolean(info.valuation);
+  if (field === 'duplicates' || field === 'sector' || field === 'industry') {
+    return Boolean(info.valuation);
+  }
   if (field === 'marketCapMin') return Boolean(info.cap);
   if (field === 'peMax' || field === 'yieldMin') return Boolean(info.valuation);
   return true;

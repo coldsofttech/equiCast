@@ -16,6 +16,7 @@ from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, Holdi
 from equicast_api.schemas.v1.market import InstrumentResponse
 from equicast_api.schemas.v1.market.screener import (
     ExchangeResponse,
+    GroupResponse,
     RefreshModeRequest,
     ScreenerResponse,
     ScreenerRowResponse,
@@ -84,6 +85,7 @@ __all__ = [
     "InstrumentDetailsResponse",
     "InstrumentResponse",
     "ExchangeResponse",
+    "GroupResponse",
     "RefreshModeRequest",
     "ScreenerResponse",
     "ScreenerRowResponse",

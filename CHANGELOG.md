@@ -4,12 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Changed
-
-- The Screener is now its own `equicast-screener` package; `ScreenerStore`, `ScreenerSync` and `ScreenFilter` are imported from `equicast_screener` instead of `equicast`.
-
 ### Added
 
+- The Screener can filter stocks by sector and industry; they fill in over the first few refreshes.
 - A Screener in the bottom bar finds stocks, ETFs, funds, indexes, currencies, futures and crypto by region, exchange, size, price, day change, P/E and dividend yield, with live results, removable filter chips, sortable columns and preset screens. It works from data kept on your computer and refreshed in the background (daily, weekly or on request, chosen in Settings).
 - Press Ctrl+Shift+K (Cmd+Shift+K on macOS) anywhere to open the Screener, or to jump to its ticker box when it is already open.
 - Searching for a ticker that is not found now falls back to the Screener's data, and offers to request it on GitHub.
@@ -46,13 +43,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - A holding's page now shows a News section, between Stats and About, with the newest headlines as tiles; click one to read it, or See all for the full list with filters. Settings lets you choose how many days of news to show (default 30).
 - A holding's page now shows its ISIN and where it came from. If none is found you can enter your own, or save it and report it to the community for review; community-found ISINs are downloaded when the app starts, and Settings can refresh them.
 
-### Removed
-
-- The command line (`example-cli`) is no longer part of the project.
-
 ### Changed
 
 - Option contracts and money market funds no longer appear in ticker search.
+- The list of securities the Screener starts from moved into the `equicast-screener` package; `Listing` and the listings are imported from `equicast_screener` instead of `equicast_market`.
 - The library and the command line are now published as two packages, `example-package` and `example-cli`; installing the command line brings in the library.
 - The desktop app is now `equicast-desktop` and opens on a new Dashboard page, with a light and a dark theme.
 

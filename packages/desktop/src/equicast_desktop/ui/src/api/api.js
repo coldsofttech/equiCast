@@ -201,6 +201,18 @@ export const getScreenerExchanges = (type, region) =>
     `/api/v1/market/screener/exchanges?type=${type}${region ? `&region=${encodeURIComponent(region)}` : ''}`,
   );
 
+/** The sectors stocks are in, with how many stocks each has. */
+export const getScreenerSectors = () => request('/api/v1/market/screener/sectors');
+
+/**
+ * The industries stocks are in, with how many stocks each has.
+ * @param {string} [sector] Only this sector's industries.
+ */
+export const getScreenerIndustries = (sector) =>
+  request(
+    `/api/v1/market/screener/industries${sector ? `?sector=${encodeURIComponent(sector)}` : ''}`,
+  );
+
 /** Whether the Screener's data is refreshing, how far along, and when it last finished. */
 export const getScreenerStatus = () => request('/api/v1/market/screener/status');
 

@@ -10,6 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store, Sync
 from equicast_api.schemas.v1 import (
     ExchangeResponse,
+    GroupResponse,
     RefreshModeRequest,
     ScreenerResponse,
     ScreenerRowResponse,
@@ -39,6 +40,12 @@ def screen_instruments(
     ] = None,
     exchange: Annotated[
         str | None, Query(max_length=20, description="Exchange code.", examples=["NMS"])
+    ] = None,
+    sector: Annotated[
+        str | None, Query(max_length=100, description="Sector.", examples=["Technology"])
+    ] = None,
+    industry: Annotated[
+        str | None, Query(max_length=100, description="Industry.", examples=["Software"])
     ] = None,
     q: Annotated[
         str | None, Query(max_length=50, description="Part of a symbol or name.")
@@ -70,6 +77,8 @@ def screen_instruments(
                 instrument_type=instrument_type,
                 region=region.lower() if region else None,
                 exchange=exchange or None,
+                sector=sector or None,
+                industry=industry or None,
                 text=q.strip() if q and q.strip() else None,
                 include_duplicates=include_duplicates,
                 market_cap_min=market_cap_min,
@@ -104,6 +113,22 @@ def list_screener_exchanges(
     """Return the exchanges that have instruments of a type, largest first, to filter by."""
     found = store.exchanges(instrument_type, region.lower() if region else None)
     return [ExchangeResponse(code=code, count=count) for code, count in found]
+
+
+@router.get("/screener/sectors", summary="List the sectors of stocks")
+def list_screener_sectors(store: Store) -> list[GroupResponse]:
+    """Return the sectors stocks are in, by name, to filter by."""
+    return [GroupResponse(name=name, count=count) for name, count in store.sectors("EQUITY")]
+
+
+@router.get("/screener/industries", summary="List the industries of stocks")
+def list_screener_industries(
+    store: Store,
+    sector: Annotated[str | None, Query(max_length=100, description="Only this sector's.")] = None,
+) -> list[GroupResponse]:
+    """Return the industries stocks are in, by name, in one sector when given."""
+    found = store.industries("EQUITY", sector or None)
+    return [GroupResponse(name=name, count=count) for name, count in found]
 
 
 @router.get("/screener/status", summary="Get the Screener's refresh status")

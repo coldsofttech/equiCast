@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from equicast_market.listings import catalog
+from equicast_screener.listings import catalog
 
 from equicast import CommunityTickers, ValidationError
 from equicast.community.tickers import request_url

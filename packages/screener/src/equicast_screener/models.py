@@ -4,6 +4,18 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
+class Listing:
+    """A security equiCast knows about, before any figures have been fetched for it."""
+
+    symbol: str
+    name: str
+    instrument_type: str
+    exchange: str = ""
+    region: str = ""
+    currency: str = ""
+
+
+@dataclass(frozen=True)
 class ScreenFilter:
     """What to look for and how to order and page what is found.
 
@@ -16,6 +28,8 @@ class ScreenFilter:
     instrument_type: str = "EQUITY"
     region: str | None = None
     exchange: str | None = None
+    sector: str | None = None
+    industry: str | None = None
     text: str | None = None
     include_duplicates: bool = False
     market_cap_min: float | None = None

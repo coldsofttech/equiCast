@@ -3,7 +3,7 @@
 The Screener starts from a list of securities, so it has something to show before any price is
 fetched. The list is shipped with the app and can be extended without a release.
 
-- **Shipped list**: `equicast_market.listings` holds TOML files, one folder per region
+- **Shipped list**: `equicast_screener.listings` holds TOML files, one folder per region
   (`us`, `uk`, `europe`, `americas`, `asia-pacific`, `middle-east-africa`, `global`) and one file
   per type (`stocks`, `etfs`, `funds`, `indexes`, `currencies`, `futures`, `crypto`). Indexes and
   futures sit under the country of their market (`eu` for a pan-European index, in `europe`);
@@ -11,7 +11,7 @@ fetched. The list is shipped with the app and can be extended without a release.
   `region` and a `type`, then a `[[group]]` for each set of listings that share an exchange or
   currency; a listing is a `symbol` and a `name`. A group's keys, and a listing's own, override the
   file's. `listings.catalog.all_listings()` returns every listing once per symbol.
-- **Generated**: `packages/market/scripts/listing.py` rebuilds the files from Yahoo Finance (see its
+- **Generated**: `packages/screener/scripts/listing.py` rebuilds the files from Yahoo Finance (see its
   `--help` for `--region` and `--type`). Indexes, futures, currencies and crypto come from lists in the script. Review the diff
   and commit it; do not edit generated files by hand.
 - **Community list**: `equicast.CommunityTickers` downloads `pages/tickers.json`

@@ -31,6 +31,15 @@ class ScreenerResponse(BaseModel):
     total: int = Field(description="How many instruments match in all.", examples=[1284])
 
 
+class GroupResponse(BaseModel):
+    name: str = Field(
+        max_length=100,
+        description="A sector or industry, as the vendor names it.",
+        examples=["Technology"],
+    )
+    count: int = Field(description="Stocks in it.", examples=[612])
+
+
 class ExchangeResponse(BaseModel):
     code: str = Field(
         max_length=20, description="The exchange, as the vendor names it.", examples=["NMS"]

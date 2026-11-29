@@ -39,7 +39,8 @@ def _market_search(provider: Provider) -> MarketSearch:
 @lru_cache
 def get_screener_sync() -> ScreenerSync:
     """Return the job that keeps the Screener's data up to date, created once per process."""
-    return ScreenerSync(get_screener_store(), _market_search(Provider.YAHOO_FINANCE).snapshots)
+    market = _market_search(Provider.YAHOO_FINANCE)
+    return ScreenerSync(get_screener_store(), market.snapshots, profiles=market.profile)
 
 
 def get_market_search(
