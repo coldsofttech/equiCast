@@ -17,7 +17,7 @@ from equicast_market.models import (
 from equicast_market.provider import MarketDataProvider
 
 # Raise this when the cached values change shape, so entries from older versions are not reused.
-CACHE_VERSION = 7
+CACHE_VERSION = 8
 
 
 @dataclass(frozen=True)

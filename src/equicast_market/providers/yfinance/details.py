@@ -3,6 +3,7 @@
 from typing import Any
 
 from equicast_market import InstrumentDetails, MarketDataError
+from equicast_market.fund_families import fund_family_website
 
 _ISIN_LENGTH = 12
 
@@ -36,5 +37,8 @@ def load_details(symbol: str) -> InstrumentDetails | None:
         quote_type=info.get("quoteType") or "",
         isin=isin,
         tax_domicile=isin[:2],
-        website=info.get("website") or "",
+        website=info.get("website")
+        or fund_family_website(
+            info.get("fundFamily") or "", info.get("longName") or "", info.get("shortName") or ""
+        ),
     )

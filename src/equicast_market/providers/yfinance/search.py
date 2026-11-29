@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 from equicast_market import Instrument, MarketDataError
+from equicast_market.fund_families import fund_family_website
 
 
 def _website(symbol: str) -> str:
@@ -11,7 +12,13 @@ def _website(symbol: str) -> str:
     import yfinance
 
     try:
-        return str(yfinance.Ticker(symbol).info.get("website") or "")
+        info = yfinance.Ticker(symbol).info
+        return str(
+            info.get("website")
+            or fund_family_website(
+                info.get("fundFamily") or "", info.get("longName") or "", info.get("shortName") or ""
+            )
+        )
     except Exception:
         return ""
 
