@@ -12,9 +12,11 @@ from equicast_market import (
     Fundamentals,
     Instrument,
     InstrumentDetails,
+    IntradaySeries,
     MarketDataError,
     NewsArticle,
     PriceBar,
+    Quote,
 )
 from equicast_market.icons import fetch_favicon
 from equicast_market.providers.yfinance.config import (
@@ -26,8 +28,11 @@ from equicast_market.providers.yfinance.config import (
 from equicast_market.providers.yfinance.details import load_details
 from equicast_market.providers.yfinance.fundamentals import load_fundamentals
 from equicast_market.providers.yfinance.history import load_history
+from equicast_market.providers.yfinance.intraday import load_intraday
+from equicast_market.providers.yfinance.market_state import load_market_open
 from equicast_market.providers.yfinance.news import load_news
 from equicast_market.providers.yfinance.profile import load_profile
+from equicast_market.providers.yfinance.quote import load_quote
 from equicast_market.providers.yfinance.search import search_instruments
 
 # Yahoo drops connections when several requests for one page arrive at once, so these go one by one.
@@ -122,6 +127,15 @@ class YahooProvider:
         return load_history(symbol)
 
     @_one_at_a_time
+    def intraday(self, symbol: str) -> IntradaySeries:
+        """Return the last six months of hourly bars Yahoo Finance has, oldest first.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_intraday(symbol)
+
+    @_one_at_a_time
     def news(self, symbol: str) -> list[NewsArticle]:
         """Return the recent news Yahoo Finance has for a symbol, in the order Yahoo gives it.
 
@@ -129,6 +143,24 @@ class YahooProvider:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
         return load_news(symbol)
+
+    @_one_at_a_time
+    def quote(self, symbol: str) -> Quote | None:
+        """Return the latest price Yahoo Finance has for a symbol, or ``None`` if none.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_quote(symbol)
+
+    @_one_at_a_time
+    def market_open(self, symbol: str) -> bool | None:
+        """Return whether the regular session is open on Yahoo Finance, or ``None`` if unknown.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_market_open(symbol)
 
     def icon(self, website: str) -> bytes | None:
         """Return the icon for a company website, or ``None`` if there is none.

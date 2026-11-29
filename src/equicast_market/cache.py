@@ -7,8 +7,10 @@ from equicast_market.models import (
     Fundamentals,
     Instrument,
     InstrumentDetails,
+    IntradaySeries,
     NewsArticle,
     PriceBar,
+    Quote,
 )
 from equicast_market.provider import MarketDataProvider
 
@@ -17,6 +19,8 @@ DEFAULT_TTL_SECONDS = 24 * 60 * 60
 CACHE_VERSION = 6
 # News goes stale quickly, so it is kept for far less time than everything else.
 NEWS_TTL_SECONDS = 15 * 60
+# Whether a market is open changes through the day, so it is kept for only a minute.
+MARKET_OPEN_TTL_SECONDS = 60
 
 
 class CachedProvider:
@@ -129,6 +133,37 @@ class CachedProvider:
         if articles:
             self._cache.set(key, tuple(articles), expire=min(self._ttl, NEWS_TTL_SECONDS))
         return articles
+
+    def intraday(self, symbol: str) -> IntradaySeries:
+        """Return the hourly bars; never cached, so every call asks the vendor.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.intraday(symbol)
+
+    def quote(self, symbol: str) -> Quote | None:
+        """Return the latest price; never cached, so every call asks the vendor.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.quote(symbol)
+
+    def market_open(self, symbol: str) -> bool | None:
+        """Return whether the market is open, kept briefly, asking the vendor on a miss.
+
+        Raises:
+            MarketDataError: If the vendor is asked and cannot be reached.
+        """
+        key = (CACHE_VERSION, "market_open", symbol.strip().casefold())
+        cached = self._cache.get(key)
+        if cached is not None:
+            return bool(cached)
+        state = self._provider.market_open(symbol)
+        if state is not None:
+            self._cache.set(key, state, expire=min(self._ttl, MARKET_OPEN_TTL_SECONDS))
+        return state
 
     def icon(self, website: str) -> bytes | None:
         """Return the cached icon for this website, asking the vendor on a miss.

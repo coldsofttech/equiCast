@@ -7,8 +7,10 @@ from equicast_market.models import (
     Fundamentals,
     Instrument,
     InstrumentDetails,
+    IntradaySeries,
     NewsArticle,
     PriceBar,
+    Quote,
 )
 
 
@@ -57,8 +59,32 @@ class MarketDataProvider(Protocol):
         """
         ...
 
+    def intraday(self, symbol: str) -> IntradaySeries:
+        """Return the last six months of hourly bars, oldest first, and the latest day's session.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
     def news(self, symbol: str) -> list[NewsArticle]:
         """Return the recent news the vendor has for a symbol; empty if none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def quote(self, symbol: str) -> Quote | None:
+        """Return the latest price for a symbol, or ``None`` if the vendor has none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def market_open(self, symbol: str) -> bool | None:
+        """Return whether the symbol's market is open now, or ``None`` if the vendor does not say.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.
