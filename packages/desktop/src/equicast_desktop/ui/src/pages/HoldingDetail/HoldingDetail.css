@@ -87,9 +87,14 @@
   object-fit: contain;
 }
 
-svg.holding-logo,
+/* Fixed padding: a percentage would be measured against the parent's width, not the icon's. */
+svg.holding-logo {
+  padding: 13px;
+  box-sizing: border-box;
+}
+
 svg.holding-compact-logo {
-  padding: 18%;
+  padding: 5px;
   box-sizing: border-box;
 }
 

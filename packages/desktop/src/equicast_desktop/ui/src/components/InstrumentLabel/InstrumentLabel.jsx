@@ -4,8 +4,41 @@ import { useState } from 'react';
 const TYPE_LABELS = { Equity: 'Stock' };
 const ICON_SIZE = 20;
 
-/** A generic chart glyph, shown for an index that has no provider icon. */
-export function IndexGlyph({ className = 'instrument-icon' }) {
+const CHART = ['M3 3v18h18', 'M7 15l4-4 3 3 5-6'];
+const GLYPHS = {
+  chart: CHART,
+  metal: ['M5 18l2-9h10l2 9z', 'M9 13h6'],
+  energy: ['M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z'],
+  grain: [
+    'M12 21V8',
+    'M12 8c-3 0-4-2-4-4 3 0 4 2 4 4z',
+    'M12 8c3 0 4-2 4-4-3 0-4 2-4 4z',
+    'M12 14c-3 0-4-2-4-4',
+    'M12 14c3 0 4-2 4-4',
+  ],
+};
+
+// Futures root symbols by commodity group; anything else gets the chart glyph.
+const FUTURE_GROUPS = {
+  metal: ['GC', 'MGC', 'SI', 'SIL', 'HG', 'PL', 'PA'],
+  energy: ['CL', 'MCL', 'BZ', 'NG', 'HO', 'RB'],
+  grain: ['ZW', 'ZC', 'ZS', 'ZO', 'ZR', 'ZL', 'ZM', 'KE'],
+};
+
+/** The glyph kind for an instrument that has no provider icon. */
+function glyphKind(symbol, type) {
+  if ((type ?? '').toLowerCase() !== 'future') return 'chart';
+  const letters = (symbol ?? '').toUpperCase().match(/^[A-Z]+/)?.[0] ?? '';
+  // A contract symbol is a root, a month code and a year (GCZ26), so try the longest root first.
+  for (const root of [letters, letters.slice(0, 3), letters.slice(0, 2)]) {
+    const group = Object.keys(FUTURE_GROUPS).find((name) => FUTURE_GROUPS[name].includes(root));
+    if (group) return group;
+  }
+  return 'chart';
+}
+
+/** A generic glyph, shown for an instrument that has no provider icon. */
+export function InstrumentGlyph({ symbol, type, className = 'instrument-icon' }) {
   return (
     <svg
       className={`${className} index-glyph`}
@@ -17,30 +50,17 @@ export function IndexGlyph({ className = 'instrument-icon' }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d="M3 3v18h18" />
-      <path d="M7 15l4-4 3 3 5-6" />
+      {GLYPHS[glyphKind(symbol, type)].map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   );
 }
 
-/** Whether an instrument type, as Yahoo names it, is an index. */
-export function isIndex(type) {
-  return (type ?? '').toLowerCase() === 'index';
-}
-
-/**
- * A company icon served by the API; a chart glyph for an index without one; otherwise an empty
- * space of the same size.
- */
-export function InstrumentIcon({ url, type }) {
+/** A company icon served by the API; otherwise a generic glyph. */
+export function InstrumentIcon({ url, symbol, type }) {
   const [failed, setFailed] = useState(false);
-  if (!url || failed) {
-    return isIndex(type) ? (
-      <IndexGlyph />
-    ) : (
-      <span className="instrument-icon" aria-hidden="true" />
-    );
-  }
+  if (!url || failed) return <InstrumentGlyph symbol={symbol} type={type} />;
   return (
     <img
       className="instrument-icon"
@@ -68,7 +88,11 @@ export function InstrumentLabel({ instrument }) {
   return (
     <>
       <span className="instrument-name">
-        <InstrumentIcon url={instrument.icon_url} type={instrument.instrument_type} />
+        <InstrumentIcon
+          url={instrument.icon_url}
+          symbol={instrument.symbol ?? instrument.ticker}
+          type={instrument.instrument_type}
+        />
         <strong>{instrument.symbol ?? instrument.ticker}</strong>
         {instrument.name && <span className="muted">{instrument.name}</span>}
       </span>

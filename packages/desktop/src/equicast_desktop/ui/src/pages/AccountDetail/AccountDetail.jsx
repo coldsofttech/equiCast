@@ -221,6 +221,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
                         <span className="instrument-name">
                           <InstrumentIcon
                             url={holding.icon_url}
+                            symbol={holding.ticker}
                             type={holding.instrument_type}
                           />
                           <strong>{holding.ticker}</strong>

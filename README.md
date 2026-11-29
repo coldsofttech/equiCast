@@ -80,7 +80,9 @@ Click your avatar and choose **Profile** to change your first name, last name, u
 
 Choose **Accounts** to create an ISA, GIA, SIPP, LISA or JISA account. Give it a name (unique among your accounts) and, if you like, a description, vendor and icon. Click an account to open its page with its value, profit and loss, and income. Use **Edit** to change its details, or **Delete account** to remove it after confirming. In the account's **Holdings** section, click **Add Holding** to search for a ticker or company name (for example `AAPL`) and press Enter to see matches from Yahoo Finance. Click a result to add it to the account's Holdings. Searching needs an internet connection, and Yahoo data is unofficial and may be delayed.
 
-Press **Ctrl+K** (**Cmd+K** on macOS) anywhere in the app to open the ticker search from the bottom bar; press it again or Esc to close it. Use the Up and Down arrow keys to move through the results and Enter to pick one.
+Press **Ctrl+K** (**Cmd+K** on macOS) anywhere in the app to open the ticker search from the bottom bar; press it again or Esc to close it. Use the Up and Down arrow keys to move through the results and Enter to pick one. The same keys work in the chart's compare box.
+
+Futures (for example `GC=F` for gold) have their own page with the price chart, news, CAGR and stats; key events, buy/sell rating and dividends are left out because they don't apply. Anything without a provider icon shows a chart icon, and futures show a gold, oil or grain icon by commodity.
 
 `equicast-desktop` opens the app window. `equicast-desktop --no-window` prints an address you can open in a browser instead. On other systems it explains that the window needs Windows; the API works everywhere.
 

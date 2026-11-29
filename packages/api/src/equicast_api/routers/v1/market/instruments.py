@@ -334,7 +334,7 @@ def get_instrument_news(
                 publisher=article.publisher,
                 url=article.url,
                 published=article.published,
-                summary=article.summary,
+                summary=article.summary[:2000],
                 image=article.image,
             )
             for article in found

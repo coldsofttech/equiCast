@@ -134,8 +134,22 @@ function CompareSearch({ instrumentType, onPick }) {
     }
   }
 
+  /** Moves focus through the input and the result buttons with the arrow keys. */
+  function navigate(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [
+      event.currentTarget.querySelector('input'),
+      ...event.currentTarget.querySelectorAll('.chart-compare-menu button:not(:disabled)'),
+    ];
+    const index = stops.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    stops[Math.min(Math.max(index + step, 0), stops.length - 1)].focus();
+  }
+
   return (
-    <form className="chart-compare" onSubmit={search}>
+    <form className="chart-compare" onSubmit={search} onKeyDown={navigate}>
       <label className="chart-compare-field">
         <BsSearch aria-hidden="true" />
         <span className="visually-hidden">Compare against a stock or ETF</span>
@@ -199,8 +213,8 @@ export function PriceChart({
   const [openId, setOpenId] = useState(null);
   const { events, error: eventsError } = useEvents(
     symbol,
-    // An index has no splits, dividends, earnings or analyst actions to mark.
-    normalise(instrumentType) !== 'index',
+    // An index or a future has no splits, dividends, earnings or analyst actions to mark.
+    !['index', 'future'].includes(normalise(instrumentType)),
   );
   // The switch only appears for an instrument that has events to show.
   const eventsOn = showEvents && events?.length > 0;

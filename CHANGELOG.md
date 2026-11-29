@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Futures pages now skip key events, the buy/sell rating and dividends, and can be compared with indexes, ETFs, stocks and crypto.
+- Instruments without a provider icon now show a chart icon, and futures show a gold, oil or grain icon by commodity.
+- The price chart's compare search now supports the Up and Down arrow keys.
 - A holding's page now shows its dividends as cards, with a chart of every payment per payment or per year, each valued in your currency at the exchange rate on its date.
 - Index pages now skip key events, show the buy/sell rating only when the index reports trading volume, label CAGR as price return, and offer index, ETF, stock, fund, future and crypto comparisons on the chart.
 - Press Ctrl+K (Cmd+K on macOS) anywhere to open or close the ticker search, and use the Up and Down arrow keys to move through the results.
@@ -39,6 +42,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The library and the command line are now published as two packages, `example-package` and `example-cli`; installing the command line brings in the library.
 - The desktop app is now `equicast-desktop` and opens on a new Dashboard page, with a light and a dark theme.
+
+### Fixed
+
+- News no longer fails to load when an article has a very long summary.
 
 ## [0.1.2] - 2026-11-11
 
