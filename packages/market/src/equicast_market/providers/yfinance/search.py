@@ -7,7 +7,7 @@ from equicast_market import Instrument, MarketDataError
 from equicast_market.families.fund import fund_family_website
 from equicast_market.families.index import index_provider_website
 
-_OPTION = "OPTION"
+_UNSUPPORTED = {"OPTION", "MONEY_MARKET"}
 
 
 def _website(symbol: str) -> str:
@@ -44,7 +44,7 @@ def search_instruments(query: str, limit: int) -> list[Instrument]:
     found = [
         quote
         for quote in quotes
-        if quote.get("symbol") and str(quote.get("quoteType") or "").upper() != _OPTION
+        if quote.get("symbol") and str(quote.get("quoteType") or "").upper() not in _UNSUPPORTED
     ]
     with ThreadPoolExecutor(max_workers=max(1, len(found))) as pool:
         websites = list(pool.map(lambda quote: _website(quote["symbol"]), found))
