@@ -12,6 +12,7 @@ import { IsinCard } from '../../components/IsinCard/IsinCard.jsx';
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
 import { LivePrice } from '../../components/LivePrice/LivePrice.jsx';
+import { IndexGlyph, isIndex } from '../../components/InstrumentLabel/InstrumentLabel.jsx';
 import { LogoMark } from '../../components/Logo/Logo.jsx';
 import { useLiveQuote } from '../../api/hooks/useLiveQuote.js';
 
@@ -89,6 +90,7 @@ export function HoldingDetail({ user }) {
       </section>
     );
   }
+  const showIndexGlyph = isIndex(instrument.quote_type) && (!instrument.icon_url || iconFailed);
 
   return (
     <section className="profile" aria-labelledby="holding-title">
@@ -102,6 +104,7 @@ export function HoldingDetail({ user }) {
           {instrument.icon_url && !iconFailed && (
             <img className="holding-compact-logo" src={instrument.icon_url} alt="" />
           )}
+          {showIndexGlyph && <IndexGlyph className="holding-compact-logo" />}
           <span className="holding-compact-name">{instrument.name || instrument.symbol}</span>
           {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
           {instrument.quote_type && <span className="chip">{instrument.quote_type}</span>}
@@ -124,6 +127,7 @@ export function HoldingDetail({ user }) {
               onError={() => setIconFailed(true)}
             />
           )}
+          {showIndexGlyph && <IndexGlyph className="holding-logo" />}
           <div className="holding-heading">
             <h2 className="eyebrow">Holding</h2>
             <h1 id="holding-title" className="page-title">

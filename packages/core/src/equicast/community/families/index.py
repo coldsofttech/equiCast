@@ -1,4 +1,4 @@
-"""The fund issuers the community has added, passed to the market package for website lookups."""
+"""The index providers the community has added, passed to the market package for website lookups."""
 
 from pathlib import Path
 from typing import Any
@@ -6,24 +6,24 @@ from typing import Any
 from equicast.community.community import CommunityList, config_path
 from equicast.config import catalog
 
-_SETTINGS = catalog.section("fund_families", catalog.FUND_FAMILIES)
+_SETTINGS = catalog.section("index_providers", catalog.INDEX_PROVIDERS)
 COMMUNITY_URL: str = _SETTINGS["community_url"]
 CONFIG_DIR: str = _SETTINGS["config_dir"]
 CACHE_FILE: str = _SETTINGS["cache_file"]
-SEED_FILE = Path(__file__).parent / "data" / "fund_families.json"
+SEED_FILE = Path(__file__).parent / "data" / "index.json"
 MAX_LIST_BYTES: int = _SETTINGS["max_list_bytes"]
 FETCH_TIMEOUT: int = _SETTINGS["fetch_timeout"]
 
 
 def community_cache_path() -> Path:
-    """Return ``<local app data>/ColdSoft Technologies/equiCast/Config/fund_families.json``."""
+    """Return ``<local app data>/ColdSoft Technologies/equiCast/Config/index_providers.json``."""
     return config_path(CONFIG_DIR, CACHE_FILE)
 
 
-class CommunityFundFamilies(CommunityList[list[dict[str, str]]]):
+class CommunityIndexProviders(CommunityList[list[dict[str, str]]]):
     """``{"keyword": ..., "website": ...}`` entries; a website must be an ``https://`` address."""
 
-    KEY = "families"
+    KEY = "providers"
 
     def __init__(
         self,
@@ -54,9 +54,9 @@ class CommunityFundFamilies(CommunityList[list[dict[str, str]]]):
 
     def apply(self) -> None:
         """Give the market package the stored entries, to try before its own."""
-        from equicast_market import fund_families
+        from equicast_market.families import index
 
-        fund_families.set_extra((item["keyword"], item["website"]) for item in self.items())
+        index.set_extra((item["keyword"], item["website"]) for item in self.items())
 
     def refresh_and_apply(self) -> bool:
         """Fetch the list again and apply it; return whether a newer one was stored."""

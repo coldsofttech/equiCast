@@ -4,7 +4,8 @@ import re
 from typing import Any
 
 from equicast_market import CompanyProfile, MarketDataError, Officer
-from equicast_market.fund_families import fund_family_website
+from equicast_market.families.fund import fund_family_website
+from equicast_market.families.index import index_provider_website
 from equicast_market.values import number, text
 
 
@@ -64,7 +65,8 @@ def load_profile(symbol: str) -> CompanyProfile | None:
         website=text(info.get("website"))
         or fund_family_website(
             text(info.get("fundFamily")), text(info.get("longName")), text(info.get("shortName"))
-        ),
+        )
+        or index_provider_website(info),
         address=_address(info),
         country=text(info.get("country")),
         region=text(info.get("region")),

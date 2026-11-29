@@ -1,6 +1,6 @@
 """Websites of the fund families behind ETFs, which Yahoo Finance gives no website for.
 
-The list shipped in ``fund_families.toml`` is the base. A caller can add entries with
+The list shipped in ``fund.toml`` is the base. A caller can add entries with
 ``set_extra``, and they are tried before the shipped ones.
 """
 
@@ -10,7 +10,7 @@ import tomllib
 from collections.abc import Iterable
 from pathlib import Path
 
-BUNDLED_FILE = Path(__file__).with_name("fund_families.toml")
+BUNDLED_FILE = Path(__file__).with_name("fund.toml")
 
 _lock = threading.Lock()
 _extra: tuple[tuple[str, str], ...] = ()

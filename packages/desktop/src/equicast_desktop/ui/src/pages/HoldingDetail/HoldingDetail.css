@@ -80,9 +80,17 @@
 }
 
 .holding-logo {
+  width: 72px;
+  height: 72px;
   border-radius: 16px;
   background: #fff;
   object-fit: contain;
+}
+
+svg.holding-logo,
+svg.holding-compact-logo {
+  padding: 18%;
+  box-sizing: border-box;
 }
 
 .holding-badges {

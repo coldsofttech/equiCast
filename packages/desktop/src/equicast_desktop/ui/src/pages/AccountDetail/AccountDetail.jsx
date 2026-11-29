@@ -219,7 +219,10 @@ export function AccountDetail({ user, balancesHidden = false }) {
                     <li key={holding.id} className="profile-card holding-item holding-position">
                       <span className="holding-main">
                         <span className="instrument-name">
-                          <InstrumentIcon url={holding.icon_url} />
+                          <InstrumentIcon
+                            url={holding.icon_url}
+                            type={holding.instrument_type}
+                          />
                           <strong>{holding.ticker}</strong>
                           {holding.name && <span className="muted">{holding.name}</span>}
                           <TypeBadge type={holding.instrument_type} />

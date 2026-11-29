@@ -4,11 +4,42 @@ import { useState } from 'react';
 const TYPE_LABELS = { Equity: 'Stock' };
 const ICON_SIZE = 20;
 
-/** A company icon served by the API, or an empty space of the same size when there is none. */
-export function InstrumentIcon({ url }) {
+/** A generic chart glyph, shown for an index that has no provider icon. */
+export function IndexGlyph({ className = 'instrument-icon' }) {
+  return (
+    <svg
+      className={`${className} index-glyph`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 3v18h18" />
+      <path d="M7 15l4-4 3 3 5-6" />
+    </svg>
+  );
+}
+
+/** Whether an instrument type, as Yahoo names it, is an index. */
+export function isIndex(type) {
+  return (type ?? '').toLowerCase() === 'index';
+}
+
+/**
+ * A company icon served by the API; a chart glyph for an index without one; otherwise an empty
+ * space of the same size.
+ */
+export function InstrumentIcon({ url, type }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
-    return <span className="instrument-icon" aria-hidden="true" />;
+    return isIndex(type) ? (
+      <IndexGlyph />
+    ) : (
+      <span className="instrument-icon" aria-hidden="true" />
+    );
   }
   return (
     <img
@@ -37,7 +68,7 @@ export function InstrumentLabel({ instrument }) {
   return (
     <>
       <span className="instrument-name">
-        <InstrumentIcon url={instrument.icon_url} />
+        <InstrumentIcon url={instrument.icon_url} type={instrument.instrument_type} />
         <strong>{instrument.symbol ?? instrument.ticker}</strong>
         {instrument.name && <span className="muted">{instrument.name}</span>}
       </span>

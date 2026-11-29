@@ -114,13 +114,16 @@ def _refresh_community_isins() -> None:
 
     The app works from the cached or shipped lists meanwhile.
     """
-    from equicast import CommunityFundFamilies
+    from equicast import CommunityFundFamilies, CommunityIndexProviders
     from equicast_api.routers.v1.users.isin import get_isin_store
 
     families = CommunityFundFamilies()
     families.apply()
+    providers = CommunityIndexProviders()
+    providers.apply()
     get_isin_store().refresh_community()
     families.refresh_and_apply()
+    providers.refresh_and_apply()
 
 
 def run_ui(

@@ -20,7 +20,7 @@ from equicast.errors import (
     ValidationError,
 )
 from equicast.holdings import HoldingStore
-from equicast.community import CommunityFundFamilies
+from equicast.community import CommunityFundFamilies, CommunityIndexProviders
 from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
 from equicast.market import MarketSearch
 from equicast.models import Account, GeneralSettings, Holding, MarketSettings, Pie, User
@@ -42,6 +42,7 @@ __all__ = [
     "AccountStore",
     "InvalidCredentialsError",
     "CommunityFundFamilies",
+    "CommunityIndexProviders",
     "IsinSource",
     "IsinStore",
     "MarketSearch",

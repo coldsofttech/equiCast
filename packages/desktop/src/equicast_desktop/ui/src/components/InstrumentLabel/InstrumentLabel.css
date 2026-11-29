@@ -6,6 +6,10 @@
   object-fit: contain;
 }
 
+.index-glyph {
+  color: var(--muted);
+}
+
 .type-badge {
   flex-shrink: 0;
   padding: 0.15rem 0.6rem;
