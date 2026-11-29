@@ -10,8 +10,8 @@ from urllib.parse import urlparse
 
 COMPANY_DIR = "ColdSoft Technologies"
 APP_DIR = "equiCast"
-CONFIG_DIR = "Config"
-HOSTS_FILE = "news_image_hosts.json"
+CONFIG_DIR = "config"
+HOSTS_FILE = "news.json"
 # Hosts Yahoo Finance is known to serve thumbnails from, so images work before any news is read.
 DEFAULT_HOSTS = ("media.zenfs.com", "s.yimg.com")
 
@@ -19,7 +19,7 @@ _LOCK = threading.Lock()
 
 
 def hosts_path() -> Path:
-    """Return ``<local app data>/ColdSoft Technologies/equiCast/Config/news_image_hosts.json``."""
+    """Return ``<local app data>/ColdSoft Technologies/equiCast/config/news.json``."""
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
     return Path(base) / COMPANY_DIR / APP_DIR / CONFIG_DIR / HOSTS_FILE
 
