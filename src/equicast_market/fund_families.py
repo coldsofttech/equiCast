@@ -1,55 +1,28 @@
-"""Websites of the fund families behind ETFs, which Yahoo Finance gives no website for."""
+"""Websites of the fund families behind ETFs, which Yahoo Finance gives no website for.
+
+The list shipped in ``fund_families.toml`` is the base. A caller can add entries with
+``set_extra``, and they are tried before the shipped ones.
+"""
 
 import re
+import threading
+import tomllib
+from collections.abc import Iterable
+from pathlib import Path
 
-# Lowercase keywords of the fund family name Yahoo reports, e.g. ``Vanguard Group (Ireland)``.
-# Longer, more specific keywords come first so that they win over a shorter one they contain.
-_FAMILIES: tuple[tuple[str, str], ...] = (
-    ("vanguard", "https://www.vanguard.com"),
-    ("ishares", "https://www.ishares.com"),
-    ("blackrock", "https://www.blackrock.com"),
-    ("state street", "https://www.ssga.com"),
-    ("spdr", "https://www.ssga.com"),
-    ("invesco", "https://www.invesco.com"),
-    ("amundi", "https://www.amundi.com"),
-    ("lyxor", "https://www.amundietf.com"),
-    ("xtrackers", "https://etf.dws.com"),
-    ("dws", "https://etf.dws.com"),
-    ("wisdomtree", "https://www.wisdomtree.com"),
-    ("vaneck", "https://www.vaneck.com"),
-    ("charles schwab", "https://www.schwabassetmanagement.com"),
-    ("schwab", "https://www.schwabassetmanagement.com"),
-    ("fidelity", "https://www.fidelity.com"),
-    ("ubs", "https://www.ubs.com"),
-    ("hsbc", "https://www.assetmanagement.hsbc.com"),
-    ("legal & general", "https://www.lgim.com"),
-    ("l&g", "https://www.lgim.com"),
-    ("ark invest", "https://www.ark-funds.com"),
-    ("global x", "https://www.globalxetfs.com"),
-    ("first trust", "https://www.ftportfolios.com"),
-    ("proshares", "https://www.proshares.com"),
-    ("direxion", "https://www.direxion.com"),
-    ("jpmorgan", "https://am.jpmorgan.com"),
-    ("j.p. morgan", "https://am.jpmorgan.com"),
-    ("goldman sachs", "https://www.gsam.com"),
-    ("franklin", "https://www.franklintempleton.com"),
-    ("pimco", "https://www.pimco.com"),
-    ("t. rowe price", "https://www.troweprice.com"),
-    ("dimensional", "https://www.dimensional.com"),
-    ("alpha architect", "https://alphaarchitect.com"),
-    ("graniteshares", "https://graniteshares.com"),
-    ("sprott", "https://sprott.com"),
-    ("tidal", "https://www.tidaletfs.com"),
-    ("bnp paribas", "https://www.bnpparibas-am.com"),
-    ("deka", "https://www.deka-etf.de"),
-    ("ossiam", "https://www.ossiam.com"),
-    ("sg issuer", "https://www.societegenerale.com"),
-    ("tabula", "https://www.tabulaim.com"),
-    ("hanetf", "https://hanetf.com"),
-    ("21shares", "https://21shares.com"),
-    ("coinshares", "https://coinshares.com"),
-    ("jupiter", "https://www.jupiteram.com"),
-)
+BUNDLED_FILE = Path(__file__).with_name("fund_families.toml")
+
+_lock = threading.Lock()
+_extra: tuple[tuple[str, str], ...] = ()
+_merged: tuple[tuple[str, str], ...] | None = None
+
+
+def set_extra(entries: Iterable[tuple[str, str]]) -> None:
+    """Try these ``(keyword, website)`` pairs before the shipped ones, replacing earlier extras."""
+    global _extra, _merged
+    with _lock:
+        _extra = tuple((keyword.lower(), website) for keyword, website in entries)
+        _merged = None
 
 
 def fund_family_website(*names: str) -> str:
@@ -57,9 +30,19 @@ def fund_family_website(*names: str) -> str:
 
     Pass the fund family Yahoo reports first, then the fund's own name as a fallback.
     """
+    families = _families()
     for name in names:
         lowered = name.lower()
-        for keyword, website in _FAMILIES:
+        for keyword, website in families:
             if re.search(rf"\b{re.escape(keyword)}", lowered):
                 return website
     return ""
+
+
+def _families() -> tuple[tuple[str, str], ...]:
+    global _merged
+    with _lock:
+        if _merged is None:
+            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["family"]
+            _merged = _extra + tuple((item["keyword"], item["website"]) for item in shipped)
+        return _merged
