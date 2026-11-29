@@ -65,6 +65,11 @@ class UserRepository:
         with self._database.session() as session:
             return session.scalar(select(UserTable.id).limit(1)) is not None
 
+    def usernames(self) -> list[str]:
+        """Return every username, oldest account first."""
+        with self._database.session() as session:
+            return list(session.scalars(select(UserTable.username).order_by(UserTable.id)))
+
     def add(self, username: str, salt: bytes, password_hash: bytes) -> int:
         """Insert a user and return its id.
 

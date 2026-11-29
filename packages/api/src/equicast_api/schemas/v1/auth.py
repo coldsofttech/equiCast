@@ -5,6 +5,9 @@ from pydantic import BaseModel, Field
 
 class AuthStatusResponse(BaseModel):
     registered: bool = Field(description="Whether an account exists yet.")
+    usernames: list[str] = Field(
+        description="Usernames of the existing accounts, oldest first.", examples=[["ada"]]
+    )
 
 
 class Credentials(BaseModel):

@@ -74,7 +74,7 @@ The window needs Windows 10 or 11 with the Microsoft Edge WebView2 runtime, whic
 $ equicast-desktop
 ```
 
-The window starts on a sign-in screen. You can sign in or create an account; accounts are saved in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast\equiCast.db` and you sign in with it on every launch.
+The window starts on a sign-in screen. You can sign in or create an account; accounts are saved in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast\equiCast.db` and you sign in with it on every launch. With one or two accounts, sign-in shows a tile for each; click yours and enter your password. With three or more, you type your username instead.
 
 Click your avatar and choose **Profile** to change your first name, last name, username and profile picture, or to change your password; the picture then shows on your avatar. Choose **Settings** to pick your default currency (GBP, USD, EUR or INR), transaction type (average cost or per-transaction), tax residency (UK) and income tax band (basic 20%, higher 40% or additional 45%), and how many days of news a holding shows (7, 14, 30, 60 or 90), how often a holding's live price refreshes (every 1 to 60 minutes, 5 by default), to **Reset cache** (after confirming, this deletes the market data stored on your computer and it is downloaded again when needed), or to delete your account after confirming your password. Updating from an earlier version resets the account database, so create your account again.
 

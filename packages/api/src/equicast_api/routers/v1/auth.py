@@ -12,7 +12,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.get("/status", summary="Does any account exist?")
 def auth_status(users: Users) -> AuthStatusResponse:
     """Tell the sign-in screen which form to show first."""
-    return AuthStatusResponse(registered=users.has_users())
+    usernames = users.usernames()
+    return AuthStatusResponse(registered=bool(usernames), usernames=usernames)
 
 
 @router.post(

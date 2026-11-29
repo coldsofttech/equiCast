@@ -4,11 +4,14 @@ import { authStatus, login, register } from '../../api/api.js';
 import { Logo } from '../../components/Logo/Logo.jsx';
 import { PasswordInput } from '../../components/PasswordInput/PasswordInput.jsx';
 
-const POINTS = ['Track every account in one place', 'Set goals and watch them progress'];
+/** Fewer accounts than this are shown as profile tiles; more use the username field. */
+const PICKER_LIMIT = 3;
+const POINTS =['Track every account in one place', 'Set goals and watch them progress'];
 
 /** Split-screen sign-in: a brand panel and a form with a Sign in / Create account switch. */
 export function Login({ onSignedIn }) {
   const [mode, setMode] = useState(null);
+  const [accounts, setAccounts] = useState([]);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,7 +20,11 @@ export function Login({ onSignedIn }) {
   useEffect(() => {
     let active = true;
     authStatus()
-      .then((body) => active && setMode(body.registered ? 'signin' : 'create'))
+      .then((body) => {
+        if (!active) return;
+        setAccounts(body.usernames ?? []);
+        setMode(body.registered ? 'signin' : 'create');
+      })
       .catch((err) => active && setError(err.message));
     return () => {
       active = false;
@@ -43,12 +50,16 @@ export function Login({ onSignedIn }) {
 
   function choose(next) {
     setMode(next);
+    setUsername('');
+    setPassword('');
     setError('');
   }
 
   if (mode === null && !error) return null;
 
   const creating = mode === 'create';
+  const picking = !creating && accounts.length > 0 && accounts.length < PICKER_LIMIT;
+  const awaitingPick = picking && !username;
   return (
     <div className="login">
       <aside className="login-brand">
@@ -86,36 +97,63 @@ export function Login({ onSignedIn }) {
             </button>
           </div>
           <h1 className="page-title">{creating ? 'Create your account' : 'Welcome back'}</h1>
-          <label>
-            Username
-            <span className="login-field">
-              <input
-                type="text"
-                autoComplete="username"
+          {picking ? (
+            <div className="login-profiles" role="group" aria-label="Choose an account">
+              {accounts.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="login-profile"
+                  aria-pressed={name === username}
+                  onClick={() => {
+                    setUsername(name);
+                    setPassword('');
+                    setError('');
+                  }}
+                >
+                  <span className="login-avatar" aria-hidden="true">
+                    {name.charAt(0).toUpperCase()}
+                  </span>
+                  <span className="login-profile-name">{name}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <label>
+              Username
+              <span className="login-field">
+                <input
+                  type="text"
+                  autoComplete="username"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                />
+              </span>
+            </label>
+          )}
+          {!awaitingPick && (
+            <label>
+              Password
+              <PasswordInput
+                autoComplete={creating ? 'new-password' : 'current-password'}
                 required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                minLength={creating ? 8 : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
-            </span>
-          </label>
-          <label>
-            Password
-            <PasswordInput
-              autoComplete={creating ? 'new-password' : 'current-password'}
-              required
-              minLength={creating ? 8 : undefined}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+            </label>
+          )}
           {error && (
             <p className="login-error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" className="login-submit" disabled={busy || mode === null}>
-            {creating ? 'Create account' : 'Continue'}
-          </button>
+          {!awaitingPick && (
+            <button type="submit" className="login-submit" disabled={busy || mode === null}>
+              {creating ? 'Create account' : 'Continue'}
+            </button>
+          )}
         </form>
       </main>
     </div>

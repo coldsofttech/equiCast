@@ -54,6 +54,10 @@ class UserStore:
         """Return whether any account exists."""
         return self._users.any()
 
+    def usernames(self) -> list[str]:
+        """Return every username, oldest account first."""
+        return self._users.usernames()
+
     def register(self, username: str, password: str) -> User:
         """Create an account.
 
