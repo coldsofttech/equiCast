@@ -1,0 +1,139 @@
+"""Yahoo Finance market data provider."""
+
+import random
+import threading
+import time
+from collections.abc import Callable
+from functools import wraps
+from typing import Any
+
+from equicast_market import (
+    CompanyProfile,
+    Fundamentals,
+    Instrument,
+    InstrumentDetails,
+    MarketDataError,
+    NewsArticle,
+    PriceBar,
+)
+from equicast_market.icons import fetch_favicon
+from equicast_market.providers.yfinance.config import (
+    BASE_DELAY_SECONDS,
+    MAX_DELAY_SECONDS,
+    MAX_RETRIES,
+    MIN_INTERVAL_SECONDS,
+)
+from equicast_market.providers.yfinance.details import load_details
+from equicast_market.providers.yfinance.fundamentals import load_fundamentals
+from equicast_market.providers.yfinance.history import load_history
+from equicast_market.providers.yfinance.news import load_news
+from equicast_market.providers.yfinance.profile import load_profile
+from equicast_market.providers.yfinance.search import search_instruments
+
+# Yahoo drops connections when several requests for one page arrive at once, so these go one by one.
+_YAHOO_LOCK = threading.Lock()
+_last_call: float | None = None
+
+
+def _wait_for_slot() -> None:
+    """Sleep so that Yahoo requests start at least ``MIN_INTERVAL_SECONDS`` apart."""
+    global _last_call
+    if _last_call is not None:
+        wait = MIN_INTERVAL_SECONDS - (time.monotonic() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+    _last_call = time.monotonic()
+
+
+def _one_at_a_time[T](method: Callable[..., T]) -> Callable[..., T]:
+    """Make a provider method wait for other Yahoo Finance requests, throttled and retried.
+
+    Requests start at least a second apart. A failed request is retried with exponential
+    backoff and jitter before the error is passed on.
+    """
+
+    @wraps(method)
+    def wrapper(*args: Any, **kwargs: Any) -> T:
+        with _YAHOO_LOCK:
+            for attempt in range(MAX_RETRIES + 1):
+                _wait_for_slot()
+                try:
+                    return method(*args, **kwargs)
+                except MarketDataError:
+                    if attempt == MAX_RETRIES:
+                        raise
+                    delay = min(MAX_DELAY_SECONDS, BASE_DELAY_SECONDS * 2**attempt)
+                    time.sleep(delay * random.uniform(0.5, 1.0))  # noqa: S311
+        raise AssertionError("unreachable")  # pragma: no cover
+
+    return wrapper
+
+
+class YahooProvider:
+    """Market data from Yahoo Finance."""
+
+    @_one_at_a_time
+    def search(self, query: str, limit: int = 10) -> list[Instrument]:
+        """Return the instruments Yahoo Finance matches to a ticker or name.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return search_instruments(query, limit)
+
+    @_one_at_a_time
+    def details(self, symbol: str) -> InstrumentDetails | None:
+        """Return what Yahoo Finance has on record for a symbol, or ``None`` if it has nothing.
+
+        The tax domicile is the country in the ISIN's first two letters.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_details(symbol)
+
+    @_one_at_a_time
+    def profile(self, symbol: str) -> CompanyProfile | None:
+        """Return the company profile Yahoo Finance has for a symbol, or ``None`` if none.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_profile(symbol)
+
+    @_one_at_a_time
+    def fundamentals(self, symbol: str) -> Fundamentals | None:
+        """Return the figures Yahoo Finance reports for a symbol, or ``None`` if it has none.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_fundamentals(symbol)
+
+    @_one_at_a_time
+    def history(self, symbol: str) -> list[PriceBar]:
+        """Return every daily bar Yahoo Finance has for a symbol, oldest first.
+
+        Prices are adjusted for splits and dividends, so growth includes reinvested income.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_history(symbol)
+
+    @_one_at_a_time
+    def news(self, symbol: str) -> list[NewsArticle]:
+        """Return the recent news Yahoo Finance has for a symbol, in the order Yahoo gives it.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_news(symbol)
+
+    def icon(self, website: str) -> bytes | None:
+        """Return the icon for a company website, or ``None`` if there is none.
+
+        Raises:
+            MarketDataError: If the icon service cannot be reached.
+        """
+        return fetch_favicon(website)
