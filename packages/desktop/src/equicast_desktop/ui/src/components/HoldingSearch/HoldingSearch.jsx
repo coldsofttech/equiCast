@@ -1,7 +1,7 @@
 import './HoldingSearch.css';
 import { useState } from 'react';
-import { BsSearch } from 'react-icons/bs';
-import { searchMarket } from '../../api/api.js';
+import { BsBoxArrowUpRight, BsSearch } from 'react-icons/bs';
+import { getTickerRequest, searchMarket } from '../../api/api.js';
 import { InstrumentLabel } from '../InstrumentLabel/InstrumentLabel.jsx';
 
 /**
@@ -14,15 +14,24 @@ export function HoldingSearch({ onSelect }) {
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [requestUrl, setRequestUrl] = useState('');
 
   async function search(event) {
     event.preventDefault();
     const text = query.trim();
     if (!text) return;
     setError('');
+    setRequestUrl('');
     setBusy(true);
     try {
-      setResults(await searchMarket(text));
+      const found = await searchMarket(text);
+      setResults(found);
+      if (found.length === 0) {
+        // Nothing matched, so offer the form for asking the community to add it.
+        getTickerRequest(text)
+          .then((body) => setRequestUrl(body.url))
+          .catch(() => {});
+      }
     } catch (err) {
       setResults(null);
       setError(err.message);
@@ -79,7 +88,25 @@ export function HoldingSearch({ onSelect }) {
           {error}
         </p>
       )}
-      {!busy && results && results.length === 0 && <p className="muted">No matches found.</p>}
+      {!busy && results && results.length === 0 && (
+        <p className="muted">
+          No matches found.
+          {requestUrl && (
+            <>
+              {' '}
+              <a
+                className="profile-link isin-panel-link"
+                href={requestUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Request this ticker on GitHub
+                <BsBoxArrowUpRight aria-hidden="true" />
+              </a>
+            </>
+          )}
+        </p>
+      )}
       {results && results.length > 0 && (
         <ul className="holding-list" aria-label="Search results">
           {results.map((item) => (

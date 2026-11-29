@@ -4,6 +4,11 @@ from pathlib import Path
 import pytest
 
 from equicast_api.config import get_settings
+from equicast_api.routers.v1.market.common import (
+    _market_search,
+    get_screener_store,
+    get_screener_sync,
+)
 from equicast_api.routers.v1.users import get_user_store
 
 
@@ -14,14 +19,20 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             item.add_marker(pytest.mark.integration)
 
 
+def _clear_caches() -> None:
+    get_settings.cache_clear()
+    get_user_store.cache_clear()
+    get_screener_store.cache_clear()
+    get_screener_sync.cache_clear()
+    _market_search.cache_clear()
+
+
 @pytest.fixture(autouse=True)
 def _fresh_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     """Give every test new settings and an empty user store in a temporary app data folder, with no API key needed."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setenv("EXAMPLE_API_AUTH_MODE", "none")
     monkeypatch.delenv("EXAMPLE_API_API_KEYS", raising=False)
-    get_settings.cache_clear()
-    get_user_store.cache_clear()
+    _clear_caches()
     yield
-    get_settings.cache_clear()
-    get_user_store.cache_clear()
+    _clear_caches()

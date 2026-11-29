@@ -24,7 +24,7 @@ async function request(path, options) {
     headers: { 'Content-Type': 'application/json', 'X-Market-Provider': marketProvider },
     ...options,
   });
-  if (response.status === 204) return null;
+  if (response.status === 204 || response.status === 202) return null;
   const body = await response.json();
   if (!response.ok) {
     throw new Error(body.detail || body.error || `Request failed (${response.status})`);
@@ -188,6 +188,38 @@ export const removeAccount = (userId, accountId) =>
 /** @param {string} query A ticker or name. */
 export const searchMarket = (query) =>
   request(`/api/v1/market/search?q=${encodeURIComponent(query)}`);
+
+/** @param {URLSearchParams} params Screener filters, sort and page. */
+export const screenMarket = (params) => request(`/api/v1/market/screener?${params}`);
+
+/**
+ * @param {string} type What is screened, such as ETF.
+ * @param {string} [region] A country code, to list only its exchanges.
+ */
+export const getScreenerExchanges = (type, region) =>
+  request(
+    `/api/v1/market/screener/exchanges?type=${type}${region ? `&region=${encodeURIComponent(region)}` : ''}`,
+  );
+
+/** Whether the Screener's data is refreshing, how far along, and when it last finished. */
+export const getScreenerStatus = () => request('/api/v1/market/screener/status');
+
+/** Starts refreshing the Screener's data in the background. */
+export const refreshScreener = () => request('/api/v1/market/screener/refresh', { method: 'POST' });
+
+/** @param {'daily'|'weekly'|'manual'} mode When the Screener's data refreshes on its own. */
+export const setScreenerRefreshMode = (mode) =>
+  request('/api/v1/market/screener/refresh-mode', { method: 'PUT', body: JSON.stringify({ mode }) });
+
+/**
+ * @param {string} query The symbol searched for.
+ * @param {string} [type] What was being searched, such as ETF.
+ * Returns a prefilled GitHub issue for asking the community to add it.
+ */
+export const getTickerRequest = (query, type) =>
+  request(
+    `/api/v1/market/ticker-request?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ''}`,
+  );
 
 /** @param {string} symbol A ticker. */
 export const getInstrument = (symbol) =>

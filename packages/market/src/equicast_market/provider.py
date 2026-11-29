@@ -13,6 +13,7 @@ from equicast_market.models import (
     NewsArticle,
     PriceBar,
     Quote,
+    Snapshot,
 )
 
 
@@ -29,6 +30,14 @@ class MarketDataProvider(Protocol):
 
     def search(self, query: str, limit: int = 10) -> list[Instrument]:
         """Return the instruments matching a ticker or name, best match first.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def snapshots(self, symbols: list[str]) -> list[Snapshot]:
+        """Return the latest figures for many symbols at once; unknown symbols are left out.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.

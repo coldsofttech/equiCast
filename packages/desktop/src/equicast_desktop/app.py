@@ -110,20 +110,26 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
 
 
 def _refresh_community_isins() -> None:
-    """Fetch the community ISIN and fund issuer lists in the background.
+    """Fetch the community lists, then refresh the Screener's data if it is due, in the background.
 
     The app works from the cached or shipped lists meanwhile.
     """
-    from equicast import CommunityFundFamilies, CommunityIndexProviders
+    from equicast import CommunityFundFamilies, CommunityIndexProviders, CommunityTickers
+    from equicast_api.routers.v1.market.common import get_screener_sync
     from equicast_api.routers.v1.users.isin import get_isin_store
 
     families = CommunityFundFamilies()
     families.apply()
     providers = CommunityIndexProviders()
     providers.apply()
+    tickers = CommunityTickers()
+    tickers.apply()
     get_isin_store().refresh_community()
     families.refresh_and_apply()
     providers.refresh_and_apply()
+    tickers.refresh_and_apply()
+    # With the community's tickers in, refresh the Screener's data if its refresh mode says it is due.
+    get_screener_sync().start_if_due()
 
 
 def run_ui(

@@ -1,6 +1,6 @@
 import './Dock.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { HoldingSearch } from '../HoldingSearch/HoldingSearch.jsx';
 import { LogoMark } from '../Logo/Logo.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
@@ -45,7 +45,8 @@ function SearchTool() {
 
   useEffect(() => {
     const onKeyDown = (event) => {
-      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+      const plain = !event.altKey && !event.shiftKey;
+      if ((event.ctrlKey || event.metaKey) && plain && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen((current) => !current);
       }
@@ -79,6 +80,44 @@ function SearchTool() {
         />
       </Spotlight>
     </div>
+  );
+}
+
+/** Funnel icon: opens the screener page, or Ctrl+Shift+K (Cmd+Shift+K on macOS) anywhere. */
+function ScreenerTool() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      const wanted =
+        (event.ctrlKey || event.metaKey) &&
+        event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'k';
+      if (!wanted) return;
+      event.preventDefault();
+      // Already on the Screener: go to its ticker box instead.
+      if (pathname === '/screener') document.getElementById('screener-text')?.focus();
+      else navigate('/screener');
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [navigate, pathname]);
+
+  return (
+    <button
+      type="button"
+      className="dock-button"
+      aria-label="Screener"
+      aria-keyshortcuts="Control+Shift+K Meta+Shift+K"
+      title="Screener (Ctrl+Shift+K)"
+      onClick={() => navigate('/screener')}
+    >
+      <Icon>
+        <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />
+      </Icon>
+    </button>
   );
 }
 
@@ -198,7 +237,7 @@ function AccountTool({ user, onLogout }) {
   );
 }
 
-/** Floating dock: the app's only chrome. Home, search, balances, currency, theme and profile. */
+/** Floating dock: the app's only chrome. Home, search, screener, balances, currency, theme and profile. */
 export function Dock({
   theme,
   onToggleTheme,
@@ -215,6 +254,7 @@ export function Dock({
       </a>
       <span className="dock-divider" aria-hidden="true" />
       <SearchTool />
+      <ScreenerTool />
       <InfoTool />
       <span className="chip" title="Display currency">
         {currency}

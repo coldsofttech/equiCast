@@ -1,0 +1,207 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { Screener } from './Screener.jsx';
+
+const ROW = {
+  symbol: 'AAPL',
+  name: 'Apple Inc.',
+  instrument_type: 'EQUITY',
+  exchange: 'NMS',
+  region: 'us',
+  currency: 'USD',
+  price: 200,
+  change_percent: 1.5,
+  market_cap_usd: 3e12,
+  pe_ratio: 30,
+  dividend_yield: 0.5,
+};
+const IDLE = {
+  state: 'idle',
+  done: 0,
+  total: 0,
+  ready: 29576,
+  last_completed: '2026-11-29T17:39:41Z',
+  refresh_mode: 'daily',
+  error: '',
+};
+
+/** Answers the Screener's requests; `routes` maps a path fragment to a body or a function of the URL. */
+function mockApi(routes) {
+  const urls = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (path, options = {}) => {
+      urls.push({ path, method: options.method ?? 'GET' });
+      for (const [fragment, body] of Object.entries(routes)) {
+        if (path.includes(fragment)) {
+          const answer = typeof body === 'function' ? body(path) : body;
+          return new Response(JSON.stringify(answer), { status: 200 });
+        }
+      }
+      return new Response(JSON.stringify({ detail: 'not found' }), { status: 404 });
+    }),
+  );
+  return urls;
+}
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <Screener />
+    </MemoryRouter>,
+  );
+}
+
+/** jsdom has no IntersectionObserver; this one lets a test say when the title row scrolls away. */
+let notify = () => {};
+
+class FakeObserver {
+  constructor(callback) {
+    notify = (isIntersecting) => callback([{ isIntersecting }]);
+  }
+
+  observe() {}
+
+  disconnect() {}
+}
+
+describe('Screener', () => {
+  beforeEach(() => vi.stubGlobal('IntersectionObserver', FakeObserver));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lists what matches, with the count and when the data was updated', async () => {
+    mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [{ code: 'NMS', count: 1 }],
+      '/screener?': { rows: [ROW], total: 1 },
+    });
+    const { container } = renderPage();
+
+    expect(await screen.findByRole('link', { name: /AAPL/ })).toBeInTheDocument();
+    expect(screen.getByText('1 match')).toBeInTheDocument();
+    expect(await screen.findByText(/29,576 instruments · updated/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Screener' })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('shows a pie and the progress while the data downloads', async () => {
+    mockApi({
+      '/screener/status': { ...IDLE, state: 'running', done: 2400, total: 29577 },
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+    });
+    renderPage();
+
+    expect(await screen.findByRole('progressbar', { name: 'Refresh progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '8',
+    );
+    expect(screen.getByText(/Updating data… 2,400 of 29,577/)).toBeInTheDocument();
+  });
+
+  it('offers to download when there is no data yet, and to try again after a failure', async () => {
+    const urls = mockApi({
+      '/screener/status': { ...IDLE, ready: 0, last_completed: null },
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+      '/screener/refresh': {},
+    });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Download now' }));
+
+    await waitFor(() =>
+      expect(urls.some((call) => call.path.endsWith('/screener/refresh') && call.method === 'POST')).toBe(
+        true,
+      ),
+    );
+  });
+
+  it('sends the filters and the type, and shows each filter as a chip', async () => {
+    const urls = mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [],
+      '/screener?': { rows: [ROW], total: 1 },
+    });
+    renderPage();
+    await screen.findByRole('link', { name: /AAPL/ });
+
+    await userEvent.click(screen.getByRole('button', { name: 'ETFs' }));
+    await userEvent.type(screen.getByLabelText('Ticker or name'), 'vang');
+
+    await waitFor(() => {
+      const last = urls.filter((call) => call.path.includes('/screener?')).at(-1);
+      expect(last.path).toContain('type=ETF');
+      expect(last.path).toContain('q=vang');
+    });
+    expect(screen.getByRole('button', { name: /Remove filter .*vang/ })).toBeInTheDocument();
+  });
+
+  it('offers to request the ticker when a search finds nothing', async () => {
+    mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+      '/ticker-request': { url: 'https://github.com/x/issues/new?labels=ticker-missing' },
+    });
+    renderPage();
+
+    await userEvent.type(await screen.findByLabelText('Ticker or name'), 'zzzz');
+
+    const link = await screen.findByRole('link', { name: /Request this ticker on GitHub/ });
+    expect(link).toHaveAttribute('href', 'https://github.com/x/issues/new?labels=ticker-missing');
+    expect(screen.getByText('No matches')).toBeInTheDocument();
+  });
+
+  it('does not offer a request when nothing was searched for', async () => {
+    mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+    });
+    renderPage();
+
+    expect(await screen.findByText('No matches')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Request this ticker/ })).not.toBeInTheDocument();
+  });
+
+  it('shows an error from a failed request', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (path) =>
+        path.includes('/screener?')
+          ? new Response(JSON.stringify({ detail: 'price minimum must not exceed its maximum' }), {
+              status: 422,
+            })
+          : new Response(JSON.stringify(path.includes('status') ? IDLE : []), { status: 200 }),
+      ),
+    );
+    renderPage();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('price minimum must not exceed');
+  });
+
+  it('keeps a slim title and the data status at the top once the title row scrolls away', async () => {
+    mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [],
+      '/screener?': { rows: [ROW], total: 1 },
+    });
+    const { container } = renderPage();
+    await screen.findByText(/29,576 instruments · updated/);
+    expect(container.querySelector('.screener-compact')).toBeNull();
+
+    act(() => notify(false));
+
+    const bar = container.querySelector('.screener-compact');
+    expect(bar).toHaveTextContent('Screener');
+    expect(bar).toHaveTextContent('29,576 instruments');
+
+    act(() => notify(true));
+
+    expect(container.querySelector('.screener-compact')).toBeNull();
+  });
+});

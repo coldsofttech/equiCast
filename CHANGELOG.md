@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A Screener in the bottom bar finds stocks, ETFs, funds, indexes, currencies, futures and crypto by region, exchange, size, price, day change, P/E and dividend yield, with live results, removable filter chips, sortable columns and preset screens. It works from data kept on your computer and refreshed in the background (daily, weekly or on request, chosen in Settings).
+- Press Ctrl+Shift+K (Cmd+Shift+K on macOS) anywhere to open the Screener, or to jump to its ticker box when it is already open.
+- Searching for a ticker that is not found now falls back to the Screener's data, and offers to request it on GitHub.
+- Missing a ticker? Open a Missing ticker request on GitHub; once added it reaches the app when it starts, without a new release.
 - Forgot your password? Answer three security questions you set when creating your account (or later in Profile) to choose a new one.
 - The sign-in screen shows profile tiles to pick from when there are one or two accounts.
 - Crypto pages now skip key events, the buy/sell rating and dividends, show only market cap and risk stats with their own icon, and can be compared with other crypto, stocks, ETFs, futures, indexes and currencies.

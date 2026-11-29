@@ -9,7 +9,7 @@ from equicast_market.providers import Provider
 from fastapi import Depends, Header, status
 
 from equicast_api.live import LiveQuotes
-from equicast import MarketSearch, default_db_path
+from equicast import MarketSearch, ScreenerStore, ScreenerSync, default_db_path
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},
@@ -23,8 +23,22 @@ SEARCH_ERRORS: dict[int | str, dict[str, Any]] = {
 
 
 @lru_cache
+def get_screener_store() -> ScreenerStore:
+    """Return the Screener's local data, created once per process next to the app's database."""
+    return ScreenerStore(default_db_path().parent / "cache" / "screener.db")
+
+
+@lru_cache
 def _market_search(provider: Provider) -> MarketSearch:
-    return MarketSearch.for_provider(provider, default_db_path().parent / "cache" / "market")
+    return MarketSearch.for_provider(
+        provider, default_db_path().parent / "cache" / "market", get_screener_store()
+    )
+
+
+@lru_cache
+def get_screener_sync() -> ScreenerSync:
+    """Return the job that keeps the Screener's data up to date, created once per process."""
+    return ScreenerSync(get_screener_store(), _market_search(Provider.YAHOO_FINANCE).snapshots)
 
 
 def get_market_search(
@@ -46,6 +60,8 @@ def get_live_quotes() -> LiveQuotes:
 
 
 Live = Annotated[LiveQuotes, Depends(get_live_quotes)]
+Store = Annotated[ScreenerStore, Depends(get_screener_store)]
+Sync = Annotated[ScreenerSync, Depends(get_screener_sync)]
 
 
 def icon_url(website: str) -> str | None:

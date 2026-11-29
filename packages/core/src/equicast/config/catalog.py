@@ -14,6 +14,8 @@ LIMITS = "limits.toml"
 ISIN = "isin.toml"
 FUND_FAMILIES = "families/fund.toml"
 INDEX_PROVIDERS = "families/index.toml"
+TICKERS = "tickers.toml"
+SCREENER = "screener.toml"
 METRICS = "metrics.toml"
 CACHES = "caches.toml"
 

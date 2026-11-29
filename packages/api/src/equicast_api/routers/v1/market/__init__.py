@@ -6,12 +6,13 @@ from equicast_market import MarketDataError
 from equicast_market.images import fetch_news_image
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
-from equicast_api.routers.v1.market import instruments
+from equicast_api.routers.v1.market import instruments, screener
 from equicast_api.routers.v1.market.common import ICON_ERRORS, SEARCH_ERRORS, Market, icon_url
 from equicast_api.schemas.v1 import InstrumentResponse
 
 router = APIRouter(prefix="/market", tags=["market"])
 router.include_router(instruments.router)
+router.include_router(screener.router)
 
 
 @router.get("/search", summary="Search instruments", responses=SEARCH_ERRORS)

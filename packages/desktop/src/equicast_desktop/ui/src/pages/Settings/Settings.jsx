@@ -1,5 +1,6 @@
 import './Settings.css';
 import { useEffect, useState } from 'react';
+import { ScreenerDataCard } from '../../components/ScreenerDataCard/ScreenerDataCard.jsx';
 import {
   deleteAccount,
   refreshCommunityIsins,
@@ -274,6 +275,8 @@ export function Settings({ user, onSaved, onDeleted }) {
           )}
         </div>
       </section>
+
+      <ScreenerDataCard />
 
       <div className="settings-pair">
       <section className="profile-card settings-danger" aria-labelledby="reset-cache-title">

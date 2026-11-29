@@ -8,6 +8,7 @@ import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
 import { HoldingDetail } from './pages/HoldingDetail/HoldingDetail.jsx';
 import { Login } from './pages/Login/Login.jsx';
 import { Profile } from './pages/Profile/Profile.jsx';
+import { Screener } from './pages/Screener/Screener.jsx';
 import { RecoverySetup } from './pages/RecoverySetup/RecoverySetup.jsx';
 import { Settings } from './pages/Settings/Settings.jsx';
 
@@ -73,6 +74,7 @@ export function App() {
             element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
           />
           <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
+          <Route path="/screener" element={<Screener />} />
           <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
           <Route
             path="/settings"

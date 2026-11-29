@@ -1,0 +1,15 @@
+.pie-progress {
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.pie-progress-track {
+  fill: none;
+  stroke: var(--border);
+}
+
+.pie-progress-fill {
+  fill: none;
+  stroke: var(--accent);
+  transition: stroke-dasharray 0.4s ease;
+}

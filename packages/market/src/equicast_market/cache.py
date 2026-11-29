@@ -14,11 +14,12 @@ from equicast_market.models import (
     NewsArticle,
     PriceBar,
     Quote,
+    Snapshot,
 )
 from equicast_market.provider import MarketDataProvider
 
 # Raise this when the cached values change shape, so entries from older versions are not reused.
-CACHE_VERSION = 11
+CACHE_VERSION = 13
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,14 @@ class CachedProvider:
         instruments = self._provider.search(query, limit)
         self._cache.set(key, tuple(instruments), expire=self._ttls.search)
         return instruments
+
+    def snapshots(self, symbols: list[str]) -> list[Snapshot]:
+        """Return the latest figures for many symbols; never cached, as the Screener stores them.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.snapshots(symbols)
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the cached details for this symbol, asking the vendor on a miss.

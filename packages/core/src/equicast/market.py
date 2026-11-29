@@ -17,6 +17,7 @@ from equicast_market import (
     NewsArticle,
     PriceBar,
     Quote,
+    Snapshot,
 )
 from equicast_market.cache import CachedProvider, CacheTtls
 from equicast_market.providers import Provider, create_provider
@@ -34,6 +35,8 @@ from equicast.metrics import (
     trailing_range,
 )
 from equicast.models import DividendPayment, InstrumentStats, PriceRange
+from equicast.screener.currencies import MINOR_UNITS
+from equicast.screener.store import ScreenerStore
 
 _LIMITS = catalog.section("market_limits")
 MAX_QUERY_LENGTH: int = _LIMITS["query_length"]
@@ -44,8 +47,16 @@ MAX_NEWS_DAYS: int = _LIMITS["news_days"]
 CACHE_TTLS = CacheTtls(**catalog.section("market_ttl_seconds", catalog.CACHES))
 CURRENCY_LENGTH = 3
 
-# Yahoo quotes some listings in a hundredth of the currency, such as pence.
-_MINOR_UNITS = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}
+# What the Screener's data calls each type, as the search shows it.
+_TYPE_NAMES = {
+    "EQUITY": "Equity",
+    "ETF": "ETF",
+    "MUTUALFUND": "Mutual Fund",
+    "INDEX": "Index",
+    "CURRENCY": "Currency",
+    "FUTURE": "Future",
+    "CRYPTOCURRENCY": "Cryptocurrency",
+}
 
 
 def _range(low: float | None, high: float | None) -> PriceRange | None:
@@ -57,17 +68,22 @@ def _range(low: float | None, high: float | None) -> PriceRange | None:
 class MarketSearch:
     """Find instruments by ticker or name through a market data provider."""
 
-    def __init__(self, provider: MarketDataProvider) -> None:
+    def __init__(self, provider: MarketDataProvider, local: ScreenerStore | None = None) -> None:
         self._provider = provider
+        self._local = local
 
     @classmethod
-    def for_provider(cls, provider: Provider, cache_directory: Path) -> Self:
+    def for_provider(
+        cls, provider: Provider, cache_directory: Path, local: ScreenerStore | None = None
+    ) -> Self:
         """Return a search over the named vendor, with its answers cached under a directory.
+
+        With a local store, a search the vendor cannot answer is answered from it.
 
         Raises:
             ImportError: If the vendor's extra is not installed.
         """
-        return cls(create_provider(provider, cache_directory, CACHE_TTLS))
+        return cls(create_provider(provider, cache_directory, CACHE_TTLS), local)
 
     def clear_cache(self) -> None:
         """Forget the cached answers, so the next lookups ask the vendor again."""
@@ -88,7 +104,32 @@ class MarketSearch:
             raise ValidationError(f"query must be at most {MAX_QUERY_LENGTH} characters")
         if not 1 <= limit <= MAX_RESULTS:
             raise ValidationError(f"limit must be between 1 and {MAX_RESULTS}")
-        return self._provider.search(query, limit)
+        failure: MarketDataError | None = None
+        try:
+            found = self._provider.search(query, limit)
+        except MarketDataError as exc:
+            found, failure = [], exc
+        if not found and self._local is not None:
+            found = [
+                Instrument(
+                    symbol=row.symbol,
+                    name=row.name,
+                    exchange=row.exchange,
+                    instrument_type=_TYPE_NAMES.get(row.instrument_type, row.instrument_type),
+                )
+                for row in self._local.search(query, limit)
+            ]
+        if not found and failure is not None:
+            raise failure
+        return found
+
+    def snapshots(self, symbols: list[str]) -> list[Snapshot]:
+        """Return the latest figures for many symbols at once; unknown symbols are left out.
+
+        Raises:
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.snapshots(symbols)
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the details of one instrument, or ``None`` if the vendor does not know it.
@@ -151,8 +192,8 @@ class MarketSearch:
             return []
         facts = self._provider.fundamentals(symbol)
         quoted = facts.currency if facts else None
-        divisor = 100 if quoted in _MINOR_UNITS else 1
-        paid = _MINOR_UNITS.get(quoted or "", quoted)
+        divisor = 100 if quoted in MINOR_UNITS else 1
+        paid = MINOR_UNITS.get(quoted or "", quoted)
         rates = self._rates(paid, target) if paid else None
         found: list[DividendPayment] = []
         for payment in payments:
