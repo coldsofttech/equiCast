@@ -19,6 +19,7 @@ from equicast_market import (
     NewsArticle,
     PriceBar,
     Quote,
+    Snapshot,
 )
 from equicast_market.icons import fetch_favicon
 from equicast_market.providers.yfinance.config import (
@@ -38,6 +39,7 @@ from equicast_market.providers.yfinance.news import load_news
 from equicast_market.providers.yfinance.profile import load_profile
 from equicast_market.providers.yfinance.quote import load_quote
 from equicast_market.providers.yfinance.search import search_instruments
+from equicast_market.providers.yfinance.snapshots import load_snapshots
 
 # Yahoo drops connections when several requests for one page arrive at once, so these go one by one.
 _YAHOO_LOCK = threading.Lock()
@@ -89,6 +91,15 @@ class YahooProvider:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
         return search_instruments(query, limit)
+
+    @_one_at_a_time
+    def snapshots(self, symbols: list[str]) -> list[Snapshot]:
+        """Return the latest figures Yahoo Finance has for many symbols in one request.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_snapshots(symbols)
 
     @_one_at_a_time
     def details(self, symbol: str) -> InstrumentDetails | None:
