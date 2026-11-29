@@ -158,6 +158,7 @@ function AccountTool({ user, onLogout }) {
           >
             Accounts
           </a>
+          <hr className="account-divider" />
           <a
             href="#/profile"
             role="menuitem"

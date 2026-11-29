@@ -45,5 +45,10 @@ class SettingsUpdate(BaseModel):
     )
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=200, description="The current account password.")
+    new_password: str = Field(max_length=200, description="The new account password.")
+
+
 class AccountDelete(BaseModel):
     password: str = Field(max_length=200, description="The account password, to confirm.")

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authStatus, login, register } from '../api.js';
 import { Logo } from '../components/Logo.jsx';
+import { PasswordInput } from '../components/PasswordInput.jsx';
 
 const POINTS = ['Track every account in one place', 'Set goals and watch them progress'];
 
@@ -9,7 +10,6 @@ export function Login({ onSignedIn }) {
   const [mode, setMode] = useState(null);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -99,24 +99,13 @@ export function Login({ onSignedIn }) {
           </label>
           <label>
             Password
-            <span className="login-field">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={creating ? 'new-password' : 'current-password'}
-                required
-                minLength={creating ? 8 : undefined}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <button
-                type="button"
-                className="login-reveal"
-                aria-pressed={showPassword}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? 'Hide' : 'Show'}
-              </button>
-            </span>
+            <PasswordInput
+              autoComplete={creating ? 'new-password' : 'current-password'}
+              required
+              minLength={creating ? 8 : undefined}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </label>
           {error && (
             <p className="login-error" role="alert">

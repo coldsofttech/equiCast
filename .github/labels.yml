@@ -1,0 +1,4 @@
+# Labels the project relies on. .github/workflows/labels.yml creates or updates them on merge to main.
+- name: isin-missing
+  color: fbca04
+  description: A holding has no ISIN; reported from the desktop app

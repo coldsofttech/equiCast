@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from equicast_api.schemas.v1 import (
     AccountDelete,
+    PasswordChange,
     ProfileUpdate,
     SettingsUpdate,
     UserResponse,
@@ -122,6 +123,28 @@ def update_settings(user_id: int, body: SettingsUpdate, users: Users) -> UserRes
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return user_response(user)
+
+
+@router.put(
+    "/{user_id}/password",
+    summary="Change the password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        **UNAUTHORIZED,
+        status.HTTP_404_NOT_FOUND: {"description": "No such user."},
+        status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "New password is too short or was used recently."},
+    },
+)
+def change_password(user_id: int, body: PasswordChange, users: Users) -> None:
+    """Replace the password of an account once its current password is confirmed."""
+    try:
+        users.change_password(user_id, body.current_password, body.new_password)
+    except UnknownUserError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except InvalidCredentialsError as exc:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
 
 @router.delete(

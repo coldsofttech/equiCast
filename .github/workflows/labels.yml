@@ -1,0 +1,30 @@
+name: Labels
+
+# Creates or updates the labels listed in .github/labels.yml, so the desktop app's
+# "report a missing ISIN" issues always have their `isin-missing` label to land on.
+on:
+  push:
+    branches: [main]
+    paths: [.github/labels.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create or update labels
+        run: |
+          yq -o=json -I=0 '.[]' .github/labels.yml | while read -r label; do
+            gh label create "$(jq -r .name <<<"$label")" \
+              --color "$(jq -r .color <<<"$label")" \
+              --description "$(jq -r '.description // ""' <<<"$label")" \
+              --force
+          done

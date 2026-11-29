@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { updateProfile } from '../api.js';
+import { changePassword, updateProfile } from '../api.js';
+import { PasswordInput } from '../components/PasswordInput.jsx';
 
 const PICTURE_SIZE = 256;
 
@@ -140,6 +141,98 @@ export function Profile({ user, onSaved }) {
           )}
         </div>
       </form>
+      <PasswordCard userId={user.id} />
     </section>
+  );
+}
+
+/** Change the account password after confirming the current one. */
+function PasswordCard({ userId }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const edit = (setter) => (event) => {
+    setter(event.target.value);
+    setSaved(false);
+  };
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setSaved(false);
+    if (next !== confirm) {
+      setError('The new passwords do not match');
+      return;
+    }
+    setBusy(true);
+    try {
+      await changePassword(userId, current, next);
+      setCurrent('');
+      setNext('');
+      setConfirm('');
+      setSaved(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="profile-card" aria-labelledby="password-title" onSubmit={submit}>
+      <h2 id="password-title" className="profile-card-title">
+        Change password
+      </h2>
+      <label>
+        Current password
+        <PasswordInput
+          autoComplete="current-password"
+          required
+          value={current}
+          onChange={edit(setCurrent)}
+        />
+      </label>
+      <div className="profile-row">
+        <label>
+          New password
+          <PasswordInput
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={next}
+            onChange={edit(setNext)}
+          />
+        </label>
+        <label>
+          Confirm new password
+          <PasswordInput
+            autoComplete="new-password"
+            required
+            minLength={8}
+            value={confirm}
+            onChange={edit(setConfirm)}
+          />
+        </label>
+      </div>
+      {error && (
+        <p className="login-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="profile-actions">
+        <button type="submit" className="login-submit profile-save" disabled={busy}>
+          Update password
+        </button>
+        {saved && (
+          <p className="profile-saved" role="status">
+            Password updated
+          </p>
+        )}
+      </div>
+    </form>
   );
 }

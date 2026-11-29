@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Profile page now has a Change password box that rejects your current password and your last 3 passwords. This adds a table to the local database. Password fields also show an eye icon to reveal what you typed.
 - Choosing a ticker in search now opens its holding page, showing its name, exchange, quote type, ISIN and tax domicile.
 - The desktop app now opens on a sign-in screen. You can sign in or create an account, which is kept in a local database in your app data folder.
 - A new Profile page, opened from your avatar, lets you change your first name, last name, username and profile picture. This release resets the local account database, so create your account again.
@@ -17,6 +18,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Settings now has a Reset cache button that, after you confirm, deletes the market data stored on your computer.
 - Settings now saves your market data provider (Yahoo Finance for now) and the app uses it for all market data.
 - A holding's page now shows a News section, between Stats and About, with the newest headlines as tiles; click one to read it, or See all for the full list with filters. Settings lets you choose how many days of news to show (default 30).
+- A holding's page now shows its ISIN and where it came from. If none is found you can enter your own, or save it and report it to the community for review; community-found ISINs are downloaded when the app starts, and Settings can refresh them.
 
 ### Removed
 

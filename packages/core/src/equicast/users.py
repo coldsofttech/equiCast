@@ -161,6 +161,27 @@ class UserStore:
             raise UnknownUserError("user not found")
         return _user(row)
 
+    def change_password(self, user_id: int, current_password: str, new_password: str) -> None:
+        """Replace the password of an account after checking the current one.
+
+        Raises:
+            UnknownUserError: If no account has this id.
+            InvalidCredentialsError: If the current password is wrong.
+            ValidationError: If the new password is too short, or is the current password or
+                one of the last three it replaced.
+        """
+        row = self._users.find_by_id(user_id)
+        if row is None:
+            raise UnknownUserError("user not found")
+        if not verify_password(current_password, row.salt, row.password_hash):
+            raise InvalidCredentialsError("invalid password")
+        check_password(new_password)
+        used = [(row.salt, row.password_hash), *self._users.password_history(user_id)]
+        if any(verify_password(new_password, salt, hashed) for salt, hashed in used):
+            raise ValidationError("new password must differ from your last 3 passwords")
+        salt = new_salt()
+        self._users.set_password(user_id, salt, hash_password(new_password, salt))
+
     def delete_account(self, user_id: int, password: str) -> None:
         """Permanently remove an account after checking its password.
 

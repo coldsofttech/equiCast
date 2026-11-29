@@ -43,7 +43,7 @@ export function Dashboard({ user, balancesHidden = false }) {
           Dashboard
         </h2>
         <h1 className="greeting">
-          {greeting()}, {user?.username}
+          {greeting()}, {[user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username}
         </h1>
         <p className="hero-figure">
           <span className="hero-currency">{currency}</span> {netWorth}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { deleteAccount, resetCache, updateSettings } from '../api.js';
+import { deleteAccount, refreshCommunityIsins, resetCache, updateSettings } from '../api.js';
 
 const CURRENCIES = [
   ['GBP', 'GBP — British pound'],
@@ -55,6 +55,23 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [resettingCache, setResettingCache] = useState(false);
   const [cacheStatus, setCacheStatus] = useState('');
   const [cacheError, setCacheError] = useState('');
+
+  const [isinStatus, setIsinStatus] = useState('');
+  const [isinError, setIsinError] = useState('');
+
+  async function refreshIsins() {
+    setIsinError('');
+    setIsinStatus('');
+    setBusy(true);
+    try {
+      const { updated } = await refreshCommunityIsins();
+      setIsinStatus(updated ? 'Community list updated' : 'Community list is up to date');
+    } catch (err) {
+      setIsinError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function clearCache() {
     setCacheError('');
@@ -222,6 +239,29 @@ export function Settings({ user, onSaved, onDeleted }) {
           {cacheStatus && (
             <p className="profile-saved" role="status">
               {cacheStatus}
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="profile-card" aria-labelledby="community-isins-title">
+        <h3 id="community-isins-title">Community ISIN list</h3>
+        <p className="muted">
+          ISINs the community has filled in, used when your market provider has none. It is
+          refreshed each time the app starts.
+        </p>
+        {isinError && (
+          <p className="login-error" role="alert">
+            {isinError}
+          </p>
+        )}
+        <div className="profile-actions">
+          <button type="button" className="profile-link" disabled={busy} onClick={refreshIsins}>
+            Refresh now
+          </button>
+          {isinStatus && (
+            <p className="profile-saved" role="status">
+              {isinStatus}
             </p>
           )}
         </div>

@@ -19,6 +19,7 @@ from equicast_api.schemas.v1.market.instruments import (
 from equicast_api.schemas.v1.pies import PieCreate, PieResponse
 from equicast_api.schemas.v1.users import (
     AccountDelete,
+    PasswordChange,
     ProfileUpdate,
     SettingsUpdate,
     UserResponse,
@@ -46,6 +47,7 @@ __all__ = [
     "AccountDelete",
     "AuthStatusResponse",
     "Credentials",
+    "PasswordChange",
     "ProfileUpdate",
     "SettingsUpdate",
     "UserResponse",

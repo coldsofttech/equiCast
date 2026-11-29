@@ -6,8 +6,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from equicast.db.database import Database
-from equicast.db.models import AccountTable, UserTable
+from equicast.db.models import AccountTable, PasswordHistoryTable, UserTable
 from equicast.errors import UserExistsError
+
+PASSWORD_HISTORY = 3
 
 
 class UserRow(NamedTuple):
@@ -114,9 +116,55 @@ class UserRepository:
         """Remove the user and return whether one existed."""
         with self._database.session() as session:
             session.execute(delete(AccountTable).where(AccountTable.user_id == user_id))
+            session.execute(
+                delete(PasswordHistoryTable).where(PasswordHistoryTable.user_id == user_id)
+            )
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
             session.commit()
             return result.rowcount > 0
+
+    def password_history(self, user_id: int) -> list[tuple[bytes, bytes]]:
+        """Return the ``(salt, hash)`` of the passwords this user replaced, newest first."""
+        with self._database.session() as session:
+            rows = session.execute(
+                select(PasswordHistoryTable.salt, PasswordHistoryTable.password_hash)
+                .where(PasswordHistoryTable.user_id == user_id)
+                .order_by(PasswordHistoryTable.id.desc())
+            )
+            return [(salt, password_hash) for salt, password_hash in rows]
+
+    def set_password(
+        self, user_id: int, salt: bytes, password_hash: bytes, keep: int = PASSWORD_HISTORY
+    ) -> bool:
+        """Replace the password, remembering the old one; return whether the user exists.
+
+        Only the last ``keep`` replaced passwords are remembered.
+        """
+        with self._database.session() as session:
+            user = session.get(UserTable, user_id)
+            if user is None:
+                return False
+            session.add(
+                PasswordHistoryTable(
+                    user_id=user_id, salt=user.salt, password_hash=user.password_hash
+                )
+            )
+            session.flush()
+            stale = (
+                select(PasswordHistoryTable.id)
+                .where(PasswordHistoryTable.user_id == user_id)
+                .order_by(PasswordHistoryTable.id.desc())
+                .offset(keep)
+            )
+            session.execute(
+                delete(PasswordHistoryTable).where(
+                    PasswordHistoryTable.id.in_(stale.scalar_subquery())
+                )
+            )
+            user.salt = salt
+            user.password_hash = password_hash
+            session.commit()
+            return True
 
     def update_profile(
         self,

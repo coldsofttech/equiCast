@@ -5,6 +5,7 @@ import { CagrCard } from '../components/charts/CagrCard.jsx';
 import { PriceChart } from '../components/charts/PriceChart.jsx';
 import { PressureCard } from '../components/charts/PressureCard.jsx';
 import { AboutCard } from '../components/AboutCard.jsx';
+import { IsinCard } from '../components/IsinCard.jsx';
 import { NewsCard } from '../components/NewsCard.jsx';
 import { StatsCard } from '../components/StatsCard.jsx';
 import { LogoMark } from '../components/Logo.jsx';
@@ -12,7 +13,6 @@ import { LogoMark } from '../components/Logo.jsx';
 const BADGES = [
   ['Exchange', 'exchange'],
   ['Quote type', 'quote_type'],
-  ['ISIN', 'isin'],
   ['Tax domicile', 'tax_domicile'],
 ];
 
@@ -76,27 +76,34 @@ export function HoldingDetail({ user }) {
               onError={() => setIconFailed(true)}
             />
           )}
-          <div>
+          <div className="holding-heading">
             <h2 className="eyebrow">Holding</h2>
             <h1 id="holding-title" className="page-title">
               {instrument.name || instrument.symbol}
             </h1>
             <p className="muted">{instrument.symbol}</p>
-            <p className="holding-badges">
+            <div className="holding-badges">
               {BADGES.filter(([, key]) => instrument[key]).map(([label, key]) => (
                 <span key={key} className="chip">
                   {label}: {instrument[key]}
                 </span>
               ))}
-            </p>
+              {user && (
+                <IsinCard
+                  key={`${instrument.symbol}|${instrument.exchange}`}
+                  userId={user.id}
+                  instrument={instrument}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>
       <PriceChart symbol={instrument.symbol} name={instrument.name} />
+      <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
       <CagrCard symbol={instrument.symbol} />
       <PressureCard symbol={instrument.symbol} />
       <StatsCard symbol={instrument.symbol} />
-      <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
       <AboutCard symbol={instrument.symbol} />
     </section>
   );

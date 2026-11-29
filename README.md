@@ -18,6 +18,7 @@ A ready-to-use starting point for public Python tools that come with an HTTP API
 
 ## What you get
 
+- ISINs that your market data provider is missing: enter your own on a holding's page, or report it so everyone gets it, with a community list the app downloads on start
 - A desktop window (Windows) with an example React app that talks to Python, started with `equicast-desktop`
 - An HTTP API you can also run on its own, on any system
 - A separate typed library, so your logic is reused by the API and the window
@@ -74,7 +75,7 @@ $ equicast-desktop
 
 The window starts on a sign-in screen. You can sign in or create an account; accounts are saved in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast\equiCast.db` and you sign in with it on every launch.
 
-Click your avatar and choose **Profile** to change your first name, last name, username and profile picture; the picture then shows on your avatar. Choose **Settings** to pick your default currency (GBP, USD, EUR or INR), transaction type (average cost or per-transaction), tax residency (UK) and income tax band (basic 20%, higher 40% or additional 45%), and how many days of news a holding shows (7, 14, 30, 60 or 90), to **Reset cache** (after confirming, this deletes the market data stored on your computer and it is downloaded again when needed), or to delete your account after confirming your password. Updating from an earlier version resets the account database, so create your account again.
+Click your avatar and choose **Profile** to change your first name, last name, username and profile picture, or to change your password; the picture then shows on your avatar. Choose **Settings** to pick your default currency (GBP, USD, EUR or INR), transaction type (average cost or per-transaction), tax residency (UK) and income tax band (basic 20%, higher 40% or additional 45%), and how many days of news a holding shows (7, 14, 30, 60 or 90), to **Reset cache** (after confirming, this deletes the market data stored on your computer and it is downloaded again when needed), or to delete your account after confirming your password. Updating from an earlier version resets the account database, so create your account again.
 
 Choose **Accounts** to create an ISA, GIA, SIPP, LISA or JISA account. Give it a name (unique among your accounts) and, if you like, a description, vendor and icon. Click an account to open its page with its value, profit and loss, and income. Use **Edit** to change its details, or **Delete account** to remove it after confirming. In the account's **Holdings** section, click **Add Holding** to search for a ticker or company name (for example `AAPL`) and press Enter to see matches from Yahoo Finance. Click a result to add it to the account's Holdings. Searching needs an internet connection, and Yahoo data is unofficial and may be delayed.
 

@@ -20,6 +20,7 @@ from equicast.errors import (
     ValidationError,
 )
 from equicast.holdings import HoldingStore
+from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
 from equicast.market import MarketSearch
 from equicast.models import Account, Holding, Pie, User
 from equicast.pies import PieStore
@@ -37,9 +38,12 @@ __all__ = [
     "EquiCastError",
     "AccountStore",
     "InvalidCredentialsError",
+    "IsinSource",
+    "IsinStore",
     "MarketSearch",
     "NotFoundError",
     "Pie",
+    "ResolvedIsin",
     "PieExistsError",
     "PieStore",
     "UnknownAccountError",
@@ -49,5 +53,6 @@ __all__ = [
     "ValidationError",
     "UserStore",
     "__version__",
+    "report_url",
     "default_db_path",
 ]

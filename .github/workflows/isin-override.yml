@@ -1,0 +1,65 @@
+name: ISIN override
+
+# A maintainer replies `/isin` (accept the ISIN the user reported in the issue) or `/isin <ISIN>`
+# (use this one instead) to an `isin-missing` issue; this opens a pull request that adds the ISIN to
+# the community list the desktop app downloads (pages/isin-overrides.json).
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  override:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'isin-missing') &&
+      startsWith(github.event.comment.body, '/isin') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+      BODY: ${{ github.event.issue.body }}
+      COMMENT: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Add the ISIN
+        id: apply
+        run: |
+          first=$(printf '%s' "$COMMENT" | head -n1 | tr -d '')
+          case "$first" in
+            "/isin" | "/isin "*) ;;
+            *) exit 0 ;;
+          esac
+          isin=$(awk '{print $2}' <<<"$first")
+          if ! python .github/scripts/apply_isin_override.py --title "$TITLE" --isin "$isin" --body "$BODY" 2> error.txt; then
+            gh issue comment "$ISSUE" --body "Could not add this ISIN: $(cat error.txt)"
+            exit 1
+          fi
+          echo "isin=$isin" >> "$GITHUB_OUTPUT"
+      - name: Open the pull request
+        run: |
+          if git diff --quiet; then
+            gh issue comment "$ISSUE" --body "This ISIN is already in the community list."
+            gh issue close "$ISSUE"
+            exit 0
+          fi
+          branch="isin/issue-$ISSUE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add pages/isin-overrides.json
+          git commit -m "fix: add ISIN for issue #$ISSUE to the community list"
+          git push --force origin "$branch"
+          url=$(gh pr create --base main --head "$branch" \
+            --title "fix: add ISIN from issue #$ISSUE" \
+            --body "Adds the ISIN a maintainer provided on #$ISSUE to the community list.
+
+          Closes #$ISSUE")
+          gh issue comment "$ISSUE" --body "Opened $url. Once merged, the desktop app picks it up on its next start."

@@ -6,6 +6,7 @@ registers the native actions. It never prints or exits; the CLI shows errors and
 
 import os
 import sys
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -108,6 +109,13 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
     return shell
 
 
+def _refresh_community_isins() -> None:
+    """Fetch the community ISIN list in the background; the app works from its cache meanwhile."""
+    from equicast_api.routers.v1.isin import get_isin_store
+
+    get_isin_store().refresh_community()
+
+
 def run_ui(
     *, dev: bool = False, window: bool = True, on_ready: Callable[[str], None] | None = None
 ) -> None:
@@ -123,6 +131,7 @@ def run_ui(
         UiUnavailableError: If the UI needs Windows, or Cornea is not installed.
     """
     shell = build_shell(dev=dev, window=window)
+    threading.Thread(target=_refresh_community_isins, daemon=True).start()
     if on_ready is None:
         shell.run()
         return
