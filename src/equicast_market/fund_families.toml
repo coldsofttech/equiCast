@@ -176,3 +176,245 @@ website = "https://coinshares.com"
 [[family]]
 keyword = "jupiter"
 website = "https://www.jupiteram.com"
+
+# Mutual fund families.
+
+[[family]]
+keyword = "capital group"
+website = "https://www.capitalgroup.com"
+
+[[family]]
+keyword = "american funds"
+website = "https://www.capitalgroup.com"
+
+[[family]]
+keyword = "dodge & cox"
+website = "https://www.dodgeandcox.com"
+
+[[family]]
+keyword = "american century"
+website = "https://www.americancentury.com"
+
+[[family]]
+keyword = "janus henderson"
+website = "https://www.janushenderson.com"
+
+[[family]]
+keyword = "mfs"
+website = "https://www.mfs.com"
+
+[[family]]
+keyword = "putnam"
+website = "https://www.franklintempleton.com"
+
+[[family]]
+keyword = "columbia threadneedle"
+website = "https://www.columbiathreadneedle.com"
+
+[[family]]
+keyword = "threadneedle"
+website = "https://www.columbiathreadneedle.com"
+
+[[family]]
+keyword = "principal"
+website = "https://www.principal.com"
+
+[[family]]
+keyword = "nuveen"
+website = "https://www.nuveen.com"
+
+[[family]]
+keyword = "alliancebernstein"
+website = "https://www.alliancebernstein.com"
+
+[[family]]
+keyword = "eaton vance"
+website = "https://www.eatonvance.com"
+
+[[family]]
+keyword = "morgan stanley"
+website = "https://www.morganstanley.com"
+
+[[family]]
+keyword = "wells fargo"
+website = "https://www.wellsfargoassetmanagement.com"
+
+[[family]]
+keyword = "pgim"
+website = "https://www.pgim.com"
+
+[[family]]
+keyword = "lord abbett"
+website = "https://www.lordabbett.com"
+
+[[family]]
+keyword = "neuberger berman"
+website = "https://www.nb.com"
+
+[[family]]
+keyword = "hartford"
+website = "https://www.hartfordfunds.com"
+
+[[family]]
+keyword = "john hancock"
+website = "https://www.jhinvestments.com"
+
+[[family]]
+keyword = "baron"
+website = "https://www.baronfunds.com"
+
+[[family]]
+keyword = "artisan"
+website = "https://www.artisanpartners.com"
+
+[[family]]
+keyword = "parnassus"
+website = "https://www.parnassus.com"
+
+[[family]]
+keyword = "federated hermes"
+website = "https://www.federatedhermes.com"
+
+[[family]]
+keyword = "bny mellon"
+website = "https://im.bnymellon.com"
+
+[[family]]
+keyword = "voya"
+website = "https://www.voyainvestments.com"
+
+[[family]]
+keyword = "thornburg"
+website = "https://www.thornburg.com"
+
+[[family]]
+keyword = "calamos"
+website = "https://www.calamos.com"
+
+[[family]]
+keyword = "oakmark"
+website = "https://www.oakmark.com"
+
+[[family]]
+keyword = "virtus"
+website = "https://www.virtus.com"
+
+[[family]]
+keyword = "abrdn"
+website = "https://www.abrdn.com"
+
+[[family]]
+keyword = "aberdeen"
+website = "https://www.abrdn.com"
+
+[[family]]
+keyword = "m&g"
+website = "https://www.mandg.com"
+
+[[family]]
+keyword = "schroders"
+website = "https://www.schroders.com"
+
+[[family]]
+keyword = "baillie gifford"
+website = "https://www.bailliegifford.com"
+
+[[family]]
+keyword = "fundsmith"
+website = "https://www.fundsmith.co.uk"
+
+[[family]]
+keyword = "royal london"
+website = "https://www.royallondon.com"
+
+[[family]]
+keyword = "aviva"
+website = "https://www.aviva.com"
+
+[[family]]
+keyword = "allianz"
+website = "https://www.allianzgi.com"
+
+[[family]]
+keyword = "candriam"
+website = "https://www.candriam.com"
+
+[[family]]
+keyword = "robeco"
+website = "https://www.robeco.com"
+
+[[family]]
+keyword = "carmignac"
+website = "https://www.carmignac.com"
+
+[[family]]
+keyword = "pictet"
+website = "https://am.pictet"
+
+[[family]]
+keyword = "nordea"
+website = "https://www.nordea.com"
+
+[[family]]
+keyword = "sbi"
+website = "https://www.sbimf.com"
+
+[[family]]
+keyword = "hdfc"
+website = "https://www.hdfcfund.com"
+
+[[family]]
+keyword = "icici prudential"
+website = "https://www.icicipruamc.com"
+
+[[family]]
+keyword = "nippon india"
+website = "https://mf.nipponindiaim.com"
+
+[[family]]
+keyword = "kotak"
+website = "https://www.kotakmf.com"
+
+[[family]]
+keyword = "axis"
+website = "https://www.axismf.com"
+
+[[family]]
+keyword = "aditya birla"
+website = "https://mutualfund.adityabirlacapital.com"
+
+[[family]]
+keyword = "uti "
+website = "https://www.utimf.com"
+
+[[family]]
+keyword = "mirae asset"
+website = "https://www.miraeassetmf.co.in"
+
+[[family]]
+keyword = "dsp"
+website = "https://www.dspim.com"
+
+[[family]]
+keyword = "tata"
+website = "https://www.tatamutualfund.com"
+
+[[family]]
+keyword = "parag parikh"
+website = "https://amc.ppfas.com"
+
+[[family]]
+keyword = "ppfas"
+website = "https://amc.ppfas.com"
+
+[[family]]
+keyword = "motilal oswal"
+website = "https://www.motilaloswalmf.com"
+
+[[family]]
+keyword = "quant mutual"
+website = "https://quantmutual.com"
+
+[[family]]
+keyword = "edelweiss"
+website = "https://www.edelweissmf.com"
