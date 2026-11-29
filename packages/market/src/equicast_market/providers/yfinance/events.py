@@ -14,10 +14,21 @@ from equicast_market.values import number, text
 # Yahoo refuses more earnings dates than this in one request.
 _EARNINGS_LIMIT = 100
 
+# Yahoo quote types of funds, which report no earnings.
+_FUND_TYPES = {"ETF", "MUTUALFUND"}
+
 
 def _day(stamp: Any) -> Any:
     """Return the calendar day of a Yahoo timestamp, in the exchange's own time zone."""
     return stamp.date()
+
+
+def _is_fund(ticker: Any) -> bool:
+    """Return whether Yahoo lists the ticker as a fund; an unreachable lookup counts as no."""
+    try:
+        return str((ticker.info or {}).get("quoteType") or "").upper() in _FUND_TYPES
+    except Exception:
+        return False
 
 
 def _earnings(frame: Any) -> list[MarketEvent]:
@@ -61,19 +72,21 @@ def _splits(series: Any) -> list[MarketEvent]:
 def load_events(symbol: str) -> list[MarketEvent]:
     """Return the earnings, rating changes and splits Yahoo Finance has, oldest first.
 
-    A kind Yahoo has none of, such as earnings for a fund, is left out rather than failing.
+    Earnings are not requested for a fund, which reports none. A kind Yahoo has none of is left
+    out rather than failing.
 
     Raises:
-        MarketDataError: If Yahoo Finance cannot be reached for any of the three kinds.
+        MarketDataError: If Yahoo Finance cannot be reached for any of the kinds.
     """
     import yfinance
 
     ticker = yfinance.Ticker(symbol)
     loaders: list[tuple[Any, Any]] = [
-        (lambda: ticker.get_earnings_dates(limit=_EARNINGS_LIMIT), _earnings),
         (ticker.get_upgrades_downgrades, _ratings),
         (ticker.get_splits, _splits),
     ]
+    if not _is_fund(ticker):
+        loaders.insert(0, (lambda: ticker.get_earnings_dates(limit=_EARNINGS_LIMIT), _earnings))
     events: list[MarketEvent] = []
     failures = 0
     for load, convert in loaders:

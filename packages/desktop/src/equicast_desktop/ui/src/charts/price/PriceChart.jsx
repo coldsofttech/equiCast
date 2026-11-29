@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsCalendar2Event, BsSearch, BsX } from 'react-icons/bs';
 import { getEvents, getHistory, getIntraday, searchMarket } from '../../api/api.js';
 import { InstrumentLabel } from '../../components/InstrumentLabel/InstrumentLabel.jsx';
+import { comparable } from './compareTypes.js';
 import { EventFilters, EventMarkers, EventPopover } from './KeyEvents.jsx';
 import { EVENT_KINDS, placeEvents } from './keyEvents.js';
 import {
@@ -115,7 +116,7 @@ function useIntraday(symbol, interval, minutes) {
 }
 
 /** A search box that picks a second instrument to compare against. */
-function CompareSearch({ onPick }) {
+function CompareSearch({ instrumentType, onPick }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null);
   const [error, setError] = useState('');
@@ -126,7 +127,7 @@ function CompareSearch({ onPick }) {
     if (!text) return;
     setError('');
     try {
-      setResults(await searchMarket(text));
+      setResults(comparable(instrumentType, await searchMarket(text)));
     } catch (err) {
       setResults(null);
       setError(err.message);
@@ -182,6 +183,7 @@ function CompareSearch({ onPick }) {
 export function PriceChart({
   symbol,
   name = '',
+  instrumentType = '',
   livePrice = null,
   refreshMinutes = 5,
   defaultPeriod = 'MAX',
@@ -219,7 +221,7 @@ export function PriceChart({
     setOpenId(null);
   }, [symbol, period, eventsOn, kinds, mode, compare]);
 
-  // Hourly views have no matching comparison data, so comparing waits for a daily period.
+  // Hourly views have no matching comparison data, so the search is offered on daily periods only.
   const comparing = Boolean(compare && compareBars && !hourlyPeriod);
   const candles = mode === 'Candles' && !comparing;
   // The day view is the last 24 hours up to now, fixed whenever new data or a new price arrives.
@@ -416,7 +418,7 @@ export function PriceChart({
                 </button>
               ))}
             </div>
-            <CompareSearch onPick={setCompare} />
+            {!hourlyPeriod && <CompareSearch instrumentType={instrumentType} onPick={setCompare} />}
           </>
         )}
       </div>

@@ -149,6 +149,7 @@ export function HoldingDetail({ user }) {
       <PriceChart
         symbol={instrument.symbol}
         name={instrument.name}
+        instrumentType={instrument.quote_type}
         livePrice={live?.price}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
         defaultPeriod={user?.default_period ?? 'MAX'}

@@ -1,0 +1,36 @@
+/**
+ * What an instrument can be compared against on the price chart, by the type of the instrument
+ * being charted and the type of the one it is compared with. A type left out of a row is offered,
+ * as is any type of an instrument the table has no row for.
+ */
+export const REQUIRED = 'required';
+export const OPTIONAL = 'optional';
+export const NOT_REQUIRED = 'not required';
+
+const COMPARISONS = {
+  etf: {
+    etf: REQUIRED,
+    index: REQUIRED,
+    equity: OPTIONAL,
+    mutualfund: OPTIONAL,
+    future: OPTIONAL,
+    cryptocurrency: OPTIONAL,
+    currency: NOT_REQUIRED,
+    option: NOT_REQUIRED,
+  },
+};
+
+// Yahoo spells the same type differently, e.g. ``MUTUALFUND`` and ``Mutual Fund``.
+const normalise = (type) => (type || '').toLowerCase().replace(/[^a-z]/g, '');
+
+/** How relevant `candidateType` is to compare `subjectType` against. */
+export function relevance(subjectType, candidateType) {
+  return COMPARISONS[normalise(subjectType)]?.[normalise(candidateType)] ?? OPTIONAL;
+}
+
+/** The results worth comparing against, the required ones first, in their own order otherwise. */
+export function comparable(subjectType, results) {
+  const of = (item) => relevance(subjectType, item.instrument_type);
+  const kept = results.filter((item) => of(item) !== NOT_REQUIRED);
+  return kept.sort((a, b) => (of(a) === REQUIRED ? 0 : 1) - (of(b) === REQUIRED ? 0 : 1));
+}
