@@ -2,13 +2,16 @@
 
 from typing import Annotated, Literal
 
-from equicast_market import MarketDataError
+from equicast_market import EarningsEvent, MarketDataError, MarketEvent, RatingEvent
 from equicast_market.providers import Provider
 from fastapi import APIRouter, Header, HTTPException, Path, Query, status
 
 from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Live, Market, icon_url
 from equicast_api.schemas.v1 import (
     CagrResponse,
+    EarningsEventResponse,
+    EventResponse,
+    EventsResponse,
     HistoryResponse,
     InstrumentDetailsResponse,
     IntradayResponse,
@@ -20,6 +23,8 @@ from equicast_api.schemas.v1 import (
     PressureResponse,
     ProfileResponse,
     RangeResponse,
+    RatingEventResponse,
+    SplitEventResponse,
     StatsResponse,
 )
 
@@ -333,3 +338,33 @@ def get_instrument_news(
             for article in found
         ]
     )
+
+
+def _event_response(event: MarketEvent) -> EventResponse:
+    if isinstance(event, EarningsEvent):
+        return EarningsEventResponse(**vars(event))
+    if isinstance(event, RatingEvent):
+        return RatingEventResponse(**vars(event))
+    return SplitEventResponse(**vars(event))
+
+
+@router.get(
+    "/{symbol}/events",
+    summary="Get an instrument's key events",
+    responses=SEARCH_ERRORS,
+)
+def get_instrument_events(
+    market: Market,
+    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+) -> EventsResponse:
+    """Return the earnings reports, analyst rating changes and stock splits, oldest first.
+
+    Earnings the company has yet to report are included, with the date it is expected to.
+    """
+    try:
+        found = market.events(symbol)
+    except MarketDataError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return EventsResponse(events=[_event_response(event) for event in found])

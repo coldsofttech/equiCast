@@ -6,6 +6,9 @@ from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, Holdi
 from equicast_api.schemas.v1.market import InstrumentResponse
 from equicast_api.schemas.v1.market.instruments import (
     CagrResponse,
+    EarningsEventResponse,
+    EventResponse,
+    EventsResponse,
     HistoryResponse,
     InstrumentDetailsResponse,
     IntradayResponse,
@@ -17,6 +20,8 @@ from equicast_api.schemas.v1.market.instruments import (
     PressureResponse,
     ProfileResponse,
     RangeResponse,
+    RatingEventResponse,
+    SplitEventResponse,
     StatsResponse,
 )
 from equicast_api.schemas.v1.users.accounts.pies import PieCreate, PieResponse
@@ -45,6 +50,9 @@ __all__ = [
     "ChoiceResponse",
     "Credentials",
     "CurrencyResponse",
+    "EarningsEventResponse",
+    "EventResponse",
+    "EventsResponse",
     "HistoryResponse",
     "HoldingCreate",
     "HoldingResponse",
@@ -65,8 +73,10 @@ __all__ = [
     "ProfileResponse",
     "ProfileUpdate",
     "RangeResponse",
+    "RatingEventResponse",
     "SettingsOptionsResponse",
     "SettingsUpdate",
+    "SplitEventResponse",
     "StatsResponse",
     "UserResponse",
     "WhoAmIResponse",

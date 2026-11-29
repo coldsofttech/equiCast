@@ -10,11 +10,12 @@ from equicast_market import (
     InstrumentDetails,
     IntradaySeries,
     MarketDataProvider,
+    MarketEvent,
     NewsArticle,
     PriceBar,
     Quote,
 )
-from equicast_market.cache import CachedProvider
+from equicast_market.cache import CachedProvider, CacheTtls
 from equicast_market.providers import Provider, create_provider
 
 from equicast.config import catalog
@@ -37,6 +38,7 @@ MAX_SYMBOL_LENGTH: int = _LIMITS["symbol_length"]
 MAX_RESULTS: int = _LIMITS["results"]
 MAX_WEBSITE_LENGTH: int = _LIMITS["website_length"]
 MAX_NEWS_DAYS: int = _LIMITS["news_days"]
+CACHE_TTLS = CacheTtls(**catalog.section("market_ttl_seconds", catalog.CACHES))
 
 
 def _range(low: float | None, high: float | None) -> PriceRange | None:
@@ -58,7 +60,7 @@ class MarketSearch:
         Raises:
             ImportError: If the vendor's extra is not installed.
         """
-        return cls(create_provider(provider, cache_directory))
+        return cls(create_provider(provider, cache_directory, CACHE_TTLS))
 
     def clear_cache(self) -> None:
         """Forget the cached answers, so the next lookups ask the vendor again."""
@@ -239,6 +241,18 @@ class MarketSearch:
             if article.published.astimezone(UTC) >= since
         ]
         return sorted(recent, key=lambda article: article.published, reverse=True)
+
+    def events(self, symbol: str) -> list[MarketEvent]:
+        """Return the earnings, analyst rating changes and splits for a symbol, oldest first.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.events(symbol)
 
     def quote(self, symbol: str) -> Quote | None:
         """Return the latest price for a symbol, or ``None`` if the vendor has none.

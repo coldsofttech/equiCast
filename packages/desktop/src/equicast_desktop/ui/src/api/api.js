@@ -235,6 +235,13 @@ export const getNews = (symbol, days) =>
   request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/news?days=${days}`);
 
 /**
+ * The earnings, analyst rating changes and splits of an instrument, oldest first.
+ * @param {string} symbol A ticker.
+ */
+export const getEvents = (symbol) =>
+  request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/events`);
+
+/**
  * The ISIN of a security: the user's own, the community's or the vendor's.
  * @param {number} userId
  * @param {string} symbol A ticker.

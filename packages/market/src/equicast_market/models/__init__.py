@@ -6,6 +6,12 @@ from equicast_market.models.instrument import Instrument
 from equicast_market.models.instrument_details import InstrumentDetails
 from equicast_market.models.intraday_bar import IntradayBar
 from equicast_market.models.intraday_series import IntradaySeries
+from equicast_market.models.market_event import (
+    EarningsEvent,
+    MarketEvent,
+    RatingEvent,
+    SplitEvent,
+)
 from equicast_market.models.news_article import NewsArticle
 from equicast_market.models.officer import Officer
 from equicast_market.models.price_bar import PriceBar
@@ -13,13 +19,17 @@ from equicast_market.models.quote import Quote
 
 __all__ = [
     "CompanyProfile",
+    "EarningsEvent",
     "Fundamentals",
     "Instrument",
     "InstrumentDetails",
     "IntradayBar",
     "IntradaySeries",
+    "MarketEvent",
     "NewsArticle",
     "Officer",
     "PriceBar",
     "Quote",
+    "RatingEvent",
+    "SplitEvent",
 ]

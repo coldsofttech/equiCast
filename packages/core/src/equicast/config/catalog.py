@@ -13,6 +13,7 @@ CHOICES = "choices.toml"
 LIMITS = "limits.toml"
 ISIN = "isin.toml"
 METRICS = "metrics.toml"
+CACHES = "caches.toml"
 
 
 @cache

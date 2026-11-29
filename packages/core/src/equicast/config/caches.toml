@@ -1,0 +1,13 @@
+# How long, in seconds, each kind of market data is kept on disk before the vendor is asked again.
+# Edit a value and restart to change it; a key left out keeps its built-in default.
+
+[market_ttl_seconds]
+search = 86_400        # ticker and name searches
+details = 86_400       # an instrument's exchange, ISIN and so on
+profile = 86_400       # company description, sector, address
+fundamentals = 86_400  # valuation and financial figures
+history = 86_400       # daily price bars
+news = 900             # news articles (15 minutes)
+events = 86_400        # earnings, analyst ratings and splits
+market_open = 60       # whether the market is open now
+icon = 86_400          # company icons

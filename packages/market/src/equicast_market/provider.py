@@ -8,6 +8,7 @@ from equicast_market.models import (
     Instrument,
     InstrumentDetails,
     IntradaySeries,
+    MarketEvent,
     NewsArticle,
     PriceBar,
     Quote,
@@ -71,6 +72,16 @@ class MarketDataProvider(Protocol):
 
     def news(self, symbol: str) -> list[NewsArticle]:
         """Return the recent news the vendor has for a symbol; empty if none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def events(self, symbol: str) -> list[MarketEvent]:
+        """Return the earnings, analyst rating changes and splits for a symbol, oldest first.
+
+        Earnings the company has yet to report are included with their expected date.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.
