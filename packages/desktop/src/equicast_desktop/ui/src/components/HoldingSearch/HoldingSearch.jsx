@@ -42,8 +42,22 @@ export function HoldingSearch({ onSelect }) {
     }
   }
 
+  /** Moves focus through the input and the result buttons with the arrow keys. */
+  function navigate(event) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const stops = [
+      event.currentTarget.querySelector('input'),
+      ...event.currentTarget.querySelectorAll('button.holding-choice:not(:disabled)'),
+    ];
+    const index = stops.indexOf(document.activeElement);
+    if (index < 0) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    stops[Math.min(Math.max(index + step, 0), stops.length - 1)].focus();
+  }
+
   return (
-    <form className="spotlight-form" onSubmit={search}>
+    <form className="spotlight-form" onSubmit={search} onKeyDown={navigate}>
       <label className="holding-search">
         <span className="visually-hidden">Search ticker or name</span>
         <BsSearch aria-hidden="true" />

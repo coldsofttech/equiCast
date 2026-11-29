@@ -43,12 +43,25 @@ function SearchTool() {
   const close = useCallback(() => setOpen(false), []);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setOpen((current) => !current);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <div className="dock-slot">
       <button
         type="button"
         className="dock-button"
         aria-label="Search tickers"
+        aria-keyshortcuts="Control+K Meta+K"
+        title="Search tickers (Ctrl+K)"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
