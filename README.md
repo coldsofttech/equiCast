@@ -19,6 +19,7 @@ A ready-to-use starting point for public Python tools that come with an HTTP API
 ## What you get
 
 - ISINs that your market data provider is missing: enter your own on a holding's page, or report it so everyone gets it, with a community list the app downloads on start
+- Issuer websites for ETFs and funds, kept up to date from a list the app downloads on start
 - A desktop window (Windows) with an example React app that talks to Python, started with `equicast-desktop`
 - An HTTP API you can also run on its own, on any system
 - A separate typed library, so your logic is reused by the API and the window

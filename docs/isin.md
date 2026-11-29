@@ -24,7 +24,7 @@ If none is found, the API returns a `report_url`, a prefilled GitHub issue (see 
 - `CommunityIsinList` (in `equicast.isin`) owns the fetch. The desktop app starts it in a
   background thread at launch; it sends the stored `ETag`, writes the answer to
   `<app dir>/Config/isin_overrides.json`, and keeps the old list if the fetch fails. Until the
-  first successful fetch it reads the seed copy shipped in `equicast/data/`.
+  first successful fetch it reads the seed copy shipped in `equicast/community/data/`.
 - `POST /api/v1/isin/community/refresh` fetches it again (Settings has a button for this).
 
 ## Reporting a missing ISIN

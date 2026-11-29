@@ -12,6 +12,7 @@ TEMPLATES_DIR = CONFIG_DIR.parent / "templates"
 CHOICES = "choices.toml"
 LIMITS = "limits.toml"
 ISIN = "isin.toml"
+FUND_FAMILIES = "fund_families.toml"
 METRICS = "metrics.toml"
 CACHES = "caches.toml"
 

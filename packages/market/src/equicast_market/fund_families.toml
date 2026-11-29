@@ -1,0 +1,178 @@
+# ETF and fund issuers: a keyword found in a fund family or fund name, and the issuer's website.
+# The first match wins, so list a more specific keyword before a general one.
+
+[[family]]
+keyword = "vanguard"
+website = "https://www.vanguard.com"
+
+[[family]]
+keyword = "ishares"
+website = "https://www.ishares.com"
+
+[[family]]
+keyword = "blackrock"
+website = "https://www.blackrock.com"
+
+[[family]]
+keyword = "state street"
+website = "https://www.ssga.com"
+
+[[family]]
+keyword = "spdr"
+website = "https://www.ssga.com"
+
+[[family]]
+keyword = "invesco"
+website = "https://www.invesco.com"
+
+[[family]]
+keyword = "amundi"
+website = "https://www.amundi.com"
+
+[[family]]
+keyword = "lyxor"
+website = "https://www.amundietf.com"
+
+[[family]]
+keyword = "xtrackers"
+website = "https://etf.dws.com"
+
+[[family]]
+keyword = "dws"
+website = "https://etf.dws.com"
+
+[[family]]
+keyword = "wisdomtree"
+website = "https://www.wisdomtree.com"
+
+[[family]]
+keyword = "vaneck"
+website = "https://www.vaneck.com"
+
+[[family]]
+keyword = "charles schwab"
+website = "https://www.schwabassetmanagement.com"
+
+[[family]]
+keyword = "schwab"
+website = "https://www.schwabassetmanagement.com"
+
+[[family]]
+keyword = "fidelity"
+website = "https://www.fidelity.com"
+
+[[family]]
+keyword = "ubs"
+website = "https://www.ubs.com"
+
+[[family]]
+keyword = "hsbc"
+website = "https://www.assetmanagement.hsbc.com"
+
+[[family]]
+keyword = "legal & general"
+website = "https://www.lgim.com"
+
+[[family]]
+keyword = "l&g"
+website = "https://www.lgim.com"
+
+[[family]]
+keyword = "ark invest"
+website = "https://www.ark-funds.com"
+
+[[family]]
+keyword = "global x"
+website = "https://www.globalxetfs.com"
+
+[[family]]
+keyword = "first trust"
+website = "https://www.ftportfolios.com"
+
+[[family]]
+keyword = "proshares"
+website = "https://www.proshares.com"
+
+[[family]]
+keyword = "direxion"
+website = "https://www.direxion.com"
+
+[[family]]
+keyword = "jpmorgan"
+website = "https://am.jpmorgan.com"
+
+[[family]]
+keyword = "j.p. morgan"
+website = "https://am.jpmorgan.com"
+
+[[family]]
+keyword = "goldman sachs"
+website = "https://www.gsam.com"
+
+[[family]]
+keyword = "franklin"
+website = "https://www.franklintempleton.com"
+
+[[family]]
+keyword = "pimco"
+website = "https://www.pimco.com"
+
+[[family]]
+keyword = "t. rowe price"
+website = "https://www.troweprice.com"
+
+[[family]]
+keyword = "dimensional"
+website = "https://www.dimensional.com"
+
+[[family]]
+keyword = "alpha architect"
+website = "https://alphaarchitect.com"
+
+[[family]]
+keyword = "graniteshares"
+website = "https://graniteshares.com"
+
+[[family]]
+keyword = "sprott"
+website = "https://sprott.com"
+
+[[family]]
+keyword = "tidal"
+website = "https://www.tidaletfs.com"
+
+[[family]]
+keyword = "bnp paribas"
+website = "https://www.bnpparibas-am.com"
+
+[[family]]
+keyword = "deka"
+website = "https://www.deka-etf.de"
+
+[[family]]
+keyword = "ossiam"
+website = "https://www.ossiam.com"
+
+[[family]]
+keyword = "sg issuer"
+website = "https://www.societegenerale.com"
+
+[[family]]
+keyword = "tabula"
+website = "https://www.tabulaim.com"
+
+[[family]]
+keyword = "hanetf"
+website = "https://hanetf.com"
+
+[[family]]
+keyword = "21shares"
+website = "https://21shares.com"
+
+[[family]]
+keyword = "coinshares"
+website = "https://coinshares.com"
+
+[[family]]
+keyword = "jupiter"
+website = "https://www.jupiteram.com"

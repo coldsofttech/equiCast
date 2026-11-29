@@ -110,10 +110,17 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
 
 
 def _refresh_community_isins() -> None:
-    """Fetch the community ISIN list in the background; the app works from its cache meanwhile."""
+    """Fetch the community ISIN and fund issuer lists in the background.
+
+    The app works from the cached or shipped lists meanwhile.
+    """
+    from equicast import CommunityFundFamilies
     from equicast_api.routers.v1.users.isin import get_isin_store
 
+    families = CommunityFundFamilies()
+    families.apply()
     get_isin_store().refresh_community()
+    families.refresh_and_apply()
 
 
 def run_ui(
