@@ -48,7 +48,7 @@ function Figure({ value, active, delay, className }) {
  * centre line (green up, red down) scaled to the largest figure. Loads on its own, so the page
  * header never waits for price history; windows without enough history are left out.
  */
-export function CagrCard({ symbol }) {
+export function CagrCard({ symbol, priceOnly = false, income = 'dividends' }) {
   const [rates, setRates] = useState(null);
   const [error, setError] = useState('');
   const [revealed, setRevealed] = useState(false);
@@ -145,7 +145,9 @@ export function CagrCard({ symbol }) {
         </ul>
       )}
       <p className="muted cagr-note">
-        Compound annual growth rate over each trailing window, including reinvested dividends.
+        {priceOnly
+          ? 'Compound annual growth rate over each trailing window, price return excluding dividends.'
+          : `Compound annual growth rate over each trailing window, including reinvested ${income}.`}
       </p>
     </section>
   );

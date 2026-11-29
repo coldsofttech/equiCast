@@ -4,6 +4,7 @@ from typing import Protocol
 
 from equicast_market.models import (
     CompanyProfile,
+    Dividend,
     Fundamentals,
     Instrument,
     InstrumentDetails,
@@ -54,6 +55,16 @@ class MarketDataProvider(Protocol):
         """Return every daily bar the vendor has, oldest first; empty if none.
 
         A bar holds the day's open, high, low, close and volume.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def dividends(self, symbol: str) -> list[Dividend]:
+        """Return every dividend or distribution paid per share, oldest first; empty if none.
+
+        Amounts are in the currency the vendor quotes the symbol in.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.

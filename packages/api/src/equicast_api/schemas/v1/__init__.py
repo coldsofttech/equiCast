@@ -6,6 +6,8 @@ from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, Holdi
 from equicast_api.schemas.v1.market import InstrumentResponse
 from equicast_api.schemas.v1.market.instruments import (
     CagrResponse,
+    DividendResponse,
+    DividendsResponse,
     EarningsEventResponse,
     EventResponse,
     EventsResponse,
@@ -50,6 +52,8 @@ __all__ = [
     "ChoiceResponse",
     "Credentials",
     "CurrencyResponse",
+    "DividendResponse",
+    "DividendsResponse",
     "EarningsEventResponse",
     "EventResponse",
     "EventsResponse",

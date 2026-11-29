@@ -1,6 +1,8 @@
 """Searching market data for instruments, whichever vendor supplies it."""
 
-from datetime import UTC, datetime, timedelta
+from bisect import bisect_right
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Self
 
@@ -9,6 +11,7 @@ from equicast_market import (
     Instrument,
     InstrumentDetails,
     IntradaySeries,
+    MarketDataError,
     MarketDataProvider,
     MarketEvent,
     NewsArticle,
@@ -30,7 +33,7 @@ from equicast.metrics import (
     sharpe_ratio,
     trailing_range,
 )
-from equicast.models import InstrumentStats, PriceRange
+from equicast.models import DividendPayment, InstrumentStats, PriceRange
 
 _LIMITS = catalog.section("market_limits")
 MAX_QUERY_LENGTH: int = _LIMITS["query_length"]
@@ -39,6 +42,10 @@ MAX_RESULTS: int = _LIMITS["results"]
 MAX_WEBSITE_LENGTH: int = _LIMITS["website_length"]
 MAX_NEWS_DAYS: int = _LIMITS["news_days"]
 CACHE_TTLS = CacheTtls(**catalog.section("market_ttl_seconds", catalog.CACHES))
+CURRENCY_LENGTH = 3
+
+# Yahoo quotes some listings in a hundredth of the currency, such as pence.
+_MINOR_UNITS = {"GBp": "GBP", "GBX": "GBP", "ZAc": "ZAR", "ILA": "ILS"}
 
 
 def _range(low: float | None, high: float | None) -> PriceRange | None:
@@ -121,6 +128,64 @@ class MarketSearch:
         if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
         return self._provider.history(symbol)
+
+    def dividends(self, symbol: str, currency: str) -> list[DividendPayment]:
+        """Return every dividend paid per share, oldest first, valued in ``currency``.
+
+        Each payment is converted at the exchange rate of its own day, or the last one before
+        it, rather than at today's. A payment is left unconverted when the security's currency is
+        unknown or the vendor has no rates for the pair.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long, or the currency is not a code.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        target = currency.strip().upper()
+        if len(target) != CURRENCY_LENGTH or not target.isalpha():
+            raise ValidationError(f"currency must be a {CURRENCY_LENGTH}-letter code")
+        payments = self._provider.dividends(symbol)
+        if not payments:
+            return []
+        facts = self._provider.fundamentals(symbol)
+        quoted = facts.currency if facts else None
+        divisor = 100 if quoted in _MINOR_UNITS else 1
+        paid = _MINOR_UNITS.get(quoted or "", quoted)
+        rates = self._rates(paid, target) if paid else None
+        found: list[DividendPayment] = []
+        for payment in payments:
+            amount = payment.amount / divisor
+            rate = rates(payment.date) if rates else None
+            found.append(
+                DividendPayment(
+                    date=payment.date,
+                    amount=amount,
+                    currency=paid,
+                    converted=amount * rate if rate is not None else None,
+                    rate=rate,
+                )
+            )
+        return found
+
+    def _rates(self, base: str, target: str) -> Callable[[date], float | None] | None:
+        """Return a lookup of the ``base`` to ``target`` rate on a day, or ``None`` without rates."""
+        if base == target:
+            return lambda _day: 1.0
+        try:
+            bars = self._provider.history(f"{base}{target}=X")
+        except MarketDataError:
+            return None
+        if not bars:
+            return None
+        days = [bar.day for bar in bars]
+
+        def rate(day: date) -> float:
+            # The last rate on or before the day; a payment older than the history gets the first.
+            return bars[max(bisect_right(days, day) - 1, 0)].close
+
+        return rate
 
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return hourly (``1h``, six months) or five-minute (``5m``, 60 days) bars, oldest first.

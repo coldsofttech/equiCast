@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsCalendar2Event, BsSearch, BsX } from 'react-icons/bs';
 import { getEvents, getHistory, getIntraday, searchMarket } from '../../api/api.js';
 import { InstrumentLabel } from '../../components/InstrumentLabel/InstrumentLabel.jsx';
-import { comparable } from './compareTypes.js';
+import { comparable, normalise } from './compareTypes.js';
 import { EventFilters, EventMarkers, EventPopover } from './KeyEvents.jsx';
 import { EVENT_KINDS, placeEvents } from './keyEvents.js';
 import {
@@ -59,11 +59,11 @@ function useHistory(symbol) {
 /**
  * Loads an instrument's key events, so the chart knows whether there is anything to offer.
  */
-function useEvents(symbol) {
+function useEvents(symbol, enabled) {
   const [state, setState] = useState({ symbol: '', events: null, error: '' });
 
   useEffect(() => {
-    if (!symbol || state.symbol === symbol) return undefined;
+    if (!enabled || !symbol || state.symbol === symbol) return undefined;
     let current = true;
     getEvents(symbol)
       .then((body) => {
@@ -75,9 +75,9 @@ function useEvents(symbol) {
     return () => {
       current = false;
     };
-  }, [symbol, state.symbol]);
+  }, [enabled, symbol, state.symbol]);
 
-  return state.symbol === symbol ? state : { events: null, error: '' };
+  return enabled && state.symbol === symbol ? state : { events: null, error: '' };
 }
 
 /**
@@ -197,7 +197,11 @@ export function PriceChart({
   const [showEvents, setShowEvents] = useState(false);
   const [kinds, setKinds] = useState(() => new Set(EVENT_KINDS.map((kind) => kind.type)));
   const [openId, setOpenId] = useState(null);
-  const { events, error: eventsError } = useEvents(symbol);
+  const { events, error: eventsError } = useEvents(
+    symbol,
+    // An index has no splits, dividends, earnings or analyst actions to mark.
+    normalise(instrumentType) !== 'index',
+  );
   // The switch only appears for an instrument that has events to show.
   const eventsOn = showEvents && events?.length > 0;
   const svgRef = useRef(null);

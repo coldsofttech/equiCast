@@ -242,6 +242,16 @@ export const getEvents = (symbol) =>
   request(`/api/v1/market/instruments/${encodeURIComponent(symbol)}/events`);
 
 /**
+ * The dividends paid per share, oldest first, each valued in a currency at the rate on its date.
+ * @param {string} symbol A ticker.
+ * @param {string} currency The currency to value payments in, such as GBP.
+ */
+export const getDividends = (symbol, currency) =>
+  request(
+    `/api/v1/market/instruments/${encodeURIComponent(symbol)}/dividends?currency=${encodeURIComponent(currency)}`,
+  );
+
+/**
  * The ISIN of a security: the user's own, the community's or the vendor's.
  * @param {number} userId
  * @param {string} symbol A ticker.

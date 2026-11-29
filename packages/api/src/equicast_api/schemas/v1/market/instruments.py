@@ -217,6 +217,35 @@ EventResponse = Annotated[
 ]
 
 
+class DividendResponse(BaseModel):
+    date: Day = Field(description="Ex-dividend date.")
+    amount: float = Field(
+        description="Paid per share, in the security's own currency.", examples=[0.25]
+    )
+    currency: str | None = Field(
+        default=None,
+        max_length=3,
+        description="Currency of the amount; null where the vendor does not say.",
+        examples=["USD"],
+    )
+    converted: float | None = Field(
+        default=None,
+        description="The amount in the requested currency at the rate on the date; "
+        "null where there is no rate.",
+        examples=[0.19],
+    )
+    rate: float | None = Field(
+        default=None,
+        description="Exchange rate from the security's currency to the requested one, "
+        "on that date.",
+        examples=[0.76],
+    )
+
+
+class DividendsResponse(BaseModel):
+    payments: list[DividendResponse] = Field(description="Oldest first.")
+
+
 class EventsResponse(BaseModel):
     events: list[EventResponse] = Field(
         description="Oldest first, including earnings yet to be reported."

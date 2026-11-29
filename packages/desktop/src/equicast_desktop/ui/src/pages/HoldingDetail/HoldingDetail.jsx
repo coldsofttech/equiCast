@@ -5,6 +5,7 @@ import { getInstrument, getMarketStatus } from '../../api/api.js';
 import { CagrCard } from '../../charts/cagr/CagrCard.jsx';
 import { normalise } from '../../charts/price/compareTypes.js';
 import { PriceChart } from '../../charts/price/PriceChart.jsx';
+import { DividendsCard } from '../../charts/dividends/DividendsCard.jsx';
 import { PressureCard } from '../../charts/pressure/PressureCard.jsx';
 import { AboutCard } from '../../components/AboutCard/AboutCard.jsx';
 import { IsinCard } from '../../components/IsinCard/IsinCard.jsx';
@@ -163,15 +164,27 @@ export function HoldingDetail({ user }) {
       <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
       <div className="holding-split">
         <div className="holding-split-col">
-          <CagrCard symbol={instrument.symbol} />
+          <CagrCard
+            symbol={instrument.symbol}
+            // Only a total-return index (e.g. ^SP500TR) reinvests dividends; other indices are price-only.
+            priceOnly={normalise(instrument.quote_type) === 'index' && !/TR$/i.test(instrument.symbol)}
+            // Funds pay capital gain distributions as well as dividends.
+            income={['etf', 'mutualfund'].includes(normalise(instrument.quote_type)) ? 'distributions' : 'dividends'}
+          />
           {normalise(instrument.quote_type) !== 'mutualfund' && (
-            <PressureCard symbol={instrument.symbol} />
+            <PressureCard
+              symbol={instrument.symbol}
+              isIndex={normalise(instrument.quote_type) === 'index'}
+            />
           )}
         </div>
         <div className="holding-split-col">
           <StatsCard symbol={instrument.symbol} />
         </div>
       </div>
+      {normalise(instrument.quote_type) !== 'index' && (
+        <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />
+      )}
       <AboutCard symbol={instrument.symbol} />
     </section>
   );

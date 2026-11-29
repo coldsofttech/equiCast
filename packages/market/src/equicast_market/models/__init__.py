@@ -1,6 +1,7 @@
 """Market data models."""
 
 from equicast_market.models.company_profile import CompanyProfile
+from equicast_market.models.dividend import Dividend
 from equicast_market.models.fundamentals import Fundamentals
 from equicast_market.models.instrument import Instrument
 from equicast_market.models.instrument_details import InstrumentDetails
@@ -19,6 +20,7 @@ from equicast_market.models.quote import Quote
 
 __all__ = [
     "CompanyProfile",
+    "Dividend",
     "EarningsEvent",
     "Fundamentals",
     "Instrument",

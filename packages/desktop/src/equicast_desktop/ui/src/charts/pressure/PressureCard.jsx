@@ -41,7 +41,7 @@ function Share({ value, active, className }) {
  * Buyers against sellers over the last year as a split bar. It is a technical proxy for
  * order-flow sentiment, not real order counts. Loads on its own, like the CAGR card.
  */
-export function PressureCard({ symbol }) {
+export function PressureCard({ symbol, isIndex = false }) {
   const [split, setSplit] = useState(null);
   const [error, setError] = useState('');
   const [loaded, setLoaded] = useState(false);
@@ -72,6 +72,9 @@ export function PressureCard({ symbol }) {
 
   const buyers = split ? split.buyers : 0;
   const sellers = split ? split.sellers : 0;
+
+  // An index without usable volume has nothing to show, so the card is left out altogether.
+  if (isIndex && loaded && !split) return null;
 
   return (
     <section
@@ -123,8 +126,9 @@ export function PressureCard({ symbol }) {
         </>
       )}
       <p className="muted cagr-note">
-        Buy/sell volume pressure over the trailing year, derived from price and volume action — a
-        technical proxy for order-flow sentiment, not literal buy/sell order counts.
+        {isIndex
+          ? 'Buy/sell volume pressure over the trailing year, derived from price action and the combined volume of the index’s constituents — a technical proxy for order-flow sentiment, not literal buy/sell order counts.'
+          : 'Buy/sell volume pressure over the trailing year, derived from price and volume action — a technical proxy for order-flow sentiment, not literal buy/sell order counts.'}
       </p>
     </section>
   );

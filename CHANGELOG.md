@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A holding's page now shows its dividends as cards, with a chart of every payment per payment or per year, each valued in your currency at the exchange rate on its date.
+- Index pages now skip key events, show the buy/sell rating only when the index reports trading volume, label CAGR as price return, and offer index, ETF, stock, fund, future and crypto comparisons on the chart.
 - Press Ctrl+K (Cmd+K on macOS) anywhere to open or close the ticker search, and use the Up and Down arrow keys to move through the results.
 - Fund issuer websites are now refreshed from GitHub Pages when the app starts, so new issuers arrive without a new release.
 - How long each kind of market data is kept before it is fetched again can now be set in one file, `caches.toml`.

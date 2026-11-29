@@ -5,6 +5,7 @@ __version__ = "0.1.0"
 from equicast_market.errors import MarketDataError
 from equicast_market.models import (
     CompanyProfile,
+    Dividend,
     EarningsEvent,
     Fundamentals,
     Instrument,
@@ -23,6 +24,7 @@ from equicast_market.provider import MarketDataProvider
 
 __all__ = [
     "CompanyProfile",
+    "Dividend",
     "EarningsEvent",
     "Fundamentals",
     "Instrument",

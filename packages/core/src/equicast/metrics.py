@@ -49,14 +49,18 @@ def buy_sell_pressure(
     day's multiplier is where the close sits in that day's range, from +1 at the high to -1 at
     the low, times its volume. Positive flow counts as buying, negative as selling, and each
     side's share of the total is returned as fractions that sum to 1. A day with no range adds
-    nothing. Returns ``None`` if there are no bars or no flow either way.
+    nothing. Returns ``None`` if there are no bars, no flow either way, or fewer than half of the
+    days in the window report any volume (as with some indices).
     """
     if not bars:
         return None
     cutoff = _years_before(bars[-1].day, years)
+    window = [bar for bar in bars if bar.day > cutoff]
+    if not window or sum(1 for bar in window if bar.volume > 0) < len(window) / 2:
+        return None
     buying = selling = 0.0
-    for bar in bars:
-        if bar.day <= cutoff or bar.high == bar.low:
+    for bar in window:
+        if bar.high == bar.low:
             continue
         flow = ((bar.close - bar.low) - (bar.high - bar.close)) / (bar.high - bar.low) * bar.volume
         if flow > 0:

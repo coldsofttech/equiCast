@@ -9,5 +9,6 @@ fundamentals = 86_400  # valuation and financial figures
 history = 86_400       # daily price bars
 news = 900             # news articles (15 minutes)
 events = 86_400        # earnings, analyst ratings and splits
+dividends = 86_400     # dividends and distributions paid per share
 market_open = 60       # whether the market is open now
 icon = 86_400          # company icons

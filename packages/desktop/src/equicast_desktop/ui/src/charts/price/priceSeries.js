@@ -60,6 +60,11 @@ const PERIODS = [
   { key: '10Y', from: (last) => monthsBack(last, 120) },
 ];
 
+/** The date a period starts from given its last day, or null for a period the chart lacks (MAX). */
+export function periodStart(key, last) {
+  return PERIODS.find((period) => period.key === key)?.from(last) ?? null;
+}
+
 /**
  * The periods the history actually covers, shortest first, ending with MAX. A period is offered
  * only when the first trading day is on or before its start, so a young listing shows fewer.
