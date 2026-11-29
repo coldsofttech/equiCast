@@ -2,12 +2,17 @@
 
 from pathlib import Path
 
+from equicast_market.cache import CacheTtls
 from equicast_market.provider import MarketDataProvider
 from equicast_market.providers.enums import Provider
 
 
-def create_provider(provider: Provider, cache_directory: Path) -> MarketDataProvider:
+def create_provider(
+    provider: Provider, cache_directory: Path, ttls: CacheTtls | None = None
+) -> MarketDataProvider:
     """Return the provider for a setting, kept in an on-disk cache under ``cache_directory``.
+
+    ``ttls`` says how long each kind of answer is kept; the defaults apply if it is left out.
 
     Raises:
         ImportError: If the provider's extra is not installed.
@@ -17,5 +22,5 @@ def create_provider(provider: Provider, cache_directory: Path) -> MarketDataProv
     if provider is Provider.YAHOO_FINANCE:
         from equicast_market.providers.yfinance import YahooProvider
 
-        return CachedProvider(YahooProvider(), cache_directory)
+        return CachedProvider(YahooProvider(), cache_directory, ttls or CacheTtls())
     raise ValueError(f"unsupported provider: {provider}")  # pragma: no cover

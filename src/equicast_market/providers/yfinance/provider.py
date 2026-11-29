@@ -14,6 +14,7 @@ from equicast_market import (
     InstrumentDetails,
     IntradaySeries,
     MarketDataError,
+    MarketEvent,
     NewsArticle,
     PriceBar,
     Quote,
@@ -26,6 +27,7 @@ from equicast_market.providers.yfinance.config import (
     MIN_INTERVAL_SECONDS,
 )
 from equicast_market.providers.yfinance.details import load_details
+from equicast_market.providers.yfinance.events import load_events
 from equicast_market.providers.yfinance.fundamentals import load_fundamentals
 from equicast_market.providers.yfinance.history import load_history
 from equicast_market.providers.yfinance.intraday import load_intraday
@@ -143,6 +145,15 @@ class YahooProvider:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
         return load_news(symbol)
+
+    @_one_at_a_time
+    def events(self, symbol: str) -> list[MarketEvent]:
+        """Return the earnings, rating changes and splits Yahoo Finance has, oldest first.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_events(symbol)
 
     @_one_at_a_time
     def quote(self, symbol: str) -> Quote | None:

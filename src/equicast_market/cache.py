@@ -1,5 +1,6 @@
 """A disk cache around any market data provider; needs the ``cache`` extra."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from equicast_market.models import (
@@ -8,37 +9,51 @@ from equicast_market.models import (
     Instrument,
     InstrumentDetails,
     IntradaySeries,
+    MarketEvent,
     NewsArticle,
     PriceBar,
     Quote,
 )
 from equicast_market.provider import MarketDataProvider
 
-DEFAULT_TTL_SECONDS = 24 * 60 * 60
 # Raise this when the cached values change shape, so entries from older versions are not reused.
-CACHE_VERSION = 6
-# News goes stale quickly, so it is kept for far less time than everything else.
-NEWS_TTL_SECONDS = 15 * 60
-# Whether a market is open changes through the day, so it is kept for only a minute.
-MARKET_OPEN_TTL_SECONDS = 60
+CACHE_VERSION = 7
+
+
+@dataclass(frozen=True)
+class CacheTtls:
+    """How long, in seconds, each kind of answer is kept before the vendor is asked again."""
+
+    search: float = 24 * 60 * 60
+    details: float = 24 * 60 * 60
+    profile: float = 24 * 60 * 60
+    fundamentals: float = 24 * 60 * 60
+    history: float = 24 * 60 * 60
+    # News goes stale quickly, so it is kept for far less time than most.
+    news: float = 15 * 60
+    events: float = 24 * 60 * 60
+    # Whether a market is open changes through the day, so it is kept for only a minute.
+    market_open: float = 60
+    icon: float = 24 * 60 * 60
 
 
 class CachedProvider:
     """Answer repeated searches from disk instead of asking the vendor again.
 
-    Results are kept for ``ttl`` seconds and survive restarts. Failed searches are not cached.
+    Each kind of result is kept for its time in ``ttls`` and survives restarts. Failed searches
+    are not cached.
     """
 
     def __init__(
         self,
         provider: MarketDataProvider,
         directory: Path,
-        ttl: float = DEFAULT_TTL_SECONDS,
+        ttls: CacheTtls = CacheTtls(),
     ) -> None:
         from diskcache import Cache
 
         self._provider = provider
-        self._ttl = ttl
+        self._ttls = ttls
         self._cache = Cache(str(directory))
 
     def clear(self) -> None:
@@ -56,7 +71,7 @@ class CachedProvider:
         if cached is not None:
             return list(cached)
         instruments = self._provider.search(query, limit)
-        self._cache.set(key, tuple(instruments), expire=self._ttl)
+        self._cache.set(key, tuple(instruments), expire=self._ttls.search)
         return instruments
 
     def details(self, symbol: str) -> InstrumentDetails | None:
@@ -71,7 +86,7 @@ class CachedProvider:
             return cached  # type: ignore[no-any-return]
         found = self._provider.details(symbol)
         if found is not None:
-            self._cache.set(key, found, expire=self._ttl)
+            self._cache.set(key, found, expire=self._ttls.details)
         return found
 
     def profile(self, symbol: str) -> CompanyProfile | None:
@@ -86,7 +101,7 @@ class CachedProvider:
             return cached  # type: ignore[no-any-return]
         found = self._provider.profile(symbol)
         if found is not None:
-            self._cache.set(key, found, expire=self._ttl)
+            self._cache.set(key, found, expire=self._ttls.profile)
         return found
 
     def fundamentals(self, symbol: str) -> Fundamentals | None:
@@ -101,7 +116,7 @@ class CachedProvider:
             return cached  # type: ignore[no-any-return]
         found = self._provider.fundamentals(symbol)
         if found is not None:
-            self._cache.set(key, found, expire=self._ttl)
+            self._cache.set(key, found, expire=self._ttls.fundamentals)
         return found
 
     def history(self, symbol: str) -> list[PriceBar]:
@@ -116,7 +131,7 @@ class CachedProvider:
             return list(cached)
         prices = self._provider.history(symbol)
         if prices:
-            self._cache.set(key, tuple(prices), expire=self._ttl)
+            self._cache.set(key, tuple(prices), expire=self._ttls.history)
         return prices
 
     def news(self, symbol: str) -> list[NewsArticle]:
@@ -131,8 +146,23 @@ class CachedProvider:
             return list(cached)
         articles = self._provider.news(symbol)
         if articles:
-            self._cache.set(key, tuple(articles), expire=min(self._ttl, NEWS_TTL_SECONDS))
+            self._cache.set(key, tuple(articles), expire=self._ttls.news)
         return articles
+
+    def events(self, symbol: str) -> list[MarketEvent]:
+        """Return the cached events for this symbol, asking the vendor on a miss.
+
+        Raises:
+            MarketDataError: If the vendor is asked and cannot be reached.
+        """
+        key = (CACHE_VERSION, "events", symbol.strip().casefold())
+        cached = self._cache.get(key)
+        if cached is not None:
+            return list(cached)
+        found = self._provider.events(symbol)
+        if found:
+            self._cache.set(key, tuple(found), expire=self._ttls.events)
+        return found
 
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the bars of the given size; never cached, so every call asks the vendor.
@@ -162,7 +192,7 @@ class CachedProvider:
             return bool(cached)
         state = self._provider.market_open(symbol)
         if state is not None:
-            self._cache.set(key, state, expire=min(self._ttl, MARKET_OPEN_TTL_SECONDS))
+            self._cache.set(key, state, expire=self._ttls.market_open)
         return state
 
     def icon(self, website: str) -> bytes | None:
@@ -177,5 +207,5 @@ class CachedProvider:
             return bytes(cached)
         image = self._provider.icon(website)
         if image is not None:
-            self._cache.set(key, image, expire=self._ttl)
+            self._cache.set(key, image, expire=self._ttls.icon)
         return image
