@@ -41,9 +41,31 @@
 }
 
 .login-panel {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 2rem;
+}
+
+.login-gear {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.login-gear:hover,
+.login-gear:focus-visible {
+  color: inherit;
+  border-color: var(--border);
 }
 
 .login-form {

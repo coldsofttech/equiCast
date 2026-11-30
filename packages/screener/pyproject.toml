@@ -17,6 +17,7 @@ classifiers = [
 ]
 dependencies = [
   "equicast-market",
+  "equicast-metrics",
 ]
 
 [project.urls]
@@ -26,6 +27,7 @@ Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
 
 [tool.uv.sources]
 equicast-market = { workspace = true }
+equicast-metrics = { workspace = true }
 
 [tool.setuptools.dynamic]
 version = { attr = "equicast_screener.__version__" }

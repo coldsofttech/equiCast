@@ -4,8 +4,6 @@
 region = "gb"
 type = "FUTURE"
 
-[[group]]
-currency = "USD"
-listings = [
-  { symbol = "BZ=F", name = "Brent Crude Oil" },
+symbols = [
+  "BZ=F",
 ]

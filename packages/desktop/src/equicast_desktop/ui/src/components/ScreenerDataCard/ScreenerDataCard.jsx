@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useScreenerStatus } from '../../api/hooks/useScreenerStatus.js';
 
 const MODES = [
@@ -8,9 +9,32 @@ const MODES = [
 
 /** When the Screener's data refreshes, whether one is running, and a way to run one now. */
 export function ScreenerDataCard() {
-  const { status, error, refresh, chooseMode } = useScreenerStatus();
+  const { status, error, refresh, chooseMode, chooseThreads } = useScreenerStatus();
+  // What was picked but not saved yet; a pick that equals what is saved is no change.
+  const [draft, setDraft] = useState({});
+  const [saved, setSaved] = useState(false);
   const running = status?.state === 'running';
+  const mode = draft.mode ?? status?.refresh_mode ?? 'daily';
+  const threads = draft.threads ?? status?.threads ?? 0;
+  const changed = Boolean(status) && (mode !== status.refresh_mode || threads !== status.threads);
   const last = status?.last_completed ? new Date(status.last_completed).toLocaleString() : null;
+
+  function pick(change) {
+    setSaved(false);
+    setDraft({ ...draft, ...change });
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    setSaved(false);
+    const results = [];
+    if (mode !== status.refresh_mode) results.push(await chooseMode(mode));
+    if (threads !== status.threads) results.push(await chooseThreads(threads));
+    if (results.every(Boolean)) {
+      setDraft({});
+      setSaved(true);
+    }
+  }
 
   return (
     <section className="profile-card" aria-labelledby="screener-data-title">
@@ -21,20 +45,62 @@ export function ScreenerDataCard() {
         The Screener works from prices and figures kept on this computer, refreshed in the
         background so searching stays fast.
       </p>
-      <label className="login-field">
-        <span>Refresh</span>
-        <select
-          value={status?.refresh_mode ?? 'daily'}
-          disabled={!status}
-          onChange={(event) => chooseMode(event.target.value)}
-        >
-          {MODES.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+      <form className="settings-main" onSubmit={save}>
+      <div className="screener-data-fields">
+      <label>
+        Refresh
+        <span className="login-field">
+          <select
+            value={mode}
+            disabled={!status}
+            onChange={(event) => pick({ mode: event.target.value })}
+          >
+            {MODES.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </span>
       </label>
+      <label>
+        Fetch with
+        <span className="login-field">
+          <select
+            value={threads}
+            disabled={!status}
+            onChange={(event) => pick({ threads: Number(event.target.value) })}
+          >
+            {Array.from({ length: (status?.max_threads ?? 0) + 1 }, (_, count) => (
+              <option key={count} value={count}>
+                {count === 0 ? 'One request at a time' : `${count} at once`}
+              </option>
+            ))}
+          </select>
+        </span>
+      </label>
+      </div>
+      <div className="profile-actions">
+        <button type="submit" className="login-submit profile-save" disabled={!changed}>
+          Save changes
+        </button>
+        <button type="button" className="profile-button" disabled={!status || running} onClick={refresh}>
+          Refresh now
+        </button>
+        {saved && (
+          <p className="profile-saved" role="status">
+            Saved
+          </p>
+        )}
+        <p className="profile-saved" role="status">
+          {running
+            ? `Refreshing… ${status.done.toLocaleString()} of ${status.total.toLocaleString()}`
+            : last
+              ? `Last refreshed ${last}`
+              : 'Not refreshed yet'}
+        </p>
+      </div>
+      </form>
       {error && (
         <p className="login-error" role="alert">
           {error}
@@ -45,18 +111,6 @@ export function ScreenerDataCard() {
           The last refresh stopped: {status.error}
         </p>
       )}
-      <div className="profile-actions">
-        <button type="button" className="profile-button" disabled={!status || running} onClick={refresh}>
-          Refresh now
-        </button>
-        <p className="profile-saved" role="status">
-          {running
-            ? `Refreshing… ${status.done.toLocaleString()} of ${status.total.toLocaleString()}`
-            : last
-              ? `Last refreshed ${last}`
-              : 'Not refreshed yet'}
-        </p>
-      </div>
     </section>
   );
 }

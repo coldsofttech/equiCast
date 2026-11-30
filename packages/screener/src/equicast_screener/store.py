@@ -6,13 +6,13 @@ fetched again: deleting the file only means the next refresh starts from scratch
 
 import sqlite3
 import threading
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 from equicast_market import Snapshot
-from equicast_screener.models import Listing, ScreenerPage, ScreenerRow, ScreenFilter
+from equicast_screener.models import Listing, Lookup, ScreenerPage, ScreenerRow, ScreenFilter
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS instruments (
@@ -29,10 +29,16 @@ CREATE TABLE IF NOT EXISTS instruments (
     pe_ratio REAL,
     dividend_yield REAL,
     avg_volume REAL,
+    fundamentals_at REAL,
+    identity_at REAL,
     is_primary INTEGER NOT NULL DEFAULT 1,
     sector TEXT NOT NULL DEFAULT '',
     industry TEXT NOT NULL DEFAULT '',
     profiled_at REAL,
+    website TEXT NOT NULL DEFAULT '',
+    cagr REAL,
+    cagr_at REAL,
+    trend TEXT,
     updated_at REAL,
     failed_at REAL
 );
@@ -41,14 +47,17 @@ CREATE INDEX IF NOT EXISTS instruments_region ON instruments (type, region);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
+# The kinds a website is looked up for: the company's, or the family of a fund.
+_WEBSITE_TYPES = "('EQUITY', 'ETF', 'MUTUALFUND')"
 _COLUMNS = (
     "symbol, name, type, exchange, region, currency, price, change_percent, "
-    "market_cap_usd, pe_ratio, dividend_yield"
+    "market_cap_usd, pe_ratio, dividend_yield, cagr, website, trend"
 )
 _SORTS = {
     "market_cap": "market_cap_usd",
     "price": "price",
     "change": "change_percent",
+    "cagr": "cagr",
     "symbol": "symbol",
     "name": "name",
 }
@@ -59,10 +68,16 @@ def _add_missing_columns(db: sqlite3.Connection) -> None:
     have = {record[1] for record in db.execute("PRAGMA table_info(instruments)")}
     for column, definition in (
         ("avg_volume", "REAL"),
+        ("fundamentals_at", "REAL"),
+        ("identity_at", "REAL"),
         ("is_primary", "INTEGER NOT NULL DEFAULT 1"),
         ("sector", "TEXT NOT NULL DEFAULT ''"),
         ("industry", "TEXT NOT NULL DEFAULT ''"),
         ("profiled_at", "REAL"),
+        ("website", "TEXT NOT NULL DEFAULT ''"),
+        ("cagr", "REAL"),
+        ("cagr_at", "REAL"),
+        ("trend", "TEXT"),
     ):
         if column not in have:
             db.execute(f"ALTER TABLE instruments ADD COLUMN {column} {definition}")
@@ -81,13 +96,15 @@ def _row(record: sqlite3.Row) -> ScreenerRow:
         market_cap_usd=record["market_cap_usd"],
         pe_ratio=record["pe_ratio"],
         dividend_yield=record["dividend_yield"],
+        cagr=record["cagr"],
+        website=record["website"],
+        trend=tuple(float(value) for value in (record["trend"] or "").split(",") if value),
     )
 
 
 def _validate(criteria: ScreenFilter) -> None:
-    from equicast_screener.listings.catalog import INSTRUMENT_TYPES
-
     from equicast_screener.errors import ScreenerError
+    from equicast_screener.listings.catalog import INSTRUMENT_TYPES
     from equicast_screener.sync import MAX_OFFSET, MAX_PAGE_SIZE
 
     if criteria.instrument_type not in INSTRUMENT_TYPES:
@@ -171,8 +188,10 @@ class ScreenerStore:
     def sync_listings(self, listings: Iterable[Listing]) -> int:
         """Make the stored securities match the listings; return how many there are.
 
-        A new listing is added with no figures, a known one has its description updated and keeps
-        its figures, and one that is no longer listed is removed.
+        A new listing is added with no figures, a known one keeps its figures and has its type and
+        region updated, and one that is no longer listed is removed. The name, exchange and
+        currency of a listing are the vendor's once it has given them (see ``apply``); until then
+        the listing's own are kept.
         """
         rows = [
             (
@@ -190,10 +209,13 @@ class ScreenerStore:
             db.executemany(
                 "INSERT INTO instruments (symbol, name, type, exchange, region, currency)"
                 " VALUES (?, ?, ?, ?, ?, ?)"
-                " ON CONFLICT(symbol) DO UPDATE SET name = excluded.name, type = excluded.type,"
-                " exchange = excluded.exchange, region = excluded.region,"
-                " currency = CASE WHEN excluded.currency = '' THEN currency"
-                " ELSE excluded.currency END",
+                " ON CONFLICT(symbol) DO UPDATE SET type = excluded.type, region = excluded.region,"
+                " name = CASE WHEN identity_at IS NULL AND excluded.name != ''"
+                " THEN excluded.name ELSE name END,"
+                " exchange = CASE WHEN identity_at IS NULL AND excluded.exchange != ''"
+                " THEN excluded.exchange ELSE exchange END,"
+                " currency = CASE WHEN identity_at IS NULL AND excluded.currency != ''"
+                " THEN excluded.currency ELSE currency END",
                 rows,
             )
             db.executemany("INSERT OR IGNORE INTO listed VALUES (?)", [(row[0],) for row in rows])
@@ -225,25 +247,64 @@ class ScreenerStore:
         found: list[Snapshot],
         rates: dict[str, float],
         now: float,
+        fundamentals_before: float | None = None,
+        identity_before: float | None = None,
     ) -> None:
         """Store the figures for the symbols found and note the others as unknown.
+
+        The price and the day change are always stored. The market cap, P/E, dividend yield and
+        average volume are stored only for rows whose were fetched before ``fundamentals_before``
+        (or never); leave it out to store them for every row. The name, exchange, currency,
+        sector and industry follow the same rule with ``identity_before`` (and a stock with no
+        sector yet gets the vendor's at once), and are left as they were when the vendor has none.
 
         ``rates`` gives the US dollars one unit of a currency is worth, by currency code.
         """
         known = {snapshot.symbol.upper() for snapshot in found}
         with self._connect() as db:
             for snapshot in found:
+                symbol = snapshot.symbol.upper()
+                db.execute(
+                    "UPDATE instruments SET price = ?, change_percent = ?,"
+                    " updated_at = ?, failed_at = NULL WHERE symbol = ?",
+                    (snapshot.price, snapshot.change_percent, now, symbol),
+                )
+                db.execute(
+                    "UPDATE instruments SET"
+                    " name = CASE WHEN ? = '' THEN name ELSE ? END,"
+                    " exchange = CASE WHEN ? = '' THEN exchange ELSE ? END,"
+                    " currency = CASE WHEN ? = '' THEN currency ELSE ? END,"
+                    " sector = CASE WHEN ? = '' THEN sector ELSE ? END,"
+                    " industry = CASE WHEN ? = '' THEN industry ELSE ? END,"
+                    " identity_at = ? WHERE symbol = ? AND (? IS NULL OR identity_at IS NULL"
+                    " OR identity_at < ? OR (sector = '' AND ? != ''))",
+                    (
+                        snapshot.name,
+                        snapshot.name,
+                        snapshot.exchange,
+                        snapshot.exchange,
+                        snapshot.currency,
+                        snapshot.currency,
+                        snapshot.sector,
+                        snapshot.sector,
+                        snapshot.industry,
+                        snapshot.industry,
+                        now,
+                        symbol,
+                        identity_before,
+                        identity_before,
+                        snapshot.sector,
+                    ),
+                )
                 rate = rates.get(snapshot.currency)
                 cap = snapshot.market_cap
                 converted = cap * rate if cap is not None and rate is not None else None
                 db.execute(
-                    "UPDATE instruments SET price = ?, change_percent = ?, market_cap = ?,"
-                    " market_cap_usd = ?, pe_ratio = ?, dividend_yield = ?, avg_volume = ?,"
-                    " currency = CASE WHEN ? = '' THEN currency ELSE ? END,"
-                    " updated_at = ?, failed_at = NULL WHERE symbol = ?",
+                    "UPDATE instruments SET market_cap = ?, market_cap_usd = ?, pe_ratio = ?,"
+                    " dividend_yield = ?, avg_volume = ?, fundamentals_at = ?"
+                    " WHERE symbol = ? AND (? IS NULL OR fundamentals_at IS NULL"
+                    " OR fundamentals_at < ?)",
                     (
-                        snapshot.price,
-                        snapshot.change_percent,
                         cap,
                         _plausible(
                             converted,
@@ -255,10 +316,10 @@ class ScreenerStore:
                         snapshot.pe_ratio,
                         snapshot.dividend_yield,
                         snapshot.average_volume,
-                        snapshot.currency,
-                        snapshot.currency,
                         now,
-                        snapshot.symbol.upper(),
+                        symbol,
+                        fundamentals_before,
+                        fundamentals_before,
                     ),
                 )
             db.executemany(
@@ -390,6 +451,7 @@ class ScreenerStore:
             ("price <= ?", criteria.price_max),
             ("pe_ratio > 0 AND pe_ratio <= ?", criteria.pe_max),
             ("dividend_yield >= ?", criteria.dividend_yield_min),
+            ("cagr >= ?", criteria.cagr_min),
             ("change_percent >= ?", criteria.change_min),
             ("change_percent <= ?", criteria.change_max),
         )
@@ -453,28 +515,62 @@ class ScreenerStore:
         with self._connect() as db:
             return [(str(record[0]), int(record[1])) for record in db.execute(sql, args)]
 
-    def unprofiled(self, limit: int) -> list[str]:
-        """Return up to ``limit`` stocks with figures whose sector and industry were never looked up.
+    def lookups_due(self, website_before: float, growth_before: float) -> list[Lookup]:
+        """Return the securities with figures that need their website, growth, or both looked up.
 
-        The largest companies come first.
+        A website is looked up for stocks, ETFs and funds, growth for every kind. A security is
+        due when it was never looked up, or last before the matching cutoff. They come by market
+        cap, largest first, with those of no known size last.
         """
+        site = f"(type IN {_WEBSITE_TYPES} AND (profiled_at IS NULL OR profiled_at < ?))"
+        growth = "(cagr_at IS NULL OR trend IS NULL OR cagr_at < ?)"
+        sql = (
+            f"SELECT symbol, {site}, {growth}, market_cap_usd IS NOT NULL"  # noqa: S608
+            f" FROM instruments WHERE price IS NOT NULL AND ({site} OR {growth})"
+            " ORDER BY market_cap_usd IS NULL, market_cap_usd DESC, symbol"
+        )
+        args = (website_before, growth_before, website_before, growth_before)
         with self._connect() as db:
             return [
-                record[0]
-                for record in db.execute(
-                    "SELECT symbol FROM instruments WHERE type = 'EQUITY' AND price IS NOT NULL"
-                    " AND profiled_at IS NULL"
-                    " ORDER BY market_cap_usd IS NULL, market_cap_usd DESC, symbol LIMIT ?",
-                    (limit,),
+                Lookup(
+                    symbol=record[0],
+                    website=bool(record[1]),
+                    growth=bool(record[2]),
+                    sized=bool(record[3]),
                 )
+                for record in db.execute(sql, args)
             ]
 
-    def set_profile(self, symbol: str, sector: str, industry: str, now: float) -> None:
-        """Store a stock's sector and industry (empty when the vendor has none)."""
+    def has_pending_lookups(self) -> bool:
+        """Return whether a security with figures never had its website or growth looked up."""
+        sql = (
+            "SELECT 1 FROM instruments WHERE price IS NOT NULL AND (cagr_at IS NULL OR trend IS NULL OR"  # noqa: S608
+            f" (type IN {_WEBSITE_TYPES} AND profiled_at IS NULL)) LIMIT 1"
+        )
+        with self._connect() as db:
+            return db.execute(sql).fetchone() is not None
+
+    def set_website(self, symbol: str, website: str, now: float) -> None:
+        """Note that a security's website was looked up, keeping the stored one if there is none."""
         with self._connect() as db:
             db.execute(
-                "UPDATE instruments SET sector = ?, industry = ?, profiled_at = ? WHERE symbol = ?",
-                (sector, industry, now, symbol),
+                "UPDATE instruments SET website = CASE WHEN ? = '' THEN website ELSE ? END,"
+                " profiled_at = ? WHERE symbol = ?",
+                (website, website, now, symbol),
+            )
+
+    def set_cagr(
+        self, symbol: str, cagr: float | None, now: float, trend: Sequence[float] = ()
+    ) -> None:
+        """Store a security's one-year growth in percent (empty if its history is too short).
+
+        The trend is the closes the growth is drawn from, oldest first; none is stored as empty,
+        so a security without history is not looked up again just for its trend.
+        """
+        with self._connect() as db:
+            db.execute(
+                "UPDATE instruments SET cagr = ?, cagr_at = ?, trend = ? WHERE symbol = ?",
+                (cagr, now, ",".join(f"{value:.6g}" for value in trend), symbol),
             )
 
     def search(self, text: str, limit: int) -> list[ScreenerRow]:
@@ -498,6 +594,12 @@ class ScreenerStore:
                 ),
             ).fetchall()
         return [_row(record) for record in records]
+
+    def clear(self) -> None:
+        """Forget every security and when the last refresh finished, keeping the settings."""
+        with self._connect() as db:
+            db.execute("DELETE FROM instruments")
+            db.execute("DELETE FROM meta WHERE key = 'last_completed'")
 
     def get_meta(self, key: str) -> str | None:
         """Return a stored setting or timestamp, or ``None`` if it was never set."""

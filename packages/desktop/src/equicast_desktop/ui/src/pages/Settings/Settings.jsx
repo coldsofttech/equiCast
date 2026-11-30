@@ -1,14 +1,6 @@
 import './Settings.css';
 import { useEffect, useState } from 'react';
-import { ScreenerDataCard } from '../../components/ScreenerDataCard/ScreenerDataCard.jsx';
-import {
-  deleteAccount,
-  refreshCommunityIsins,
-  resetCache,
-  settingsOptions,
-  updateSettings,
-} from '../../api/api.js';
-
+import { deleteAccount, settingsOptions, updateSettings } from '../../api/api.js';
 
 const PROVIDERS = [['yahoo_finance', 'Yahoo Finance']];
 
@@ -51,42 +43,6 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [confirming, setConfirming] = useState(false);
   const [password, setPassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
-  const [resettingCache, setResettingCache] = useState(false);
-  const [cacheStatus, setCacheStatus] = useState('');
-  const [cacheError, setCacheError] = useState('');
-
-  const [isinStatus, setIsinStatus] = useState('');
-  const [isinError, setIsinError] = useState('');
-
-  async function refreshIsins() {
-    setIsinError('');
-    setIsinStatus('');
-    setBusy(true);
-    try {
-      const { updated } = await refreshCommunityIsins();
-      setIsinStatus(updated ? 'Community list updated' : 'Community list is up to date');
-    } catch (err) {
-      setIsinError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function clearCache() {
-    setCacheError('');
-    setCacheStatus('');
-    setBusy(true);
-    try {
-      await resetCache();
-      setCacheStatus('Cache reset');
-      setResettingCache(false);
-    } catch (err) {
-      setCacheError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   useEffect(() => {
     settingsOptions()
       .then((options) => {
@@ -251,80 +207,6 @@ export function Settings({ user, onSaved, onDeleted }) {
       </div>
       </form>
 
-      <section className="profile-card" aria-labelledby="community-isins-title">
-        <h3 id="community-isins-title" className="settings-danger-title">
-          Community ISIN list
-        </h3>
-        <p className="muted">
-          ISINs the community has filled in, used when your market provider has none. It is
-          refreshed each time the app starts.
-        </p>
-        {isinError && (
-          <p className="login-error" role="alert">
-            {isinError}
-          </p>
-        )}
-        <div className="profile-actions">
-          <button type="button" className="profile-button" disabled={busy} onClick={refreshIsins}>
-            Refresh now
-          </button>
-          {isinStatus && (
-            <p className="profile-saved" role="status">
-              {isinStatus}
-            </p>
-          )}
-        </div>
-      </section>
-
-      <ScreenerDataCard />
-
-      <div className="settings-pair">
-      <section className="profile-card settings-danger" aria-labelledby="reset-cache-title">
-        <h3 id="reset-cache-title" className="settings-danger-title">
-          Reset cache
-        </h3>
-        <p className="muted">
-          Deletes the market data stored on this computer. It is downloaded again when needed.
-        </p>
-        {cacheError && (
-          <p className="login-error" role="alert">
-            {cacheError}
-          </p>
-        )}
-        <div className="profile-actions">
-          {resettingCache ? (
-            <>
-              <button type="button" className="settings-delete" disabled={busy} onClick={clearCache}>
-                Yes, reset cache
-              </button>
-              <button
-                type="button"
-                className="profile-link"
-                onClick={() => setResettingCache(false)}
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="settings-delete"
-              onClick={() => {
-                setCacheStatus('');
-                setResettingCache(true);
-              }}
-            >
-              Reset cache
-            </button>
-          )}
-          {cacheStatus && (
-            <p className="profile-saved" role="status">
-              {cacheStatus}
-            </p>
-          )}
-        </div>
-      </section>
-
       <form className="profile-card settings-danger" onSubmit={remove}>
         <h3 className="settings-danger-title">Delete account</h3>
         <p className="muted">
@@ -374,7 +256,6 @@ export function Settings({ user, onSaved, onDeleted }) {
           </div>
         )}
       </form>
-      </div>
       </div>
     </section>
   );

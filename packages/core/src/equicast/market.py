@@ -21,12 +21,7 @@ from equicast_market import (
 )
 from equicast_market.cache import CachedProvider, CacheTtls
 from equicast_market.providers import Provider, create_provider
-from equicast_screener.currencies import MINOR_UNITS
-from equicast_screener.store import ScreenerStore
-
-from equicast.config import catalog
-from equicast.errors import ValidationError
-from equicast.metrics import (
+from equicast_metrics import (
     CAGR_YEARS,
     annualized_volatility,
     buy_sell_pressure,
@@ -36,6 +31,11 @@ from equicast.metrics import (
     sharpe_ratio,
     trailing_range,
 )
+from equicast_screener.currencies import MINOR_UNITS
+from equicast_screener.store import ScreenerStore
+
+from equicast.config import catalog
+from equicast.errors import ValidationError
 from equicast.models import DividendPayment, InstrumentStats, PriceRange
 
 _LIMITS = catalog.section("market_limits")
@@ -86,9 +86,11 @@ class MarketSearch:
         return cls(create_provider(provider, cache_directory, CACHE_TTLS), local)
 
     def clear_cache(self) -> None:
-        """Forget the cached answers, so the next lookups ask the vendor again."""
+        """Forget the cached answers and the Screener's data, so both are downloaded again."""
         if isinstance(self._provider, CachedProvider):
             self._provider.clear()
+        if self._local is not None:
+            self._local.clear()
 
     def search(self, query: str, limit: int = 10) -> list[Instrument]:
         """Return the instruments matching a ticker or name, best match first.
@@ -130,6 +132,34 @@ class MarketSearch:
             equicast_market.MarketDataError: If the vendor cannot be reached.
         """
         return self._provider.snapshots(symbols)
+
+    def lookup_website(self, symbol: str) -> str:
+        """Return the website of a company or fund family, or an empty string if there is none.
+
+        A light lookup for filling the Screener, never cached.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.website(symbol)
+
+    def lookup_history(self, symbol: str) -> list[PriceBar]:
+        """Return about a year of daily bars for a symbol, oldest first; empty if there are none.
+
+        A light lookup for filling the Screener, never cached.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        symbol = symbol.strip()
+        if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
+            raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
+        return self._provider.recent_history(symbol)
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the details of one instrument, or ``None`` if the vendor does not know it.

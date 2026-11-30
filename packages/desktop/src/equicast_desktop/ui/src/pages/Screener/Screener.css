@@ -230,6 +230,13 @@
   cursor: default;
 }
 
+/* The growth column only has room on a large screen. */
+@media (max-width: 1099px) {
+  .screener-cagr {
+    display: none;
+  }
+}
+
 @media (max-width: 860px) {
   .screener-layout {
     grid-template-columns: 1fr;
@@ -286,6 +293,53 @@
 
 .screener-data-warn {
   color: var(--warning);
+}
+
+.screener-alert {
+  max-width: 26rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--warning);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+}
+
+.screener-alert-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--warning);
+  color: var(--bg, #000);
+  font-weight: 700;
+}
+
+.screener-alert-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.screener-alert-text span {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+
+.screener-alert-action {
+  flex: none;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.screener-alert-action:hover {
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
 }
 
 /* The first column takes the room that is left and shortens a long name, so the figures never clip. */

@@ -90,11 +90,11 @@ def get_icon(
 
 @router.delete(
     "/cache",
-    summary="Reset the market data cache",
+    summary="Reset the market and Screener data",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
 )
 def reset_cache(market: Market) -> Response:
-    """Delete the market data kept on this computer; it is downloaded again when next needed."""
+    """Delete the market and Screener data kept on this computer; it is downloaded again when next needed."""
     market.clear_cache()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

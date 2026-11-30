@@ -13,3 +13,7 @@
   stroke: var(--accent);
   transition: stroke-dasharray 0.4s ease;
 }
+
+.pie-progress-paused .pie-progress-fill {
+  stroke: var(--warning);
+}

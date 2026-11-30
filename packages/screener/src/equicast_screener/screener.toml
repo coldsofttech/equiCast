@@ -1,19 +1,36 @@
 # The Screener's local data: how it is refreshed and how big a step each refresh takes.
 
 [screener]
-# How many symbols go in one request to the market data vendor.
-batch_size = 100
+# How many symbols go in one request to the market data vendor. The symbols travel in the address,
+# and Yahoo refuses one that is too long (HTTP 431, seen at 5000 symbols; 2000 worked), so keep it
+# at 1000 or less.
+batch_size = 1000
 # A row refreshed within this many hours is not fetched again by an automatic refresh.
 row_fresh_hours = 20
+# The price and the day change are refreshed every time a row is fetched; the rest of the figures
+# (market cap, P/E, dividend yield, average volume) only when they are older than this many days.
+fundamentals_fresh_days = 7
+# A security's one-year growth is calculated again when it is older than this many days.
+cagr_fresh_days = 7
+# A website is looked up again, and a stock's name, exchange, currency, sector and industry taken
+# again from the vendor, when they are older than this many days.
+profile_fresh_days = 30
 # A symbol the vendor did not know is tried again after this many days.
 retry_unknown_days = 7
 # How often an automatic refresh runs once the app starts, in days, by mode; manual never does.
 default_mode = "daily"
+# How many requests to the market data vendor run at once. 0 runs them one after another; the
+# most allowed is the number of processors. The choice is kept with the Screener's data.
+default_threads = 0
 daily_days = 1
 weekly_days = 7
-# Most stocks whose sector and industry are looked up (one request each) in one refresh. A stock's
-# sector and industry are kept once found, so the lookups finish over a few refreshes.
-profile_limit = 1500
+# The second step looks up each security's website (stocks, ETFs and funds, shown as the icon) and
+# its one-year growth (every kind), one light request each, for every one that is missing or old.
+# It stops for this refresh, and carries on at the next, after this many failures in a row.
+lookup_max_failures = 20
+# The second step goes from both ends of the market cap ranking towards the middle: this many of
+# the largest, then this many of the smallest, then the next largest, and so on.
+lookup_chunk = 100
 # A market cap above this many US dollars is a data error (no company is worth that much), so it
 # is ignored rather than allowed to top every ranking.
 max_market_cap_usd = 10_000_000_000_000

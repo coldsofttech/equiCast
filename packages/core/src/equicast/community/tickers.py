@@ -79,7 +79,8 @@ class CommunityTickers(CommunityList[list[dict[str, str]]]):
         found: list[dict[str, str]] = []
         for item in raw:
             listing = valid_listing(item)
-            if listing is not None:
+            # A community entry is a request for a ticker, so it must say what the ticker is.
+            if listing is not None and listing.name:
                 found.append(
                     {
                         "symbol": listing.symbol,

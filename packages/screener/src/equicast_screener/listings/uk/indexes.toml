@@ -4,9 +4,7 @@
 region = "gb"
 type = "INDEX"
 
-[[group]]
-currency = "GBP"
-listings = [
-  { symbol = "^FTMC", name = "FTSE 250" },
-  { symbol = "^FTSE", name = "FTSE 100" },
+symbols = [
+  "^FTMC",
+  "^FTSE",
 ]

@@ -22,12 +22,28 @@ filtering data kept on the user's computer, so it answers at once and works with
 
 1. Add new tickers to the store, update those already there and drop those no longer listed.
 2. Fetch the rates for the currencies in use.
-3. Fetch the securities with no figures, or figures older than `row_fresh_hours`, `batch_size` (100)
+3. Fetch the securities with no figures, or figures older than `row_fresh_hours`, `batch_size` (1000)
    at a time with one request per batch (`equicast_market` `snapshots`, the vendor's batch quote).
    Each batch is saved as it arrives, so a refresh can stop at any point and carry on later.
+   Every fetch stores the price and the day change. The market cap, P/E, dividend yield and average
+   volume are stored only when older than `fundamentals_fresh_days` (7), so most days they are left
+   as they were. The name, exchange, currency, sector and industry come in the same request and are
+   taken from the vendor the same way, every `profile_fresh_days` (30), and from then on the shipped listing no longer overrides them.
 4. Convert any market cap that was missing a rate, then record when the refresh finished.
+5. Look up the website of every stock, ETF and fund that has none or one older than
+   `profile_fresh_days` (30) and the one-year growth (CAGR, from about a year of prices, with
+   `equicast-metrics`) of every security (all seven kinds) with none or older than `cagr_fresh_days`
+   (7), the largest first. Each is one light request, not held to the vendor's one-a-second pace, so
+   the `threads` setting applies. Nothing is capped: a refresh does all that are due, saving as it
+   goes. It stops for this refresh after `lookup_max_failures` (20) failures in a row, and the rest
+   wait for the next.
 
 A vendor error stops the refresh and is shown as its status; what was stored stays.
+
+**Threads.** The `threads` setting (0 to the number of processors, kept in the store, chosen in the app
+settings) is how many requests to the vendor run at once in each step: the price batches, the sector
+lookups and the growth lookups. 0, the default, is one after another. Only the refresh itself saves to
+the store, so writes are never concurrent. The steps still run in order.
 
 **When it runs** is the refresh mode, chosen in Settings and kept in the store (it belongs to the
 computer, not to a user): `daily` (the default) refreshes once, the first time the app starts each

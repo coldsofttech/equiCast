@@ -28,7 +28,6 @@ def test_a_valid_listing_is_normalized() -> None:
         None,
         "VWRL.L",
         {"name": "No symbol", "type": "ETF"},
-        {"symbol": "X", "type": "ETF"},
         {"symbol": "X", "name": "No type"},
         {"symbol": "X", "name": "Unknown type", "type": "BOND"},
     ],
@@ -37,12 +36,17 @@ def test_an_invalid_listing_is_refused(entry: object) -> None:
     assert catalog.valid_listing(entry) is None
 
 
+def test_a_listing_needs_only_a_symbol_and_a_type() -> None:
+    assert catalog.valid_listing({"symbol": "x", "type": "ETF"}) == Listing("X", "", "ETF")
+
+
 def test_the_shipped_listings_are_all_valid_and_cover_every_type() -> None:
     shipped = catalog.shipped_listings()
 
     assert len(shipped) > 20_000
     assert {item.instrument_type for item in shipped} == catalog.INSTRUMENT_TYPES
-    assert all(item.name and item.symbol == item.symbol.upper() for item in shipped)
+    assert all(item.symbol == item.symbol.upper() for item in shipped)
+    assert not any(item.name or item.exchange or item.currency for item in shipped)
 
 
 def test_indexes_and_futures_are_by_country_and_currencies_and_crypto_are_global() -> None:
@@ -57,22 +61,18 @@ def test_indexes_and_futures_are_by_country_and_currencies_and_crypto_are_global
     assert by_type["CRYPTOCURRENCY"] == {"global"}
 
 
-def test_a_group_shares_its_keys_and_a_listing_can_override_them(
+def test_a_file_lists_symbols_and_a_group_can_name_its_own_region(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    folder = tmp_path / "us"
+    folder = tmp_path / "europe"
     folder.mkdir()
     (folder / "stocks.toml").write_text(
-        'region = "us"\n'
+        'region = "europe"\n'
         'type = "EQUITY"\n'
+        'symbols = ["ASML"]\n'
         "[[group]]\n"
-        'exchange = "NMS"\n'
-        'currency = "USD"\n'
-        "listings = [\n"
-        '  { symbol = "AAPL", name = "Apple Inc." },\n'
-        '  { symbol = "SPY", name = "SPDR S&P 500", type = "ETF" },\n'
-        '  { symbol = "BAD" },\n'
-        "]\n",
+        'region = "de"\n'
+        'symbols = ["SAP.DE", "bmw.de"]\n',
         encoding="utf-8",
     )
     monkeypatch.setattr(catalog, "BUNDLED_DIRECTORY", tmp_path)
@@ -80,8 +80,9 @@ def test_a_group_shares_its_keys_and_a_listing_can_override_them(
     found = catalog.shipped_listings()
 
     assert found == (
-        Listing("AAPL", "Apple Inc.", "EQUITY", "NMS", "us", "USD"),
-        Listing("SPY", "SPDR S&P 500", "ETF", "NMS", "us", "USD"),
+        Listing("ASML", "", "EQUITY", "", "europe", ""),
+        Listing("SAP.DE", "", "EQUITY", "", "de", ""),
+        Listing("BMW.DE", "", "EQUITY", "", "de", ""),
     )
 
 

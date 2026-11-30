@@ -1,14 +1,16 @@
 """Growth figures calculated from a price history."""
 
 import math
+import tomllib
 from bisect import bisect_right
 from datetime import date
+from pathlib import Path
 
 from equicast_market import PriceBar
 
-from equicast.config import catalog
-
-_METRICS = catalog.section("metrics", catalog.METRICS)
+_METRICS = tomllib.loads((Path(__file__).parent / "metrics.toml").read_text(encoding="utf-8"))[
+    "metrics"
+]
 CAGR_YEARS: tuple[int, ...] = tuple(_METRICS["cagr_years"])
 PRESSURE_YEARS: int = _METRICS["pressure_years"]
 TRADING_DAYS_PER_YEAR: int = _METRICS["trading_days_per_year"]

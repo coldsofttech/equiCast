@@ -8,9 +8,11 @@ fetched. The list is shipped with the app and can be extended without a release.
   per type (`stocks`, `etfs`, `funds`, `indexes`, `currencies`, `futures`, `crypto`). Indexes and
   futures sit under the country of their market (`eu` for a pan-European index, in `europe`);
   `global` holds only currencies and crypto. A file has a
-  `region` and a `type`, then a `[[group]]` for each set of listings that share an exchange or
-  currency; a listing is a `symbol` and a `name`. A group's keys, and a listing's own, override the
-  file's. `listings.catalog.all_listings()` returns every listing once per symbol.
+  `region`, a `type` and a list of `symbols`; a file that spans several countries has a `[[group]]`
+  per country, with its own `region` and `symbols`. A listing's name, exchange and currency are not
+  kept in the files: the Screener takes them from the market data vendor (and refreshes them every
+  `profile_fresh_days`), so a ticker that moves exchange is never described wrongly.
+  `listings.catalog.all_listings()` returns every listing once per symbol.
 - **Generated**: `packages/screener/scripts/listing.py` rebuilds the files from Yahoo Finance (see its
   `--help` for `--region` and `--type`). Indexes, futures, currencies and crypto come from lists in the script. Review the diff
   and commit it; do not edit generated files by hand.

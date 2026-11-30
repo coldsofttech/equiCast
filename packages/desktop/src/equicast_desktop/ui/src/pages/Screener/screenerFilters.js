@@ -36,6 +36,7 @@ export const EMPTY_FILTERS = {
   priceMax: '',
   peMax: '',
   yieldMin: '',
+  cagrMin: '',
   changeMin: '',
   changeMax: '',
 };
@@ -151,6 +152,7 @@ export const SORTS = {
   market_cap: 'Size',
   price: 'Price',
   change: 'Day change',
+  cagr: '1-year growth',
   symbol: 'Ticker',
   name: 'Name',
 };
@@ -234,6 +236,7 @@ export function activeChips(filters) {
   if (filters.priceMax) add('priceMax', `Price ≤ ${filters.priceMax}`);
   if (filters.peMax) add('peMax', `P/E ≤ ${filters.peMax}`);
   if (filters.yieldMin) add('yieldMin', `Yield ≥ ${filters.yieldMin}%`);
+  if (filters.cagrMin) add('cagrMin', `1-year growth ≥ ${filters.cagrMin}%`);
   if (filters.changeMin) add('changeMin', `Day change ≥ ${filters.changeMin}%`);
   if (filters.changeMax) add('changeMax', `Day change ≤ ${filters.changeMax}%`);
   return chips;
@@ -251,6 +254,7 @@ const PARAMS = new Map([
   ['priceMax', 'price_max'],
   ['peMax', 'pe_max'],
   ['yieldMin', 'dividend_yield_min'],
+  ['cagrMin', 'cagr_min'],
   ['changeMin', 'change_min'],
   ['changeMax', 'change_max'],
 ]);
@@ -263,7 +267,7 @@ function appliesTo(field, info) {
     return Boolean(info.valuation);
   }
   if (field === 'marketCapMin') return Boolean(info.cap);
-  if (field === 'peMax' || field === 'yieldMin') return Boolean(info.valuation);
+  if (field === 'peMax' || field === 'yieldMin' || field === 'cagrMin') return Boolean(info.valuation);
   return true;
 }
 

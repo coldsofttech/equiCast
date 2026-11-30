@@ -5,12 +5,12 @@ const STROKE = 12;
 const RADIUS = STROKE / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** A small pie that fills clockwise as `value` goes from 0 to `max`. */
-export function PieProgress({ value, max, label }) {
+/** A small pie that fills clockwise as `value` goes from 0 to `max`; `paused` shows it in the warning color. */
+export function PieProgress({ value, max, label, paused = false }) {
   const fraction = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   return (
     <svg
-      className="pie-progress"
+      className={`pie-progress${paused ? ' pie-progress-paused' : ''}`}
       width={SIZE}
       height={SIZE}
       viewBox={`0 0 ${SIZE} ${SIZE}`}

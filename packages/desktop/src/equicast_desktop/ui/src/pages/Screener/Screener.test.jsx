@@ -102,7 +102,7 @@ describe('Screener', () => {
     expect(screen.getByText(/Downloading prices… 2,400 of 29,577/)).toBeInTheDocument();
   });
 
-  it('names the sector lookup once the prices are in', async () => {
+  it('names the websites and growth lookup once the prices are in', async () => {
     mockApi({
       '/screener/status': { ...IDLE, state: 'running', phase: 'profiles', done: 120, total: 500 },
       '/screener/exchanges': [],
@@ -110,7 +110,7 @@ describe('Screener', () => {
     });
     renderPage();
 
-    expect(await screen.findByText(/Looking up sectors… 120 of 500/)).toBeInTheDocument();
+    expect(await screen.findByText(/Looking up websites and growth… 120 of 500/)).toBeInTheDocument();
   });
 
   it('offers to download when there is no data yet, and to try again after a failure', async () => {

@@ -11,10 +11,22 @@
   align-items: start;
 }
 
+/* Cards side by side share one height instead of each fitting its own content. */
+.settings-pair-even {
+  align-items: stretch;
+}
+
 @media (max-width: 960px) {
   .settings-pair {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .settings-danger-title {

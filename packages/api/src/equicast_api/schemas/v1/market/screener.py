@@ -24,6 +24,20 @@ class ScreenerRowResponse(BaseModel):
     )
     pe_ratio: float | None = Field(default=None, examples=[31.2])
     dividend_yield: float | None = Field(default=None, description="In percent.", examples=[0.5])
+    icon_url: str | None = Field(
+        default=None,
+        description="Where to fetch the company icon from this API, once its website is known.",
+        examples=["/api/v1/market/icon?website=https%3A%2F%2Fwww.apple.com"],
+    )
+    cagr: float | None = Field(
+        default=None, description="Growth per year over the last year, in percent.", examples=[12.4]
+    )
+    trend: list[float] = Field(
+        default_factory=list,
+        max_length=60,
+        description="Weekly closes over the last year, oldest first, for a small line chart. Empty until looked up.",
+        examples=[[201.5, 204.1, 210.9]],
+    )
 
 
 class ScreenerResponse(BaseModel):
@@ -61,9 +75,31 @@ class ScreenerStatusResponse(BaseModel):
         description="When the data refreshes on its own."
     )
     error: str = Field(default="", max_length=200, description="Why the last refresh failed.")
-    phase: Literal["prices", "profiles"] = Field(
+    rate_limited: bool = Field(
+        default=False, description="Whether the last refresh failed because the vendor limited requests."
+    )
+    resume_in: int = Field(
+        default=0,
+        description="Seconds left of a pause to stay under the data vendor's request limit; 0 if there is none.",
+        examples=[30],
+    )
+    phase: Literal["prices", "profiles", "waiting"] = Field(
         default="prices",
-        description="Which step a running refresh is on: prices, then sectors and industries.",
+        description="Which step a running refresh is on: prices (with sectors and industries), then websites and growth, or waiting to try again while the vendor limits requests.",
+    )
+    threads: int = Field(
+        default=0,
+        description="How many requests to the data vendor run at once; 0 is one after another.",
+    )
+    max_threads: int = Field(default=1, description="The most that `threads` can be.")
+
+
+class ThreadsRequest(BaseModel):
+    threads: int = Field(
+        ge=0,
+        le=1024,
+        description="How many requests to the data vendor run at once; 0 is one after another.",
+        examples=[4],
     )
 
 

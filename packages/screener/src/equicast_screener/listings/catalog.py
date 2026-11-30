@@ -1,11 +1,12 @@
 """The shipped list of securities, plus any a caller adds.
 
 The shipped list has one folder per region and one TOML file per kind. Each file, such as
-``us/etfs.toml``, holds a ``region`` and a ``type``, then a ``[[group]]`` for each set of listings
-that share an exchange or currency. A group's keys, and an entry's own, override the file's. One
-entry per line keeps a change to the list easy to review. Entries a
-caller adds with ``set_extra`` replace shipped ones with the same symbol, so a name or type can
-be corrected without a release.
+``us/etfs.toml``, holds a ``region``, a ``type`` and the ``symbols`` of its listings, one per line
+so a change to the list is easy to review. A file that spans several countries instead has a
+``[[group]]`` per country, with its own ``region`` and ``symbols``. A listing's name, exchange and
+currency are not kept here: they come from the market data vendor, so a ticker that moves to
+another exchange is never described wrongly. Entries a caller adds with ``set_extra`` replace
+shipped ones with the same symbol, and may carry a name, exchange and currency of their own.
 """
 
 import threading
@@ -26,9 +27,10 @@ _merged: tuple[Listing, ...] | None = None
 
 
 def valid_listing(entry: object) -> Listing | None:
-    """Return the listing a ``{"symbol": ..., "name": ..., "type": ...}`` mapping describes.
+    """Return the listing a ``{"symbol": ..., "type": ...}`` mapping describes.
 
-    ``None`` if the symbol, name or type is missing or the type is not one equiCast knows.
+    The name, exchange, region and currency are optional. ``None`` if the symbol or type is
+    missing or the type is not one equiCast knows.
     """
     if not isinstance(entry, dict):
         return None
@@ -37,7 +39,7 @@ def valid_listing(entry: object) -> Listing | None:
         for key in ("symbol", "name", "type", "exchange", "region", "currency")
     }
     kind = fields["type"].upper()
-    if not fields["symbol"] or not fields["name"] or kind not in INSTRUMENT_TYPES:
+    if not fields["symbol"] or kind not in INSTRUMENT_TYPES:
         return None
     return Listing(
         symbol=fields["symbol"].upper(),
@@ -63,10 +65,14 @@ def shipped_listings() -> tuple[Listing, ...]:
     for path in sorted(BUNDLED_DIRECTORY.glob("*/*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         defaults = {key: data.get(key) for key in ("region", "type")}
-        for group in data.get("group", []):
-            shared = {**defaults, **{k: v for k, v in group.items() if k != "listings"}}
-            for entry in group.get("listings", []):
-                listing = valid_listing({**shared, **entry})
+        blocks = [({}, data.get("symbols", []))]
+        blocks += [
+            ({k: v for k, v in group.items() if k != "symbols"}, group.get("symbols", []))
+            for group in data.get("group", [])
+        ]
+        for shared, symbols in blocks:
+            for symbol in symbols:
+                listing = valid_listing({**defaults, **shared, "symbol": symbol})
                 if listing is not None:
                     found.append(listing)
     return tuple(found)

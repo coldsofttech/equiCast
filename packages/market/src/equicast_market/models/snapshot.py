@@ -21,3 +21,5 @@ class Snapshot:
     pe_ratio: float | None = None
     dividend_yield: float | None = None
     average_volume: float | None = None
+    sector: str = ""
+    industry: str = ""

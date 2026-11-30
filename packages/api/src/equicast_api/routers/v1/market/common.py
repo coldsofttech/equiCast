@@ -4,13 +4,13 @@ from functools import lru_cache
 from typing import Annotated, Any
 from urllib.parse import quote
 
+from equicast import MarketSearch, default_db_path
 from equicast_market.icons import domain_of
 from equicast_market.providers import Provider
 from equicast_screener import ScreenerStore, ScreenerSync
 from fastapi import Depends, Header, status
 
 from equicast_api.live import LiveQuotes
-from equicast import MarketSearch, default_db_path
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},
@@ -40,7 +40,12 @@ def _market_search(provider: Provider) -> MarketSearch:
 def get_screener_sync() -> ScreenerSync:
     """Return the job that keeps the Screener's data up to date, created once per process."""
     market = _market_search(Provider.YAHOO_FINANCE)
-    return ScreenerSync(get_screener_store(), market.snapshots, profiles=market.profile)
+    return ScreenerSync(
+        get_screener_store(),
+        market.snapshots,
+        website=market.lookup_website,
+        history=market.lookup_history,
+    )
 
 
 def get_market_search(

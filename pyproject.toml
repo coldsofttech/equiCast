@@ -4,6 +4,7 @@
 [tool.uv.workspace]
 members = [
   "packages/market",
+  "packages/metrics",
   "packages/screener",
   "packages/core",
   "packages/api",
@@ -12,6 +13,7 @@ members = [
 
 [tool.uv.sources]
 equicast-market = { workspace = true }
+equicast-metrics = { workspace = true }
 equicast-screener = { workspace = true }
 equicast = { workspace = true }
 equicast-api = { workspace = true }

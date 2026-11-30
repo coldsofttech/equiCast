@@ -4,10 +4,10 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from equicast.community.tickers import request_url
-from equicast_screener import ScreenFilter
+from equicast_screener import ScreenerError, ScreenerRow, ScreenFilter
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
-from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store, Sync
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store, Sync, icon_url
 from equicast_api.schemas.v1 import (
     ExchangeResponse,
     GroupResponse,
@@ -15,10 +15,16 @@ from equicast_api.schemas.v1 import (
     ScreenerResponse,
     ScreenerRowResponse,
     ScreenerStatusResponse,
+    ThreadsRequest,
     TickerRequestResponse,
 )
 
 router = APIRouter()
+
+
+def _row_response(row: ScreenerRow) -> ScreenerRowResponse:
+    fields = {key: value for key, value in vars(row).items() if key != "website"}
+    return ScreenerRowResponse(**fields, icon_url=icon_url(row.website))
 
 InstrumentType = Literal[
     "EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"
@@ -61,10 +67,11 @@ def screen_instruments(
     price_max: Annotated[float | None, Query(ge=0)] = None,
     pe_max: Annotated[float | None, Query(gt=0)] = None,
     dividend_yield_min: Annotated[float | None, Query(ge=0, description="Percent.")] = None,
+    cagr_min: Annotated[float | None, Query(description="One-year growth, in percent.")] = None,
     change_min: Annotated[float | None, Query(description="Day change, in percent.")] = None,
     change_max: Annotated[float | None, Query(description="Day change, in percent.")] = None,
     sort: Annotated[
-        Literal["market_cap", "price", "change", "symbol", "name"], Query()
+        Literal["market_cap", "price", "change", "cagr", "symbol", "name"], Query()
     ] = "market_cap",
     ascending: Annotated[bool, Query()] = False,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
@@ -87,6 +94,7 @@ def screen_instruments(
                 price_max=price_max,
                 pe_max=pe_max,
                 dividend_yield_min=dividend_yield_min,
+                cagr_min=cagr_min,
                 change_min=change_min,
                 change_max=change_max,
                 sort=sort,
@@ -98,7 +106,7 @@ def screen_instruments(
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return ScreenerResponse(
-        rows=[ScreenerRowResponse(**vars(row)) for row in page.rows], total=page.total
+        rows=[_row_response(row) for row in page.rows], total=page.total
     )
 
 
@@ -145,7 +153,11 @@ def get_screener_status(sync: Sync) -> ScreenerStatusResponse:
         ),
         refresh_mode=current.refresh_mode,  # type: ignore[arg-type]
         error=current.error[:200],
+        rate_limited=current.rate_limited,
+        resume_in=current.resume_in,
         phase=current.phase,  # type: ignore[arg-type]
+        threads=current.threads,
+        max_threads=current.max_threads,
     )
 
 
@@ -172,6 +184,22 @@ def refresh_screener(sync: Sync) -> Response:
 def set_screener_refresh_mode(body: RefreshModeRequest, sync: Sync) -> Response:
     """Refresh daily (once, when the app first starts that day), weekly, or only on request."""
     sync.set_refresh_mode(body.mode)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put(
+    "/screener/threads",
+    summary="Choose how many requests the Screener makes at once",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses={status.HTTP_422_UNPROCESSABLE_CONTENT: SEARCH_ERRORS[422]},
+)
+def set_screener_threads(body: ThreadsRequest, sync: Sync) -> Response:
+    """Fetch the Screener's data on this many threads (0 one after another), up to the CPU count."""
+    try:
+        sync.set_threads(body.threads)
+    except ScreenerError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

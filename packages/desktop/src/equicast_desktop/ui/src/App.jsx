@@ -4,6 +4,7 @@ import { getRecovery } from './api/api.js';
 import { Dock } from './components/Dock/Dock.jsx';
 import { AccountDetail } from './pages/AccountDetail/AccountDetail.jsx';
 import { Accounts } from './pages/Accounts/Accounts.jsx';
+import { GlobalSettings } from './pages/GlobalSettings/GlobalSettings.jsx';
 import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
 import { HoldingDetail } from './pages/HoldingDetail/HoldingDetail.jsx';
 import { Login } from './pages/Login/Login.jsx';
@@ -29,6 +30,8 @@ export function App() {
   // null while it is being checked after sign-in.
   const [hasRecovery, setHasRecovery] = useState(null);
   const [balancesHidden, setBalancesHidden] = useState(false);
+  // The app settings opened from the login screen, before anyone has signed in.
+  const [appSettingsOpen, setAppSettingsOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -48,7 +51,16 @@ export function App() {
       .catch(() => setUser(null));
   }
 
-  if (!user) return <Login onSignedIn={signedIn} />;
+  if (!user && appSettingsOpen) {
+    return (
+      <main className="page">
+        <GlobalSettings onBack={() => setAppSettingsOpen(false)} />
+      </main>
+    );
+  }
+  if (!user) {
+    return <Login onSignedIn={signedIn} onOpenSettings={() => setAppSettingsOpen(true)} />;
+  }
   if (hasRecovery === null) return null;
 
   return (
@@ -75,6 +87,7 @@ export function App() {
           />
           <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
           <Route path="/screener" element={<Screener />} />
+          <Route path="/app-settings" element={<GlobalSettings />} />
           <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
           <Route
             path="/settings"

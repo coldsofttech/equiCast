@@ -70,6 +70,7 @@ export function InstrumentIcon({ url, symbol, type }) {
       className="instrument-icon"
       src={url}
       alt=""
+      loading="lazy"
       width={ICON_SIZE}
       height={ICON_SIZE}
       onError={() => setFailed(true)}

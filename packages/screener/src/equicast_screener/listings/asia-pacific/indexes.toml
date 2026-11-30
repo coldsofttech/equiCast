@@ -6,36 +6,31 @@ type = "INDEX"
 
 [[group]]
 region = "au"
-currency = "AUD"
-listings = [
-  { symbol = "^AXJO", name = "S&P/ASX 200" },
+symbols = [
+  "^AXJO",
 ]
 
 [[group]]
 region = "cn"
-currency = "CNY"
-listings = [
-  { symbol = "000001.SS", name = "SSE Composite Index" },
+symbols = [
+  "000001.SS",
 ]
 
 [[group]]
 region = "hk"
-currency = "HKD"
-listings = [
-  { symbol = "^HSI", name = "Hang Seng Index" },
+symbols = [
+  "^HSI",
 ]
 
 [[group]]
 region = "in"
-currency = "INR"
-listings = [
-  { symbol = "^BSESN", name = "S&P BSE SENSEX" },
-  { symbol = "^NSEI", name = "NIFTY 50" },
+symbols = [
+  "^BSESN",
+  "^NSEI",
 ]
 
 [[group]]
 region = "jp"
-currency = "JPY"
-listings = [
-  { symbol = "^N225", name = "Nikkei 225" },
+symbols = [
+  "^N225",
 ]

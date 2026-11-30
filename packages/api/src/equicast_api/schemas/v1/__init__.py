@@ -1,6 +1,5 @@
 """Models for version 1 of the API."""
 
-from equicast_api.schemas.v1.users.accounts.accounts import AccountCreate, AccountResponse
 from equicast_api.schemas.v1.auth import (
     AuthStatusResponse,
     Credentials,
@@ -12,17 +11,7 @@ from equicast_api.schemas.v1.auth import (
     RecoveryQuestionsResponse,
     Registration,
 )
-from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, HoldingResponse
 from equicast_api.schemas.v1.market import InstrumentResponse
-from equicast_api.schemas.v1.market.screener import (
-    ExchangeResponse,
-    GroupResponse,
-    RefreshModeRequest,
-    ScreenerResponse,
-    ScreenerRowResponse,
-    ScreenerStatusResponse,
-    TickerRequestResponse,
-)
 from equicast_api.schemas.v1.market.instruments import (
     CagrResponse,
     DividendResponse,
@@ -45,7 +34,16 @@ from equicast_api.schemas.v1.market.instruments import (
     SplitEventResponse,
     StatsResponse,
 )
-from equicast_api.schemas.v1.users.accounts.pies import PieCreate, PieResponse
+from equicast_api.schemas.v1.market.screener import (
+    ExchangeResponse,
+    GroupResponse,
+    RefreshModeRequest,
+    ScreenerResponse,
+    ScreenerRowResponse,
+    ScreenerStatusResponse,
+    ThreadsRequest,
+    TickerRequestResponse,
+)
 from equicast_api.schemas.v1.settings import (
     ChoiceResponse,
     CurrencyResponse,
@@ -62,6 +60,9 @@ from equicast_api.schemas.v1.users import (
     SettingsUpdate,
     UserResponse,
 )
+from equicast_api.schemas.v1.users.accounts.accounts import AccountCreate, AccountResponse
+from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, HoldingResponse
+from equicast_api.schemas.v1.users.accounts.pies import PieCreate, PieResponse
 from equicast_api.schemas.v1.whoami import WhoAmIResponse
 
 __all__ = [
@@ -78,19 +79,14 @@ __all__ = [
     "EarningsEventResponse",
     "EventResponse",
     "EventsResponse",
+    "ExchangeResponse",
+    "GroupResponse",
     "HistoryResponse",
     "HoldingCreate",
     "HoldingResponse",
     "IncomeTaxBandResponse",
     "InstrumentDetailsResponse",
     "InstrumentResponse",
-    "ExchangeResponse",
-    "GroupResponse",
-    "RefreshModeRequest",
-    "ScreenerResponse",
-    "ScreenerRowResponse",
-    "ScreenerStatusResponse",
-    "TickerRequestResponse",
     "IntradayResponse",
     "LiveQuoteResponse",
     "MarketStatusResponse",
@@ -114,11 +110,17 @@ __all__ = [
     "RecoveryQuestionsResponse",
     "RecoveryStatusResponse",
     "RecoveryUpdate",
+    "RefreshModeRequest",
     "Registration",
+    "ScreenerResponse",
+    "ScreenerRowResponse",
+    "ScreenerStatusResponse",
     "SettingsOptionsResponse",
     "SettingsUpdate",
     "SplitEventResponse",
     "StatsResponse",
+    "ThreadsRequest",
+    "TickerRequestResponse",
     "UserResponse",
     "WhoAmIResponse",
 ]

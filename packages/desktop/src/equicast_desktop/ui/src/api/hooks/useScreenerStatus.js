@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getScreenerStatus, refreshScreener, setScreenerRefreshMode } from '../api.js';
+import {
+  getScreenerStatus,
+  refreshScreener,
+  setScreenerRefreshMode,
+  setScreenerThreads,
+} from '../api.js';
 
 const POLL_MS = 2000;
 
 /**
  * Where the refresh of the Screener's data stands, kept current while one is running.
  * Returns the status (null until it has loaded), any error, and ways to start a refresh or
- * choose when it runs on its own.
+ * choose when it runs on its own and how many requests it makes at once. The choices resolve to
+ * whether they were saved.
  */
 export function useScreenerStatus() {
   const [status, setStatus] = useState(null);
@@ -45,15 +51,34 @@ export function useScreenerStatus() {
   const chooseMode = useCallback(
     async (mode) => {
       setError('');
+      let saved = true;
       try {
         await setScreenerRefreshMode(mode);
       } catch (err) {
         setError(err.message);
+        saved = false;
       }
       await load();
+      return saved;
     },
     [load],
   );
 
-  return { status, error, refresh, chooseMode };
+  const chooseThreads = useCallback(
+    async (threads) => {
+      setError('');
+      let saved = true;
+      try {
+        await setScreenerThreads(threads);
+      } catch (err) {
+        setError(err.message);
+        saved = false;
+      }
+      await load();
+      return saved;
+    },
+    [load],
+  );
+
+  return { status, error, refresh, chooseMode, chooseThreads };
 }

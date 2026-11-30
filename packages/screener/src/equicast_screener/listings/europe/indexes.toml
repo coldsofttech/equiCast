@@ -6,64 +6,55 @@ type = "INDEX"
 
 [[group]]
 region = "be"
-currency = "EUR"
-listings = [
-  { symbol = "^BFX", name = "BEL 20" },
+symbols = [
+  "^BFX",
 ]
 
 [[group]]
 region = "ch"
-currency = "CHF"
-listings = [
-  { symbol = "^SSMI", name = "SMI" },
+symbols = [
+  "^SSMI",
 ]
 
 [[group]]
 region = "de"
-currency = "EUR"
-listings = [
-  { symbol = "^GDAXI", name = "DAX Performance Index" },
+symbols = [
+  "^GDAXI",
 ]
 
 [[group]]
 region = "es"
-currency = "EUR"
-listings = [
-  { symbol = "^IBEX", name = "IBEX 35" },
+symbols = [
+  "^IBEX",
 ]
 
 [[group]]
 region = "eu"
-currency = "EUR"
-listings = [
-  { symbol = "^STOXX", name = "STOXX Europe 600" },
-  { symbol = "^STOXX50E", name = "EURO STOXX 50" },
+symbols = [
+  "^STOXX",
+  "^STOXX50E",
 ]
 
 [[group]]
 region = "fr"
-currency = "EUR"
-listings = [
-  { symbol = "^FCHI", name = "CAC 40" },
+symbols = [
+  "^FCHI",
 ]
 
 [[group]]
 region = "it"
-currency = "EUR"
-listings = [
-  { symbol = "FTSEMIB.MI", name = "FTSE MIB" },
+symbols = [
+  "FTSEMIB.MI",
 ]
 
 [[group]]
 region = "nl"
-currency = "EUR"
-listings = [
-  { symbol = "^AEX", name = "AEX" },
+symbols = [
+  "^AEX",
 ]
 
 [[group]]
 region = "se"
-currency = "SEK"
-listings = [
-  { symbol = "^OMX", name = "OMX Stockholm 30" },
+symbols = [
+  "^OMX",
 ]

@@ -217,6 +217,72 @@ def test_a_market_cap_too_large_to_be_real_is_ignored(store: ScreenerStore) -> N
     assert (row.price, row.market_cap_usd) == (1.0, None)
 
 
+def test_the_price_is_stored_daily_but_the_other_figures_only_when_a_week_old(
+    store: ScreenerStore,
+) -> None:
+    store.sync_listings([APPLE])
+    first = Snapshot("AAPL", currency="USD", price=200.0, market_cap=3e12, pe_ratio=30.0)
+    later = Snapshot("AAPL", currency="USD", price=210.0, market_cap=3.2e12, pe_ratio=32.0)
+    store.apply(["AAPL"], [first], {"USD": 1.0}, NOON, NOON - 7 * DAY)
+
+    store.apply(["AAPL"], [later], {"USD": 1.0}, NOON + DAY, NOON - 6 * DAY)
+    row = store.query(ScreenFilter()).rows[0]
+    assert (row.price, row.market_cap_usd, row.pe_ratio) == (210.0, 3e12, 30.0)
+
+    store.apply(["AAPL"], [later], {"USD": 1.0}, NOON + 8 * DAY, NOON + DAY)
+    row = store.query(ScreenFilter()).rows[0]
+    assert (row.price, row.market_cap_usd, row.pe_ratio) == (210.0, 3.2e12, 32.0)
+
+
+def test_growth_and_websites_are_looked_up_again_only_when_old(store: ScreenerStore) -> None:
+    store.sync_listings([APPLE])
+    store.apply(["AAPL"], [QUOTES["AAPL"]], {"USD": 1.0}, NOON)
+    assert [(i.symbol, i.website, i.growth) for i in store.lookups_due(NOON, NOON)] == [
+        ("AAPL", True, True)
+    ]
+
+    store.set_cagr("AAPL", 12.5, NOON)
+    store.set_website("AAPL", "https://www.apple.com", NOON)
+
+    assert store.lookups_due(NOON - DAY, NOON - DAY) == []
+    assert store.has_pending_lookups() is False
+    assert [(i.website, i.growth) for i in store.lookups_due(NOON + DAY, NOON - DAY)] == [(True, False)]
+    assert [(i.website, i.growth) for i in store.lookups_due(NOON - DAY, NOON + DAY)] == [(False, True)]
+    assert store.query(ScreenFilter(cagr_min=10)).total == 1
+    assert store.query(ScreenFilter(cagr_min=15)).total == 0
+
+
+def test_a_securitys_website_is_kept_once_looked_up(store: ScreenerStore) -> None:
+    store.sync_listings([APPLE])
+    store.apply(["AAPL"], [QUOTES["AAPL"]], {"USD": 1.0}, NOON)
+    assert store.query(ScreenFilter()).rows[0].website == ""
+
+    store.set_website("AAPL", "https://www.apple.com", NOON)
+
+    assert store.query(ScreenFilter()).rows[0].website == "https://www.apple.com"
+
+
+def test_the_vendors_name_exchange_and_currency_win_and_are_refreshed_monthly(
+    store: ScreenerStore,
+) -> None:
+    store.sync_listings([APPLE])
+    moved = Snapshot("AAPL", name="Apple Inc", exchange="NYQ", currency="USD", price=1.0)
+    store.apply(["AAPL"], [moved], {"USD": 1.0}, NOON, None, NOON - 30 * DAY)
+
+    store.sync_listings([APPLE])  # the shipped listing no longer overrides the vendor
+    row = store.query(ScreenFilter()).rows[0]
+    assert (row.name, row.exchange) == ("Apple Inc", "NYQ")
+
+    renamed = Snapshot("AAPL", name="Apple", exchange="NMS", currency="USD", price=1.0)
+    store.apply(["AAPL"], [renamed], {"USD": 1.0}, NOON + DAY, None, NOON - 29 * DAY)
+    row = store.query(ScreenFilter()).rows[0]
+    assert (row.name, row.exchange) == ("Apple Inc", "NYQ")
+
+    store.apply(["AAPL"], [renamed], {"USD": 1.0}, NOON + 31 * DAY, None, NOON + DAY)
+    row = store.query(ScreenFilter()).rows[0]
+    assert (row.name, row.exchange) == ("Apple", "NMS")
+
+
 def test_a_funds_size_is_its_net_assets() -> None:
     from equicast_market.providers.yfinance.snapshots import snapshot_from_quote
 

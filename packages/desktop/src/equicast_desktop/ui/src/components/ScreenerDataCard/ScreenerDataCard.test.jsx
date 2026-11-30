@@ -47,12 +47,14 @@ describe('ScreenerDataCard', () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it('saves a new refresh mode as soon as it is chosen', async () => {
+  it('saves a new refresh mode when Save changes is pressed', async () => {
     const calls = mockStatus(IDLE);
     render(<ScreenerDataCard />);
     await screen.findByText(/Last refreshed/);
 
     await userEvent.selectOptions(screen.getByLabelText('Refresh'), 'manual');
+    expect(calls.some((call) => call.method === 'PUT')).toBe(false);
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.getByLabelText('Refresh')).toHaveValue('manual'));
     const put = calls.find((call) => call.method === 'PUT');

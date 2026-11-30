@@ -22,6 +22,7 @@ from equicast_market import (
     Snapshot,
 )
 from equicast_market.icons import fetch_favicon
+from equicast_market.providers.yfinance.bulk import load_recent_history, load_website
 from equicast_market.providers.yfinance.config import (
     BASE_DELAY_SECONDS,
     MAX_DELAY_SECONDS,
@@ -100,6 +101,26 @@ class YahooProvider:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
         return load_snapshots(symbols)
+
+    def website(self, symbol: str) -> str:
+        """Return the website of a company or fund family, or an empty string if there is none.
+
+        Not held to one request at a time, so the Screener can fetch many at once.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_website(symbol)
+
+    def recent_history(self, symbol: str) -> list[PriceBar]:
+        """Return about a year and a month of daily bars, oldest first; empty if there are none.
+
+        Not held to one request at a time, so the Screener can fetch many at once.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        return load_recent_history(symbol)
 
     @_one_at_a_time
     def details(self, symbol: str) -> InstrumentDetails | None:

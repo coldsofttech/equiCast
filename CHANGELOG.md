@@ -4,9 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
+
+### Fixed
+
+- The Screener now pauses and carries on by itself when Yahoo Finance limits requests, instead of stopping the download, and says so while it waits; the second step (websites, growth and charts) keeps going until it is done.
+
 ### Added
 
-- The Screener can filter stocks by sector and industry; they fill in over the first few refreshes.
+- The Screener shows a small green or red line chart of the last year's prices beside each security's growth on large screens; it fills in as the growth lookup runs.
+- The Screener shows each security's growth over the last year (CAGR) on large screens, and can filter and sort by it; it fills in after the first download.
+- The Screener refreshes market cap, P/E, dividend yield and volume weekly, and sectors monthly, instead of on every update.
+- The Screener shows each company's own icon instead of a generic one, once its details have been looked up.
+- The Screener can fetch its data on several threads at once, chosen in the app settings, so its first download finishes sooner.
+- The growth and risk figures (CAGR, volatility, Sharpe ratio and the like) now live in their own `equicast-metrics` package.
+- The Screener can filter stocks by sector and industry; they come with the first download of prices.
 - The Screener's data update now says whether it is downloading prices or looking up sectors.
 - A Screener in the bottom bar finds stocks, ETFs, funds, indexes, currencies, futures and crypto by region, exchange, size, price, day change, P/E and dividend yield, with live results, removable filter chips, sortable columns and preset screens. It works from data kept on your computer and refreshed in the background (daily, weekly or on request, chosen in Settings).
 - Press Ctrl+Shift+K (Cmd+Shift+K on macOS) anywhere to open the Screener, or to jump to its ticker box when it is already open.

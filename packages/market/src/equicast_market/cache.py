@@ -85,6 +85,22 @@ class CachedProvider:
         """
         return self._provider.snapshots(symbols)
 
+    def website(self, symbol: str) -> str:
+        """Return the website of a company or fund family; never cached, as the Screener stores it.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.website(symbol)
+
+    def recent_history(self, symbol: str) -> list[PriceBar]:
+        """Return about a year of daily bars; never cached, as the Screener stores the result.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.recent_history(symbol)
+
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the cached details for this symbol, asking the vendor on a miss.
 

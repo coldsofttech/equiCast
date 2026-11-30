@@ -13,6 +13,7 @@ import { useScreenerStatus } from '../../api/hooks/useScreenerStatus.js';
 import { EmptyState } from '../../components/EmptyState/EmptyState.jsx';
 import { PieProgress } from '../../components/PieProgress/PieProgress.jsx';
 import { InstrumentIcon } from '../../components/InstrumentLabel/InstrumentLabel.jsx';
+import { Sparkline } from '../../charts/sparkline/Sparkline.jsx';
 import {
   EMPTY_FILTERS,
   MARKET_CAPS,
@@ -47,11 +48,11 @@ function NumberField({ label, field, filters, onChange }) {
   );
 }
 
-function SortHeader({ id, sort, onSort, children, align }) {
+function SortHeader({ id, sort, onSort, children, align, className }) {
   const active = sort.key === id;
   const direction = sort.ascending ? 'ascending' : 'descending';
   return (
-    <th scope="col" aria-sort={active ? direction : 'none'} className={align}>
+    <th scope="col" aria-sort={active ? direction : 'none'} className={[align, className].filter(Boolean).join(' ')}>
       <button type="button" className="screener-sort" onClick={() => onSort(id)}>
         {children}
         <span aria-hidden="true">{active ? (sort.ascending ? '▲' : '▼') : ''}</span>
@@ -60,8 +61,35 @@ function SortHeader({ id, sort, onSort, children, align }) {
   );
 }
 
+const PHASE_LABELS = {
+  prices: 'Downloading prices',
+  profiles: 'Looking up websites and growth',
+  waiting: 'Paused to avoid limits, resuming',
+};
+
+/** Counts down the seconds a pause has left, between the updates of the status. */
+function useCountdown(seconds) {
+  const [left, setLeft] = useState(seconds);
+  useEffect(() => {
+    setLeft(seconds);
+    if (!seconds) return undefined;
+    const end = Date.now() + seconds * 1000;
+    const timer = setInterval(
+      () => setLeft(Math.max(0, Math.ceil((end - Date.now()) / 1000))),
+      1000,
+    );
+    return () => clearInterval(timer);
+  }, [seconds]);
+  return left;
+}
+
+function clock(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
 /** Where the Screener's local data stands, for the right of the title: a pie while it downloads. */
 function DataStatus({ status, error, onRefresh }) {
+  const pauseLeft = useCountdown(status?.resume_in ?? 0);
   if (error && !status) {
     return (
       <p className="login-error screener-data" role="alert">
@@ -73,9 +101,15 @@ function DataStatus({ status, error, onRefresh }) {
   if (status.state === 'running') {
     return (
       <div className="screener-data" role="status">
-        <PieProgress value={status.done} max={status.total} label="Refresh progress" />
+        <PieProgress
+          value={status.done}
+          max={status.total}
+          label="Refresh progress"
+          paused={status.phase === 'waiting'}
+        />
         <span>
-          {status.phase === 'profiles' ? 'Looking up sectors…' : 'Downloading prices…'}{' '}
+          {PHASE_LABELS[status.phase] ?? PHASE_LABELS.prices}
+          {status.phase === 'waiting' && pauseLeft > 0 ? ` in ${clock(pauseLeft)}` : ''}…{' '}
           {status.done.toLocaleString()} of {status.total.toLocaleString()}
         </span>
       </div>
@@ -83,9 +117,21 @@ function DataStatus({ status, error, onRefresh }) {
   }
   if (status.state === 'failed') {
     return (
-      <div className="screener-data screener-data-warn" role="alert">
-        <span>The data refresh stopped{status.error ? `: ${status.error}` : ''}.</span>
-        <button type="button" className="screener-clear" onClick={onRefresh}>
+      <div className="screener-data screener-alert" role="alert">
+        <span className="screener-alert-icon" aria-hidden="true">
+          !
+        </span>
+        <div className="screener-alert-text">
+          <strong>
+            {status.rate_limited ? 'Yahoo Finance is limiting requests' : 'The data refresh stopped'}
+          </strong>
+          <span>
+            {status.rate_limited
+              ? 'Too many requests were sent. The data downloaded so far is kept; try again in a few minutes.'
+              : `${status.error ? `${status.error}. ` : ''}The data downloaded so far is kept.`}
+          </span>
+        </div>
+        <button type="button" className="screener-alert-action" onClick={onRefresh}>
           Try again
         </button>
       </div>
@@ -441,6 +487,12 @@ export function Screener() {
                 filters={filters}
                 onChange={change}
               />
+              <NumberField
+                label="1-year growth at least (%)"
+                field="cagrMin"
+                filters={filters}
+                onChange={change}
+              />
             </>
           )}
         </form>
@@ -518,6 +570,22 @@ export function Screener() {
                     <SortHeader id="change" sort={sort} onSort={changeSort} align="num">
                       Day change
                     </SortHeader>
+                    {info.valuation && (
+                      <th scope="col" className="screener-cagr">
+                        <span className="visually-hidden">1-year trend</span>
+                      </th>
+                    )}
+                    {info.valuation && (
+                      <SortHeader
+                        id="cagr"
+                        sort={sort}
+                        onSort={changeSort}
+                        align="num"
+                        className="screener-cagr"
+                      >
+                        1-year growth
+                      </SortHeader>
+                    )}
                     {info.cap && (
                       <SortHeader id="market_cap" sort={sort} onSort={changeSort} align="num">
                         {info.cap}
@@ -533,7 +601,11 @@ export function Screener() {
                           className="screener-link"
                           to={`/holdings/${encodeURIComponent(row.symbol)}`}
                         >
-                          <InstrumentIcon symbol={row.symbol} type={row.instrument_type} />
+                          <InstrumentIcon
+                            url={row.icon_url}
+                            symbol={row.symbol}
+                            type={row.instrument_type}
+                          />
                           <strong>{row.symbol}</strong>
                           <span className="muted screener-name">{row.name}</span>
                         </Link>
@@ -546,6 +618,22 @@ export function Screener() {
                           ? '—'
                           : `${row.change_percent >= 0 ? '+' : ''}${row.change_percent.toFixed(2)}%`}
                       </td>
+                      {info.valuation && (
+                        <td
+                          className={`screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
+                        >
+                          <Sparkline values={row.trend} label={`${row.symbol} price over the last year`} />
+                        </td>
+                      )}
+                      {info.valuation && (
+                        <td
+                          className={`num screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
+                        >
+                          {row.cagr == null
+                            ? '—'
+                            : `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(2)}%`}
+                        </td>
+                      )}
                       {info.cap && <td className="num">{formatSize(row.market_cap_usd)}</td>}
                     </tr>
                   ))}

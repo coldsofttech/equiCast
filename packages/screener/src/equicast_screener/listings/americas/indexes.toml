@@ -6,7 +6,6 @@ type = "INDEX"
 
 [[group]]
 region = "ca"
-currency = "CAD"
-listings = [
-  { symbol = "^GSPTSE", name = "S&P/TSX Composite Index" },
+symbols = [
+  "^GSPTSE",
 ]
