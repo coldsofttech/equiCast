@@ -44,6 +44,27 @@ class MarketDataProvider(Protocol):
         """
         ...
 
+    def website(self, symbol: str) -> str:
+        """Return the website of a company or fund family, or an empty string if there is none.
+
+        A light lookup for filling the Screener in bulk, so the vendor may answer it faster than
+        the other methods; the caller decides how many run at once.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def recent_history(self, symbol: str) -> list[PriceBar]:
+        """Return about a year and a month of daily bars, oldest first; empty if there are none.
+
+        A light lookup for filling the Screener in bulk (see ``website``).
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
     def profile(self, symbol: str) -> CompanyProfile | None:
         """Return the company profile for a symbol, or ``None`` if the vendor has none.
 

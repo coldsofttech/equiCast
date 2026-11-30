@@ -2,9 +2,30 @@
 
 from typing import Any
 
-from equicast_market import MarketDataError, Snapshot
+from equicast_market import MarketDataError, RateLimitError, Snapshot
+from equicast_market.providers.yfinance.limits import rate_limited
 
 QUOTE_PATH = "/v7/finance/quote"
+# Yahoo's batch quote gives only the fields asked for once ``fields`` is set, so every field a
+# snapshot uses is listed, with the sector and industry that are not in the default answer.
+QUOTE_FIELDS = ",".join(
+    (
+        "symbol",
+        "longName",
+        "shortName",
+        "exchange",
+        "currency",
+        "regularMarketPrice",
+        "regularMarketChangePercent",
+        "marketCap",
+        "netAssets",
+        "trailingPE",
+        "dividendYield",
+        "averageDailyVolume3Month",
+        "sector",
+        "industry",
+    )
+)
 
 
 def _number(value: Any) -> float | None:
@@ -27,6 +48,8 @@ def snapshot_from_quote(quote: dict[str, Any]) -> Snapshot:
         pe_ratio=_number(quote.get("trailingPE")),
         dividend_yield=_number(quote.get("dividendYield")),
         average_volume=_number(quote.get("averageDailyVolume3Month")),
+        sector=str(quote.get("sector") or ""),
+        industry=str(quote.get("industry") or ""),
     )
 
 
@@ -41,9 +64,11 @@ def load_snapshots(symbols: list[str]) -> list[Snapshot]:
 
     try:
         body = YfData().get_raw_json(
-            f"{_QUERY1_URL_}{QUOTE_PATH}", params={"symbols": ",".join(symbols)}
+            f"{_QUERY1_URL_}{QUOTE_PATH}", params={"symbols": ",".join(symbols), "fields": QUOTE_FIELDS}
         )
         quotes: list[dict[str, Any]] = body["quoteResponse"]["result"] or []
     except Exception as exc:
+        if rate_limited(exc):
+            raise RateLimitError("Yahoo Finance is limiting requests") from exc
         raise MarketDataError("could not load quotes from Yahoo Finance") from exc
     return [snapshot_from_quote(quote) for quote in quotes if quote.get("symbol")]
