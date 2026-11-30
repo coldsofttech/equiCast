@@ -1,0 +1,42 @@
+"""The ``instruments`` table."""
+
+from sqlalchemy import Index
+from sqlalchemy.orm import Mapped, mapped_column
+
+from equicast_screener.db.models.base import Base
+
+
+class InstrumentTable(Base):
+    """The ``instruments`` table: every known security with the figures last fetched for it."""
+
+    __tablename__ = "instruments"
+    __table_args__ = (
+        Index("instruments_type_cap", "type", "market_cap_usd"),
+        Index("instruments_region", "type", "region"),
+    )
+
+    symbol: Mapped[str] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    type: Mapped[str]
+    exchange: Mapped[str] = mapped_column(server_default="")
+    region: Mapped[str] = mapped_column(server_default="")
+    currency: Mapped[str] = mapped_column(server_default="")
+    price: Mapped[float | None]
+    change_percent: Mapped[float | None]
+    market_cap: Mapped[float | None]
+    market_cap_usd: Mapped[float | None]
+    pe_ratio: Mapped[float | None]
+    dividend_yield: Mapped[float | None]
+    avg_volume: Mapped[float | None]
+    fundamentals_at: Mapped[float | None]
+    identity_at: Mapped[float | None]
+    is_primary: Mapped[bool] = mapped_column(server_default="1")
+    sector: Mapped[str] = mapped_column(server_default="")
+    industry: Mapped[str] = mapped_column(server_default="")
+    profiled_at: Mapped[float | None]
+    website: Mapped[str] = mapped_column(server_default="")
+    cagr: Mapped[float | None]
+    cagr_at: Mapped[float | None]
+    trend: Mapped[str | None]
+    updated_at: Mapped[float | None]
+    failed_at: Mapped[float | None]

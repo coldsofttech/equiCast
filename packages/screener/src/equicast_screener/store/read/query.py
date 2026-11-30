@@ -1,0 +1,112 @@
+"""Find the securities that meet a screen or a search."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+    from equicast_screener.models import ScreenerPage, ScreenerRow, ScreenFilter
+
+
+def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
+    """Return a page of the securities with figures that meet the criteria.
+
+    Raises:
+        ScreenerInputError: If the type or sort is not one the Screener offers, a range is
+            reversed, or the page is out of range.
+    """
+    from sqlalchemy import ColumnElement, and_, func, or_, select
+
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.models import ScreenerPage
+    from equicast_screener.store.rules.validation import validate
+    from equicast_screener.store.statements import COLUMNS, SORTS, like_pattern, to_row
+
+    validate(criteria)
+    where: list[ColumnElement[bool]] = [
+        Instrument.type == criteria.instrument_type,
+        Instrument.price.is_not(None),
+    ]
+    if not criteria.include_duplicates:
+        where.append(Instrument.is_primary.is_(True))
+    if criteria.region:
+        where.append(Instrument.region == criteria.region)
+    if criteria.exchange:
+        where.append(Instrument.exchange == criteria.exchange)
+    if criteria.sector:
+        where.append(Instrument.sector == criteria.sector)
+    if criteria.industry:
+        where.append(Instrument.industry == criteria.industry)
+    if criteria.text:
+        pattern = like_pattern(criteria.text)
+        where.append(
+            or_(
+                Instrument.symbol.like(pattern, escape="\\"),
+                Instrument.name.like(pattern, escape="\\"),
+            )
+        )
+    if criteria.market_cap_min is not None:
+        where.append(Instrument.market_cap_usd >= criteria.market_cap_min)
+    if criteria.market_cap_max is not None:
+        where.append(Instrument.market_cap_usd <= criteria.market_cap_max)
+    if criteria.price_min is not None:
+        where.append(Instrument.price >= criteria.price_min)
+    if criteria.price_max is not None:
+        where.append(Instrument.price <= criteria.price_max)
+    if criteria.pe_max is not None:
+        where.append(and_(Instrument.pe_ratio > 0, Instrument.pe_ratio <= criteria.pe_max))
+    if criteria.dividend_yield_min is not None:
+        where.append(Instrument.dividend_yield >= criteria.dividend_yield_min)
+    if criteria.cagr_min is not None:
+        where.append(Instrument.cagr >= criteria.cagr_min)
+    if criteria.change_min is not None:
+        where.append(Instrument.change_percent >= criteria.change_min)
+    if criteria.change_max is not None:
+        where.append(Instrument.change_percent <= criteria.change_max)
+    column = SORTS[criteria.sort]
+    total = db.scalar(select(func.count()).select_from(Instrument).where(*where))
+    records = db.execute(
+        select(*COLUMNS)
+        .where(*where)
+        .order_by(
+            column.is_(None),
+            column.asc() if criteria.ascending else column.desc(),
+            Instrument.symbol,
+        )
+        .limit(criteria.size)
+        .offset(criteria.offset)
+    ).all()
+    return ScreenerPage(rows=tuple(to_row(record) for record in records), total=int(total or 0))
+
+
+def search(db: Session, query: str, limit: int) -> list[ScreenerRow]:
+    """Return the securities whose symbol or name contains the text, best match first."""
+    from sqlalchemy import or_, select
+
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.statements import COLUMNS, like_pattern, to_row
+
+    needle = query.strip()
+    if not needle:
+        return []
+    pattern = like_pattern(needle)
+    records = db.execute(
+        select(*COLUMNS)
+        .where(
+            or_(
+                Instrument.symbol.like(pattern, escape="\\"),
+                Instrument.name.like(pattern, escape="\\"),
+            )
+        )
+        .order_by(
+            (Instrument.symbol.collate("NOCASE") == needle).desc(),
+            Instrument.symbol.like(pattern[1:], escape="\\").desc(),
+            Instrument.market_cap_usd.is_(None),
+            Instrument.market_cap_usd.desc(),
+            Instrument.symbol,
+        )
+        .limit(limit)
+    ).all()
+    return [to_row(record) for record in records]

@@ -1,0 +1,271 @@
+"""Keeps the Screener's local data up to date: on launch when it is due, and on request."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
+    from equicast_market import PriceBar, Snapshot
+
+    from equicast_screener.models import Listing, SyncStatus
+    from equicast_screener.store import ScreenerStore
+
+
+class ScreenerSync:
+    """Fetch the figures for every known security, a batch at a time, in the background.
+
+    A refresh adds new securities to the store, then fetches those with no figures or old ones,
+    saving after every batch so it can stop at any time and carry on later. It never runs twice at
+    once. When it runs on its own is the refresh mode: ``daily`` once on the first start of each
+    day, ``weekly`` once a week, or ``manual`` only when asked.
+    """
+
+    def __init__(
+        self,
+        store: ScreenerStore,
+        snapshots: Callable[[list[str]], list[Snapshot]],
+        listings: Callable[[], Iterable[Listing]] | None = None,
+        clock: Callable[[], float] | None = None,
+        website: Callable[[str], str] | None = None,
+        history: Callable[[str], list[PriceBar]] | None = None,
+    ) -> None:
+        import threading
+        import time
+
+        from equicast_screener.sync.helpers import all_listings
+        from equicast_screener.sync.pause import RateLimitPause
+        from equicast_screener.sync.schedule import Schedule
+
+        clock = clock or time.time
+        self._store = store
+        self._snapshots = snapshots
+        self._website = website
+        self._history = history
+        self._listings = listings or all_listings
+        self._clock = clock
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._pause = RateLimitPause(self._stop, clock)
+        self._schedule = Schedule(
+            store, clock, has_lookups=website is not None or history is not None
+        )
+        self._state = "idle"
+        self._done = 0
+        self._total = 0
+        self._error = ""
+        self._limited = False
+        self._phase = "prices"
+
+    @property
+    def refresh_mode(self) -> str:
+        """Return when the data refreshes on its own: ``daily``, ``weekly`` or ``manual``."""
+        return self._schedule.refresh_mode
+
+    def set_refresh_mode(self, mode: str) -> None:
+        """Choose when the data refreshes on its own.
+
+        Raises:
+            InvalidRefreshModeError: If the mode is not one of ``daily``, ``weekly`` or ``manual``.
+        """
+        self._schedule.set_refresh_mode(mode)
+
+    @property
+    def threads(self) -> int:
+        """Return how many requests to the vendor run at once; 0 is one after another."""
+        return self._schedule.threads
+
+    def set_threads(self, count: int) -> None:
+        """Choose how many requests to the vendor run at once.
+
+        Raises:
+            InvalidThreadsError: If the count is below 0 or above the number of processors.
+        """
+        self._schedule.set_threads(count)
+
+    def last_completed(self) -> float | None:
+        """Return when a refresh last finished, or ``None`` if none has."""
+        return self._schedule.last_completed()
+
+    def is_due(self) -> bool:
+        """Return whether a refresh should run now, given the refresh mode and the last one."""
+        return self._schedule.is_due()
+
+    def status(self) -> SyncStatus:
+        """Return where the current or latest refresh stands."""
+        import math
+
+        from equicast_screener.models import SyncStatus
+        from equicast_screener.sync.helpers import max_threads
+
+        _, ready = self._store.counts()
+        resume_in = math.ceil(self._pause.resume_in())
+        with self._lock:
+            return SyncStatus(
+                state=self._state,
+                done=self._done,
+                total=self._total,
+                last_completed=self.last_completed(),
+                refresh_mode=self.refresh_mode,
+                ready=ready,
+                error=self._error,
+                rate_limited=self._limited,
+                resume_in=resume_in,
+                phase="waiting" if resume_in else self._phase,
+                threads=self.threads,
+                max_threads=max_threads(),
+            )
+
+    def start(self, *, force: bool = False) -> bool:
+        """Refresh in a background thread; return ``False`` if one is already running."""
+        import threading
+
+        if not self._begin():
+            return False
+        threading.Thread(target=self._run, args=(force,), name="screener-sync", daemon=True).start()
+        return True
+
+    def start_if_due(self) -> bool:
+        """Refresh in the background if the refresh mode says it is time."""
+        return self.is_due() and self.start()
+
+    def stop(self) -> None:
+        """Ask a running refresh to stop after the batch it is on."""
+        self._stop.set()
+
+    def run(self, *, force: bool = False) -> bool:
+        """Refresh now, and return whether it finished; ``False`` if one is already running."""
+        return self._begin() and self._run(force)
+
+    def _begin(self) -> bool:
+        with self._lock:
+            if self._state == "running":
+                return False
+            self._state = "running"
+            self._done = self._total = 0
+            self._error = ""
+            self._limited = False
+            self._phase = "prices"
+        self._pause.reset()
+        return True
+
+    def _run(self, force: bool) -> bool:
+        from equicast_market import MarketDataError, RateLimitError
+
+        from equicast_screener.logs import logger
+
+        self._stop.clear()
+        try:
+            finished = self._refresh(force)
+        except RateLimitError:
+            logger.warning(
+                "refresh stopped in phase %s: Yahoo Finance is limiting requests", self._phase
+            )
+            self._finish("failed", "Yahoo Finance is limiting requests", limited=True)
+            return False
+        except MarketDataError as exc:
+            logger.exception("refresh failed in phase %s", self._phase)
+            self._finish("failed", str(exc))
+            return False
+        except Exception:
+            logger.exception("refresh crashed in phase %s", self._phase)
+            self._finish("failed", "the data could not be refreshed")
+            raise
+        self._finish("idle", "")
+        return finished
+
+    def _finish(self, state: str, error: str, *, limited: bool = False) -> None:
+        with self._lock:
+            self._state = state
+            self._error = error
+            self._limited = limited
+
+    def _refresh(self, force: bool) -> bool:
+        from contextlib import closing
+
+        from equicast_screener.sync.fetching import fetch_each
+        from equicast_screener.sync.profiles import look_up_details
+        from equicast_screener.sync.settings import (
+            BATCH_SIZE,
+            DAY,
+            FUNDAMENTALS_FRESH_DAYS,
+            HOUR,
+            PROFILE_FRESH_DAYS,
+            RETRY_UNKNOWN_DAYS,
+            ROW_FRESH_HOURS,
+        )
+
+        self._store.sync_listings(self._listings())
+        now = self._clock()
+        fresh_before = now + 1 if force else now - ROW_FRESH_HOURS * HOUR
+        retry_before = now + 1 if force else now - RETRY_UNKNOWN_DAYS * DAY
+        fundamentals_before = now + 1 if force else now - FUNDAMENTALS_FRESH_DAYS * DAY
+        identity_before = now + 1 if force else now - PROFILE_FRESH_DAYS * DAY
+        due = self._store.due(fresh_before, retry_before)
+        with self._lock:
+            self._total = len(due)
+        rates = self._rates(self._store.currencies())
+        batches = [due[start : start + BATCH_SIZE] for start in range(0, len(due), BATCH_SIZE)]
+        with closing(fetch_each(self._load_snapshots, batches, self.threads)) as results:
+            for batch, snapshots in results:
+                if self._stop.is_set():
+                    return False
+                self._store.apply(
+                    batch, snapshots, rates, self._clock(), fundamentals_before, identity_before
+                )
+                with self._lock:
+                    self._done += len(batch)
+        if self._stop.is_set():
+            return False
+        missing = self._store.unconverted_currencies() - rates.keys()
+        if missing:
+            rates.update(self._rates(missing))
+        self._store.convert_missing(rates)
+        self._store.mark_primary(rates)
+        self._schedule.mark_completed()
+        return look_up_details(
+            store=self._store,
+            website=self._website,
+            history=self._history,
+            clock=self._clock,
+            stop=self._stop,
+            pause=self._pause,
+            workers=self.threads,
+            begin=self._begin_profiles,
+            advance=self._advance,
+            force=force,
+        )
+
+    def _begin_profiles(self, total: int, done: int) -> None:
+        with self._lock:
+            self._phase = "profiles"
+            self._total = total
+            self._done = done
+
+    def _advance(self) -> None:
+        with self._lock:
+            self._done += 1
+
+    def _load_snapshots(self, symbols: list[str]) -> list[Snapshot]:
+        return self._pause.retrying(lambda: self._snapshots(symbols))
+
+    def _rates(self, currencies: Iterable[str]) -> dict[str, float]:
+        """Return the US dollars one unit of each currency is worth, as far as the vendor knows."""
+        from equicast_screener.currencies import DOLLAR, major_unit, rate_symbol
+        from equicast_screener.sync.settings import BATCH_SIZE
+
+        wanted = {currency for currency in currencies if currency}
+        rates = {currency: 1.0 for currency in wanted if major_unit(currency) == DOLLAR}
+        rates[DOLLAR] = 1.0
+        symbols = sorted({rate_symbol(currency) for currency in wanted} - {rate_symbol(DOLLAR)})
+        quoted: dict[str, float] = {}
+        for start in range(0, len(symbols), BATCH_SIZE):
+            for snapshot in self._load_snapshots(symbols[start : start + BATCH_SIZE]):
+                if snapshot.price:
+                    quoted[snapshot.symbol.upper()] = snapshot.price
+        for currency in wanted:
+            rate = quoted.get(rate_symbol(currency).upper())
+            if rate is not None:
+                rates[currency] = rate
+        return rates

@@ -9,21 +9,32 @@ another exchange is never described wrongly. Entries a caller adds with ``set_ex
 shipped ones with the same symbol, and may carry a name, exchange and currency of their own.
 """
 
-import threading
-import tomllib
-from collections.abc import Iterable
-from pathlib import Path
+from __future__ import annotations
 
-from equicast_screener.models import Listing
+from functools import cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import threading
+    from collections.abc import Iterable
+
+    from equicast_screener.models import Listing
 
 BUNDLED_DIRECTORY = Path(__file__).parent
 INSTRUMENT_TYPES = frozenset(
     {"EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"}
 )
 
-_lock = threading.Lock()
 _extra: tuple[Listing, ...] = ()
 _merged: tuple[Listing, ...] | None = None
+
+
+@cache
+def _lock() -> threading.Lock:
+    import threading
+
+    return threading.Lock()
 
 
 def valid_listing(entry: object) -> Listing | None:
@@ -32,6 +43,8 @@ def valid_listing(entry: object) -> Listing | None:
     The name, exchange, region and currency are optional. ``None`` if the symbol or type is
     missing or the type is not one equiCast knows.
     """
+    from equicast_screener.models import Listing
+
     if not isinstance(entry, dict):
         return None
     fields = {
@@ -54,18 +67,20 @@ def valid_listing(entry: object) -> Listing | None:
 def set_extra(entries: Iterable[Listing]) -> None:
     """Add these listings to the shipped ones, replacing earlier extras."""
     global _extra, _merged
-    with _lock:
+    with _lock():
         _extra = tuple(entries)
         _merged = None
 
 
 def shipped_listings() -> tuple[Listing, ...]:
     """Return the listings in the shipped files, in file order, skipping any invalid entry."""
+    import tomllib
+
     found: list[Listing] = []
     for path in sorted(BUNDLED_DIRECTORY.glob("*/*.toml")):
         data = tomllib.loads(path.read_text(encoding="utf-8"))
         defaults = {key: data.get(key) for key in ("region", "type")}
-        blocks = [({}, data.get("symbols", []))]
+        blocks: list[tuple[dict[str, Any], Any]] = [({}, data.get("symbols", []))]
         blocks += [
             ({k: v for k, v in group.items() if k != "symbols"}, group.get("symbols", []))
             for group in data.get("group", [])
@@ -81,7 +96,7 @@ def shipped_listings() -> tuple[Listing, ...]:
 def all_listings() -> tuple[Listing, ...]:
     """Return every listing, shipped and added, one per symbol; an added one wins."""
     global _merged
-    with _lock:
+    with _lock():
         if _merged is None:
             by_symbol = {item.symbol: item for item in shipped_listings()}
             by_symbol.update({item.symbol: item for item in _extra})

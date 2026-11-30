@@ -1,0 +1,212 @@
+"""The Screener's local data: every known security, with the figures last fetched for it.
+
+It lives in its own SQLite file next to the app's database, because everything in it can be
+fetched again: deleting the file only means the next refresh starts from scratch.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Iterable, Sequence
+    from pathlib import Path
+
+    from equicast_market import Snapshot
+    from sqlalchemy.orm import Session
+
+    from equicast_screener.db import ScreenerDatabase
+    from equicast_screener.models import Listing, Lookup, ScreenerPage, ScreenerRow, ScreenFilter
+
+
+class ScreenerStore:
+    """Read and write the Screener's securities."""
+
+    def __init__(self, path: Path) -> None:
+        import threading
+
+        self._path = path
+        self._database: ScreenerDatabase | None = None
+        self._lock = threading.Lock()
+
+    @contextmanager
+    def _connect(self) -> Generator[Session]:
+        from sqlalchemy.exc import SQLAlchemyError
+
+        from equicast_screener.db import ScreenerDatabase
+        from equicast_screener.errors import ScreenerDatabaseError
+        from equicast_screener.logs import logger
+
+        with self._lock:
+            if self._database is None:
+                self._database = ScreenerDatabase(self._path)
+        with self._database.session() as session:
+            try:
+                yield session
+                session.commit()
+            except SQLAlchemyError as exc:
+                logger.exception("cache.db operation failed (%s)", self._path)
+                raise ScreenerDatabaseError(f"the Screener's data failed: {exc}") from exc
+
+    def sync_listings(self, listings: Iterable[Listing]) -> int:
+        """Make the stored securities match the listings; return how many there are."""
+        from equicast_screener.store.write.listings import sync_listings
+
+        with self._connect() as db:
+            return sync_listings(db, listings)
+
+    def due(self, fresh_before: float, retry_before: float, limit: int | None = None) -> list[str]:
+        """Return the symbols to fetch: never fetched first, then the oldest."""
+        from equicast_screener.store.read.due import due
+
+        with self._connect() as db:
+            return due(db, fresh_before, retry_before, limit)
+
+    def apply(
+        self,
+        requested: list[str],
+        found: list[Snapshot],
+        rates: dict[str, float],
+        now: float,
+        fundamentals_before: float | None = None,
+        identity_before: float | None = None,
+    ) -> None:
+        """Store the figures for the symbols found and note the others as unknown."""
+        from equicast_screener.store.write.figures import apply
+
+        with self._connect() as db:
+            apply(db, requested, found, rates, now, fundamentals_before, identity_before)
+
+    def mark_primary(self, rates: dict[str, float]) -> int:
+        """Mark each stock listed on several exchanges as main or a copy; return the copies.
+
+        A company's copies are hidden from a screen unless it asks for them (see
+        ``equicast_screener.duplicates``).
+        """
+        from equicast_screener.store.write.primary import mark_primary
+
+        with self._connect() as db:
+            return mark_primary(db, rates)
+
+    def currencies(self) -> set[str]:
+        """Return the currencies the stored securities are quoted in."""
+        from equicast_screener.store.write.currencies import currencies
+
+        with self._connect() as db:
+            return currencies(db)
+
+    def convert_missing(self, rates: dict[str, float]) -> None:
+        """Fill in the dollar market cap of rows that have a market cap but no rate yet."""
+        from equicast_screener.store.write.currencies import convert_missing
+
+        with self._connect() as db:
+            convert_missing(db, rates)
+
+    def unconverted_currencies(self) -> set[str]:
+        """Return the currencies of rows that have a market cap but no dollar market cap."""
+        from equicast_screener.store.write.currencies import unconverted_currencies
+
+        with self._connect() as db:
+            return unconverted_currencies(db)
+
+    def counts(self) -> tuple[int, int]:
+        """Return how many securities there are, and how many have figures."""
+        from sqlalchemy import func, select
+
+        from equicast_screener.db.models import InstrumentTable as Instrument
+
+        with self._connect() as db:
+            total, ready = db.execute(select(func.count(), func.count(Instrument.price))).one()
+        return int(total), int(ready)
+
+    def query(self, criteria: ScreenFilter) -> ScreenerPage:
+        """Return a page of the securities with figures that meet the criteria.
+
+        Raises:
+            ScreenerInputError: If the type or sort is not one the Screener offers, a range is
+                reversed, or the page is out of range.
+        """
+        from equicast_screener.store.read.query import query
+
+        with self._connect() as db:
+            return query(db, criteria)
+
+    def exchanges(self, instrument_type: str, region: str | None = None) -> list[tuple[str, int]]:
+        """Return the exchanges of a type's securities with figures and how many each has."""
+        from equicast_screener.store.read.groups import exchanges
+
+        with self._connect() as db:
+            return exchanges(db, instrument_type, region)
+
+    def sectors(self, instrument_type: str) -> list[tuple[str, int]]:
+        """Return the sectors of a type's securities with figures and how many each has."""
+        from equicast_screener.store.read.groups import sectors
+
+        with self._connect() as db:
+            return sectors(db, instrument_type)
+
+    def industries(self, instrument_type: str, sector: str | None = None) -> list[tuple[str, int]]:
+        """Return the industries of a type's securities, in one sector when given."""
+        from equicast_screener.store.read.groups import industries
+
+        with self._connect() as db:
+            return industries(db, instrument_type, sector)
+
+    def lookups_due(self, website_before: float, growth_before: float) -> list[Lookup]:
+        """Return the securities with figures that need their website, growth, or both looked up."""
+        from equicast_screener.store.write.lookups import lookups_due
+
+        with self._connect() as db:
+            return lookups_due(db, website_before, growth_before)
+
+    def has_pending_lookups(self) -> bool:
+        """Return whether a security with figures never had its website or growth looked up."""
+        from equicast_screener.store.write.lookups import has_pending_lookups
+
+        with self._connect() as db:
+            return has_pending_lookups(db)
+
+    def set_website(self, symbol: str, website: str, now: float) -> None:
+        """Note that a security's website was looked up, keeping the stored one if there is none."""
+        from equicast_screener.store.write.lookups import set_website
+
+        with self._connect() as db:
+            set_website(db, symbol, website, now)
+
+    def set_cagr(
+        self, symbol: str, cagr: float | None, now: float, trend: Sequence[float] = ()
+    ) -> None:
+        """Store a security's one-year growth in percent and the closes it is drawn from."""
+        from equicast_screener.store.write.lookups import set_cagr
+
+        with self._connect() as db:
+            set_cagr(db, symbol, cagr, now, trend)
+
+    def search(self, query: str, limit: int) -> list[ScreenerRow]:
+        """Return the securities whose symbol or name contains the text, best match first."""
+        from equicast_screener.store.read.query import search
+
+        with self._connect() as db:
+            return search(db, query, limit)
+
+    def clear(self) -> None:
+        """Forget every security and when the last refresh finished, keeping the settings."""
+        from equicast_screener.store.meta import clear
+
+        with self._connect() as db:
+            clear(db)
+
+    def get_meta(self, key: str) -> str | None:
+        """Return a stored setting or timestamp, or ``None`` if it was never set."""
+        from equicast_screener.store.meta import get_meta
+
+        with self._connect() as db:
+            return get_meta(db, key)
+
+    def set_meta(self, key: str, value: str) -> None:
+        """Store a setting or timestamp."""
+        from equicast_screener.store.meta import set_meta
+
+        with self._connect() as db:
+            set_meta(db, key, value)

@@ -1,0 +1,228 @@
+import threading
+from collections.abc import Callable
+from datetime import date, timedelta
+
+import pytest
+from equicast_market import MarketDataError, PriceBar
+
+from equicast_screener import ScreenerStore, ScreenFilter
+from equicast_screener.models import ScreenerRow
+from equicast_screener.sync.pause import RateLimitPause
+from equicast_screener.sync.profiles import look_up_details
+from equicast_screener.sync.settings import MAX_LOOKUP_FAILURES
+
+from .conftest import Clock, stock
+
+TODAY = date(2026, 11, 27)
+
+
+def _bars() -> list[PriceBar]:
+    """Two years of daily closes that rise, so the one-year growth is positive."""
+    days = [TODAY - timedelta(days=n) for n in range(800, -1, -1)]
+    return [PriceBar(day, c, c, c, c, 1.0) for c, day in enumerate(days, start=100)]
+
+
+class Recorder:
+    def __init__(self) -> None:
+        self.total = self.done = 0
+        self.advanced = 0
+        self.begun = 0
+
+    def begin(self, total: int, done: int) -> None:
+        self.begun += 1
+        self.total, self.done = total, done
+
+    def advance(self) -> None:
+        self.advanced += 1
+
+
+def _run(
+    store: ScreenerStore,
+    clock: Clock,
+    recorder: Recorder,
+    *,
+    website: Callable[[str], str] | None = None,
+    history: Callable[[str], list[PriceBar]] | None = None,
+    stop: threading.Event | None = None,
+    force: bool = False,
+) -> bool:
+    stop = stop or threading.Event()
+    return look_up_details(
+        store=store,
+        website=website,
+        history=history,
+        clock=clock,
+        stop=stop,
+        pause=RateLimitPause(stop, clock),
+        workers=0,
+        begin=recorder.begin,
+        advance=recorder.advance,
+        force=force,
+    )
+
+
+def _row(store: ScreenerStore, symbol: str) -> ScreenerRow:
+    return next(r for r in store.query(ScreenFilter(text=symbol)).rows if r.symbol == symbol)
+
+
+def test_without_a_source_there_is_nothing_to_do(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+    recorder = Recorder()
+
+    assert _run(store, clock, recorder) is True
+    assert recorder.begun == 0
+
+
+def test_the_website_and_growth_are_looked_up_and_saved(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+    recorder = Recorder()
+
+    finished = _run(
+        store,
+        clock,
+        recorder,
+        website=lambda symbol: f"https://{symbol.lower()}.example",
+        history=lambda symbol: _bars(),
+    )
+
+    row = _row(store, "AAPL")
+    assert finished is True
+    assert row.website == "https://aapl.example"
+    assert row.cagr is not None
+    assert row.cagr > 0
+    assert len(row.trend) > 10
+
+
+def test_progress_is_reported(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL", "MSFT")
+    recorder = Recorder()
+
+    _run(store, clock, recorder, website=lambda symbol: "https://x.example")
+
+    assert (recorder.begun, recorder.total, recorder.done) == (1, 2, 0)
+    assert recorder.advanced == 2
+
+
+def test_what_an_earlier_run_did_counts_as_done(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL", "MSFT")
+    store.set_website("AAPL", "https://a.example", clock())
+    store.set_cagr("AAPL", 1.0, clock(), [1.0])
+    recorder = Recorder()
+
+    _run(store, clock, recorder, website=lambda symbol: "", history=lambda symbol: _bars())
+
+    assert (recorder.total, recorder.done) == (2, 1)
+
+
+def test_only_what_the_source_gives_is_saved(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+
+    _run(store, clock, Recorder(), website=lambda symbol: "https://a.example")
+
+    row = _row(store, "AAPL")
+    assert row.website == "https://a.example"
+    assert row.cagr is None
+
+
+def test_nothing_is_looked_up_twice_unless_forced(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+    calls: list[str] = []
+
+    def website(symbol: str) -> str:
+        calls.append(symbol)
+        return "https://a.example"
+
+    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars())
+    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars())
+    assert calls == ["AAPL"]
+
+    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars(), force=True)
+    assert calls == ["AAPL", "AAPL"]
+
+
+def test_a_stopped_refresh_ends_the_step_unfinished(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+    stop = threading.Event()
+    stop.set()
+
+    assert _run(store, clock, Recorder(), website=lambda s: "x", stop=stop) is False
+    assert _row(store, "AAPL").website == ""
+
+
+def test_a_failed_lookup_is_skipped_and_the_rest_carry_on(
+    store: ScreenerStore, clock: Clock
+) -> None:
+    stock(store, "AAPL", "MSFT")
+    recorder = Recorder()
+
+    def website(symbol: str) -> str:
+        if symbol == "AAPL":
+            raise MarketDataError("offline")
+        return "https://m.example"
+
+    finished = _run(store, clock, recorder, website=website)
+
+    assert finished is True
+    assert _row(store, "AAPL").website == ""
+    assert _row(store, "MSFT").website == "https://m.example"
+    assert recorder.advanced == 2
+
+
+def test_the_step_ends_early_after_too_many_failures_in_a_row(
+    store: ScreenerStore, clock: Clock
+) -> None:
+    symbols = [f"S{n:03d}" for n in range(MAX_LOOKUP_FAILURES + 5)]
+    stock(store, *symbols)
+    calls: list[str] = []
+
+    def website(symbol: str) -> str:
+        calls.append(symbol)
+        raise MarketDataError("offline")
+
+    finished = _run(store, clock, Recorder(), website=website)
+
+    assert finished is True
+    assert len(calls) == MAX_LOOKUP_FAILURES
+
+
+def test_a_success_ends_the_run_of_failures(store: ScreenerStore, clock: Clock) -> None:
+    symbols = [f"S{n:03d}" for n in range(MAX_LOOKUP_FAILURES + 5)]
+    stock(store, *symbols)
+    calls: list[str] = []
+
+    def website(symbol: str) -> str:
+        calls.append(symbol)
+        if len(calls) % 2 == 0:
+            return "https://ok.example"
+        raise MarketDataError("flaky")
+
+    _run(store, clock, Recorder(), website=website)
+
+    assert len(calls) == len(symbols)
+
+
+@pytest.mark.parametrize("workers", [0, 2])
+def test_lookups_can_run_on_several_threads(
+    store: ScreenerStore, clock: Clock, workers: int
+) -> None:
+    stock(store, "AAPL", "MSFT", "NVDA")
+    stop = threading.Event()
+
+    finished = look_up_details(
+        store=store,
+        website=lambda symbol: f"https://{symbol.lower()}.example",
+        history=None,
+        clock=clock,
+        stop=stop,
+        pause=RateLimitPause(stop, clock),
+        workers=workers,
+        begin=lambda total, done: None,
+        advance=lambda: None,
+    )
+
+    assert finished is True
+    assert {_row(store, s).website for s in ("AAPL", "MSFT", "NVDA")} == {
+        "https://aapl.example",
+        "https://msft.example",
+        "https://nvda.example",
+    }

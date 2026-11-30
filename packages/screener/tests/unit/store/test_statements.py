@@ -1,0 +1,140 @@
+from types import SimpleNamespace
+
+import pytest
+from sqlalchemy import column, literal
+from sqlalchemy.dialects import sqlite
+
+from equicast_screener.config import settings
+from equicast_screener.models import ScreenerRow
+from equicast_screener.store import statements
+from equicast_screener.store.statements import (
+    delete_instruments,
+    like_pattern,
+    listing_wins,
+    to_row,
+    update_instruments,
+)
+
+
+def _sql(statement: object) -> str:
+    return str(statement.compile(dialect=sqlite.dialect()))  # type: ignore[attr-defined]
+
+
+def _record(**changes: object) -> SimpleNamespace:
+    values: dict[str, object] = {
+        "symbol": "AAPL",
+        "name": "Apple",
+        "type": "EQUITY",
+        "exchange": "NMS",
+        "region": "US",
+        "currency": "USD",
+        "price": 1.0,
+        "change_percent": 0.5,
+        "market_cap_usd": 2.0,
+        "pe_ratio": 3.0,
+        "dividend_yield": 0.1,
+        "cagr": 4.0,
+        "website": "https://apple.example",
+        "trend": "1,2.5,3",
+    }
+    return SimpleNamespace(**{**values, **changes})
+
+
+def test_website_types_come_from_the_settings() -> None:
+    assert tuple(settings()["profile"]["website_types"]) == statements.WEBSITE_TYPES
+
+
+def test_columns_are_the_ones_a_row_is_built_from() -> None:
+    names = [c.name for c in statements.COLUMNS]
+
+    assert names == [
+        "symbol",
+        "name",
+        "type",
+        "exchange",
+        "region",
+        "currency",
+        "price",
+        "change_percent",
+        "market_cap_usd",
+        "pe_ratio",
+        "dividend_yield",
+        "cagr",
+        "website",
+        "trend",
+    ]
+
+
+def test_sorts_name_the_columns_a_screen_can_sort_on() -> None:
+    assert {name: column.name for name, column in statements.SORTS.items()} == {
+        "market_cap": "market_cap_usd",
+        "price": "price",
+        "change": "change_percent",
+        "cagr": "cagr",
+        "symbol": "symbol",
+        "name": "name",
+    }
+
+
+def test_constants_are_built_once_and_then_cached_on_the_module() -> None:
+    first = statements.COLUMNS
+
+    assert statements.COLUMNS is first
+    assert vars(statements)["COLUMNS"] is first
+
+
+def test_unknown_module_attributes_are_rejected() -> None:
+    with pytest.raises(AttributeError, match="no attribute 'missing'"):
+        statements.missing  # noqa: B018
+
+
+def test_to_row_copies_the_record() -> None:
+    assert to_row(_record()) == ScreenerRow(
+        symbol="AAPL",
+        name="Apple",
+        instrument_type="EQUITY",
+        exchange="NMS",
+        region="US",
+        currency="USD",
+        price=1.0,
+        change_percent=0.5,
+        market_cap_usd=2.0,
+        pe_ratio=3.0,
+        dividend_yield=0.1,
+        cagr=4.0,
+        website="https://apple.example",
+        trend=(1.0, 2.5, 3.0),
+    )
+
+
+@pytest.mark.parametrize("trend", [None, ""])
+def test_to_row_reads_a_missing_trend_as_empty(trend: str | None) -> None:
+    assert to_row(_record(trend=trend)).trend == ()
+
+
+@pytest.mark.parametrize(
+    ("text", "pattern"),
+    [
+        ("apple", "%apple%"),
+        ("50%", "%50\\%%"),
+        ("a_b", "%a\\_b%"),
+        ("a\\b", "%a\\\\b%"),
+    ],
+)
+def test_like_pattern_escapes_the_wildcards(text: str, pattern: str) -> None:
+    assert like_pattern(text) == pattern
+
+
+def test_update_instruments_targets_the_instruments_table() -> None:
+    assert _sql(update_instruments().values(price=1.0)).startswith("UPDATE instruments SET")
+
+
+def test_delete_instruments_targets_the_instruments_table() -> None:
+    assert _sql(delete_instruments()).startswith("DELETE FROM instruments")
+
+
+def test_listing_wins_chooses_between_the_listing_and_the_stored_value() -> None:
+    sql = _sql(listing_wins(literal("given"), column("current")))
+
+    assert "CASE WHEN" in sql
+    assert "instruments.identity_at IS NULL" in sql

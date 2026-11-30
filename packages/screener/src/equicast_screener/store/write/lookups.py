@@ -1,0 +1,105 @@
+"""The second step of a refresh: each security's website and growth."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from sqlalchemy.orm import Session
+
+    from equicast_screener.models import Lookup
+
+
+def lookups_due(db: Session, website_before: float, growth_before: float) -> list[Lookup]:
+    """Return the securities with figures that need their website, growth, or both looked up.
+
+    A website is looked up for stocks, ETFs and funds, growth for every kind. A security is
+    due when it was never looked up, or last before the matching cutoff. They come by market
+    cap, largest first, with those of no known size last.
+    """
+    from sqlalchemy import and_, or_, select
+
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.models import Lookup
+    from equicast_screener.store.statements import WEBSITE_TYPES
+
+    site = and_(
+        Instrument.type.in_(WEBSITE_TYPES),
+        or_(Instrument.profiled_at.is_(None), Instrument.profiled_at < website_before),
+    )
+    growth = or_(
+        Instrument.cagr_at.is_(None),
+        Instrument.trend.is_(None),
+        Instrument.cagr_at < growth_before,
+    )
+    statement = (
+        select(Instrument.symbol, site, growth, Instrument.market_cap_usd.is_not(None))
+        .where(Instrument.price.is_not(None), or_(site, growth))
+        .order_by(
+            Instrument.market_cap_usd.is_(None),
+            Instrument.market_cap_usd.desc(),
+            Instrument.symbol,
+        )
+    )
+    return [
+        Lookup(
+            symbol=record[0],
+            website=bool(record[1]),
+            growth=bool(record[2]),
+            sized=bool(record[3]),
+        )
+        for record in db.execute(statement)
+    ]
+
+
+def has_pending_lookups(db: Session) -> bool:
+    """Return whether a security with figures never had its website or growth looked up."""
+    from sqlalchemy import and_, or_, select
+
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.statements import WEBSITE_TYPES
+
+    statement = (
+        select(Instrument.symbol)
+        .where(
+            Instrument.price.is_not(None),
+            or_(
+                Instrument.cagr_at.is_(None),
+                Instrument.trend.is_(None),
+                and_(Instrument.type.in_(WEBSITE_TYPES), Instrument.profiled_at.is_(None)),
+            ),
+        )
+        .limit(1)
+    )
+    return db.scalar(statement) is not None
+
+
+def set_website(db: Session, symbol: str, website: str, now: float) -> None:
+    """Note that a security's website was looked up, keeping the stored one if there is none."""
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.statements import update_instruments
+
+    values: dict[str, Any] = {"profiled_at": now}
+    if website:
+        values["website"] = website
+    db.execute(update_instruments().where(Instrument.symbol == symbol).values(**values))
+
+
+def set_cagr(
+    db: Session, symbol: str, cagr: float | None, now: float, trend: Sequence[float] = ()
+) -> None:
+    """Store a security's one-year growth in percent (empty if its history is too short).
+
+    The trend is the closes the growth is drawn from, oldest first; none is stored as empty,
+    so a security without history is not looked up again just for its trend.
+    """
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.statements import update_instruments
+
+    db.execute(
+        update_instruments()
+        .where(Instrument.symbol == symbol)
+        .values(cagr=cagr, cagr_at=now, trend=",".join(f"{value:.6g}" for value in trend))
+    )

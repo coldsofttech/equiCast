@@ -1,17 +1,31 @@
 """Finding the same company listed on several exchanges, so the Screener shows it once."""
 
-import re
-from collections.abc import Iterable
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
-from equicast_screener.currencies import MINOR_DIVISORS
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
-# Two listings are the same company when they share a name and their market caps, converted to
-# dollars at the same moment, are this close; the rest of the gap is rounding and share classes.
-CAP_TOLERANCE = 1.15
-# A market cap of more than a billion times the dollars a stock trades in a day is not believable.
-MIN_TURNOVER = 1e-9
-_NOT_LETTERS = re.compile(r"[^a-z0-9]+")
+    # Two listings are the same company when they share a name and their market caps, converted
+    # to dollars at the same moment, are this close; the rest is rounding and share classes.
+    CAP_TOLERANCE: float
+    # A market cap of more than a billion times the dollars a stock trades in a day is not
+    # believable.
+    MIN_TURNOVER: float
+
+
+def __getattr__(name: str) -> Any:
+    """Read ``CAP_TOLERANCE`` and ``MIN_TURNOVER`` from the settings on first use."""
+    if name not in ("CAP_TOLERANCE", "MIN_TURNOVER"):
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from equicast_screener.config import settings
+
+    table = settings()["market_cap"]
+    values = {"CAP_TOLERANCE": table["tolerance"], "MIN_TURNOVER": table["min_turnover"]}
+    globals().update(values)
+    return values[name]
 
 
 @dataclass(frozen=True)
@@ -28,11 +42,15 @@ class Listed:
 
 
 def _name_key(name: str) -> str:
-    return _NOT_LETTERS.sub("", name.casefold())
+    import re
+
+    return re.sub(r"[^a-z0-9]+", "", name.casefold())
 
 
 def traded_dollars(item: Listed, rates: dict[str, float]) -> float:
     """Return what the listing trades in a day, on average, in US dollars; 0 if not known."""
+    from equicast_screener.currencies import MINOR_DIVISORS
+
     rate = rates.get(item.currency)
     if item.price is None or item.average_volume is None or rate is None:
         return 0.0
@@ -47,6 +65,8 @@ def secondary_listings(items: Iterable[Listed], rates: dict[str, float]) -> set[
     the others on a different exchange are copies. Share classes on the same exchange (such as
     two classes of one company) are all kept.
     """
+    from equicast_screener.duplicates import CAP_TOLERANCE
+
     by_name: dict[str, list[Listed]] = {}
     for item in items:
         by_name.setdefault(_name_key(item.name), []).append(item)

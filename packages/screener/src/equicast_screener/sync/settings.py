@@ -1,0 +1,58 @@
+"""The Screener's refresh settings, read from ``screener.toml``."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    BATCH_SIZE: int
+    ROW_FRESH_HOURS: int
+    RETRY_UNKNOWN_DAYS: int
+    MAX_LOOKUP_FAILURES: int
+    LOOKUP_CHUNK: int
+    FUNDAMENTALS_FRESH_DAYS: int
+    CAGR_FRESH_DAYS: int
+    PROFILE_FRESH_DAYS: int
+    DEFAULT_MODE: str
+    DEFAULT_THREADS: int
+    MODE_DAYS: dict[str, int]
+    REFRESH_MODES: tuple[str, ...]
+    MAX_MARKET_CAP_USD: float
+    MAX_PAGE_SIZE: int
+    MAX_OFFSET: int
+
+# Seconds to wait before each new try while the vendor is limiting requests.
+RATE_LIMIT_WAITS = (10, 30, 60, 120, 300)
+
+HOUR = 3600
+DAY = 24 * HOUR
+
+
+def __getattr__(name: str) -> Any:
+    """Read the settings from ``screener.toml`` on first use, then keep them on the module."""
+    from equicast_screener.config import settings
+
+    values = settings()
+    refresh = values["refresh"]
+    mode_days = {"daily": refresh["daily_days"], "weekly": refresh["weekly_days"]}
+    loaded: dict[str, Any] = {
+        "BATCH_SIZE": refresh["batch_size"],
+        "ROW_FRESH_HOURS": values["freshness"]["row_fresh_hours"],
+        "RETRY_UNKNOWN_DAYS": values["freshness"]["retry_unknown_days"],
+        "MAX_LOOKUP_FAILURES": values["lookup"]["max_failures"],
+        "LOOKUP_CHUNK": values["lookup"]["chunk"],
+        "FUNDAMENTALS_FRESH_DAYS": values["freshness"]["fundamentals_fresh_days"],
+        "CAGR_FRESH_DAYS": values["freshness"]["cagr_fresh_days"],
+        "PROFILE_FRESH_DAYS": values["freshness"]["profile_fresh_days"],
+        "DEFAULT_MODE": refresh["default_mode"],
+        "DEFAULT_THREADS": refresh["default_threads"],
+        "MODE_DAYS": mode_days,
+        "REFRESH_MODES": (*mode_days, "manual"),
+        "MAX_MARKET_CAP_USD": values["market_cap"]["max_usd"],
+        "MAX_PAGE_SIZE": values["query"]["max_page_size"],
+        "MAX_OFFSET": values["query"]["max_offset"],
+    }
+    if name not in loaded:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    globals().update(loaded)
+    return loaded[name]

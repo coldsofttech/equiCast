@@ -1,0 +1,107 @@
+"""The second step of a refresh: each security's website and one-year growth."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import threading
+    from collections.abc import Callable
+
+    from equicast_market import PriceBar
+
+    from equicast_screener.models import Lookup
+    from equicast_screener.store import ScreenerStore
+    from equicast_screener.sync.pause import RateLimitPause
+
+
+def look_up_details(
+    *,
+    store: ScreenerStore,
+    website: Callable[[str], str] | None,
+    history: Callable[[str], list[PriceBar]] | None,
+    clock: Callable[[], float],
+    stop: threading.Event,
+    pause: RateLimitPause,
+    workers: int,
+    begin: Callable[[int, int], None],
+    advance: Callable[[], None],
+    force: bool = False,
+) -> bool:
+    """Look up the website and the one-year growth of every security that needs them.
+
+    A website is for stocks, ETFs and funds (shown as the company icon), growth for every kind.
+    The figures are already saved, so a vendor that stops answering only ends this step; the
+    securities left are tried at the next refresh. A few failures in a row are skipped.
+
+    ``begin(total, done)`` is called once the work is known, and ``advance()`` after each
+    security. Return whether the step finished.
+    """
+    from contextlib import closing
+
+    from equicast_market import MarketDataError
+    from equicast_metrics import cagr
+
+    from equicast_screener.logs import logger
+    from equicast_screener.sync.fetching import fetch_each
+    from equicast_screener.sync.helpers import outside_in, weekly_closes
+    from equicast_screener.sync.settings import (
+        CAGR_FRESH_DAYS,
+        DAY,
+        MAX_LOOKUP_FAILURES,
+        PROFILE_FRESH_DAYS,
+    )
+
+    if website is None and history is None:
+        return True
+    now = clock()
+    website_before = now + 1 if force else now - PROFILE_FRESH_DAYS * DAY
+    growth_before = now + 1 if force else now - CAGR_FRESH_DAYS * DAY
+    due = outside_in(store.lookups_due(website_before, growth_before))
+    # The count covers every security with figures, so what an earlier run already looked up
+    # counts as done and the bar does not start again from zero.
+    _, ready = store.counts()
+    total = max(ready, len(due))
+    begin(total, total - len(due))
+
+    def look_up(item: Lookup) -> tuple[str, float | None, list[float]] | MarketDataError:
+        try:
+            site = ""
+            if website is not None and item.website:
+                find_site = website
+                site = pause.retrying(lambda: find_site(item.symbol), patient=True)
+            rate = None
+            trend: list[float] = []
+            if history is not None and item.growth:
+                find_bars = history
+                bars = pause.retrying(lambda: find_bars(item.symbol), patient=True)
+                rate = cagr(bars, 1)
+                trend = weekly_closes(bars)
+        except MarketDataError as exc:
+            logger.warning("skipped %s in phase profiles: %s", item.symbol, exc)
+            return exc
+        return site, rate, trend
+
+    def save(item: Lookup, site: str, rate: float | None, trend: list[float]) -> None:
+        if item.website and website is not None:
+            store.set_website(item.symbol, site, clock())
+        if item.growth and history is not None:
+            store.set_cagr(item.symbol, None if rate is None else rate * 100, clock(), trend)
+
+    failures = 0
+    with closing(fetch_each(look_up, due, workers)) as results:
+        for item, found in results:
+            if stop.is_set():
+                return False
+            if isinstance(found, MarketDataError):
+                failures += 1
+                if failures >= MAX_LOOKUP_FAILURES:
+                    logger.warning(
+                        "lookups ended early after %d failures in a row", MAX_LOOKUP_FAILURES
+                    )
+                    return True
+            else:
+                failures = 0
+                save(item, *found)
+            advance()
+    return not stop.is_set()

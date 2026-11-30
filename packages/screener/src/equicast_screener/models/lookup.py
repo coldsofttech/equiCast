@@ -1,0 +1,13 @@
+"""What the second step looks up."""
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Lookup:
+    """What the second step looks up for one security: its website, its growth, or both."""
+
+    symbol: str
+    website: bool
+    growth: bool
+    sized: bool = True  # whether its market cap is known

@@ -1,0 +1,29 @@
+[screener.refresh]
+batch_size = 1000
+default_mode = "daily"
+default_threads = 0
+daily_days = 1
+weekly_days = 7
+
+[screener.freshness]
+row_fresh_hours = 20
+fundamentals_fresh_days = 7
+cagr_fresh_days = 7
+profile_fresh_days = 30
+retry_unknown_days = 7
+
+[screener.lookup]
+max_failures = 20
+chunk = 100
+
+[screener.query]
+max_page_size = 100
+max_offset = 100_000
+
+[screener.market_cap]
+max_usd = 10_000_000_000_000
+tolerance = 1.15
+min_turnover = 1e-9
+
+[screener.profile]
+website_types = ["EQUITY", "ETF", "MUTUALFUND"]
