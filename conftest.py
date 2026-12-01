@@ -3,14 +3,6 @@ from pathlib import Path
 
 import pytest
 
-from equicast_api.config import get_settings
-from equicast_api.routers.v1.market.common import (
-    _market_search,
-    get_screener_store,
-    get_screener_sync,
-)
-from equicast_api.routers.v1.users import get_user_store
-
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Mark every test in an ``integration`` folder (core, cli, api, ui) as an integration test."""
@@ -20,7 +12,19 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 
 def _clear_caches() -> None:
+    try:
+        from equicast_api.config import get_settings
+        from equicast_api.routers.v1.logs import get_app_settings
+        from equicast_api.routers.v1.market.common import (
+            _market_search,
+            get_screener_store,
+            get_screener_sync,
+        )
+        from equicast_api.routers.v1.users import get_user_store
+    except ImportError:  # the API is optional: a package tested on its own does not have it
+        return
     get_settings.cache_clear()
+    get_app_settings.cache_clear()
     get_user_store.cache_clear()
     get_screener_store.cache_clear()
     get_screener_sync.cache_clear()

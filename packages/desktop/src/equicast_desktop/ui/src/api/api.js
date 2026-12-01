@@ -15,18 +15,51 @@ function remember(user) {
   return user;
 }
 
+/** @type {((failure: {method: string, endpoint: string, status: number}) => void) | null} */
+let failureListener = null;
+
+/**
+ * Calls a function with the method, endpoint and status of every failed call, never its body.
+ * @param {typeof failureListener} listener
+ */
+export function onRequestFailed(listener) {
+  failureListener = listener;
+}
+
+/**
+ * Sends one UI log entry. Not through request(): a failing log call must not report itself.
+ * @param {{level: string, message: string, source?: string, stack?: string}} entry
+ */
+export async function postLog(entry) {
+  await fetch('/api/v1/logs', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry),
+  });
+}
+
 /**
  * @param {string} path
  * @param {RequestInit} [options]
  */
 async function request(path, options) {
-  const response = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', 'X-Market-Provider': marketProvider },
-    ...options,
-  });
+  const method = options?.method ?? 'GET';
+  const endpoint = path.split('?')[0];
+  let response;
+  try {
+    response = await fetch(path, {
+      headers: { 'Content-Type': 'application/json', 'X-Market-Provider': marketProvider },
+      ...options,
+    });
+  } catch (err) {
+    failureListener?.({ method, endpoint, status: 0 });
+    throw err;
+  }
   if (response.status === 204 || response.status === 202) return null;
   const body = await response.json();
   if (!response.ok) {
+    // Endpoint and status only: never the body, which may hold credentials.
+    failureListener?.({ method, endpoint, status: response.status });
     throw new Error(body.detail || body.error || `Request failed (${response.status})`);
   }
   return body;
@@ -385,3 +418,13 @@ export const clearIsin = (userId, symbol, exchange) =>
 /** Fetches the community's ISIN list again; resolves to whether a newer one was stored. */
 export const refreshCommunityIsins = () =>
   request('/api/v1/isin/community/refresh', { method: 'POST' });
+
+/** The level the app logs at, and the levels that can be chosen. */
+export const getLogLevel = () => request('/api/v1/logs/level');
+
+/** @param {'WARNING' | 'INFO' | 'DEBUG'} level */
+export const setLogLevel = (level) =>
+  request('/api/v1/logs/level', { method: 'PUT', body: JSON.stringify({ level }) });
+
+/** Deletes the log files' backups and empties the active ones. */
+export const deleteLogs = () => request('/api/v1/logs', { method: 'DELETE' });

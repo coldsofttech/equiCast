@@ -31,7 +31,8 @@ from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
 from equicast.market import MarketSearch
 from equicast.models import Account, GeneralSettings, Holding, MarketSettings, Pie, User
 from equicast.pies import PieStore
-from equicast.settings import SettingsStore
+from equicast.logs import LOG_LEVELS, setup_logging
+from equicast.settings import AppSettingsStore, SettingsStore
 from equicast.users import UserStore
 
 __all__ = [
@@ -60,7 +61,10 @@ __all__ = [
     "PieExistsError",
     "PieStore",
     "RecoveryNotSetError",
+    "AppSettingsStore",
+    "LOG_LEVELS",
     "SettingsStore",
+    "setup_logging",
     "TooManyAttemptsError",
     "UnknownAccountError",
     "UnknownUserError",

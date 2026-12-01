@@ -22,7 +22,6 @@ class Settings(BaseSettings):
 
     host: str = "127.0.0.1"
     port: int = 8000
-    log_level: str = "info"
     docs_enabled: bool = False
     max_body_bytes: int = Field(default=1_048_576, ge=1)
     cors_origins: list[str] = []

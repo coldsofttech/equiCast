@@ -1,9 +1,10 @@
 import '../Settings/Settings.css';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
+import { LoggingCard } from '../../components/LoggingCard/LoggingCard.jsx';
 import { ResetCacheCard } from '../../components/ResetCacheCard/ResetCacheCard.jsx';
 import { ScreenerDataCard } from '../../components/ScreenerDataCard/ScreenerDataCard.jsx';
 
-/** What belongs to this computer rather than to an account: the Screener's data, the community ISIN list and the cache. */
+/** What belongs to this computer rather than to an account: the Screener's data, the community ISIN list, the cache and the logs. */
 export function GlobalSettings({ onBack }) {
   return (
     <section className="profile" aria-labelledby="global-settings-title">
@@ -25,6 +26,7 @@ export function GlobalSettings({ onBack }) {
           <CommunityIsinCard />
           <ResetCacheCard />
         </div>
+        <LoggingCard />
       </div>
     </section>
   );

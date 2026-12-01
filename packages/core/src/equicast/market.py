@@ -36,6 +36,7 @@ from equicast_screener.store import ScreenerStore
 
 from equicast.config import catalog
 from equicast.errors import ValidationError
+from equicast.logs import logger
 from equicast.models import DividendPayment, InstrumentStats, PriceRange
 
 _LIMITS = catalog.section("market_limits")
@@ -87,6 +88,7 @@ class MarketSearch:
 
     def clear_cache(self) -> None:
         """Forget the cached answers and the Screener's data, so both are downloaded again."""
+        logger.info("clearing the market cache and the Screener's data")
         if isinstance(self._provider, CachedProvider):
             self._provider.clear()
         if self._local is not None:
@@ -247,6 +249,7 @@ class MarketSearch:
         try:
             bars = self._provider.history(f"{base}{target}=X")
         except MarketDataError:
+            logger.warning("no %s to %s rate available; amounts are left unconverted", base, target)
             return None
         if not bars:
             return None

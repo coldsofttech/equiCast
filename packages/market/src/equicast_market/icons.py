@@ -5,6 +5,7 @@ from urllib.parse import quote, urlparse
 
 from equicast_market.config import TIMEOUT_SECONDS
 from equicast_market.errors import MarketDataError
+from equicast_market.logs import logger
 
 FAVICON_URL = "https://www.google.com/s2/favicons?domain={domain}&sz=64"
 MAX_ICON_BYTES = 200_000
@@ -39,4 +40,5 @@ def fetch_favicon(website: str) -> bytes | None:
         with urlopen(url, timeout=TIMEOUT_SECONDS) as reply:  # noqa: S310
             return bytes(reply.read(MAX_ICON_BYTES)) or None
     except OSError as exc:
+        logger.warning("could not fetch the icon for %s: %s", domain, exc)
         raise MarketDataError("could not fetch the company icon") from exc

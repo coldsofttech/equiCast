@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from equicast_api.auth import authenticate, embedded_principal
 from equicast_api.config import get_settings
 from equicast_api.errors import register_error_handlers
-from equicast_api.logs import RequestIdMiddleware, configure_logging
+from equicast_api.logs import RequestIdMiddleware
 from equicast_api.routers import health, v1
 from equicast_api.security import BodyLimitMiddleware, SecurityHeadersMiddleware
 from equicast import __version__
@@ -22,7 +22,6 @@ def create_app(*, embedded: bool = False) -> FastAPI:
     settings = get_settings()
     if not embedded:
         settings.check_auth()
-    configure_logging(settings.log_level)
 
     app = FastAPI(
         title="example-api",

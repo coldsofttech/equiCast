@@ -1,5 +1,7 @@
 """Sign-in and account creation, served under ``/api/v1/auth``."""
 
+import logging
+
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api.routers.v1.users import (
@@ -65,12 +67,16 @@ def register(body: Registration, users: Users) -> UserResponse:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
 
 
+logger = logging.getLogger("equicast.api")
+
+
 @router.post("/login", summary="Sign in", responses=UNAUTHORIZED)
 def login(body: Credentials, users: Users) -> UserResponse:
     """Check the username and password."""
     try:
         return user_response(users.authenticate(body.username, body.password))
     except InvalidCredentialsError as exc:
+        logger.warning("sign-in failed: wrong username or password")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
 
 
@@ -112,8 +118,10 @@ def verify_recovery(body: RecoveryCheck, users: Users) -> None:
     except (UnknownUserError, RecoveryNotSetError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except InvalidCredentialsError as exc:
+        logger.warning("password recovery failed: wrong security answers")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
     except TooManyAttemptsError as exc:
+        logger.warning("password recovery locked: too many wrong answers")
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
 
 

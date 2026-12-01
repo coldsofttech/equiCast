@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from equicast.db.paths import default_db_path
 from equicast.errors import DatabaseError
+from equicast.logs import logger
 
 MIGRATIONS = Path(__file__).parent / "migrations"
 BASELINE = "0001"
@@ -66,4 +67,5 @@ class Database:
                             connection.execute(text(f"DROP TABLE IF EXISTS {table}"))
                 command.upgrade(config, "head")
         except SQLAlchemyError as exc:
+            logger.exception("cannot open or migrate the database %s", self._path)
             raise DatabaseError(f"cannot open the database: {exc}") from exc

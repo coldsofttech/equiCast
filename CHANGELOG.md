@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The `EXAMPLE_API_LOG_LEVEL` setting is gone; the log level is now chosen in App settings.
 - Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
 
 ### Fixed
@@ -14,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- equiCast now keeps log files of problems in its app data folder, and App settings can set how much detail is written or delete them.
 - The Screener shows a small green or red line chart of the last year's prices beside each security's growth on large screens; it fills in as the growth lookup runs.
 - The Screener shows each security's growth over the last year (CAGR) on large screens, and can filter and sort by it; it fills in after the first download.
 - The Screener refreshes market cap, P/E, dividend yield and volume weekly, and sectors monthly, instead of on every update.

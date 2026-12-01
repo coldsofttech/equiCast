@@ -13,9 +13,17 @@ fetched. The list is shipped with the app and can be extended without a release.
   kept in the files: the Screener takes them from the market data vendor (and refreshes them every
   `profile_fresh_days`), so a ticker that moves exchange is never described wrongly.
   `listings.catalog.all_listings()` returns every listing once per symbol.
-- **Generated**: `packages/screener/scripts/listing.py` rebuilds the files from Yahoo Finance (see its
-  `--help` for `--region` and `--type`). Indexes, futures, currencies and crypto come from lists in the script. Review the diff
-  and commit it; do not edit generated files by hand.
+- **Generated**: `packages/screener/tools/listing.py` rebuilds the files from Yahoo Finance (see its
+  `--help` for `--region` and `--type`). Indexes, futures, currencies and crypto come from lists in
+  the tool. Review the diff and commit it; do not edit generated files by hand. The tool is
+  maintainer-only and is not part of the published package. `listing.py` is a thin entry point;
+  the work is split into the `tools/build/` package by role:
+  - `config.py`, `markets.py` and `curated.py` hold the settings, the markets to screen (grouped
+    into the shipped folders) and the hand-kept listings.
+  - `yahoo.py` (`YahooScreener`) and `indexes.py` (`IndexScraper`) fetch from Yahoo Finance.
+  - `writer.py` (`ListingWriter`) renders and writes the TOML files.
+  - `builders.py` (`ScreenedBuilder`, `CuratedBuilder`) decide which files to build, and `cli.py`
+    (`ListingCli`) parses the options and runs them.
 - **Community list**: `equicast.CommunityTickers` downloads `pages/tickers.json`
   (`{"version": 1, "listings": [...]}`), keeps it in the `Config` folder, falls back to the copy
   shipped in `community/data/tickers.json`, and hands the listings to the market package with

@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("equicast.api")
 
 PROBLEM_JSON = "application/problem+json"
 
@@ -44,8 +44,8 @@ async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
     return problem(422, "Request validation failed.", errors=jsonable_encoder(exc.errors()))
 
 
-async def _unexpected_error(_: Request, exc: Exception) -> JSONResponse:
-    logger.error("Unhandled error", exc_info=exc)
+async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    logger.error("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
     return problem(500)
 
 

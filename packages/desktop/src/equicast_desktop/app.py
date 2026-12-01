@@ -146,6 +146,9 @@ def run_ui(
     Raises:
         UiUnavailableError: If the UI needs Windows, or Cornea is not installed.
     """
+    from equicast_api.logs import start_logging
+
+    start_logging()
     shell = build_shell(dev=dev, window=window)
     threading.Thread(target=_refresh_community_isins, daemon=True).start()
     if on_ready is None:

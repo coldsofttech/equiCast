@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from equicast.community.tickers import request_url
-from equicast_screener import ScreenerError, ScreenerRow, ScreenFilter
+from equicast_screener import ScreenerInputError, ScreenerRow, ScreenFilter
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store, Sync, icon_url
@@ -198,7 +198,7 @@ def set_screener_threads(body: ThreadsRequest, sync: Sync) -> Response:
     """Fetch the Screener's data on this many threads (0 one after another), up to the CPU count."""
     try:
         sync.set_threads(body.threads)
-    except ScreenerError as exc:
+    except ScreenerInputError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

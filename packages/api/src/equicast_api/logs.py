@@ -1,6 +1,5 @@
-"""Structured JSON logging with a request ID on every line."""
+"""A request ID on every response, a line per request, and the start of file logging."""
 
-import json
 import logging
 import uuid
 from collections.abc import Awaitable, Callable
@@ -12,36 +11,34 @@ from starlette.responses import Response
 
 REQUEST_ID_HEADER = "X-Request-ID"
 
+logger = logging.getLogger("equicast.api")
+
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 
-class JsonFormatter(logging.Formatter):
-    """Format log records as one JSON object per line."""
+def start_logging() -> None:
+    """Send every package's log records to its file, at the level stored in the app's settings.
 
-    def format(self, record: logging.LogRecord) -> str:
-        payload = {
-            "time": self.formatTime(record),
-            "level": record.levelname,
-            "logger": record.name,
-            "message": record.getMessage(),
-            "request_id": request_id_var.get(),
-        }
-        if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
-        return json.dumps(payload)
+    Call it once from the process that serves the API: the standalone server or the desktop app.
+    Without a readable setting the level is ``WARNING``.
+    """
+    from equicast import AppSettingsStore, setup_logging
+    from equicast.logs import DEFAULT_LOG_LEVEL
 
-
-def configure_logging(level: str) -> None:
-    """Send all logs, including uvicorn's, to stderr as JSON."""
-    handler = logging.StreamHandler()
-    handler.setFormatter(JsonFormatter())
-    root = logging.getLogger()
-    root.handlers[:] = [handler]
-    root.setLevel(level.upper())
+    try:
+        level = AppSettingsStore().log_level
+    except Exception:  # the app still starts, at the default level
+        level = DEFAULT_LOG_LEVEL
+    setup_logging(level)
+    logger.info("logging started at %s", level)
 
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
-    """Reuse the caller's ``X-Request-ID`` or create one, and return it on the response."""
+    """Reuse the caller's ``X-Request-ID`` or create one, and return it on the response.
+
+    Each request is logged at ``INFO`` (``WARNING`` for a server error): method, path and status
+    only, never the query string or the body.
+    """
 
     async def dispatch(
         self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
@@ -53,4 +50,12 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         finally:
             request_id_var.reset(token)
         response.headers[REQUEST_ID_HEADER] = request_id
+        logger.log(
+            logging.WARNING if response.status_code >= 500 else logging.INFO,
+            "%s %s -> %d (request %s)",
+            request.method,
+            request.url.path,
+            response.status_code,
+            request_id,
+        )
         return response

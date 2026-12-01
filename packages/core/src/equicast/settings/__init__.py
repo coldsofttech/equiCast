@@ -21,6 +21,7 @@ from equicast.settings.market import (
     PRICE_PERIOD_CODES,
     PRICE_PERIODS,
 )
+from equicast.settings.app import AppSettingsStore
 from equicast.settings.store import SettingsStore
 
 __all__ = [
@@ -41,5 +42,6 @@ __all__ = [
     "TAX_RESIDENCY_CODES",
     "TRANSACTION_TYPES",
     "TRANSACTION_TYPE_CODES",
+    "AppSettingsStore",
     "SettingsStore",
 ]

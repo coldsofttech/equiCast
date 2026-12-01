@@ -3,6 +3,7 @@
 from typing import Any
 
 from equicast_market import MarketDataError, RateLimitError, Snapshot
+from equicast_market.logs import logger
 from equicast_market.providers.yfinance.limits import rate_limited
 
 QUOTE_PATH = "/v7/finance/quote"
@@ -69,6 +70,8 @@ def load_snapshots(symbols: list[str]) -> list[Snapshot]:
         quotes: list[dict[str, Any]] = body["quoteResponse"]["result"] or []
     except Exception as exc:
         if rate_limited(exc):
+            logger.warning("Yahoo Finance is limiting requests (quotes)")
             raise RateLimitError("Yahoo Finance is limiting requests") from exc
+        logger.exception("could not load quotes for %d symbols", len(symbols))
         raise MarketDataError("could not load quotes from Yahoo Finance") from exc
     return [snapshot_from_quote(quote) for quote in quotes if quote.get("symbol")]

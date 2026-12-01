@@ -19,7 +19,6 @@ Read from `EXAMPLE_API_*` environment variables or a `.env` file. List values ar
 | --- | --- | --- |
 | `EXAMPLE_API_HOST` | `127.0.0.1` | Address to listen on |
 | `EXAMPLE_API_PORT` | `8000` | Port to listen on |
-| `EXAMPLE_API_LOG_LEVEL` | `info` | Log level |
 | `EXAMPLE_API_AUTH_MODE` | `api_key` | `api_key`, or `none` for local development |
 | `EXAMPLE_API_API_KEYS` | none | Accepted keys, sent in the `X-API-Key` header |
 | `EXAMPLE_API_DOCS_ENABLED` | `false` | Serve `/docs`, `/redoc` and `/openapi.json` |
@@ -33,6 +32,7 @@ Read from `EXAMPLE_API_*` environment variables or a `.env` file. List values ar
 | `GET /health`, `GET /ready` | Liveness and readiness probes, no authentication |
 | `GET /api/v1/whoami` | Show the caller; needs an API key when authentication is on |
 | `GET /api/v1/auth/status` | Whether any account exists |
+| `POST /api/v1/logs`, `GET`/`PUT /api/v1/logs/level`, `DELETE /api/v1/logs` | Record a UI problem, read or change the log level, delete the logs (see [Logging](logging.md)) |
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Create an account (with its security answers), sign in |
 | `GET /api/v1/auth/recovery/questions` | The 3 sets of security questions |
 | `GET /api/v1/auth/recovery/{username}` | The questions an account chose |

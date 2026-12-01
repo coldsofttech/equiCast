@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from equicast.db.paths import APP_DIR, COMPANY_DIR
+from equicast.logs import logger
 
 
 def config_path(config_dir: str, file: str) -> Path:
@@ -72,9 +73,11 @@ class CommunityList[T]:
                     body = response.read(self._max_bytes + 1)
                     etag = response.headers.get("ETag")
                 if len(body) > self._max_bytes:
+                    logger.warning("community list %s is too large; keeping the stored one", self.KEY)
                     return False
                 data = json.loads(body)
-            except HTTPError, URLError, OSError, ValueError:
+            except (HTTPError, URLError, OSError, ValueError) as exc:
+                logger.warning("could not refresh the community list %s: %s", self.KEY, exc)
                 return False
             items = self.parse(data.get(self.KEY) if isinstance(data, dict) else None)
             version = data.get("version") if isinstance(data, dict) else None
@@ -97,4 +100,5 @@ class CommunityList[T]:
             temp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
             temp.replace(self._path)
         except OSError:
+            logger.warning("could not save the community list to %s", self._path, exc_info=True)
             return
