@@ -192,10 +192,11 @@ def test_validation_comes_before_the_account_check(world: World) -> None:
         world.pies.add(world.alice, 9999, "")
 
 
-def test_names_that_differ_only_in_case_are_different_pies(world: World) -> None:
+def test_names_that_differ_only_in_case_are_the_same_pie(world: World) -> None:
     world.pies.add(world.alice, world.alice_isa, "Tech")
-    world.pies.add(world.alice, world.alice_isa, "tech")
-    assert len(world.pies.for_account(world.alice, world.alice_isa)) == 2
+    with pytest.raises(PieExistsError):
+        world.pies.add(world.alice, world.alice_isa, "tech")
+    assert len(world.pies.for_account(world.alice, world.alice_isa)) == 1
 
 
 # --- for_account --------------------------------------------------------------------------------
