@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 from equicast_market import MarketDataError, PriceBar, RateLimitError
 from equicast_market.families.fund import fund_family_website
+from equicast_market.logs import logger
 from equicast_market.providers.yfinance.limits import rate_limited
 from equicast_market.values import text
 
@@ -44,9 +45,12 @@ def _get(path: str, symbol: str, params: dict[str, Any]) -> dict[str, Any] | Non
                 return None
             # Trying again at once only adds to the load; the caller waits and tries again.
             if rate_limited(exc):
+                logger.warning("Yahoo Finance is limiting requests (%s)", symbol)
                 raise RateLimitError("Yahoo Finance is limiting requests") from exc
             if attempt == RETRIES:
+                logger.exception("could not load %s for %s, retries exhausted", path, symbol)
                 raise MarketDataError("could not load the figures from Yahoo Finance") from exc
+            logger.warning("could not load %s for %s (try %d): %s", path, symbol, attempt + 1, exc)
             time.sleep(RETRY_SECONDS * 2**attempt * random.uniform(0.5, 1.0))  # noqa: S311
     raise AssertionError("unreachable")  # pragma: no cover
 

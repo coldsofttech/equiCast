@@ -22,6 +22,7 @@ from equicast_market import (
     Snapshot,
 )
 from equicast_market.icons import fetch_favicon
+from equicast_market.logs import logger
 from equicast_market.providers.yfinance.bulk import load_recent_history, load_website
 from equicast_market.providers.yfinance.config import (
     BASE_DELAY_SECONDS,
@@ -71,9 +72,21 @@ def _one_at_a_time[T](method: Callable[..., T]) -> Callable[..., T]:
                 _wait_for_slot()
                 try:
                     return method(*args, **kwargs)
-                except MarketDataError:
+                except MarketDataError as exc:
+                    target = next((a for a in args[1:] if isinstance(a, str)), "-")
                     if attempt == MAX_RETRIES:
+                        logger.exception(
+                            "%s failed for %s, retries exhausted", method.__name__, target
+                        )
                         raise
+                    logger.warning(
+                        "%s failed for %s (try %d of %d): %s",
+                        method.__name__,
+                        target,
+                        attempt + 1,
+                        MAX_RETRIES + 1,
+                        exc,
+                    )
                     delay = min(MAX_DELAY_SECONDS, BASE_DELAY_SECONDS * 2**attempt)
                     time.sleep(delay * random.uniform(0.5, 1.0))  # noqa: S311
         raise AssertionError("unreachable")  # pragma: no cover

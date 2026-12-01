@@ -2,6 +2,7 @@
 
 from equicast_market.config import TIMEOUT_SECONDS
 from equicast_market.errors import MarketDataError
+from equicast_market.logs import logger
 
 MAX_NEWS_IMAGE_BYTES = 3_000_000
 
@@ -41,5 +42,6 @@ def fetch_news_image(url: str) -> tuple[bytes, str] | None:
             kind = reply.headers.get_content_type()
             body = bytes(reply.read(MAX_NEWS_IMAGE_BYTES))
     except OSError as exc:
+        logger.warning("could not fetch the news image from %s: %s", host, exc)
         raise MarketDataError("could not fetch the news image") from exc
     return (body, kind) if body and kind.startswith("image/") else None

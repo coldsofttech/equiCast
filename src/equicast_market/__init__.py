@@ -2,6 +2,7 @@
 
 __version__ = "0.1.0"
 
+from equicast_market import logs as _logs  # noqa: F401  (attaches the NullHandler)
 from equicast_market.errors import MarketDataError, RateLimitError
 from equicast_market.models import (
     CompanyProfile,
