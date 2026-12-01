@@ -2,6 +2,7 @@
 
 __version__ = "0.1.0"
 
+from equicast_metrics import logs as _logs  # noqa: F401  (attaches the NullHandler)
 from equicast_metrics.metrics import (
     CAGR_YEARS,
     PRESSURE_YEARS,

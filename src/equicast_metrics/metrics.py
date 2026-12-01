@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from equicast_market import PriceBar
+from equicast_metrics.logs import logger
 
 _METRICS = tomllib.loads((Path(__file__).parent / "metrics.toml").read_text(encoding="utf-8"))[
     "metrics"
@@ -38,6 +39,7 @@ def cagr(prices: list[PriceBar], years: int) -> float | None:
         return None
     start = prices[index - 1].close
     if start <= 0:
+        logger.warning("cagr skipped: non-positive start price %s on %s", start, prices[index - 1].day)
         return None
     return float((prices[-1].close / start) ** (1 / years) - 1)
 
