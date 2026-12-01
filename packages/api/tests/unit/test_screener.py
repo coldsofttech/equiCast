@@ -5,8 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from equicast_market import Snapshot
-from equicast_screener import Listing
-from equicast_screener import ScreenerSync
+from equicast_screener import Listing, ScreenerSync
 from fastapi.testclient import TestClient
 
 from equicast_api.main import create_app

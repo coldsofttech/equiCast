@@ -4,10 +4,10 @@ import logging
 from collections.abc import Iterator
 
 import pytest
-from fastapi.testclient import TestClient
-
 from equicast import setup_logging
 from equicast.db import default_log_dir
+from fastapi.testclient import TestClient
+
 from equicast_api.main import create_app
 from equicast_api.routers.v1 import logs as logs_router
 
