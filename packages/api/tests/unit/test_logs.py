@@ -69,3 +69,104 @@ def test_delete_logs_empties_the_files(client: TestClient) -> None:
     assert "old" in _api_log()
     assert client.delete(URL).status_code == 204
     assert _api_log() == ""
+
+
+# --- more of the log router -----------------------------------------------------------------------
+
+
+def test_the_limits() -> None:
+    assert logs_router.RATE_WINDOW_SECONDS == 60
+    assert logs_router.RATE_LIMIT == 60
+
+
+def test_one_line_keeps_a_message_on_one_line() -> None:
+    assert logs_router._one_line("a\r\nb\nc\rd") == "a  b c d"
+    assert logs_router._one_line("plain") == "plain"
+
+
+def test_the_window_lets_old_entries_expire(monkeypatch: pytest.MonkeyPatch) -> None:
+    logs_router._recent.clear()
+    now = [1000.0]
+    monkeypatch.setattr(logs_router.time, "monotonic", lambda: now[0])
+    assert all(logs_router._allow() for _ in range(logs_router.RATE_LIMIT))
+    assert logs_router._allow() is False
+    now[0] += logs_router.RATE_WINDOW_SECONDS + 1
+    assert logs_router._allow() is True
+    logs_router._recent.clear()
+
+
+def test_a_refused_entry_does_not_use_up_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    logs_router._recent.clear()
+    for _ in range(logs_router.RATE_LIMIT):
+        logs_router._allow()
+    before = len(logs_router._recent)
+    logs_router._allow()
+    assert len(logs_router._recent) == before
+    logs_router._recent.clear()
+
+
+def test_an_entry_without_a_source_has_no_brackets(client: TestClient) -> None:
+    client.post(URL, json={"level": "WARNING", "message": "plain message"})
+    text = _api_log()
+    assert "WARNING | equicast.desktop | plain message" in text
+
+
+def test_newlines_in_the_message_and_source_cannot_forge_a_log_line(client: TestClient) -> None:
+    client.post(
+        URL,
+        json={"level": "ERROR", "message": "first\nERROR | fake | forged", "source": "a\nb"},
+    )
+    lines = [line for line in _api_log().splitlines() if "forged" in line]
+    assert len(lines) == 1
+    assert lines[0].split(" | ")[1:3] == ["ERROR", "equicast.desktop"]
+    assert "[a b] first ERROR | fake | forged" in lines[0]
+
+
+def test_a_stack_follows_the_message_on_its_own_lines(client: TestClient) -> None:
+    client.post(URL, json={"level": "ERROR", "message": "failed", "stack": "Error: x\n    at foo"})
+    text = _api_log()
+    assert "failed\nError: x\n    at foo" in text
+
+
+@pytest.mark.parametrize("level", ["WARNING", "ERROR", "CRITICAL"])
+def test_every_accepted_level_is_written_at_that_level(client: TestClient, level: str) -> None:
+    client.post(URL, json={"level": level, "message": f"at {level}"})
+    assert f"{level} | equicast.desktop | at {level}" in _api_log()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"level": "ERROR", "message": ""},
+        {"level": "ERROR"},
+        {"message": "no level"},
+        {"level": "ERROR", "message": "m", "source": "s" * 201},
+        {"level": "ERROR", "message": "m", "stack": "s" * 8_001},
+        {"level": "error", "message": "lower case"},
+    ],
+)
+def test_invalid_entries_are_422(client: TestClient, body: dict[str, str]) -> None:
+    assert client.post(URL, json=body).status_code == 422
+
+
+def test_the_level_response_lists_the_choices(client: TestClient) -> None:
+    assert client.get(f"{URL}/level").json() == {
+        "level": "WARNING",
+        "levels": ["WARNING", "INFO", "DEBUG"],
+    }
+
+
+def test_the_level_choice_is_kept_for_the_next_read(client: TestClient) -> None:
+    client.put(f"{URL}/level", json={"level": "INFO"})
+    assert client.get(f"{URL}/level").json()["level"] == "INFO"
+
+
+@pytest.mark.parametrize("level", ["", "info", "TRACE", "ERROR"])
+def test_an_unsupported_level_is_422_and_the_old_one_stays(client: TestClient, level: str) -> None:
+    assert client.put(f"{URL}/level", json={"level": level}).status_code == 422
+    assert client.get(f"{URL}/level").json()["level"] == "WARNING"
+
+
+def test_the_dependency_builds_one_settings_store_per_process() -> None:
+    logs_router.get_app_settings.cache_clear()
+    assert logs_router.get_app_settings() is logs_router.get_app_settings()
