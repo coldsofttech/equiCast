@@ -4,15 +4,18 @@ The list shipped in ``fund.toml`` is the base. A caller can add entries with
 ``set_extra``, and they are tried before the shipped ones.
 """
 
-import re
-import threading
-import tomllib
-from collections.abc import Iterable
+from __future__ import annotations
+
+from _thread import allocate_lock
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-BUNDLED_FILE = Path(__file__).with_name("fund.toml")
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
-_lock = threading.Lock()
+BUNDLED_FILE = Path(__file__).parent / "data" / "fund.toml"
+
+_lock = allocate_lock()
 _extra: tuple[tuple[str, str], ...] = ()
 _merged: tuple[tuple[str, str], ...] | None = None
 
@@ -30,6 +33,8 @@ def fund_family_website(*names: str) -> str:
 
     Pass the fund family Yahoo reports first, then the fund's own name as a fallback.
     """
+    import re
+
     families = _families()
     for name in names:
         lowered = name.lower()
@@ -40,9 +45,11 @@ def fund_family_website(*names: str) -> str:
 
 
 def _families() -> tuple[tuple[str, str], ...]:
+    import tomllib
+
     global _merged
     with _lock:
         if _merged is None:
-            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["family"]
+            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["families"]
             _merged = _extra + tuple((item["keyword"], item["website"]) for item in shipped)
         return _merged

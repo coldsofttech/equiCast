@@ -1,6 +1,11 @@
 """Loads the daily price history Yahoo Finance has for an instrument."""
 
-from equicast_market import MarketDataError, PriceBar
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast_market import PriceBar
 
 
 def load_history(symbol: str) -> list[PriceBar]:
@@ -11,7 +16,9 @@ def load_history(symbol: str) -> list[PriceBar]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import MarketDataError, PriceBar
 
     try:
         frame = yfinance.Ticker(symbol).history(period="max", auto_adjust=True)

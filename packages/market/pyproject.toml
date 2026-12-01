@@ -34,6 +34,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed", "*.toml"]
+"equicast_market.families" = ["data/*.toml"]
 
 # Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
 [tool.cibuildwheel]
@@ -44,7 +45,9 @@ test-command = "python {package}/scripts/wheel_smoke.py --compiled"
 
 [dependency-groups]
 dev = [
+  "equicast-market[cache,yfinance]",
   "mypy>=1.13",
+  "pandas-stubs",
   "pytest>=8.3",
   "pytest-cov>=6.0",
   "pytest-xdist>=3.6",
@@ -68,3 +71,13 @@ strict = true
 explicit_package_bases = true
 mypy_path = "src"
 files = ["src", "tests"]
+
+# Running pytest from this folder tests and measures only the market package. The root pyproject.toml
+# does the same for the whole workspace.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_market --cov-report=term-missing --cov-fail-under=80"
+markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+
+[tool.coverage.run]
+branch = true

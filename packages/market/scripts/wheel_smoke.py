@@ -1,8 +1,8 @@
-"""Checks that an installed equicast-market wheel loads and works. The release build runs it on every wheel.
+"""Checks that an installed equicast-market wheel loads and works.
 
-It does not repeat the unit tests, which pull requests already run on the source. It proves what
-they cannot: the compiled binary for this platform and Python version imports and reports the
-version it was built as.
+The release build runs it on every wheel. It does not repeat the unit tests, which pull
+requests already run on the source. It proves what they cannot: the compiled binary for this
+platform and Python version imports and reports the version it was built as.
 
 Usage: ``python scripts/wheel_smoke.py [--compiled]``. With ``--compiled`` it fails when the
 loaded package is plain Python instead of the compiled binary.

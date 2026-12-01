@@ -1,20 +1,23 @@
 """The interface every market data vendor implements."""
 
-from typing import Protocol
+from __future__ import annotations
 
-from equicast_market.models import (
-    CompanyProfile,
-    Dividend,
-    Fundamentals,
-    Instrument,
-    InstrumentDetails,
-    IntradaySeries,
-    MarketEvent,
-    NewsArticle,
-    PriceBar,
-    Quote,
-    Snapshot,
-)
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from equicast_market.models import (
+        CompanyProfile,
+        Dividend,
+        Fundamentals,
+        Instrument,
+        InstrumentDetails,
+        IntradaySeries,
+        MarketEvent,
+        NewsArticle,
+        PriceBar,
+        Quote,
+        Snapshot,
+    )
 
 
 class MarketDataProvider(Protocol):

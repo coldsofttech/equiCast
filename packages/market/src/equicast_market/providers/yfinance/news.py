@@ -1,17 +1,19 @@
 """Loads the recent news Yahoo Finance has for an instrument."""
 
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import MarketDataError, NewsArticle
-from equicast_market.hosts import remember_image_hosts
-from equicast_market.values import text
+from typing import TYPE_CHECKING, Any
 
-_NEWS_COUNT = 100
+if TYPE_CHECKING:
+    from equicast_market import NewsArticle
 
 
 def _article(item: dict[str, Any]) -> NewsArticle | None:
     """Turn one Yahoo news item into an article, or ``None`` if it has no title, link or date."""
     from datetime import datetime
+
+    from equicast_market import NewsArticle
+    from equicast_market.values import text
 
     content = item.get("content") or item
     link = content.get("canonicalUrl") or content.get("clickThroughUrl") or {}
@@ -44,10 +46,14 @@ def load_news(symbol: str) -> list[NewsArticle]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import MarketDataError
+    from equicast_market.config import NEWS_COUNT
+    from equicast_market.hosts import remember_image_hosts
 
     try:
-        items = yfinance.Ticker(symbol).get_news(count=_NEWS_COUNT) or []
+        items = yfinance.Ticker(symbol).get_news(count=NEWS_COUNT) or []
     except Exception as exc:
         raise MarketDataError("could not load the news from Yahoo Finance") from exc
     articles = (_article(item) for item in items if isinstance(item, dict))

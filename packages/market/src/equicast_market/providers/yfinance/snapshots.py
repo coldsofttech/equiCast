@@ -1,12 +1,12 @@
 """Loads the latest figures for many symbols from Yahoo Finance in one request."""
 
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import MarketDataError, RateLimitError, Snapshot
-from equicast_market.logs import logger
-from equicast_market.providers.yfinance.limits import rate_limited
+from typing import TYPE_CHECKING, Any
 
-QUOTE_PATH = "/v7/finance/quote"
+if TYPE_CHECKING:
+    from equicast_market import Snapshot
+
 # Yahoo's batch quote gives only the fields asked for once ``fields`` is set, so every field a
 # snapshot uses is listed, with the sector and industry that are not in the default answer.
 QUOTE_FIELDS = ",".join(
@@ -37,6 +37,8 @@ def _number(value: Any) -> float | None:
 
 def snapshot_from_quote(quote: dict[str, Any]) -> Snapshot:
     """Return the figures in one quote of Yahoo Finance's batch quote."""
+    from equicast_market import Snapshot
+
     return Snapshot(
         symbol=str(quote["symbol"]),
         name=str(quote.get("longName") or quote.get("shortName") or ""),
@@ -63,9 +65,15 @@ def load_snapshots(symbols: list[str]) -> list[Snapshot]:
     from yfinance.const import _QUERY1_URL_  # type: ignore[import-untyped]
     from yfinance.data import YfData  # type: ignore[import-untyped]
 
+    from equicast_market import MarketDataError, RateLimitError
+    from equicast_market.config import QUOTE_PATH
+    from equicast_market.logs import logger
+    from equicast_market.providers.yfinance.limits import rate_limited
+
     try:
         body = YfData().get_raw_json(
-            f"{_QUERY1_URL_}{QUOTE_PATH}", params={"symbols": ",".join(symbols), "fields": QUOTE_FIELDS}
+            f"{_QUERY1_URL_}{QUOTE_PATH}",
+            params={"symbols": ",".join(symbols), "fields": QUOTE_FIELDS},
         )
         quotes: list[dict[str, Any]] = body["quoteResponse"]["result"] or []
     except Exception as exc:

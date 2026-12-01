@@ -1,9 +1,11 @@
 """Loads the hourly and five-minute prices Yahoo Finance has for an instrument."""
 
-from equicast_market import IntradayBar, IntradaySeries, MarketDataError
+from __future__ import annotations
 
-# How far back Yahoo Finance serves each bar size.
-PERIODS = {"1h": "6mo", "5m": "60d"}
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast_market import IntradaySeries
 
 
 def load_intraday(symbol: str, interval: str = "1h") -> IntradaySeries:
@@ -16,14 +18,17 @@ def load_intraday(symbol: str, interval: str = "1h") -> IntradaySeries:
         MarketDataError: If the interval is unsupported, or Yahoo Finance cannot be reached or
             returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
 
-    if interval not in PERIODS:
+    from equicast_market import IntradayBar, IntradaySeries, MarketDataError
+    from equicast_market.config import INTRADAY_PERIODS
+
+    if interval not in INTRADAY_PERIODS:
         raise MarketDataError(f"unsupported intraday interval: {interval}")
     try:
         ticker = yfinance.Ticker(symbol)
         frame = ticker.history(
-            period=PERIODS[interval], interval=interval, auto_adjust=True, prepost=True
+            period=INTRADAY_PERIODS[interval], interval=interval, auto_adjust=True, prepost=True
         )
         frame = frame.dropna(subset=["Close"])
         bars = [

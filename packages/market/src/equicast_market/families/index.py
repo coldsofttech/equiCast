@@ -4,17 +4,19 @@ The list shipped in ``index.toml`` is the base. A caller can add entries with
 ``set_extra``, and they are tried before the shipped ones.
 """
 
-import re
-import threading
-import tomllib
-from collections.abc import Iterable
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-BUNDLED_FILE = Path(__file__).with_name("index.toml")
+from _thread import allocate_lock
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+BUNDLED_FILE = Path(__file__).parent / "data" / "index.toml"
 _INDEX = "INDEX"
 
-_lock = threading.Lock()
+_lock = allocate_lock()
 _extra: tuple[tuple[str, str], ...] = ()
 _merged: tuple[tuple[str, str], ...] | None = None
 
@@ -32,6 +34,8 @@ def index_provider_website(info: dict[str, Any]) -> str:
 
     Only an index (Yahoo's ``quoteType``) is looked up; anything else gives ``""``.
     """
+    import re
+
     if str(info.get("quoteType") or "").upper() != _INDEX:
         return ""
     providers = _providers()
@@ -44,9 +48,11 @@ def index_provider_website(info: dict[str, Any]) -> str:
 
 
 def _providers() -> tuple[tuple[str, str], ...]:
+    import tomllib
+
     global _merged
     with _lock:
         if _merged is None:
-            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["provider"]
+            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["providers"]
             _merged = _extra + tuple((item["keyword"], item["website"]) for item in shipped)
         return _merged
