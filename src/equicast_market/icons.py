@@ -1,25 +1,31 @@
 """Fetching a company's icon from its website's domain."""
 
-import re
-from urllib.parse import quote, urlparse
+from __future__ import annotations
 
-from equicast_market.config import TIMEOUT_SECONDS
-from equicast_market.errors import MarketDataError
-from equicast_market.logs import logger
+from functools import cache
+from typing import TYPE_CHECKING
 
-FAVICON_URL = "https://www.google.com/s2/favicons?domain={domain}&sz=64"
-MAX_ICON_BYTES = 200_000
-_DOMAIN = re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+if TYPE_CHECKING:
+    from re import Pattern
+
+
+@cache
+def _domain_pattern() -> Pattern[str]:
+    import re
+
+    return re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
 
 def domain_of(website: str) -> str | None:
     """Return the host name of a website address, or ``None`` if it is not a valid one."""
+    from urllib.parse import urlparse
+
     address = website if "//" in website else f"//{website}"
     try:
         host = (urlparse(address).hostname or "").lower()
     except ValueError:
         return None
-    return host if _DOMAIN.match(host) else None
+    return host if _domain_pattern().match(host) else None
 
 
 def fetch_favicon(website: str) -> bytes | None:
@@ -28,7 +34,12 @@ def fetch_favicon(website: str) -> bytes | None:
     Raises:
         MarketDataError: If the icon service cannot be reached.
     """
+    from urllib.parse import quote
     from urllib.request import urlopen
+
+    from equicast_market.config import FAVICON_URL, MAX_ICON_BYTES, TIMEOUT_SECONDS
+    from equicast_market.errors import MarketDataError
+    from equicast_market.logs import logger
 
     domain = domain_of(website)
     if domain is None:

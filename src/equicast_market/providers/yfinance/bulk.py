@@ -5,24 +5,12 @@ provider methods they are not held to one request a second, so the caller decide
 once; a failed request is retried a couple of times, with a pause that grows.
 """
 
-import random
-import time
-from datetime import UTC, datetime, timedelta
-from typing import Any
-from urllib.parse import quote
+from __future__ import annotations
 
-from equicast_market import MarketDataError, PriceBar, RateLimitError
-from equicast_market.families.fund import fund_family_website
-from equicast_market.logs import logger
-from equicast_market.providers.yfinance.limits import rate_limited
-from equicast_market.values import text
+from typing import TYPE_CHECKING, Any
 
-SUMMARY_PATH = "/v10/finance/quoteSummary/"
-CHART_PATH = "/v8/finance/chart/"
-# A year, plus room for the weekend or holiday before the start date.
-HISTORY_DAYS = 400
-RETRIES = 2
-RETRY_SECONDS = 1.0
+if TYPE_CHECKING:
+    from equicast_market import PriceBar
 
 
 def _get(path: str, symbol: str, params: dict[str, Any]) -> dict[str, Any] | None:
@@ -32,11 +20,20 @@ def _get(path: str, symbol: str, params: dict[str, Any]) -> dict[str, Any] | Non
         MarketDataError: If Yahoo Finance cannot be reached, after a few tries.
         RateLimitError: If Yahoo Finance is limiting requests.
     """
+    import random
+    import time
+    from urllib.parse import quote
+
     from yfinance.const import _QUERY1_URL_  # type: ignore[import-untyped]
     from yfinance.data import YfData  # type: ignore[import-untyped]
 
+    from equicast_market import MarketDataError, RateLimitError
+    from equicast_market.config import BULK_RETRIES, BULK_RETRY_SECONDS
+    from equicast_market.logs import logger
+    from equicast_market.providers.yfinance.limits import rate_limited
+
     url = f"{_QUERY1_URL_}{path}{quote(symbol, safe='^=-.')}"
-    for attempt in range(RETRIES + 1):
+    for attempt in range(BULK_RETRIES + 1):
         try:
             body: dict[str, Any] = YfData().get_raw_json(url, params=params)
             return body
@@ -47,11 +44,11 @@ def _get(path: str, symbol: str, params: dict[str, Any]) -> dict[str, Any] | Non
             if rate_limited(exc):
                 logger.warning("Yahoo Finance is limiting requests (%s)", symbol)
                 raise RateLimitError("Yahoo Finance is limiting requests") from exc
-            if attempt == RETRIES:
+            if attempt == BULK_RETRIES:
                 logger.exception("could not load %s for %s, retries exhausted", path, symbol)
                 raise MarketDataError("could not load the figures from Yahoo Finance") from exc
             logger.warning("could not load %s for %s (try %d): %s", path, symbol, attempt + 1, exc)
-            time.sleep(RETRY_SECONDS * 2**attempt * random.uniform(0.5, 1.0))  # noqa: S311
+            time.sleep(BULK_RETRY_SECONDS * 2**attempt * random.uniform(0.5, 1.0))  # noqa: S311
     raise AssertionError("unreachable")  # pragma: no cover
 
 
@@ -61,6 +58,10 @@ def load_website(symbol: str) -> str:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached.
     """
+    from equicast_market.config import SUMMARY_PATH
+    from equicast_market.families.fund import fund_family_website
+    from equicast_market.values import text
+
     body = _get(SUMMARY_PATH, symbol, {"modules": "assetProfile,fundProfile,quoteType"})
     found = ((body or {}).get("quoteSummary") or {}).get("result") or []
     if not found:
@@ -89,6 +90,11 @@ def load_recent_history(symbol: str) -> list[PriceBar]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached.
     """
+    from datetime import UTC, datetime, timedelta
+
+    from equicast_market import PriceBar
+    from equicast_market.config import CHART_PATH, HISTORY_DAYS
+
     now = datetime.now(UTC)
     body = _get(
         CHART_PATH,

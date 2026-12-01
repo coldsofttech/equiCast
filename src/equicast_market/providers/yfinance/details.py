@@ -1,12 +1,11 @@
 """Loads what Yahoo Finance has on record for an instrument."""
 
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import InstrumentDetails, MarketDataError
-from equicast_market.families.fund import fund_family_website
-from equicast_market.families.index import index_provider_website
+from typing import TYPE_CHECKING, Any
 
-_ISIN_LENGTH = 12
+if TYPE_CHECKING:
+    from equicast_market import InstrumentDetails
 
 
 def load_details(symbol: str) -> InstrumentDetails | None:
@@ -17,7 +16,12 @@ def load_details(symbol: str) -> InstrumentDetails | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import InstrumentDetails, MarketDataError
+    from equicast_market.config import ISIN_LENGTH
+    from equicast_market.families.fund import fund_family_website
+    from equicast_market.families.index import index_provider_website
 
     try:
         ticker = yfinance.Ticker(symbol)
@@ -30,7 +34,7 @@ def load_details(symbol: str) -> InstrumentDetails | None:
         isin = str(ticker.isin or "")
     except Exception:
         isin = ""
-    isin = isin if len(isin) == _ISIN_LENGTH and isin[:2].isalpha() else ""
+    isin = isin if len(isin) == ISIN_LENGTH and isin[:2].isalpha() else ""
     return InstrumentDetails(
         symbol=symbol,
         name=info.get("longName") or info.get("shortName") or "",

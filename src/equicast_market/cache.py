@@ -1,43 +1,31 @@
 """A disk cache around any market data provider; needs the ``cache`` extra."""
 
-from dataclasses import dataclass
-from pathlib import Path
+from __future__ import annotations
 
-from equicast_market.models import (
-    CompanyProfile,
-    Dividend,
-    Fundamentals,
-    Instrument,
-    InstrumentDetails,
-    IntradaySeries,
-    MarketEvent,
-    NewsArticle,
-    PriceBar,
-    Quote,
-    Snapshot,
-)
-from equicast_market.provider import MarketDataProvider
+from typing import TYPE_CHECKING
+
+from equicast_market.config import CacheTtls
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from equicast_market.models import (
+        CompanyProfile,
+        Dividend,
+        Fundamentals,
+        Instrument,
+        InstrumentDetails,
+        IntradaySeries,
+        MarketEvent,
+        NewsArticle,
+        PriceBar,
+        Quote,
+        Snapshot,
+    )
+    from equicast_market.provider import MarketDataProvider
 
 # Raise this when the cached values change shape, so entries from older versions are not reused.
 CACHE_VERSION = 13
-
-
-@dataclass(frozen=True)
-class CacheTtls:
-    """How long, in seconds, each kind of answer is kept before the vendor is asked again."""
-
-    search: float = 24 * 60 * 60
-    details: float = 24 * 60 * 60
-    profile: float = 24 * 60 * 60
-    fundamentals: float = 24 * 60 * 60
-    history: float = 24 * 60 * 60
-    # News goes stale quickly, so it is kept for far less time than most.
-    news: float = 15 * 60
-    events: float = 24 * 60 * 60
-    dividends: float = 24 * 60 * 60
-    # Whether a market is open changes through the day, so it is kept for only a minute.
-    market_open: float = 60
-    icon: float = 24 * 60 * 60
 
 
 class CachedProvider:
@@ -51,12 +39,12 @@ class CachedProvider:
         self,
         provider: MarketDataProvider,
         directory: Path,
-        ttls: CacheTtls = CacheTtls(),
+        ttls: CacheTtls | None = None,
     ) -> None:
-        from diskcache import Cache
+        from diskcache import Cache  # type: ignore[import-untyped]
 
         self._provider = provider
-        self._ttls = ttls
+        self._ttls = ttls or CacheTtls()
         self._cache = Cache(str(directory))
 
     def clear(self) -> None:

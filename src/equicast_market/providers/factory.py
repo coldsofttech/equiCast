@@ -1,10 +1,15 @@
 """Builds the provider a setting names."""
 
-from pathlib import Path
+from __future__ import annotations
 
-from equicast_market.cache import CacheTtls
-from equicast_market.provider import MarketDataProvider
-from equicast_market.providers.enums import Provider
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from equicast_market.config import CacheTtls
+    from equicast_market.provider import MarketDataProvider
+    from equicast_market.providers.enums import Provider
 
 
 def create_provider(
@@ -18,6 +23,8 @@ def create_provider(
         ImportError: If the provider's extra is not installed.
     """
     from equicast_market.cache import CachedProvider
+    from equicast_market.config import CacheTtls
+    from equicast_market.providers.enums import Provider
 
     if provider is Provider.YAHOO_FINANCE:
         from equicast_market.providers.yfinance import YahooProvider

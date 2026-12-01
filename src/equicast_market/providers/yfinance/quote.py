@@ -1,6 +1,11 @@
 """Loads the latest price Yahoo Finance has for an instrument."""
 
-from equicast_market import MarketDataError, Quote
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast_market import Quote
 
 
 def load_quote(symbol: str) -> Quote | None:
@@ -9,7 +14,9 @@ def load_quote(symbol: str) -> Quote | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import MarketDataError, Quote
 
     try:
         ticker = yfinance.Ticker(symbol)
@@ -25,5 +32,6 @@ def load_quote(symbol: str) -> Quote | None:
         raise MarketDataError("could not load the price from Yahoo Finance") from exc
     if not isinstance(price, int | float) or price != price:
         return None
-    previous_close = previous if isinstance(previous, int | float) and previous == previous else None
+    valid = isinstance(previous, int | float) and previous == previous
+    previous_close = previous if valid else None
     return Quote(price=float(price), previous_close=previous_close, currency=str(currency))

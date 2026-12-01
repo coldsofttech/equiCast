@@ -1,22 +1,11 @@
 """Loads the earnings, analyst rating changes and splits Yahoo Finance has for an instrument."""
 
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import (
-    EarningsEvent,
-    MarketDataError,
-    MarketEvent,
-    RatingEvent,
-    SplitEvent,
-)
-from equicast_market.values import number, text
+from typing import TYPE_CHECKING, Any
 
-# Yahoo refuses more earnings dates than this in one request.
-_EARNINGS_LIMIT = 100
-
-# Yahoo quote types of funds, which report no earnings.
-_MUTUAL_FUND = "MUTUALFUND"
-_FUND_TYPES = {"ETF", _MUTUAL_FUND}
+if TYPE_CHECKING:
+    from equicast_market import MarketEvent
 
 
 def _day(stamp: Any) -> Any:
@@ -33,6 +22,9 @@ def _quote_type(ticker: Any) -> str:
 
 
 def _earnings(frame: Any) -> list[MarketEvent]:
+    from equicast_market import EarningsEvent
+    from equicast_market.values import number
+
     return [
         EarningsEvent(
             date=_day(stamp),
@@ -45,6 +37,9 @@ def _earnings(frame: Any) -> list[MarketEvent]:
 
 
 def _ratings(frame: Any) -> list[MarketEvent]:
+    from equicast_market import RatingEvent
+    from equicast_market.values import number, text
+
     return [
         RatingEvent(
             date=_day(stamp),
@@ -62,6 +57,9 @@ def _ratings(frame: Any) -> list[MarketEvent]:
 
 
 def _splits(series: Any) -> list[MarketEvent]:
+    from equicast_market import SplitEvent
+    from equicast_market.values import number
+
     found: list[MarketEvent] = []
     for stamp, ratio in series.items():
         value = number(ratio)
@@ -79,15 +77,18 @@ def load_events(symbol: str) -> list[MarketEvent]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached for any of the kinds.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import MarketDataError
+    from equicast_market.config import EARNINGS_LIMIT, FUND_TYPES, MUTUAL_FUND
 
     ticker = yfinance.Ticker(symbol)
     quote_type = _quote_type(ticker)
     loaders: list[tuple[Any, Any]] = [(ticker.get_upgrades_downgrades, _ratings)]
-    if quote_type != _MUTUAL_FUND:
+    if quote_type != MUTUAL_FUND:
         loaders.append((ticker.get_splits, _splits))
-    if quote_type not in _FUND_TYPES:
-        loaders.insert(0, (lambda: ticker.get_earnings_dates(limit=_EARNINGS_LIMIT), _earnings))
+    if quote_type not in FUND_TYPES:
+        loaders.insert(0, (lambda: ticker.get_earnings_dates(limit=EARNINGS_LIMIT), _earnings))
     events: list[MarketEvent] = []
     failures = 0
     for load, convert in loaders:

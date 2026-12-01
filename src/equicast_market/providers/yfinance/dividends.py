@@ -1,6 +1,11 @@
 """Loads the dividends Yahoo Finance has recorded for an instrument."""
 
-from equicast_market import Dividend, MarketDataError
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast_market import Dividend
 
 
 def load_dividends(symbol: str) -> list[Dividend]:
@@ -9,7 +14,9 @@ def load_dividends(symbol: str) -> list[Dividend]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import Dividend, MarketDataError
 
     try:
         payments = yfinance.Ticker(symbol).get_dividends()

@@ -1,55 +1,49 @@
 """Yahoo Finance market data provider."""
 
-import random
-import threading
-import time
-from collections.abc import Callable
-from functools import wraps
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import (
-    CompanyProfile,
-    Dividend,
-    Fundamentals,
-    Instrument,
-    InstrumentDetails,
-    IntradaySeries,
-    MarketDataError,
-    MarketEvent,
-    NewsArticle,
-    PriceBar,
-    Quote,
-    Snapshot,
-)
-from equicast_market.icons import fetch_favicon
-from equicast_market.logs import logger
-from equicast_market.providers.yfinance.bulk import load_recent_history, load_website
-from equicast_market.providers.yfinance.config import (
-    BASE_DELAY_SECONDS,
-    MAX_DELAY_SECONDS,
-    MAX_RETRIES,
-    MIN_INTERVAL_SECONDS,
-)
-from equicast_market.providers.yfinance.details import load_details
-from equicast_market.providers.yfinance.dividends import load_dividends
-from equicast_market.providers.yfinance.events import load_events
-from equicast_market.providers.yfinance.fundamentals import load_fundamentals
-from equicast_market.providers.yfinance.history import load_history
-from equicast_market.providers.yfinance.intraday import load_intraday
-from equicast_market.providers.yfinance.market_state import load_market_open
-from equicast_market.providers.yfinance.news import load_news
-from equicast_market.providers.yfinance.profile import load_profile
-from equicast_market.providers.yfinance.quote import load_quote
-from equicast_market.providers.yfinance.search import search_instruments
-from equicast_market.providers.yfinance.snapshots import load_snapshots
+from functools import cache
+from typing import TYPE_CHECKING
 
-# Yahoo drops connections when several requests for one page arrive at once, so these go one by one.
-_YAHOO_LOCK = threading.Lock()
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from threading import Lock
+    from typing import Any
+
+    from equicast_market import (
+        CompanyProfile,
+        Dividend,
+        Fundamentals,
+        Instrument,
+        InstrumentDetails,
+        IntradaySeries,
+        MarketEvent,
+        NewsArticle,
+        PriceBar,
+        Quote,
+        Snapshot,
+    )
+
 _last_call: float | None = None
+
+
+@cache
+def _yahoo_lock() -> Lock:
+    """Return the lock that makes Yahoo requests go one by one.
+
+    Yahoo drops connections when several requests for one page arrive at once.
+    """
+    import threading
+
+    return threading.Lock()
 
 
 def _wait_for_slot() -> None:
     """Sleep so that Yahoo requests start at least ``MIN_INTERVAL_SECONDS`` apart."""
+    import time
+
+    from equicast_market.config import MIN_INTERVAL_SECONDS
+
     global _last_call
     if _last_call is not None:
         wait = MIN_INTERVAL_SECONDS - (time.monotonic() - _last_call)
@@ -64,10 +58,18 @@ def _one_at_a_time[T](method: Callable[..., T]) -> Callable[..., T]:
     Requests start at least a second apart. A failed request is retried with exponential
     backoff and jitter before the error is passed on.
     """
+    from functools import wraps
 
     @wraps(method)
     def wrapper(*args: Any, **kwargs: Any) -> T:
-        with _YAHOO_LOCK:
+        import random
+        import time
+
+        from equicast_market import MarketDataError
+        from equicast_market.config import BASE_DELAY_SECONDS, MAX_DELAY_SECONDS, MAX_RETRIES
+        from equicast_market.logs import logger
+
+        with _yahoo_lock():
             for attempt in range(MAX_RETRIES + 1):
                 _wait_for_slot()
                 try:
@@ -104,6 +106,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.search import search_instruments
+
         return search_instruments(query, limit)
 
     @_one_at_a_time
@@ -113,6 +117,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.snapshots import load_snapshots
+
         return load_snapshots(symbols)
 
     def website(self, symbol: str) -> str:
@@ -123,6 +129,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.bulk import load_website
+
         return load_website(symbol)
 
     def recent_history(self, symbol: str) -> list[PriceBar]:
@@ -133,6 +141,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.bulk import load_recent_history
+
         return load_recent_history(symbol)
 
     @_one_at_a_time
@@ -144,6 +154,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.details import load_details
+
         return load_details(symbol)
 
     @_one_at_a_time
@@ -153,6 +165,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.profile import load_profile
+
         return load_profile(symbol)
 
     @_one_at_a_time
@@ -162,6 +176,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.fundamentals import load_fundamentals
+
         return load_fundamentals(symbol)
 
     @_one_at_a_time
@@ -173,6 +189,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.history import load_history
+
         return load_history(symbol)
 
     @_one_at_a_time
@@ -182,6 +200,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.dividends import load_dividends
+
         return load_dividends(symbol)
 
     @_one_at_a_time
@@ -191,6 +211,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.intraday import load_intraday
+
         return load_intraday(symbol, interval)
 
     @_one_at_a_time
@@ -200,6 +222,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.news import load_news
+
         return load_news(symbol)
 
     @_one_at_a_time
@@ -209,6 +233,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.events import load_events
+
         return load_events(symbol)
 
     @_one_at_a_time
@@ -218,6 +244,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.quote import load_quote
+
         return load_quote(symbol)
 
     @_one_at_a_time
@@ -227,6 +255,8 @@ class YahooProvider:
         Raises:
             MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
         """
+        from equicast_market.providers.yfinance.market_state import load_market_open
+
         return load_market_open(symbol)
 
     def icon(self, website: str) -> bytes | None:
@@ -235,4 +265,6 @@ class YahooProvider:
         Raises:
             MarketDataError: If the icon service cannot be reached.
         """
+        from equicast_market.icons import fetch_favicon
+
         return fetch_favicon(website)

@@ -1,7 +1,12 @@
 """A dividend or distribution paid on one share."""
 
-import datetime
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import datetime
 
 
 @dataclass(frozen=True)

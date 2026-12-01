@@ -1,8 +1,12 @@
 """CompanyProfile model."""
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from equicast_market.models.officer import Officer
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast_market.models.officer import Officer
 
 
 @dataclass(frozen=True)

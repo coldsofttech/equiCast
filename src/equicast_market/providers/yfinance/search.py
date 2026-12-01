@@ -1,25 +1,28 @@
 """Searches Yahoo Finance for instruments."""
 
-from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import Instrument, MarketDataError
-from equicast_market.families.fund import fund_family_website
-from equicast_market.families.index import index_provider_website
+from typing import TYPE_CHECKING, Any
 
-_UNSUPPORTED = {"OPTION", "MONEY_MARKET"}
+if TYPE_CHECKING:
+    from equicast_market import Instrument
 
 
 def _website(symbol: str) -> str:
     """Return the company website Yahoo Finance has on record, or an empty string."""
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market.families.fund import fund_family_website
+    from equicast_market.families.index import index_provider_website
 
     try:
         info = yfinance.Ticker(symbol).info
         return str(
             info.get("website")
             or fund_family_website(
-                info.get("fundFamily") or "", info.get("longName") or "", info.get("shortName") or ""
+                info.get("fundFamily") or "",
+                info.get("longName") or "",
+                info.get("shortName") or "",
             )
             or index_provider_website(info)
         )
@@ -33,7 +36,12 @@ def search_instruments(query: str, limit: int) -> list[Instrument]:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
+    from concurrent.futures import ThreadPoolExecutor
+
     import yfinance
+
+    from equicast_market import Instrument, MarketDataError
+    from equicast_market.config import UNSUPPORTED_TYPES
 
     try:
         quotes: list[dict[str, Any]] = yfinance.Search(
@@ -44,7 +52,8 @@ def search_instruments(query: str, limit: int) -> list[Instrument]:
     found = [
         quote
         for quote in quotes
-        if quote.get("symbol") and str(quote.get("quoteType") or "").upper() not in _UNSUPPORTED
+        if quote.get("symbol")
+        and str(quote.get("quoteType") or "").upper() not in UNSUPPORTED_TYPES
     ]
     with ThreadPoolExecutor(max_workers=max(1, len(found))) as pool:
         websites = list(pool.map(lambda quote: _website(quote["symbol"]), found))

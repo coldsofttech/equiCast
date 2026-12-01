@@ -1,9 +1,14 @@
 """IntradaySeries model."""
 
-from dataclasses import dataclass, field
-from datetime import datetime
+from __future__ import annotations
 
-from equicast_market.models.intraday_bar import IntradayBar
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from equicast_market.models.intraday_bar import IntradayBar
 
 
 @dataclass(frozen=True)

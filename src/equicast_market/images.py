@@ -1,11 +1,5 @@
 """Fetching news thumbnails from hosts seen in a vendor's news."""
 
-from equicast_market.config import TIMEOUT_SECONDS
-from equicast_market.errors import MarketDataError
-from equicast_market.logs import logger
-
-MAX_NEWS_IMAGE_BYTES = 3_000_000
-
 
 def _resolves_publicly(host: str) -> bool:
     """Whether every address the host resolves to is a public one."""
@@ -30,7 +24,10 @@ def fetch_news_image(url: str) -> tuple[bytes, str] | None:
     """
     from urllib.request import Request, urlopen
 
+    from equicast_market.config import MAX_NEWS_IMAGE_BYTES, TIMEOUT_SECONDS
+    from equicast_market.errors import MarketDataError
     from equicast_market.hosts import allowed_hosts, host_of
+    from equicast_market.logs import logger
 
     host = host_of(url)
     if host is None or host not in allowed_hosts() or not _resolves_publicly(host):

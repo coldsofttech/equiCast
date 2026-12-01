@@ -1,9 +1,11 @@
 """Loads the figures Yahoo Finance reports for an instrument."""
 
-from typing import Any
+from __future__ import annotations
 
-from equicast_market import Fundamentals, MarketDataError
-from equicast_market.values import number
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from equicast_market import Fundamentals
 
 
 def _ratio(numerator: float | None, denominator: float | None) -> float | None:
@@ -30,7 +32,10 @@ def load_fundamentals(symbol: str) -> Fundamentals | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance
+    import yfinance  # type: ignore[import-untyped]
+
+    from equicast_market import Fundamentals, MarketDataError
+    from equicast_market.values import number
 
     try:
         ticker = yfinance.Ticker(symbol)
