@@ -47,3 +47,51 @@ def sleeps(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 
 Script = Callable[..., None]
+
+
+class FakeTickerObject:
+    """A configurable ``yfinance.Ticker``: set attributes, or make a call raise via ``fail``."""
+
+    def __init__(self) -> None:
+        self.symbol = ""
+        self.info: Any = {}
+        self.dividends: Any = None
+        self.fail: dict[str, Exception] = {}
+        self.results: dict[str, Any] = {}
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+
+    def _call(self, name: str, **kwargs: Any) -> Any:
+        self.calls.append((name, kwargs))
+        if name in self.fail:
+            raise self.fail[name]
+        return self.results.get(name)
+
+    def get_dividends(self) -> Any:
+        return self._call("get_dividends")
+
+    def get_splits(self) -> Any:
+        return self._call("get_splits")
+
+    def get_upgrades_downgrades(self) -> Any:
+        return self._call("get_upgrades_downgrades")
+
+    def get_earnings_dates(self, limit: int = 12) -> Any:
+        return self._call("get_earnings_dates", limit=limit)
+
+    def called(self, name: str) -> bool:
+        return any(called == name for called, _ in self.calls)
+
+
+@pytest.fixture
+def ticker(monkeypatch: pytest.MonkeyPatch) -> FakeTickerObject:
+    """Install a fake ``yfinance`` whose ``Ticker(symbol)`` always returns this one object."""
+    instance = FakeTickerObject()
+    module = types.ModuleType("yfinance")
+
+    def make(symbol: str) -> FakeTickerObject:
+        instance.symbol = symbol
+        return instance
+
+    module.Ticker = make  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "yfinance", module)
+    return instance
