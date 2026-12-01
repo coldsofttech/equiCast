@@ -1,0 +1,8 @@
+[growth]
+cagr_years = [1, 2, 3, 5, 10]
+
+[pressure]
+years = 1
+
+[risk]
+trading_days_per_year = 252

@@ -22,14 +22,14 @@ from equicast_market import (
 from equicast_market.cache import CachedProvider, CacheTtls
 from equicast_market.providers import Provider, create_provider
 from equicast_metrics import (
+    CAGR,
     CAGR_YEARS,
-    annualized_volatility,
-    buy_sell_pressure,
-    cagr,
-    dividend_frequency,
-    max_drawdown,
-    sharpe_ratio,
-    trailing_range,
+    AnnualizedVolatility,
+    BuySellPressure,
+    DividendFrequency,
+    MaxDrawdown,
+    SharpeRatio,
+    TrailingRange,
 )
 from equicast_screener.currencies import MINOR_UNITS
 from equicast_screener.store import ScreenerStore
@@ -188,7 +188,7 @@ class MarketSearch:
         if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
         prices = self._provider.history(symbol)
-        return {years: cagr(prices, years) for years in CAGR_YEARS}
+        return {years: CAGR(years).calculate(prices) for years in CAGR_YEARS}
 
     def history(self, symbol: str) -> list[PriceBar]:
         """Return every daily bar for a symbol, oldest first; empty if the vendor has none.
@@ -298,7 +298,7 @@ class MarketSearch:
             if day is None:
                 day = _range(bars[-1].low, bars[-1].high)
             if year is None:
-                span = trailing_range(bars)
+                span = TrailingRange().calculate(bars)
                 year = _range(*span) if span else None
         pe = facts.trailing_pe
         if price is not None and facts.trailing_eps and facts.trailing_eps > 0:
@@ -310,10 +310,10 @@ class MarketSearch:
             market_cap=facts.market_cap,
             pe_ratio=pe,
             beta=facts.beta,
-            volatility=annualized_volatility(bars),
+            volatility=AnnualizedVolatility().calculate(bars),
             dividend_yield=rate / price if rate and price else None,
             dividend_rate=rate,
-            dividend_frequency=dividend_frequency(facts.dividends_last_year),
+            dividend_frequency=DividendFrequency().calculate(facts.dividends_last_year),
             payout_ratio=facts.payout_ratio,
             forward_pe=facts.forward_pe,
             peg_ratio=facts.peg_ratio,
@@ -329,8 +329,8 @@ class MarketSearch:
             return_on_equity=facts.return_on_equity,
             return_on_assets=facts.return_on_assets,
             debt_to_equity=facts.debt_to_equity,
-            sharpe_ratio=sharpe_ratio(bars),
-            max_drawdown=max_drawdown(bars),
+            sharpe_ratio=SharpeRatio().calculate(bars),
+            max_drawdown=MaxDrawdown().calculate(bars),
             day=day,
             year=year,
         )
@@ -359,7 +359,7 @@ class MarketSearch:
         symbol = symbol.strip()
         if not symbol or len(symbol) > MAX_SYMBOL_LENGTH:
             raise ValidationError(f"symbol must be between 1 and {MAX_SYMBOL_LENGTH} characters")
-        return buy_sell_pressure(self._provider.history(symbol))
+        return BuySellPressure().calculate(self._provider.history(symbol))
 
     def news(self, symbol: str, days: int = 30) -> list[NewsArticle]:
         """Return the news from the last ``days`` days for a symbol, newest first.

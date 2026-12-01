@@ -40,7 +40,7 @@ def look_up_details(
     from contextlib import closing
 
     from equicast_market import MarketDataError
-    from equicast_metrics import cagr
+    from equicast_metrics import CAGR
 
     from equicast_screener.logs import logger
     from equicast_screener.sync.fetching import fetch_each
@@ -75,7 +75,7 @@ def look_up_details(
             if history is not None and item.growth:
                 find_bars = history
                 bars = pause.retrying(lambda: find_bars(item.symbol), patient=True)
-                rate = cagr(bars, 1)
+                rate = CAGR(1).calculate(bars)
                 trend = weekly_closes(bars)
         except MarketDataError as exc:
             logger.warning("skipped %s in phase profiles: %s", item.symbol, exc)
