@@ -5,7 +5,7 @@ from types import ModuleType
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "listing.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "listing.py"
 
 
 @pytest.fixture
