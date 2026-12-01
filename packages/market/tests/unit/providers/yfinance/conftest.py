@@ -57,6 +57,7 @@ class FakeTickerObject:
         self.info: Any = {}
         self.dividends: Any = None
         self.history_metadata: Any = {}
+        self.fast_info: Any = None
         self.fail: dict[str, Exception] = {}
         self.results: dict[str, Any] = {}
         self.calls: list[tuple[str, dict[str, Any]]] = []
@@ -66,6 +67,9 @@ class FakeTickerObject:
         if name in self.fail:
             raise self.fail[name]
         return self.results.get(name)
+
+    def get_news(self, count: int = 10) -> Any:
+        return self._call("get_news", count=count)
 
     def history(self, **kwargs: Any) -> Any:
         return self._call("history", **kwargs)
