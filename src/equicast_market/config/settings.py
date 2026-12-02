@@ -1,10 +1,10 @@
-"""The market data settings, read from market.toml."""
+"""The market data settings, read from vendor.market.toml."""
 
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-_CONFIG = tomllib.loads((Path(__file__).parent / "market.toml").read_text(encoding="utf-8"))
+_CONFIG = tomllib.loads((Path(__file__).parent / "vendor.market.toml").read_text(encoding="utf-8"))
 _TTL = _CONFIG["cache_ttl_seconds"]
 
 TIMEOUT_SECONDS: float = _CONFIG["http"]["timeout_seconds"]
