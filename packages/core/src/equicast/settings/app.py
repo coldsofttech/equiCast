@@ -1,24 +1,27 @@
 """Settings that belong to the whole app, not to an account."""
 
-from pathlib import Path
+from __future__ import annotations
 
-from equicast.db import AppSettingsRepository, Database
-from equicast.errors import ValidationError
-from equicast.logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, apply_level, delete_logs
+from typing import TYPE_CHECKING
 
-_LOG_LEVEL_KEY = "log_level"
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class AppSettingsStore:
     """The log level and the log files; shared by every account."""
 
     def __init__(self, path: Path | None = None) -> None:
+        from equicast.db import AppSettingsRepository, Database
+
         self._settings = AppSettingsRepository(Database(path))
 
     @property
     def log_level(self) -> str:
         """Return the level core, the API and the desktop UI log at: WARNING, INFO or DEBUG."""
-        stored = self._settings.get(_LOG_LEVEL_KEY)
+        from equicast.logs import DEFAULT_LOG_LEVEL, LOG_LEVELS
+
+        stored = self._settings.get(self._key())
         return stored if stored in LOG_LEVELS else DEFAULT_LOG_LEVEL
 
     def set_log_level(self, level: str) -> None:
@@ -27,11 +30,23 @@ class AppSettingsStore:
         Raises:
             ValidationError: If the level is not one of WARNING, INFO or DEBUG.
         """
+        from equicast.errors import ValidationError
+        from equicast.logs import LOG_LEVELS, apply_level
+
         if level not in LOG_LEVELS:
             raise ValidationError(f"log level must be one of: {', '.join(LOG_LEVELS)}")
-        self._settings.set(_LOG_LEVEL_KEY, level)
+        self._settings.set(self._key(), level)
         apply_level(level)
+
+    @staticmethod
+    def _key() -> str:
+        from equicast.config import catalog
+
+        key: str = catalog.section("logging", catalog.LOGGING)["settings_key"]
+        return key
 
     def delete_logs(self) -> None:
         """Remove the rotated backups and empty the active log files."""
+        from equicast.logs import delete_logs
+
         delete_logs()

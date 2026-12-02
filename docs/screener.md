@@ -49,7 +49,7 @@ the store, so writes are never concurrent. The steps still run in order.
 computer, not to a user): `daily` (the default) refreshes once, the first time the app starts each
 day; `weekly` once a week; `manual` only on **Refresh now**. The desktop app checks at start, after
 the community lists have been fetched (`equicast_desktop.app`). All the numbers are in
-`config/screener.toml`.
+`config/sync.screener.toml`.
 
 ## API
 

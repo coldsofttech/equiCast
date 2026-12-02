@@ -1,13 +1,12 @@
 """Reads and writes of the ``pies`` table."""
 
-from typing import NamedTuple
+from __future__ import annotations
 
-from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
+from typing import TYPE_CHECKING, NamedTuple
 
-from equicast.db.database import Database
-from equicast.db.models import PieTable
-from equicast.errors import PieExistsError
+if TYPE_CHECKING:
+    from equicast.db.database import Database
+    from equicast.db.models import PieTable
 
 
 class PieRow(NamedTuple):
@@ -36,6 +35,11 @@ class PieRepository:
         Raises:
             PieExistsError: If the account already has a pie with this name.
         """
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import PieTable
+        from equicast.errors import PieExistsError
+
         pie = PieTable(account_id=account_id, name=name, description=description, icon=icon)
         with self._database.session() as session:
             session.add(pie)
@@ -47,6 +51,10 @@ class PieRepository:
 
     def for_account(self, account_id: int) -> list[PieRow]:
         """Return the account's pies, oldest first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import PieTable
+
         with self._database.session() as session:
             pies = session.scalars(
                 select(PieTable).where(PieTable.account_id == account_id).order_by(PieTable.id)
@@ -55,6 +63,10 @@ class PieRepository:
 
     def delete_for_account(self, account_id: int) -> None:
         """Remove every pie of an account."""
+        from sqlalchemy import delete
+
+        from equicast.db.models import PieTable
+
         with self._database.session() as session:
             session.execute(delete(PieTable).where(PieTable.account_id == account_id))
             session.commit()

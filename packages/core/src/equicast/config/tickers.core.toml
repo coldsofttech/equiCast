@@ -1,0 +1,10 @@
+[tickers]
+community_url = "https://coldsofttech.github.io/equiCast/tickers.json"
+config_dir = "Config"
+cache_file = "tickers.json"
+max_list_bytes = 2_000_000
+fetch_timeout = 10
+issues_url = "https://github.com/coldsofttech/equiCast/issues/new"
+issue_label = "ticker-missing"
+max_request_symbol = 50
+report_template = "ticker.md.tmpl"

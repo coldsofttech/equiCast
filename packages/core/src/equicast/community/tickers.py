@@ -1,27 +1,27 @@
 """The tickers the community has added, passed to the market package's list of securities."""
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-from equicast.community.community import CommunityList, config_path
-from equicast.config import catalog
+from typing import TYPE_CHECKING, Any
 
-_SETTINGS = catalog.section("tickers", catalog.TICKERS)
-COMMUNITY_URL: str = _SETTINGS["community_url"]
-CONFIG_DIR: str = _SETTINGS["config_dir"]
-CACHE_FILE: str = _SETTINGS["cache_file"]
-SEED_FILE = Path(__file__).parent / "data" / "tickers.json"
-MAX_LIST_BYTES: int = _SETTINGS["max_list_bytes"]
-FETCH_TIMEOUT: int = _SETTINGS["fetch_timeout"]
-ISSUES_URL: str = _SETTINGS["issues_url"]
-ISSUE_LABEL: str = _SETTINGS["issue_label"]
-REPORT_TEMPLATE: str = _SETTINGS["report_template"]
-MAX_REQUEST_SYMBOL = 50
+from equicast.community.community import CommunityList
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def _settings() -> Any:
+    from equicast.config import catalog
+
+    return catalog.section("tickers", catalog.TICKERS)
 
 
 def community_cache_path() -> Path:
     """Return ``<local app data>/ColdSoft Technologies/equiCast/Config/tickers.json``."""
-    return config_path(CONFIG_DIR, CACHE_FILE)
+    from equicast.community.community import config_path
+
+    settings = _settings()
+    return config_path(settings["config_dir"], settings["cache_file"])
 
 
 def request_url(query: str, instrument_type: str = "") -> str:
@@ -35,21 +35,28 @@ def request_url(query: str, instrument_type: str = "") -> str:
     """
     from urllib.parse import urlencode
 
+    from equicast.config import catalog
     from equicast.errors import ValidationError
 
+    settings = _settings()
     symbol = " ".join(query.split()).upper()
-    if not symbol or len(symbol) > MAX_REQUEST_SYMBOL:
-        raise ValidationError(f"symbol must be between 1 and {MAX_REQUEST_SYMBOL} characters")
+    limit: int = settings["max_request_symbol"]
+    if not symbol or len(symbol) > limit:
+        raise ValidationError(f"symbol must be between 1 and {limit} characters")
     kind = " ".join(instrument_type.replace("|", "/").split()) or "-"
     body = (
-        catalog.read_template(REPORT_TEMPLATE)
+        catalog.read_template(settings["report_template"])
         .rstrip()
         .format(symbol=symbol.replace("|", "/"), instrument_type=kind)
     )
     query_string = urlencode(
-        {"title": f"[Ticker] {symbol}: missing ticker", "labels": ISSUE_LABEL, "body": body}
+        {
+            "title": f"[Ticker] {symbol}: missing ticker",
+            "labels": settings["issue_label"],
+            "body": body,
+        }
     )
-    return f"{ISSUES_URL}?{query_string}"
+    return f"{settings['issues_url']}?{query_string}"
 
 
 class CommunityTickers(CommunityList[list[dict[str, str]]]):
@@ -60,15 +67,18 @@ class CommunityTickers(CommunityList[list[dict[str, str]]]):
     def __init__(
         self,
         cache_path: Path | None = None,
-        url: str = COMMUNITY_URL,
-        seed_path: Path = SEED_FILE,
+        url: str | None = None,
+        seed_path: Path | None = None,
     ) -> None:
+        from pathlib import Path
+
+        settings = _settings()
         super().__init__(
             cache_path or community_cache_path(),
-            url,
-            seed_path,
-            MAX_LIST_BYTES,
-            FETCH_TIMEOUT,
+            url or settings["community_url"],
+            seed_path or Path(__file__).parent / "data" / "tickers.json",
+            settings["max_list_bytes"],
+            settings["fetch_timeout"],
         )
 
     def parse(self, raw: Any) -> list[dict[str, str]]:
@@ -98,9 +108,7 @@ class CommunityTickers(CommunityList[list[dict[str, str]]]):
         from equicast_screener.listings import catalog as listings
 
         listings.set_extra(
-            item
-            for entry in self.items()
-            if (item := listings.valid_listing(entry)) is not None
+            item for entry in self.items() if (item := listings.valid_listing(entry)) is not None
         )
 
     def refresh_and_apply(self) -> bool:

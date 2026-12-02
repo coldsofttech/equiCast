@@ -1,10 +1,10 @@
-"""Read the Screener's settings, shipped as ``screener.toml`` beside this module."""
+"""Read the Screener's settings, shipped as ``sync.screener.toml`` beside this module."""
 
 from functools import cache
 from pathlib import Path
 from typing import Any
 
-CONFIG_FILE = Path(__file__).parent / "screener.toml"
+CONFIG_FILE = Path(__file__).parent / "sync.screener.toml"
 
 
 @cache

@@ -1,78 +1,130 @@
 """Example package. Rename it to your project's import name."""
 
+from __future__ import annotations
+
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
+
 __version__ = "0.1.0"
 
-from equicast.accounts import AccountStore
-from equicast.db import default_db_path
-from equicast.errors import (
-    AccountExistsError,
-    AlreadyExistsError,
-    AuthenticationError,
-    DatabaseError,
-    EquiCastError,
-    HoldingExistsError,
-    InvalidCredentialsError,
-    NotFoundError,
-    PieExistsError,
-    RecoveryNotSetError,
-    TooManyAttemptsError,
-    UnknownAccountError,
-    UnknownUserError,
-    UserExistsError,
-    ValidationError,
-)
-from equicast.holdings import HoldingStore
-from equicast.community import (
-    CommunityFundFamilies,
-    CommunityIndexProviders,
-    CommunityTickers,
-)
-from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
-from equicast.market import MarketSearch
-from equicast.models import Account, GeneralSettings, Holding, MarketSettings, Pie, User
-from equicast.pies import PieStore
-from equicast.logs import LOG_LEVELS, setup_logging
-from equicast.settings import AppSettingsStore, SettingsStore
-from equicast.users import UserStore
+if TYPE_CHECKING:
+    from equicast.accounts import AccountStore
+    from equicast.community import (
+        CommunityFundFamilies,
+        CommunityIndexProviders,
+        CommunityTickers,
+    )
+    from equicast.db import default_db_path
+    from equicast.errors import (
+        AccountExistsError,
+        AlreadyExistsError,
+        AuthenticationError,
+        DatabaseError,
+        EquiCastError,
+        HoldingExistsError,
+        InvalidCredentialsError,
+        NotFoundError,
+        PieExistsError,
+        RecoveryNotSetError,
+        TooManyAttemptsError,
+        UnknownAccountError,
+        UnknownUserError,
+        UserExistsError,
+        ValidationError,
+    )
+    from equicast.holdings import HoldingStore
+    from equicast.isin import IsinSource, IsinStore, ResolvedIsin, report_url
+    from equicast.logs import LOG_LEVELS, setup_logging
+    from equicast.market import MarketSearch
+    from equicast.models import Account, GeneralSettings, Holding, MarketSettings, Pie, User
+    from equicast.pies import PieStore
+    from equicast.settings import AppSettingsStore, SettingsStore
+    from equicast.users import UserStore
 
 __all__ = [
+    "LOG_LEVELS",
+    "Account",
+    "AccountExistsError",
+    "AccountStore",
+    "AlreadyExistsError",
+    "AppSettingsStore",
+    "AuthenticationError",
+    "CommunityFundFamilies",
+    "CommunityIndexProviders",
+    "CommunityTickers",
+    "DatabaseError",
+    "EquiCastError",
     "GeneralSettings",
     "Holding",
     "HoldingExistsError",
     "HoldingStore",
-    "Account",
-    "AccountExistsError",
-    "AlreadyExistsError",
-    "AuthenticationError",
-    "DatabaseError",
-    "EquiCastError",
-    "AccountStore",
     "InvalidCredentialsError",
-    "CommunityFundFamilies",
-    "CommunityIndexProviders",
-    "CommunityTickers",
     "IsinSource",
     "IsinStore",
     "MarketSearch",
     "MarketSettings",
     "NotFoundError",
     "Pie",
-    "ResolvedIsin",
     "PieExistsError",
     "PieStore",
     "RecoveryNotSetError",
-    "AppSettingsStore",
-    "LOG_LEVELS",
+    "ResolvedIsin",
     "SettingsStore",
-    "setup_logging",
     "TooManyAttemptsError",
     "UnknownAccountError",
     "UnknownUserError",
     "User",
     "UserExistsError",
-    "ValidationError",
     "UserStore",
+    "ValidationError",
     "__version__",
-    "report_url",
     "default_db_path",
+    "report_url",
+    "setup_logging",
 ]
+
+# Each public name is imported from its module the first time it is used.
+_EXPORTS = {
+    "equicast.accounts": ("AccountStore",),
+    "equicast.community": ("CommunityFundFamilies", "CommunityIndexProviders", "CommunityTickers"),
+    "equicast.db": ("default_db_path",),
+    "equicast.errors": (
+        "AccountExistsError",
+        "AlreadyExistsError",
+        "AuthenticationError",
+        "DatabaseError",
+        "EquiCastError",
+        "HoldingExistsError",
+        "InvalidCredentialsError",
+        "NotFoundError",
+        "PieExistsError",
+        "RecoveryNotSetError",
+        "TooManyAttemptsError",
+        "UnknownAccountError",
+        "UnknownUserError",
+        "UserExistsError",
+        "ValidationError",
+    ),
+    "equicast.holdings": ("HoldingStore",),
+    "equicast.isin": ("IsinSource", "IsinStore", "ResolvedIsin", "report_url"),
+    "equicast.logs": ("LOG_LEVELS", "setup_logging"),
+    "equicast.market": ("MarketSearch",),
+    "equicast.models": ("Account", "GeneralSettings", "Holding", "MarketSettings", "Pie", "User"),
+    "equicast.pies": ("PieStore",),
+    "equicast.settings": ("AppSettingsStore", "SettingsStore"),
+    "equicast.users": ("UserStore",),
+}
+_LAZY = {name: module for module, names in _EXPORTS.items() for name in names}
+
+
+def __getattr__(name: str) -> Any:
+    module = _LAZY.get(name)
+    if module is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    value = getattr(import_module(module), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(__all__)

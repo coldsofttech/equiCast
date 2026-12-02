@@ -1,0 +1,29 @@
+[currencies]
+types = [
+    { code = "GBP", name = "British pound", symbol = "£" },
+    { code = "USD", name = "US dollar", symbol = "$" },
+    { code = "EUR", name = "Euro", symbol = "€" },
+    { code = "INR", name = "Indian rupee", symbol = "₹" },
+]
+
+[transaction_types]
+types = [
+    { code = "average_cost", name = "Average cost" },
+    { code = "per_transaction", name = "Per-transaction" },
+]
+
+[tax_residencies]
+types = [
+    { code = "UK", name = "UK" },
+]
+
+[income_tax_bands]
+types = [
+    { code = "basic", name = "Basic rate", rate = 20 },
+    { code = "higher", name = "Higher rate", rate = 40 },
+    { code = "additional", name = "Additional rate", rate = 45 },
+]
+
+[live_refresh_minutes]
+min = 1
+max = 60

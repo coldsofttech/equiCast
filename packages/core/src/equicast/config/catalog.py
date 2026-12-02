@@ -1,39 +1,40 @@
 """Read the files shipped with the package: ``config/`` (TOML), ``data/`` and ``templates/``."""
 
-import json
-import tomllib
+from __future__ import annotations
+
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
 
 CONFIG_DIR = Path(__file__).parent
 DATA_DIR = CONFIG_DIR.parent / "data"
 TEMPLATES_DIR = CONFIG_DIR.parent / "templates"
-CHOICES = "choices.toml"
-LIMITS = "limits.toml"
-ISIN = "isin.toml"
-FUND_FAMILIES = "families/fund.toml"
-INDEX_PROVIDERS = "families/index.toml"
-TICKERS = "tickers.toml"
-CACHES = "caches.toml"
+USERS = "users.core.toml"
+ACCOUNTS = "accounts.core.toml"
+PIES = "pies.core.toml"
+HOLDINGS = "holdings.core.toml"
+PREFERENCES = "preferences.core.toml"
+MARKET = "market.core.toml"
+ISIN = "isin.core.toml"
+TICKERS = "tickers.core.toml"
+FUND_FAMILIES = "fund-families.core.toml"
+INDEX_PROVIDERS = "index-providers.core.toml"
+LOGGING = "logging.core.toml"
+PATHS = "paths.core.toml"
 
 
 @cache
 def read_toml(name: str) -> dict[str, Any]:
     """Return a TOML file in ``config/``, read once. Treat the result as read-only."""
+    import tomllib
+
     return tomllib.loads((CONFIG_DIR / name).read_text(encoding="utf-8"))
 
 
-def get(section: str, model: type | None = None, file: str = CHOICES) -> tuple[Any, ...]:
-    """Return the entries of a list of tables as a tuple.
-
-    Each entry is built with ``model(**entry)`` if a model is given.
-    """
-    entries = read_toml(file)[section]
-    return tuple(model(**entry) if model else entry for entry in entries)
-
-
-def section(name: str, file: str = LIMITS) -> Any:
+def section(name: str, file: str) -> Any:
     """Return one table of a TOML file as it is, such as the limits of an account."""
     return read_toml(file)[name]
 
@@ -51,6 +52,8 @@ def read_text(name: str) -> str:
 @cache
 def read_json(name: str) -> Any:
     """Return a JSON file in ``data/``, read once. Treat the result as read-only."""
+    import json
+
     return json.loads(read_text(name))
 
 

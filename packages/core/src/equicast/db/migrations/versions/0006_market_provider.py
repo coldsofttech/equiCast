@@ -16,9 +16,7 @@ depends_on = None
 def upgrade() -> None:
     op.add_column(
         "users",
-        sa.Column(
-            "market_provider", sa.String(), nullable=False, server_default="yahoo_finance"
-        ),
+        sa.Column("market_provider", sa.String(), nullable=False, server_default="yahoo_finance"),
     )
 
 

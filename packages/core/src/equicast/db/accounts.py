@@ -1,13 +1,12 @@
 """Reads and writes of the ``accounts`` table."""
 
-from typing import NamedTuple
+from __future__ import annotations
 
-from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
+from typing import TYPE_CHECKING, NamedTuple
 
-from equicast.db.database import Database
-from equicast.db.models import AccountTable
-from equicast.errors import AccountExistsError
+if TYPE_CHECKING:
+    from equicast.db.database import Database
+    from equicast.db.models import AccountTable
 
 
 class AccountRow(NamedTuple):
@@ -54,6 +53,11 @@ class AccountRepository:
         Raises:
             AccountExistsError: If the user already has an account with this name.
         """
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import AccountTable
+        from equicast.errors import AccountExistsError
+
         account = AccountTable(
             user_id=user_id,
             name=name,
@@ -72,6 +76,10 @@ class AccountRepository:
 
     def for_user(self, user_id: int) -> list[AccountRow]:
         """Return the user's accounts, oldest first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import AccountTable
+
         with self._database.session() as session:
             accounts = session.scalars(
                 select(AccountTable)
@@ -82,6 +90,10 @@ class AccountRepository:
 
     def find(self, user_id: int, account_id: int) -> AccountRow | None:
         """Return the user's account with this id, or ``None``."""
+        from sqlalchemy import select
+
+        from equicast.db.models import AccountTable
+
         with self._database.session() as session:
             account = session.scalar(
                 select(AccountTable).where(
@@ -105,6 +117,12 @@ class AccountRepository:
         Raises:
             AccountExistsError: If the user already has another account with this name.
         """
+        from sqlalchemy import select
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import AccountTable
+        from equicast.errors import AccountExistsError
+
         with self._database.session() as session:
             account = session.scalar(
                 select(AccountTable).where(
@@ -126,6 +144,10 @@ class AccountRepository:
 
     def delete(self, user_id: int, account_id: int) -> bool:
         """Remove an account. Return whether one was removed."""
+        from sqlalchemy import delete
+
+        from equicast.db.models import AccountTable
+
         with self._database.session() as session:
             result = session.execute(
                 delete(AccountTable).where(
@@ -133,4 +155,4 @@ class AccountRepository:
                 )
             )
             session.commit()
-            return result.rowcount > 0
+            return int(getattr(result, "rowcount", 0)) > 0

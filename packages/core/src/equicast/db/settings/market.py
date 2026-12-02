@@ -1,7 +1,12 @@
 """Writes of the market data settings columns of the ``users`` table."""
 
-from equicast.db.models import UserTable
-from equicast.models.settings import MarketSettings
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast.db.models import UserTable
+    from equicast.models.settings import MarketSettings
 
 
 def apply_market(user: UserTable, settings: MarketSettings) -> None:

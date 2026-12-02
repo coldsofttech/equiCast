@@ -1,20 +1,16 @@
 """Reads and writes of the ``users`` table."""
 
-from typing import NamedTuple
+from __future__ import annotations
 
-from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
+from typing import TYPE_CHECKING, NamedTuple
 
-from equicast.db.database import Database
-from equicast.db.models import (
-    AccountTable,
-    PasswordHistoryTable,
-    RecoveryAnswerTable,
-    UserTable,
-)
-from equicast.errors import UserExistsError
+from equicast.config import catalog
 
-PASSWORD_HISTORY = 3
+if TYPE_CHECKING:
+    from equicast.db.database import Database
+    from equicast.db.models import UserTable
+
+PASSWORD_HISTORY: int = catalog.section("password", catalog.USERS)["history"]
 
 
 class UserRow(NamedTuple):
@@ -67,16 +63,28 @@ class UserRepository:
 
     def any(self) -> bool:
         """Return whether any user exists."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
         with self._database.session() as session:
             return session.scalar(select(UserTable.id).limit(1)) is not None
 
     def usernames(self) -> list[str]:
         """Return every username, oldest account first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
         with self._database.session() as session:
             return list(session.scalars(select(UserTable.username).order_by(UserTable.id)))
 
     def profiles(self) -> list[tuple[str, bytes | None, str | None]]:
         """Return each ``(username, picture, picture type)``, oldest account first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
         with self._database.session() as session:
             rows = session.execute(
                 select(UserTable.username, UserTable.picture, UserTable.picture_type).order_by(
@@ -91,6 +99,11 @@ class UserRepository:
         Raises:
             UserExistsError: If the username is already taken.
         """
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import UserTable
+        from equicast.errors import UserExistsError
+
         user = UserTable(username=username, salt=salt, password_hash=password_hash)
         with self._database.session() as session:
             session.add(user)
@@ -102,18 +115,33 @@ class UserRepository:
 
     def find(self, username: str) -> UserRow | None:
         """Return the user with this username, or ``None``."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
         with self._database.session() as session:
             user = session.scalar(select(UserTable).where(UserTable.username == username))
             return user_row(user) if user else None
 
     def find_by_id(self, user_id: int) -> UserRow | None:
         """Return the user with this id, or ``None``."""
+        from equicast.db.models import UserTable
+
         with self._database.session() as session:
             user = session.get(UserTable, user_id)
             return user_row(user) if user else None
 
     def delete(self, user_id: int) -> bool:
         """Remove the user and return whether one existed."""
+        from sqlalchemy import delete
+
+        from equicast.db.models import (
+            AccountTable,
+            PasswordHistoryTable,
+            RecoveryAnswerTable,
+            UserTable,
+        )
+
         with self._database.session() as session:
             session.execute(delete(AccountTable).where(AccountTable.user_id == user_id))
             session.execute(
@@ -124,10 +152,14 @@ class UserRepository:
             )
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
             session.commit()
-            return result.rowcount > 0
+            return int(getattr(result, "rowcount", 0)) > 0
 
     def recovery_answers(self, user_id: int) -> list[tuple[int, bytes, bytes]]:
         """Return the ``(question, salt, hash)`` of each answer, in question set order."""
+        from sqlalchemy import select
+
+        from equicast.db.models import RecoveryAnswerTable
+
         with self._database.session() as session:
             rows = session.execute(
                 select(
@@ -142,6 +174,10 @@ class UserRepository:
 
     def set_recovery_answers(self, user_id: int, answers: list[tuple[int, bytes, bytes]]) -> None:
         """Replace the answers with ``(question, salt, hash)`` rows, one per question set."""
+        from sqlalchemy import delete
+
+        from equicast.db.models import RecoveryAnswerTable
+
         with self._database.session() as session:
             session.execute(
                 delete(RecoveryAnswerTable).where(RecoveryAnswerTable.user_id == user_id)
@@ -160,6 +196,10 @@ class UserRepository:
 
     def password_history(self, user_id: int) -> list[tuple[bytes, bytes]]:
         """Return the ``(salt, hash)`` of the passwords this user replaced, newest first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import PasswordHistoryTable
+
         with self._database.session() as session:
             rows = session.execute(
                 select(PasswordHistoryTable.salt, PasswordHistoryTable.password_hash)
@@ -175,6 +215,10 @@ class UserRepository:
 
         Only the last ``keep`` replaced passwords are remembered.
         """
+        from sqlalchemy import delete, select
+
+        from equicast.db.models import PasswordHistoryTable, UserTable
+
         with self._database.session() as session:
             user = session.get(UserTable, user_id)
             if user is None:
@@ -215,6 +259,11 @@ class UserRepository:
         Raises:
             UserExistsError: If the username belongs to another user.
         """
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import UserTable
+        from equicast.errors import UserExistsError
+
         with self._database.session() as session:
             user = session.get(UserTable, user_id)
             if user is None:

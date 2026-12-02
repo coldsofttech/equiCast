@@ -21,7 +21,7 @@ trading_days_per_year = 365
 
 @pytest.fixture
 def reload_with(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
-    """Reload settings as if metrics.toml held the given text, and put the real one back after."""
+    """Reload settings as if figures.metrics.toml held the given text, and put the real one back after."""
 
     def reload(text: str) -> None:
         monkeypatch.setattr(Path, "read_text", lambda *_, **__: text)

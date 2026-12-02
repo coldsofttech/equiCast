@@ -1,4 +1,4 @@
-"""The Screener's refresh settings, read from ``screener.toml``."""
+"""The Screener's refresh settings, read from ``sync.screener.toml``."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ DAY = 24 * HOUR
 
 
 def __getattr__(name: str) -> Any:
-    """Read the settings from ``screener.toml`` on first use, then keep them on the module."""
+    """Read the settings from ``sync.screener.toml`` on first use, then keep them on the module."""
     from equicast_screener.config import settings
 
     values = settings()

@@ -1,0 +1,28 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast.db import UserRow
+    from equicast.models import User
+
+
+def user_from_row(row: UserRow) -> User:
+    from equicast.models import User
+
+    return User(
+        id=row.id,
+        username=row.username,
+        first_name=row.first_name,
+        last_name=row.last_name,
+        picture=row.picture,
+        picture_type=row.picture_type,
+        currency=row.currency,
+        transaction_type=row.transaction_type,
+        tax_residency=row.tax_residency,
+        income_tax_band=row.income_tax_band,
+        news_days=row.news_days,
+        market_provider=row.market_provider,
+        live_refresh_minutes=row.live_refresh_minutes,
+        default_period=row.default_period,
+    )

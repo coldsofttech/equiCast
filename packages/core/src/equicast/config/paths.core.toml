@@ -1,0 +1,6 @@
+[paths]
+company_dir = "ColdSoft Technologies"
+app_dir = "equiCast"
+
+db_name = "equiCast.db"
+log_dir = "logs"

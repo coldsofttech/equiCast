@@ -1,7 +1,12 @@
 """Writes of the general settings columns of the ``users`` table."""
 
-from equicast.db.models import UserTable
-from equicast.models.settings import GeneralSettings
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from equicast.db.models import UserTable
+    from equicast.models.settings import GeneralSettings
 
 
 def apply_general(user: UserTable, settings: GeneralSettings) -> None:

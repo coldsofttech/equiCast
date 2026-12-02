@@ -1,13 +1,12 @@
 """Reads and writes of the ``holdings`` table."""
 
-from typing import NamedTuple
+from __future__ import annotations
 
-from sqlalchemy import delete, select
-from sqlalchemy.exc import IntegrityError
+from typing import TYPE_CHECKING, NamedTuple
 
-from equicast.db.database import Database
-from equicast.db.models import HoldingTable
-from equicast.errors import HoldingExistsError
+if TYPE_CHECKING:
+    from equicast.db.database import Database
+    from equicast.db.models import HoldingTable
 
 
 class HoldingRow(NamedTuple):
@@ -60,6 +59,11 @@ class HoldingRepository:
         Raises:
             HoldingExistsError: If the account already holds this ticker.
         """
+        from sqlalchemy.exc import IntegrityError
+
+        from equicast.db.models import HoldingTable
+        from equicast.errors import HoldingExistsError
+
         holding = HoldingTable(
             account_id=account_id,
             ticker=ticker,
@@ -80,6 +84,10 @@ class HoldingRepository:
 
     def for_account(self, account_id: int) -> list[HoldingRow]:
         """Return the account's holdings, oldest first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import HoldingTable
+
         with self._database.session() as session:
             holdings = session.scalars(
                 select(HoldingTable)
@@ -90,6 +98,10 @@ class HoldingRepository:
 
     def delete_for_account(self, account_id: int) -> None:
         """Remove every holding of an account."""
+        from sqlalchemy import delete
+
+        from equicast.db.models import HoldingTable
+
         with self._database.session() as session:
             session.execute(delete(HoldingTable).where(HoldingTable.account_id == account_id))
             session.commit()

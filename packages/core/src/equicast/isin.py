@@ -1,21 +1,21 @@
 """Finding the ISIN of a security: the user's entry, then the community list, then the vendor."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from equicast.community.isin import ISIN_PATTERN, CommunityIsinList
-from equicast.config import catalog
-from equicast.db.database import Database
-from equicast.db.isin_overrides import IsinOverrideRepository
-from equicast.errors import ValidationError
+if TYPE_CHECKING:
+    from pathlib import Path
 
-_ISIN_SETTINGS = catalog.section("isin", catalog.ISIN)
-ISSUES_URL: str = _ISIN_SETTINGS["issues_url"]
-ISSUE_LABEL: str = _ISIN_SETTINGS["issue_label"]
-REPORT_TEMPLATE: str = _ISIN_SETTINGS["report_template"]
-MAX_TICKER_LENGTH: int = _ISIN_SETTINGS["max_ticker_length"]
-MAX_EXCHANGE_LENGTH: int = _ISIN_SETTINGS["max_exchange_length"]
+    from equicast.community.isin import CommunityIsinList
+
+
+def _settings() -> Any:
+    from equicast.config import catalog
+
+    return catalog.section("isin", catalog.ISIN)
 
 
 class IsinSource(StrEnum):
@@ -40,8 +40,11 @@ def normalize_isin(isin: str) -> str:
     Raises:
         ValidationError: If it is not a well-formed ISIN, checksum included.
     """
+    from equicast.community.isin import isin_pattern
+    from equicast.errors import ValidationError
+
     isin = isin.strip().upper()
-    if not ISIN_PATTERN.fullmatch(isin) or not _checksum_ok(isin):
+    if not isin_pattern().fullmatch(isin) or not _checksum_ok(isin):
         raise ValidationError("isin must be a valid 12-character ISIN")
     return isin
 
@@ -58,11 +61,16 @@ def _checksum_ok(isin: str) -> bool:
 
 
 def _clean(ticker: str, exchange: str) -> tuple[str, str]:
+    from equicast.errors import ValidationError
+
+    settings = _settings()
+    max_ticker: int = settings["max_ticker_length"]
+    max_exchange: int = settings["max_exchange_length"]
     ticker, exchange = ticker.strip(), exchange.strip()
-    if not ticker or len(ticker) > MAX_TICKER_LENGTH:
-        raise ValidationError(f"ticker must be between 1 and {MAX_TICKER_LENGTH} characters")
-    if len(exchange) > MAX_EXCHANGE_LENGTH:
-        raise ValidationError(f"exchange must be at most {MAX_EXCHANGE_LENGTH} characters")
+    if not ticker or len(ticker) > max_ticker:
+        raise ValidationError(f"ticker must be between 1 and {max_ticker} characters")
+    if len(exchange) > max_exchange:
+        raise ValidationError(f"exchange must be at most {max_exchange} characters")
     return ticker, exchange
 
 
@@ -72,6 +80,10 @@ class IsinStore:
     def __init__(
         self, path: Path | None = None, community: CommunityIsinList | None = None
     ) -> None:
+        from equicast.community.isin import CommunityIsinList
+        from equicast.db.database import Database
+        from equicast.db.isin_overrides import IsinOverrideRepository
+
         self._overrides = IsinOverrideRepository(Database(path))
         self._community = community or CommunityIsinList()
 
@@ -146,10 +158,13 @@ def report_url(
     """
     from urllib.parse import urlencode
 
+    from equicast.config import catalog
+
+    settings = _settings()
     ticker, exchange = _clean(ticker, exchange)
     subject = f"{ticker}.{exchange}" if exchange else ticker
     body = (
-        catalog.read_template(REPORT_TEMPLATE)
+        catalog.read_template(settings["report_template"])
         .rstrip("\n")
         .format(
             ticker=_cell(ticker),
@@ -166,11 +181,11 @@ def report_url(
     query = urlencode(
         {
             "title": f"[ISIN] {subject}: missing ISIN",
-            "labels": ISSUE_LABEL,
+            "labels": settings["issue_label"],
             "body": body,
         }
     )
-    return f"{ISSUES_URL}?{query}"
+    return f"{settings['issues_url']}?{query}"
 
 
 def _cell(value: str) -> str:

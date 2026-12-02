@@ -1,0 +1,26 @@
+[logging]
+levels = ["WARNING", "INFO", "DEBUG"]
+default_level = "WARNING"
+
+settings_key = "log_level"
+
+max_bytes = 10_485_760
+backup_count = 4
+
+format = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+date_format = "%Y-%m-%d %H:%M:%S"
+
+levelled = ["equicast", "equicast.api", "equicast.desktop", "uvicorn", "fastapi"]
+fixed = ["equicast.market", "equicast.metrics", "equicast.screener", "yfinance", "urllib3"]
+
+[logging.files]
+"equicast" = "core.log"
+"equicast.market" = "market.log"
+"equicast.metrics" = "metrics.log"
+"equicast.screener" = "screener.log"
+"equicast.api" = "api.log"
+"equicast.desktop" = "api.log"
+"uvicorn" = "api.log"
+"fastapi" = "api.log"
+"yfinance" = "core.log"
+"urllib3" = "core.log"

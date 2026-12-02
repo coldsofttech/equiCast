@@ -1,0 +1,82 @@
+"""The choices an account's settings can take, read from the TOML files, and their checks."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from equicast_market.providers import Provider
+
+from equicast.config import catalog
+from equicast.models.settings import Choice, Currency, IncomeTaxBand, NewsWindow
+
+if TYPE_CHECKING:
+    from equicast.models.settings import GeneralSettings, MarketSettings
+
+CURRENCIES = tuple(
+    Currency(**entry) for entry in catalog.section("currencies", catalog.PREFERENCES)["types"]
+)
+CURRENCY_CODES = tuple(currency.code for currency in CURRENCIES)
+TRANSACTION_TYPES = tuple(
+    Choice(**entry) for entry in catalog.section("transaction_types", catalog.PREFERENCES)["types"]
+)
+TRANSACTION_TYPE_CODES = tuple(item.code for item in TRANSACTION_TYPES)
+TAX_RESIDENCIES = tuple(
+    Choice(**entry) for entry in catalog.section("tax_residencies", catalog.PREFERENCES)["types"]
+)
+TAX_RESIDENCY_CODES = tuple(item.code for item in TAX_RESIDENCIES)
+ACCOUNT_TYPES = tuple(
+    Choice(**entry) for entry in catalog.section("account_types", catalog.ACCOUNTS)["types"]
+)
+ACCOUNT_TYPE_CODES = tuple(item.code for item in ACCOUNT_TYPES)
+INCOME_TAX_BANDS = tuple(
+    IncomeTaxBand(**entry)
+    for entry in catalog.section("income_tax_bands", catalog.PREFERENCES)["types"]
+)
+INCOME_TAX_BAND_CODES = tuple(band.code for band in INCOME_TAX_BANDS)
+
+NEWS_DAYS = tuple(
+    NewsWindow(**entry) for entry in catalog.section("news_days", catalog.MARKET)["types"]
+)
+NEWS_DAY_VALUES = tuple(item.days for item in NEWS_DAYS)
+PRICE_PERIODS = tuple(
+    Choice(**entry) for entry in catalog.section("price_periods", catalog.MARKET)["types"]
+)
+PRICE_PERIOD_CODES = tuple(item.code for item in PRICE_PERIODS)
+_LIVE_REFRESH = catalog.section("live_refresh_minutes", catalog.PREFERENCES)
+MIN_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["min"]
+MAX_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["max"]
+MARKET_PROVIDERS = tuple(provider.value for provider in Provider)
+
+
+def validate_general(settings: GeneralSettings) -> None:
+    """Raise ``ValidationError`` if a value is not one of the supported choices."""
+    from equicast.errors import ValidationError
+
+    choices = (
+        ("currency", settings.currency, CURRENCY_CODES),
+        ("transaction type", settings.transaction_type, TRANSACTION_TYPE_CODES),
+        ("tax residency", settings.tax_residency, TAX_RESIDENCY_CODES),
+        ("income tax band", settings.income_tax_band, INCOME_TAX_BAND_CODES),
+    )
+    for name, value, allowed in choices:
+        if value not in allowed:
+            raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
+
+
+def validate_market(settings: MarketSettings) -> None:
+    """Raise ``ValidationError`` if a value is not one of the supported choices."""
+    from equicast.errors import ValidationError
+
+    choices = (
+        ("news days", settings.news_days, NEWS_DAY_VALUES),
+        ("market provider", settings.market_provider, MARKET_PROVIDERS),
+        ("default price series", settings.default_period, PRICE_PERIOD_CODES),
+    )
+    for name, value, allowed in choices:
+        if value not in allowed:
+            raise ValidationError(f"{name} must be one of: {', '.join(map(str, allowed))}")
+    if not MIN_LIVE_REFRESH_MINUTES <= settings.live_refresh_minutes <= MAX_LIVE_REFRESH_MINUTES:
+        raise ValidationError(
+            f"live refresh rate must be between {MIN_LIVE_REFRESH_MINUTES} "
+            f"and {MAX_LIVE_REFRESH_MINUTES} minutes"
+        )

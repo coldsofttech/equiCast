@@ -1,39 +1,33 @@
 """Where the packages' log records go: one rotating file per package, set up by the API."""
 
+from __future__ import annotations
+
 import logging
 import re
-import threading
-from logging.handlers import RotatingFileHandler
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-from equicast.db.paths import default_log_dir
+from equicast.config import catalog
 
-LOG_LEVELS = ("WARNING", "INFO", "DEBUG")
-DEFAULT_LOG_LEVEL = "WARNING"
-MAX_BYTES = 10 * 1024 * 1024
-BACKUP_COUNT = 4
-FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
-DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
+if TYPE_CHECKING:
+    import threading
+    from pathlib import Path
+
+_SETTINGS = catalog.section("logging", catalog.LOGGING)
+LOG_LEVELS: tuple[str, ...] = tuple(_SETTINGS["levels"])
+DEFAULT_LOG_LEVEL: str = _SETTINGS["default_level"]
+MAX_BYTES: int = _SETTINGS["max_bytes"]
+BACKUP_COUNT: int = _SETTINGS["backup_count"]
+FORMAT: str = _SETTINGS["format"]
+DATE_FORMAT: str = _SETTINGS["date_format"]
 
 logger = logging.getLogger("equicast.core")
 logger.addHandler(logging.NullHandler())
 
 # Logger name -> file. Loggers not listed under ``equicast.`` fall back to ``core.log``.
-_FILES = {
-    "equicast": "core.log",
-    "equicast.market": "market.log",
-    "equicast.metrics": "metrics.log",
-    "equicast.screener": "screener.log",
-    "equicast.api": "api.log",
-    "equicast.desktop": "api.log",
-    "uvicorn": "api.log",
-    "fastapi": "api.log",
-    "yfinance": "core.log",
-    "urllib3": "core.log",
-}
+_FILES: dict[str, str] = _SETTINGS["files"]
 # These follow the global level; the libraries and third parties are held at WARNING.
-_LEVELLED = ("equicast", "equicast.api", "equicast.desktop", "uvicorn", "fastapi")
-_FIXED = ("equicast.market", "equicast.metrics", "equicast.screener", "yfinance", "urllib3")
+_LEVELLED: tuple[str, ...] = tuple(_SETTINGS["levelled"])
+_FIXED: tuple[str, ...] = tuple(_SETTINGS["fixed"])
 
 _SECRET = re.compile(
     r"(?i)\b(password|passwd|pwd|token|secret|api[_-]?key|authorization)(\s*[=:]\s*)"
@@ -43,8 +37,16 @@ _BEARER = re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/=-]+")
 _LONG_TOKEN = re.compile(r"\b[A-Za-z0-9_-]{32,}\b")
 _MASK = "***"
 
-_lock = threading.Lock()
+_locks: dict[str, threading.Lock] = {}
 _handlers: dict[str, logging.Handler] = {}
+
+
+def _guard() -> threading.Lock:
+    """Return the lock that guards the handlers, creating it on first use."""
+    import threading
+
+    # ``setdefault`` is atomic, so threads racing on the first call still share one lock.
+    return _locks.setdefault("handlers", threading.Lock())
 
 
 def redact(text: str) -> str:
@@ -67,6 +69,8 @@ class RedactionFilter(logging.Filter):
 
 def _handler_for(path: Path) -> logging.Handler:
     """Return a rotating file handler, or a console one if the file cannot be written."""
+    from logging.handlers import RotatingFileHandler
+
     handler: logging.Handler
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -84,7 +88,8 @@ def _handler_for(path: Path) -> logging.Handler:
 
 def _normalise(level: str) -> int:
     name = level.upper()
-    return getattr(logging, name if name in LOG_LEVELS else DEFAULT_LOG_LEVEL)
+    level_number: int = getattr(logging, name if name in LOG_LEVELS else DEFAULT_LOG_LEVEL)
+    return level_number
 
 
 def setup_logging(level: str = DEFAULT_LOG_LEVEL, directory: Path | None = None) -> None:
@@ -93,8 +98,10 @@ def setup_logging(level: str = DEFAULT_LOG_LEVEL, directory: Path | None = None)
     Safe to call again: the earlier handlers are replaced. Without a writable folder the
     records go to the console instead and the app still starts.
     """
+    from equicast.db.paths import default_log_dir
+
     folder = directory or default_log_dir()
-    with _lock:
+    with _guard():
         _close_handlers()
         for name, file in _FILES.items():
             handler = _handlers.setdefault(file, _handler_for(folder / file))
@@ -131,8 +138,10 @@ def delete_logs(directory: Path | None = None) -> None:
     The handlers are closed first, because Windows will not delete an open file; they open the
     file again on the next record.
     """
+    from equicast.db.paths import default_log_dir
+
     folder = directory or default_log_dir()
-    with _lock:
+    with _guard():
         for handler in _handlers.values():
             handler.close()
         for file in set(_FILES.values()):

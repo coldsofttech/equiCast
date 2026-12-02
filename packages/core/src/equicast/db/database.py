@@ -1,31 +1,47 @@
 """The SQLite file: creates it, brings its tables up to date and hands out sessions."""
 
-import threading
-from pathlib import Path
+from __future__ import annotations
 
-from sqlalchemy import Engine, create_engine, inspect, text
-from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from typing import TYPE_CHECKING
 
-from equicast.db.paths import default_db_path
-from equicast.errors import DatabaseError
-from equicast.logs import logger
+if TYPE_CHECKING:
+    import threading
+    from pathlib import Path
 
-MIGRATIONS = Path(__file__).parent / "migrations"
+    from sqlalchemy import Engine
+    from sqlalchemy.orm import Session
+
 BASELINE = "0001"
 # Databases from before Alembic recorded their version in ``PRAGMA user_version``.
 _PRE_ALEMBIC_VERSION = 4
-# Alembic keeps its state in module globals, so only one thread may migrate at a time.
-_MIGRATE_LOCK = threading.Lock()
+_locks: dict[str, threading.Lock] = {}
+
+
+def _migrate_lock() -> threading.Lock:
+    """Return the lock for migrating, created on first use.
+
+    Alembic keeps its state in module globals, so only one thread may migrate at a time.
+    """
+    import threading
+
+    # ``setdefault`` is atomic, so threads racing on the first call still share one lock.
+    return _locks.setdefault("migrate", threading.Lock())
 
 
 class Database:
     """Create the database on first use and migrate it to the latest schema."""
 
     def __init__(self, path: Path | None = None) -> None:
+        from sqlalchemy import create_engine
+        from sqlalchemy.pool import NullPool
+
+        from equicast.db.paths import default_db_path
+
         self._path = path or default_db_path()
         self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._engine = create_engine(f"sqlite:///{self._path}")
+        # No pool: a connection is closed as soon as its session ends, so nothing is left open
+        # and the file can be deleted at any time (Windows will not delete an open one).
+        self._engine = create_engine(f"sqlite:///{self._path}", poolclass=NullPool)
         self._migrate()
 
     @property
@@ -40,6 +56,8 @@ class Database:
 
     def session(self) -> Session:
         """Open a session; use it in a ``with`` block so it is closed afterwards."""
+        from sqlalchemy.orm import Session
+
         return Session(self._engine, expire_on_commit=False)
 
     def _migrate(self) -> None:
@@ -48,13 +66,20 @@ class Database:
         Raises:
             DatabaseError: If the file cannot be opened or migrated.
         """
+        from pathlib import Path
+
         from alembic import command
         from alembic.config import Config
+        from sqlalchemy import inspect, text
+        from sqlalchemy.exc import SQLAlchemyError
+
+        from equicast.errors import DatabaseError
+        from equicast.logs import logger
 
         config = Config()
-        config.set_main_option("script_location", str(MIGRATIONS))
+        config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
         try:
-            with _MIGRATE_LOCK, self._engine.begin() as connection:
+            with _migrate_lock(), self._engine.begin() as connection:
                 config.attributes["connection"] = connection
                 tables = set(inspect(connection).get_table_names())
                 if "alembic_version" not in tables and tables & {"users", "accounts"}:

@@ -43,7 +43,7 @@ provider.history("MSFT")  # every daily bar, oldest first
 ```
 
 Settings such as the request timeout and how long each kind of answer is cached are read from
-`config/market.toml`.
+`config/vendor.market.toml`.
 
 ## More
 

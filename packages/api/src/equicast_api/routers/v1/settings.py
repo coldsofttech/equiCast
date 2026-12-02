@@ -1,6 +1,6 @@
 """The choices offered by the settings, served under ``/api/v1/settings``."""
 
-from equicast.settings import (
+from equicast.config.choices import (
     ACCOUNT_TYPES,
     CURRENCIES,
     INCOME_TAX_BANDS,

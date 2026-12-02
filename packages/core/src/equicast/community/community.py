@@ -1,17 +1,20 @@
 """A list the community keeps on GitHub Pages: fetched, kept on disk and shipped as a fallback."""
 
-import json
-import os
-import threading
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-from equicast.db.paths import APP_DIR, COMPANY_DIR
-from equicast.logs import logger
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def config_path(config_dir: str, file: str) -> Path:
     """Return ``<local app data>/ColdSoft Technologies/equiCast/<config_dir>/<file>``."""
+    import os
+    from pathlib import Path
+
+    from equicast.db.paths import APP_DIR, COMPANY_DIR
+
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / ".local" / "share")
     return Path(base) / COMPANY_DIR / APP_DIR / config_dir / file
 
@@ -34,6 +37,8 @@ class CommunityList[T]:
         max_bytes: int,
         timeout: int,
     ) -> None:
+        import threading
+
         self._path = cache_path
         self._url = url
         self._seed_path = seed_path
@@ -59,8 +64,11 @@ class CommunityList[T]:
 
         Best effort: being offline, or the page being unreadable, leaves the stored list as is.
         """
+        import json
         from urllib.error import HTTPError, URLError
         from urllib.request import Request, urlopen
+
+        from equicast.logs import logger
 
         with self._lock:
             stored = self._read(self._path)
@@ -73,7 +81,7 @@ class CommunityList[T]:
                     body = response.read(self._max_bytes + 1)
                     etag = response.headers.get("ETag")
                 if len(body) > self._max_bytes:
-                    logger.warning("community list %s is too large; keeping the stored one", self.KEY)
+                    logger.warning("community list %s is too large; keeping the old one", self.KEY)
                     return False
                 data = json.loads(body)
             except (HTTPError, URLError, OSError, ValueError) as exc:
@@ -87,6 +95,8 @@ class CommunityList[T]:
 
     @staticmethod
     def _read(path: Path) -> dict[str, Any] | None:
+        import json
+
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except OSError, ValueError:
@@ -94,6 +104,10 @@ class CommunityList[T]:
         return data if isinstance(data, dict) else None
 
     def _write(self, payload: dict[str, Any]) -> None:
+        import json
+
+        from equicast.logs import logger
+
         temp = self._path.with_suffix(".tmp")
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)

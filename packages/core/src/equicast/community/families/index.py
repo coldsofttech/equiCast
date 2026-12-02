@@ -1,23 +1,27 @@
 """The index providers the community has added, passed to the market package for website lookups."""
 
-from pathlib import Path
-from typing import Any
+from __future__ import annotations
 
-from equicast.community.community import CommunityList, config_path
-from equicast.config import catalog
+from typing import TYPE_CHECKING, Any
 
-_SETTINGS = catalog.section("index_providers", catalog.INDEX_PROVIDERS)
-COMMUNITY_URL: str = _SETTINGS["community_url"]
-CONFIG_DIR: str = _SETTINGS["config_dir"]
-CACHE_FILE: str = _SETTINGS["cache_file"]
-SEED_FILE = Path(__file__).parent / "data" / "index.json"
-MAX_LIST_BYTES: int = _SETTINGS["max_list_bytes"]
-FETCH_TIMEOUT: int = _SETTINGS["fetch_timeout"]
+from equicast.community.community import CommunityList
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def _settings() -> Any:
+    from equicast.config import catalog
+
+    return catalog.section("index_providers", catalog.INDEX_PROVIDERS)
 
 
 def community_cache_path() -> Path:
     """Return ``<local app data>/ColdSoft Technologies/equiCast/Config/index_providers.json``."""
-    return config_path(CONFIG_DIR, CACHE_FILE)
+    from equicast.community.community import config_path
+
+    settings = _settings()
+    return config_path(settings["config_dir"], settings["cache_file"])
 
 
 class CommunityIndexProviders(CommunityList[list[dict[str, str]]]):
@@ -28,15 +32,18 @@ class CommunityIndexProviders(CommunityList[list[dict[str, str]]]):
     def __init__(
         self,
         cache_path: Path | None = None,
-        url: str = COMMUNITY_URL,
-        seed_path: Path = SEED_FILE,
+        url: str | None = None,
+        seed_path: Path | None = None,
     ) -> None:
+        from pathlib import Path
+
+        settings = _settings()
         super().__init__(
             cache_path or community_cache_path(),
-            url,
-            seed_path,
-            MAX_LIST_BYTES,
-            FETCH_TIMEOUT,
+            url or settings["community_url"],
+            seed_path or Path(__file__).parent / "data" / "index.json",
+            settings["max_list_bytes"],
+            settings["fetch_timeout"],
         )
 
     def parse(self, raw: Any) -> list[dict[str, str]]:

@@ -4,7 +4,7 @@ Yahoo Finance gives no website for market indexes, so `equicast_market.families.
 keyword in the index's name to the provider's site, which is also where the icon comes from. It
 works like [fund issuer websites](fund-families.md) and only applies to Yahoo's `INDEX` quote type.
 
-- **Market package**: ships `families/index.toml`, one `[[provider]]` (`keyword`, `website`) per
+- **Market package**: ships `families/data/index.toml`, a `providers` list of `keyword`, `website` entries, one per
   provider. `set_extra` takes more `(keyword, website)` pairs, which are tried first. The first match
   wins, so put a specific keyword before a general one.
 - **Core**: `equicast.CommunityIndexProviders` downloads `pages/index-providers.json`

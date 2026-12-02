@@ -3,7 +3,7 @@
 Yahoo Finance gives no website for ETFs, so `equicast_market.families.fund` maps a keyword in the
 fund family or fund name to the issuer's site. The site is also where the icon comes from.
 
-- **Market package**: ships `families/fund.toml`, one `[[family]]` (`keyword`, `website`) per
+- **Market package**: ships `families/data/fund.toml`, a `families` list of `keyword`, `website` entries, one per
   issuer, and does no downloading. `set_extra` takes more `(keyword, website)` pairs, which are
   tried before the shipped ones. The first match wins, so put a specific keyword before a general one.
 - **Core**: `equicast.CommunityFundFamilies` downloads `pages/fund-families.json`

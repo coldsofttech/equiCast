@@ -16,7 +16,9 @@ depends_on = None
 def upgrade() -> None:
     with op.batch_alter_table("holdings") as batch:
         batch.add_column(sa.Column("exchange", sa.String(), nullable=False, server_default=""))
-        batch.add_column(sa.Column("instrument_type", sa.String(), nullable=False, server_default=""))
+        batch.add_column(
+            sa.Column("instrument_type", sa.String(), nullable=False, server_default="")
+        )
         batch.add_column(sa.Column("website", sa.String(), nullable=False, server_default=""))
         batch.alter_column("quantity", existing_type=sa.Float(), server_default="0")
         batch.alter_column("average_price", existing_type=sa.Float(), server_default="0")

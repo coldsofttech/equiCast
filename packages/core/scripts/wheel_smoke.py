@@ -1,4 +1,4 @@
-"""Checks that an installed equicast wheel loads and works. The release build runs it on every wheel.
+"""Checks that an installed equicast wheel loads and works. The release build runs it on each wheel.
 
 It does not repeat the unit tests, which pull requests already run on the source. It proves what
 they cannot: the compiled binary for this platform and Python version imports, reports the version
