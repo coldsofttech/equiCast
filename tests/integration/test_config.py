@@ -1,4 +1,4 @@
-"""The shipped metrics.toml, read through the package's public API."""
+"""The shipped figures.metrics.toml, read through the package's public API."""
 
 import equicast_metrics
 from equicast_metrics import BuySellPressure

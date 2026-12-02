@@ -1,4 +1,4 @@
-"""The settings in metrics.toml."""
+"""The settings in figures.metrics.toml."""
 
 from equicast_metrics.config.settings import CAGR_YEARS, PRESSURE_YEARS, TRADING_DAYS_PER_YEAR
 
