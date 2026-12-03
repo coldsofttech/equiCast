@@ -7,9 +7,9 @@ body:
     attributes:
       label: Which part is affected?
       options:
-        - Command line (example-cli)
+        - Command line (equicast-cli)
         - API
-        - UI window (example-ui)
+        - UI window (equicast-ui)
         - Not sure
     validations:
       required: true

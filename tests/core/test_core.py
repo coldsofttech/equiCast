@@ -1,6 +1,6 @@
 import pytest
 
-from example_package import greet
+from equicast_package import greet
 
 
 def test_greet_returns_greeting() -> None:
