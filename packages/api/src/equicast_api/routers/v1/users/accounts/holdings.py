@@ -2,13 +2,17 @@
 ``/api/v1/users/{user_id}/accounts/{account_id}/holdings``."""
 
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
+from equicast import HoldingStore
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from equicast_api.routers.v1.ids import AccountId, UserId
 from equicast_api.routers.v1.market.common import icon_url
 from equicast_api.schemas.v1 import HoldingCreate, HoldingResponse
-from equicast import Holding, HoldingExistsError, HoldingStore, UnknownAccountError
+
+if TYPE_CHECKING:
+    from equicast import Holding
 
 router = APIRouter(prefix="/users/{user_id}/accounts/{account_id}/holdings", tags=["holdings"])
 
@@ -45,8 +49,12 @@ def _response(holding: Holding) -> HoldingResponse:
 
 
 @router.get("", summary="List holdings", responses=ACCOUNT_ERRORS)
-def list_holdings(user_id: int, account_id: int, holdings: Holdings) -> list[HoldingResponse]:
+def list_holdings(
+    user_id: UserId, account_id: AccountId, holdings: Holdings
+) -> list[HoldingResponse]:
     """Return the account's holdings, oldest first."""
+    from equicast import UnknownAccountError
+
     try:
         return [_response(holding) for holding in holdings.for_account(user_id, account_id)]
     except UnknownAccountError as exc:
@@ -60,9 +68,11 @@ def list_holdings(user_id: int, account_id: int, holdings: Holdings) -> list[Hol
     responses=CREATE_ERRORS,
 )
 def create_holding(
-    user_id: int, account_id: int, body: HoldingCreate, holdings: Holdings
+    user_id: UserId, account_id: AccountId, body: HoldingCreate, holdings: Holdings
 ) -> HoldingResponse:
     """Add a holding straight to the account. Refused if the account already holds the ticker."""
+    from equicast import HoldingExistsError, UnknownAccountError
+
     try:
         holding = holdings.add(
             user_id,

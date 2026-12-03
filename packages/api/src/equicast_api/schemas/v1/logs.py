@@ -4,9 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-MAX_MESSAGE = 2_000
-MAX_STACK = 8_000
-MAX_SOURCE = 200
+from equicast_api.config import MAX_MESSAGE, MAX_SOURCE, MAX_STACK
 
 
 class LogEntryRequest(BaseModel):

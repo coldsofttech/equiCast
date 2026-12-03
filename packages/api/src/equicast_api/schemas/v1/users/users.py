@@ -1,0 +1,32 @@
+"""Models for ``/api/v1/users``."""
+
+from pydantic import BaseModel, Field
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    first_name: str = ""
+    last_name: str = ""
+    picture: str | None = Field(default=None, description="Profile picture as a data URL.")
+    currency: str = "GBP"
+    transaction_type: str = "average_cost"
+    tax_residency: str = "UK"
+    income_tax_band: str = "basic"
+    news_days: int = 30
+    market_provider: str = "yahoo_finance"
+    live_refresh_minutes: int = 5
+    default_period: str = "MAX"
+
+
+class ProfileUpdate(BaseModel):
+    username: str = Field(max_length=100)
+    first_name: str = Field(default="", max_length=100)
+    last_name: str = Field(default="", max_length=100)
+    picture: str | None = Field(
+        default=None, max_length=1_500_000, description="Profile picture as a data URL, or null."
+    )
+
+
+class AccountDelete(BaseModel):
+    password: str = Field(max_length=200, description="The account password, to confirm.")

@@ -1,6 +1,5 @@
 """Models for ``/api/v1/users/{user_id}/accounts``."""
 
-
 from pydantic import BaseModel, Field
 
 

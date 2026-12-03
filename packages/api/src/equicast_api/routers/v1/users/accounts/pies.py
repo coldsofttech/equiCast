@@ -2,12 +2,16 @@
 ``/api/v1/users/{user_id}/accounts/{account_id}/pies``."""
 
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
+from equicast import PieStore
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from equicast_api.routers.v1.ids import AccountId, UserId
 from equicast_api.schemas.v1 import PieCreate, PieResponse
-from equicast import Pie, PieExistsError, PieStore, UnknownAccountError
+
+if TYPE_CHECKING:
+    from equicast import Pie
 
 router = APIRouter(prefix="/users/{user_id}/accounts/{account_id}/pies", tags=["pies"])
 
@@ -35,8 +39,10 @@ def _response(pie: Pie) -> PieResponse:
 
 
 @router.get("", summary="List pies", responses=ACCOUNT_ERRORS)
-def list_pies(user_id: int, account_id: int, pies: Pies) -> list[PieResponse]:
+def list_pies(user_id: UserId, account_id: AccountId, pies: Pies) -> list[PieResponse]:
     """Return the account's pies, oldest first."""
+    from equicast import UnknownAccountError
+
     try:
         return [_response(pie) for pie in pies.for_account(user_id, account_id)]
     except UnknownAccountError as exc:
@@ -44,8 +50,10 @@ def list_pies(user_id: int, account_id: int, pies: Pies) -> list[PieResponse]:
 
 
 @router.post("", summary="Add a pie", status_code=status.HTTP_201_CREATED, responses=CREATE_ERRORS)
-def create_pie(user_id: int, account_id: int, body: PieCreate, pies: Pies) -> PieResponse:
+def create_pie(user_id: UserId, account_id: AccountId, body: PieCreate, pies: Pies) -> PieResponse:
     """Add a pie to the account. Refused if the account already has a pie with this name."""
+    from equicast import PieExistsError, UnknownAccountError
+
     try:
         pie = pies.add(user_id, account_id, body.name, body.description, body.icon)
     except UnknownAccountError as exc:

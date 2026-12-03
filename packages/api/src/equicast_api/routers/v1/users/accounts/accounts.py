@@ -1,18 +1,16 @@
 """Investment accounts (ISA, GIA and so on), served under ``/api/v1/users/{user_id}/accounts``."""
 
 from functools import lru_cache
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
+from equicast import AccountStore
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from equicast_api.routers.v1.ids import AccountId, UserId
 from equicast_api.schemas.v1 import AccountCreate, AccountResponse
-from equicast import (
-    Account,
-    AccountExistsError,
-    AccountStore,
-    UnknownAccountError,
-    UnknownUserError,
-)
+
+if TYPE_CHECKING:
+    from equicast import Account
 
 router = APIRouter(prefix="/users/{user_id}/accounts", tags=["accounts"])
 
@@ -53,7 +51,7 @@ def _response(account: Account) -> AccountResponse:
 
 
 @router.get("", summary="List accounts")
-def list_accounts(user_id: int, accounts: Accounts) -> list[AccountResponse]:
+def list_accounts(user_id: UserId, accounts: Accounts) -> list[AccountResponse]:
     """Return the user's accounts, oldest first."""
     return [_response(account) for account in accounts.for_user(user_id)]
 
@@ -64,8 +62,10 @@ def list_accounts(user_id: int, accounts: Accounts) -> list[AccountResponse]:
     status_code=status.HTTP_201_CREATED,
     responses=CREATE_ERRORS,
 )
-def create_account(user_id: int, body: AccountCreate, accounts: Accounts) -> AccountResponse:
+def create_account(user_id: UserId, body: AccountCreate, accounts: Accounts) -> AccountResponse:
     """Add an account. Refused if the user already has one with this name."""
+    from equicast import AccountExistsError, UnknownUserError
+
     try:
         account = accounts.create(
             user_id, body.name, body.account_type, body.description, body.vendor, body.icon
@@ -80,8 +80,10 @@ def create_account(user_id: int, body: AccountCreate, accounts: Accounts) -> Acc
 
 
 @router.get("/{account_id}", summary="Get an account", responses=ACCOUNT_ERRORS)
-def get_account(user_id: int, account_id: int, accounts: Accounts) -> AccountResponse:
+def get_account(user_id: UserId, account_id: AccountId, accounts: Accounts) -> AccountResponse:
     """Return one of the user's accounts."""
+    from equicast import UnknownAccountError
+
     try:
         return _response(accounts.get(user_id, account_id))
     except UnknownAccountError as exc:
@@ -90,9 +92,11 @@ def get_account(user_id: int, account_id: int, accounts: Accounts) -> AccountRes
 
 @router.put("/{account_id}", summary="Change an account", responses=UPDATE_ERRORS)
 def update_account(
-    user_id: int, account_id: int, body: AccountCreate, accounts: Accounts
+    user_id: UserId, account_id: AccountId, body: AccountCreate, accounts: Accounts
 ) -> AccountResponse:
     """Replace an account's details. Refused if another account already has the name."""
+    from equicast import AccountExistsError, UnknownAccountError
+
     try:
         account = accounts.update(
             user_id,
@@ -118,8 +122,10 @@ def update_account(
     status_code=status.HTTP_204_NO_CONTENT,
     responses=ACCOUNT_ERRORS,
 )
-def delete_account(user_id: int, account_id: int, accounts: Accounts) -> None:
+def delete_account(user_id: UserId, account_id: AccountId, accounts: Accounts) -> None:
     """Permanently remove an account."""
+    from equicast import UnknownAccountError
+
     try:
         accounts.delete(user_id, account_id)
     except UnknownAccountError as exc:

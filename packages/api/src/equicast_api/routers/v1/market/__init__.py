@@ -50,7 +50,9 @@ def search_instruments(
     response_class=Response,
 )
 def get_news_image(
-    url: Annotated[str, Query(max_length=2000, description="Thumbnail address from a news article.")],
+    url: Annotated[
+        str, Query(max_length=2000, description="Thumbnail address from a news article.")
+    ],
 ) -> Response:
     """Return a news thumbnail, fetched here so the app never loads it from another site."""
     try:
@@ -95,6 +97,6 @@ def get_icon(
     response_class=Response,
 )
 def reset_cache(market: Market) -> Response:
-    """Delete the market and Screener data kept on this computer; it is downloaded again when next needed."""
+    """Delete the market and Screener data kept here; it is downloaded again when needed."""
     market.clear_cache()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

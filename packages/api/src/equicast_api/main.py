@@ -1,15 +1,11 @@
 """Application factory."""
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from __future__ import annotations
 
-from equicast_api.auth import authenticate, embedded_principal
-from equicast_api.config import get_settings
-from equicast_api.errors import register_error_handlers
-from equicast_api.logs import RequestIdMiddleware
-from equicast_api.routers import health, v1
-from equicast_api.security import BodyLimitMiddleware, SecurityHeadersMiddleware
-from equicast import __version__
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fastapi import FastAPI
 
 
 def create_app(*, embedded: bool = False) -> FastAPI:
@@ -17,13 +13,24 @@ def create_app(*, embedded: bool = False) -> FastAPI:
 
     ``embedded=True`` is for hosting under Cornea, whose security gate already authenticates every
     request: API-key authentication and the duplicate response headers are left out. A standalone
-    app refuses to start without an API key unless ``EXAMPLE_API_AUTH_MODE=none``.
+    app refuses to start without an API key unless ``EQUICAST_API_AUTH_MODE=none``.
     """
+    import fastapi
+    from equicast import __version__
+    from fastapi.middleware.cors import CORSMiddleware
+
+    from equicast_api.auth import authenticate, embedded_principal
+    from equicast_api.config import get_settings
+    from equicast_api.errors import register_error_handlers
+    from equicast_api.logs import RequestIdMiddleware
+    from equicast_api.routers import health, v1
+    from equicast_api.security import BodyLimitMiddleware, SecurityHeadersMiddleware
+
     settings = get_settings()
     if not embedded:
         settings.check_auth()
 
-    app = FastAPI(
+    app = fastapi.FastAPI(
         title="example-api",
         version=__version__,
         description="Example HTTP API built on **equicast**.",

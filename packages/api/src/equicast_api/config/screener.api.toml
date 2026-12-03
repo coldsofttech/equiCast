@@ -1,0 +1,3 @@
+[screener]
+instrument_types = ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"]
+sort_fields = ["market_cap", "price", "change", "cagr", "symbol", "name"]

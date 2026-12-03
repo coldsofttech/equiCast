@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=84.2.1", "nuitka>=4.3.5", "mypy>=1.13"]
+requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=1.13"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "equicast-api"
 dynamic = ["version"]
-description = "equiCast HTTP API, built with FastAPI."
+description = "HTTP API for equiCast, built with FastAPI."
 readme = "README.md"
 requires-python = ">=3.15"
 license = "Apache-2.0"
@@ -45,7 +45,7 @@ version = { attr = "equicast_api.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-"*" = ["py.typed"]
+"*" = ["py.typed", "*.toml"]
 
 # Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
 [tool.cibuildwheel]
@@ -84,3 +84,13 @@ strict = true
 explicit_package_bases = true
 mypy_path = "src"
 files = ["src", "tests"]
+
+# Running pytest from this folder tests and measures only the API package. The root pyproject.toml
+# does the same for the whole workspace.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_api --cov-report=term-missing --cov-fail-under=80"
+markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+
+[tool.coverage.run]
+branch = true

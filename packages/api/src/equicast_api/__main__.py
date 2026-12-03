@@ -1,10 +1,5 @@
 """Start the server with ``python -m equicast_api``."""
 
-import uvicorn
-
-from equicast_api.config import get_settings
-from equicast_api.logs import start_logging
-
 
 def serve(host: str | None = None, port: int | None = None) -> None:
     """Run uvicorn. Arguments left out come from the settings.
@@ -12,6 +7,11 @@ def serve(host: str | None = None, port: int | None = None) -> None:
     Raises:
         ValueError: If authentication is misconfigured (no API key and auth not switched off).
     """
+    import uvicorn
+
+    from equicast_api.config import get_settings
+    from equicast_api.logs import start_logging
+
     settings = get_settings()
     settings.check_auth()
     start_logging()

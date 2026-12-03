@@ -2,10 +2,8 @@
 
 from functools import lru_cache
 from typing import Annotated, Any
-from urllib.parse import quote
 
-from equicast import MarketSearch, default_db_path
-from equicast_market.icons import domain_of
+from equicast import MarketSearch
 from equicast_market.providers import Provider
 from equicast_screener import ScreenerStore, ScreenerSync
 from fastapi import Depends, Header, status
@@ -26,13 +24,21 @@ SEARCH_ERRORS: dict[int | str, dict[str, Any]] = {
 @lru_cache
 def get_screener_store() -> ScreenerStore:
     """Return the Screener's local data, created once per process next to the app's database."""
-    return ScreenerStore(default_db_path().parent / "cache" / "screener" / "cache.db")
+    from equicast import default_db_path
+
+    from equicast_api.config import CACHE_DIR, SCREENER_DB, SCREENER_DIR
+
+    return ScreenerStore(default_db_path().parent / CACHE_DIR / SCREENER_DIR / SCREENER_DB)
 
 
 @lru_cache
 def _market_search(provider: Provider) -> MarketSearch:
+    from equicast import default_db_path
+
+    from equicast_api.config import CACHE_DIR, MARKET_DIR
+
     return MarketSearch.for_provider(
-        provider, default_db_path().parent / "cache" / "market", get_screener_store()
+        provider, default_db_path().parent / CACHE_DIR / MARKET_DIR, get_screener_store()
     )
 
 
@@ -72,6 +78,12 @@ Sync = Annotated[ScreenerSync, Depends(get_screener_sync)]
 
 
 def icon_url(website: str) -> str | None:
+    from urllib.parse import quote
+
+    from equicast_market.icons import domain_of
+
+    from equicast_api.config import ICON_URL
+
     if domain_of(website) is None:
         return None
-    return f"/api/v1/market/icon?website={quote(website, safe='')}"
+    return ICON_URL.format(website=quote(website, safe=""))

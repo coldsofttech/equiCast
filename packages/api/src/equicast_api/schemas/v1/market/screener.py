@@ -35,7 +35,10 @@ class ScreenerRowResponse(BaseModel):
     trend: list[float] = Field(
         default_factory=list,
         max_length=60,
-        description="Weekly closes over the last year, oldest first, for a small line chart. Empty until looked up.",
+        description=(
+            "Weekly closes over the last year, oldest first, for a small line chart. "
+            "Empty until looked up."
+        ),
         examples=[[201.5, 204.1, 210.9]],
     )
 
@@ -76,16 +79,23 @@ class ScreenerStatusResponse(BaseModel):
     )
     error: str = Field(default="", max_length=200, description="Why the last refresh failed.")
     rate_limited: bool = Field(
-        default=False, description="Whether the last refresh failed because the vendor limited requests."
+        default=False,
+        description="Whether the last refresh failed because the vendor limited requests.",
     )
     resume_in: int = Field(
         default=0,
-        description="Seconds left of a pause to stay under the data vendor's request limit; 0 if there is none.",
+        description=(
+            "Seconds left of a pause to stay under the data vendor's request limit; "
+            "0 if there is none."
+        ),
         examples=[30],
     )
     phase: Literal["prices", "profiles", "waiting"] = Field(
         default="prices",
-        description="Which step a running refresh is on: prices (with sectors and industries), then websites and growth, or waiting to try again while the vendor limits requests.",
+        description=(
+            "Which step a running refresh is on: prices (with sectors and industries), "
+            "then websites and growth, or waiting to try again while the vendor limits requests."
+        ),
     )
     threads: int = Field(
         default=0,

@@ -3,11 +3,11 @@
 from functools import lru_cache
 from typing import Annotated
 
-from equicast import IsinStore, ValidationError
-from equicast_market import MarketDataError
+from equicast import IsinStore
 from equicast_market.providers import Provider
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Response, status
 
+from equicast_api.routers.v1.ids import UserId
 from equicast_api.routers.v1.market.common import Market
 from equicast_api.schemas.v1.users.isin import CommunityRefreshResponse, IsinOverride, IsinResponse
 
@@ -31,7 +31,7 @@ Isins = Annotated[IsinStore, Depends(get_isin_store)]
     responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid ticker."}},
 )
 def get_isin(
-    user_id: int,
+    user_id: UserId,
     symbol: Symbol,
     isins: Isins,
     market: Market,
@@ -44,6 +44,9 @@ def get_isin(
 
     When none is known the response carries a link to report it to the community.
     """
+    from equicast import ValidationError
+    from equicast_market import MarketDataError
+
     try:
         found = isins.resolve(user_id, symbol, exchange)
         if found is None:
@@ -69,7 +72,7 @@ def get_isin(
     responses={status.HTTP_422_UNPROCESSABLE_CONTENT: {"description": "Invalid ISIN."}},
 )
 def set_isin(
-    user_id: int,
+    user_id: UserId,
     symbol: Symbol,
     body: IsinOverride,
     isins: Isins,
@@ -80,6 +83,8 @@ def set_isin(
     With ``report`` set, the response also links to a prefilled GitHub issue that suggests the ISIN
     to the community, for a maintainer to verify.
     """
+    from equicast import ValidationError
+
     try:
         isin = isins.set_override(user_id, symbol, body.exchange, body.isin)
         report = (
@@ -106,12 +111,14 @@ def set_isin(
     responses={status.HTTP_404_NOT_FOUND: {"description": "You set no ISIN for this ticker."}},
 )
 def clear_isin(
-    user_id: int,
+    user_id: UserId,
     symbol: Symbol,
     isins: Isins,
     exchange: Annotated[str, Query(max_length=20)] = "",
 ) -> Response:
     """Forget the ISIN you set, so the community's or the vendor's is used again."""
+    from equicast import ValidationError
+
     try:
         cleared = isins.clear_override(user_id, symbol, exchange)
     except ValidationError as exc:

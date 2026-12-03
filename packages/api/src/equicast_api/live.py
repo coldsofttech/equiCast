@@ -3,19 +3,21 @@
 Requests only read what the thread last stored, so they never wait on the market data vendor.
 """
 
+from __future__ import annotations
+
 import logging
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
-from equicast_market import Quote
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from equicast_market import Quote
 
 logger = logging.getLogger(__name__)
-
-IDLE_SECONDS = 15 * 60
-TICK_SECONDS = 5.0
 
 
 @dataclass
@@ -63,10 +65,14 @@ class LiveQuotes:
             self._thread.start()
 
     def _run(self) -> None:
+        from equicast_api.config import IDLE_SECONDS, TICK_SECONDS
+
         while not self._stop.wait(TICK_SECONDS):
             now = time.monotonic()
             with self._lock:
-                for key in [k for k, w in self._watches.items() if now - w.last_seen > IDLE_SECONDS]:
+                for key in [
+                    k for k, w in self._watches.items() if now - w.last_seen > IDLE_SECONDS
+                ]:
                     del self._watches[key]
                 due = [key for key, watch in self._watches.items() if watch.due <= now]
             for key in due:

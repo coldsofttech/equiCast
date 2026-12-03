@@ -1,25 +1,33 @@
 """Log entries from the desktop UI, and the log settings, served under ``/api/v1/logs``."""
 
 import logging
-import threading
 import time
 from collections import deque
 from functools import lru_cache
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from equicast import LOG_LEVELS, AppSettingsStore
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from equicast_api.schemas.v1.logs import LogEntryRequest, LogLevelRequest, LogLevelResponse
 
+if TYPE_CHECKING:
+    import threading
+
 router = APIRouter(prefix="/logs", tags=["logs"])
 
 logger = logging.getLogger("equicast.desktop")
 
-RATE_WINDOW_SECONDS = 60
-RATE_LIMIT = 60
 _recent: deque[float] = deque()
-_lock = threading.Lock()
+# ``setdefault`` stores the first lock built and hands every caller that same one, so two first
+# requests arriving together still share a single lock.
+_locks: dict[str, threading.Lock] = {}
+
+
+def _get_lock() -> threading.Lock:
+    import threading
+
+    return _locks.setdefault("rate", threading.Lock())
 
 
 @lru_cache
@@ -33,8 +41,10 @@ AppSettings = Annotated[AppSettingsStore, Depends(get_app_settings)]
 
 def _allow() -> bool:
     """Whether another entry fits under the limit of ``RATE_LIMIT`` a minute."""
+    from equicast_api.config import RATE_LIMIT, RATE_WINDOW_SECONDS
+
     now = time.monotonic()
-    with _lock:
+    with _get_lock():
         while _recent and now - _recent[0] > RATE_WINDOW_SECONDS:
             _recent.popleft()
         if len(_recent) >= RATE_LIMIT:

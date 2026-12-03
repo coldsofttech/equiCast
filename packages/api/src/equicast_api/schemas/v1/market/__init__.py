@@ -14,4 +14,3 @@ class InstrumentResponse(BaseModel):
         description="Where to fetch the company icon from this API, if it has a website.",
         examples=["/api/v1/market/icon?website=https%3A%2F%2Fwww.apple.com"],
     )
-

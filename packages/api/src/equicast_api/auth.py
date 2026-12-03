@@ -2,18 +2,17 @@
 
 Under Cornea the API is mounted behind its security gate and this check is switched off (see
 ``create_app(embedded=True)``). A standalone run requires an ``X-API-Key`` header unless
-``EXAMPLE_API_AUTH_MODE=none`` is set for local development.
+``EQUICAST_API_AUTH_MODE=none`` is set for local development.
 """
 
 import logging
-import secrets
 from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader
 
-from equicast_api.config import AuthMode, Settings, get_settings
+from equicast_api.config import Settings, get_settings
 
 logger = logging.getLogger("equicast.api")
 _api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
@@ -32,6 +31,10 @@ def authenticate(
     api_key: Annotated[str | None, Security(_api_key_header)],
 ) -> Principal:
     """Dependency that returns the caller, or raises 401."""
+    import secrets
+
+    from equicast_api.config import AuthMode
+
     if settings.auth_mode is AuthMode.NONE:
         return Principal(subject="anonymous", method=AuthMode.NONE)
     if api_key is not None and any(

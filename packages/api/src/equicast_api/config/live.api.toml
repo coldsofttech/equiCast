@@ -1,0 +1,3 @@
+[live]
+idle_seconds = 900
+tick_seconds = 5.0

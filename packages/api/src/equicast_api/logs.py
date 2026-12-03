@@ -1,15 +1,18 @@
 """A request ID on every response, a line per request, and the start of file logging."""
 
+from __future__ import annotations
+
 import logging
-import uuid
-from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
+from typing import TYPE_CHECKING
 
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import Response
 
-REQUEST_ID_HEADER = "X-Request-ID"
+if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
+    from starlette.requests import Request
+    from starlette.responses import Response
 
 logger = logging.getLogger("equicast.api")
 
@@ -43,6 +46,10 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(
         self, request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
+        import uuid
+
+        from equicast_api.config import REQUEST_ID_HEADER
+
         request_id = request.headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex
         token = request_id_var.set(request_id)
         try:

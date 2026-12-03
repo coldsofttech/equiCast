@@ -22,13 +22,6 @@ from equicast_api.schemas.v1 import (
     Registration,
     UserResponse,
 )
-from equicast import (
-    InvalidCredentialsError,
-    RecoveryNotSetError,
-    TooManyAttemptsError,
-    UnknownUserError,
-    UserExistsError,
-)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -56,6 +49,8 @@ def auth_status(users: Users) -> AuthStatusResponse:
 )
 def register(body: Registration, users: Users) -> UserResponse:
     """Create an account, with its security answers when given. Refused if the username is taken."""
+    from equicast import UserExistsError
+
     recovery = None
     if body.recovery is not None:
         recovery = [(choice.question, choice.answer) for choice in body.recovery]
@@ -73,6 +68,8 @@ logger = logging.getLogger("equicast.api")
 @router.post("/login", summary="Sign in", responses=UNAUTHORIZED)
 def login(body: Credentials, users: Users) -> UserResponse:
     """Check the username and password."""
+    from equicast import InvalidCredentialsError
+
     try:
         return user_response(users.authenticate(body.username, body.password))
     except InvalidCredentialsError as exc:
@@ -83,7 +80,9 @@ def login(body: Credentials, users: Users) -> UserResponse:
 @router.get("/recovery/questions", summary="List the security questions")
 def recovery_questions(users: Users) -> RecoveryQuestionsResponse:
     """Return the 3 sets of security questions; an account picks one from each."""
-    return RecoveryQuestionsResponse(sets=[list(questions) for questions in users.recovery_questions()])
+    return RecoveryQuestionsResponse(
+        sets=[list(questions) for questions in users.recovery_questions()]
+    )
 
 
 @router.get(
@@ -95,6 +94,8 @@ def recovery_questions(users: Users) -> RecoveryQuestionsResponse:
 )
 def recovery_prompt(username: str, users: Users) -> RecoveryPromptResponse:
     """Return the questions an account chose, so the forgotten password screen can ask them."""
+    from equicast import RecoveryNotSetError, UnknownUserError
+
     try:
         return RecoveryPromptResponse(questions=users.recovery_questions_for(username))
     except (UnknownUserError, RecoveryNotSetError) as exc:
@@ -107,12 +108,21 @@ def recovery_prompt(username: str, users: Users) -> RecoveryPromptResponse:
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         **UNAUTHORIZED,
-        status.HTTP_404_NOT_FOUND: {"description": "No such user, or it has no security questions."},
+        status.HTTP_404_NOT_FOUND: {
+            "description": "No such user, or it has no security questions."
+        },
         status.HTTP_429_TOO_MANY_REQUESTS: {"description": "Too many wrong answers."},
     },
 )
 def verify_recovery(body: RecoveryCheck, users: Users) -> None:
     """Check that every security answer matches, before asking for a new password."""
+    from equicast import (
+        InvalidCredentialsError,
+        RecoveryNotSetError,
+        TooManyAttemptsError,
+        UnknownUserError,
+    )
+
     try:
         users.verify_recovery(body.username, body.answers)
     except (UnknownUserError, RecoveryNotSetError) as exc:
@@ -131,7 +141,9 @@ def verify_recovery(body: RecoveryCheck, users: Users) -> None:
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         **UNAUTHORIZED,
-        status.HTTP_404_NOT_FOUND: {"description": "No such user, or it has no security questions."},
+        status.HTTP_404_NOT_FOUND: {
+            "description": "No such user, or it has no security questions."
+        },
         status.HTTP_422_UNPROCESSABLE_CONTENT: {
             "description": "New password is too short or was used recently."
         },
@@ -140,6 +152,13 @@ def verify_recovery(body: RecoveryCheck, users: Users) -> None:
 )
 def reset_password(body: PasswordReset, users: Users) -> None:
     """Replace a forgotten password once every security answer matches."""
+    from equicast import (
+        InvalidCredentialsError,
+        RecoveryNotSetError,
+        TooManyAttemptsError,
+        UnknownUserError,
+    )
+
     try:
         users.reset_password(body.username, body.answers, body.new_password)
     except (UnknownUserError, RecoveryNotSetError) as exc:

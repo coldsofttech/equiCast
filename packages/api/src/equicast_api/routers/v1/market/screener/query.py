@@ -1,0 +1,133 @@
+"""Screening and the lists to filter by, served under ``/api/v1/market/screener``."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Annotated
+
+from fastapi import APIRouter, HTTPException, Query, status
+
+from equicast_api.config import InstrumentType, ScreenerSort
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store
+from equicast_api.schemas.v1 import ExchangeResponse, GroupResponse, ScreenerResponse
+
+if TYPE_CHECKING:
+    from equicast_screener import ScreenerRow
+
+    from equicast_api.schemas.v1 import ScreenerRowResponse
+
+router = APIRouter()
+
+_DEFAULT_TYPE = InstrumentType("EQUITY")
+_DEFAULT_SORT = ScreenerSort("market_cap")
+
+
+def _row_response(row: ScreenerRow) -> ScreenerRowResponse:
+    from equicast_api.routers.v1.market.common import icon_url
+    from equicast_api.schemas.v1 import ScreenerRowResponse
+
+    fields = {key: value for key, value in vars(row).items() if key != "website"}
+    return ScreenerRowResponse(**fields, icon_url=icon_url(row.website))
+
+
+@router.get(
+    "/screener",
+    summary="Screen instruments",
+    responses={status.HTTP_422_UNPROCESSABLE_CONTENT: SEARCH_ERRORS[422]},
+)
+def screen_instruments(
+    store: Store,
+    instrument_type: Annotated[
+        InstrumentType, Query(alias="type", description="What to screen.")
+    ] = _DEFAULT_TYPE,
+    region: Annotated[
+        str | None, Query(max_length=20, description="Country code.", examples=["us"])
+    ] = None,
+    exchange: Annotated[
+        str | None, Query(max_length=20, description="Exchange code.", examples=["NMS"])
+    ] = None,
+    sector: Annotated[
+        str | None, Query(max_length=100, description="Sector.", examples=["Technology"])
+    ] = None,
+    industry: Annotated[
+        str | None, Query(max_length=100, description="Industry.", examples=["Software"])
+    ] = None,
+    q: Annotated[str | None, Query(max_length=50, description="Part of a symbol or name.")] = None,
+    include_duplicates: Annotated[
+        bool, Query(description="Also list a company on every exchange it is listed on.")
+    ] = False,
+    market_cap_min: Annotated[
+        float | None, Query(ge=0, description="US dollars; the fund size for an ETF or fund.")
+    ] = None,
+    market_cap_max: Annotated[float | None, Query(ge=0, description="US dollars.")] = None,
+    price_min: Annotated[float | None, Query(ge=0)] = None,
+    price_max: Annotated[float | None, Query(ge=0)] = None,
+    pe_max: Annotated[float | None, Query(gt=0)] = None,
+    dividend_yield_min: Annotated[float | None, Query(ge=0, description="Percent.")] = None,
+    cagr_min: Annotated[float | None, Query(description="One-year growth, in percent.")] = None,
+    change_min: Annotated[float | None, Query(description="Day change, in percent.")] = None,
+    change_max: Annotated[float | None, Query(description="Day change, in percent.")] = None,
+    sort: Annotated[ScreenerSort, Query()] = _DEFAULT_SORT,
+    ascending: Annotated[bool, Query()] = False,
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+    size: Annotated[int, Query(ge=1, le=100)] = 25,
+) -> ScreenerResponse:
+    """Return a page of the instruments that meet the filters, from the data kept here."""
+    from equicast_screener import ScreenFilter
+
+    try:
+        page = store.query(
+            ScreenFilter(
+                instrument_type=instrument_type,
+                region=region.lower() if region else None,
+                exchange=exchange or None,
+                sector=sector or None,
+                industry=industry or None,
+                text=q.strip() if q and q.strip() else None,
+                include_duplicates=include_duplicates,
+                market_cap_min=market_cap_min,
+                market_cap_max=market_cap_max,
+                price_min=price_min,
+                price_max=price_max,
+                pe_max=pe_max,
+                dividend_yield_min=dividend_yield_min,
+                cagr_min=cagr_min,
+                change_min=change_min,
+                change_max=change_max,
+                sort=sort,
+                ascending=ascending,
+                offset=offset,
+                size=size,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return ScreenerResponse(rows=[_row_response(row) for row in page.rows], total=page.total)
+
+
+@router.get("/screener/exchanges", summary="List the exchanges of a type")
+def list_screener_exchanges(
+    store: Store,
+    instrument_type: Annotated[
+        InstrumentType, Query(alias="type", description="What to screen.")
+    ] = _DEFAULT_TYPE,
+    region: Annotated[str | None, Query(max_length=20, description="Country code.")] = None,
+) -> list[ExchangeResponse]:
+    """Return the exchanges that have instruments of a type, largest first, to filter by."""
+    found = store.exchanges(instrument_type, region.lower() if region else None)
+    return [ExchangeResponse(code=code, count=count) for code, count in found]
+
+
+@router.get("/screener/sectors", summary="List the sectors of stocks")
+def list_screener_sectors(store: Store) -> list[GroupResponse]:
+    """Return the sectors stocks are in, by name, to filter by."""
+    return [GroupResponse(name=name, count=count) for name, count in store.sectors("EQUITY")]
+
+
+@router.get("/screener/industries", summary="List the industries of stocks")
+def list_screener_industries(
+    store: Store,
+    sector: Annotated[str | None, Query(max_length=100, description="Only this sector's.")] = None,
+) -> list[GroupResponse]:
+    """Return the industries stocks are in, by name, in one sector when given."""
+    found = store.industries("EQUITY", sector or None)
+    return [GroupResponse(name=name, count=count) for name, count in found]

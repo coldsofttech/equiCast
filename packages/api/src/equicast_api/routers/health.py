@@ -3,7 +3,6 @@
 from fastapi import APIRouter
 
 from equicast_api.schemas import HealthResponse, ReadyResponse
-from equicast import __version__
 
 router = APIRouter(tags=["health"])
 
@@ -17,4 +16,6 @@ async def health() -> HealthResponse:
 @router.get("/ready", summary="Readiness probe")
 async def ready() -> ReadyResponse:
     """Return 200 when the service can take traffic. Add checks for your dependencies here."""
+    from equicast import __version__
+
     return ReadyResponse(version=__version__)

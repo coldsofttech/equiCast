@@ -1,0 +1,5 @@
+[security]
+# The interactive docs load scripts and styles, so a strict policy would break them.
+docs_prefixes = ["/docs", "/redoc"]
+api_csp = "default-src 'none'; frame-ancestors 'none'"
+hsts = "max-age=31536000; includeSubDomains"

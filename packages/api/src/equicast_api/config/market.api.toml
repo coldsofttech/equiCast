@@ -1,0 +1,6 @@
+[market]
+icon_url = "/api/v1/market/icon?website={website}"
+cache_dir = "cache"
+screener_dir = "screener"
+screener_db = "cache.db"
+market_dir = "market"

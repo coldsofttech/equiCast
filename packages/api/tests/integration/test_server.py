@@ -1,6 +1,5 @@
-import httpx
-
 import equicast
+import httpx2 as httpx
 
 
 def test_health(base_url: str) -> None:

@@ -1,23 +1,8 @@
 """The choices offered by the settings, served under ``/api/v1/settings``."""
 
-from equicast.config.choices import (
-    ACCOUNT_TYPES,
-    CURRENCIES,
-    INCOME_TAX_BANDS,
-    NEWS_DAYS,
-    PRICE_PERIODS,
-    TAX_RESIDENCIES,
-    TRANSACTION_TYPES,
-)
 from fastapi import APIRouter
 
-from equicast_api.schemas.v1 import (
-    ChoiceResponse,
-    CurrencyResponse,
-    IncomeTaxBandResponse,
-    NewsWindowResponse,
-    SettingsOptionsResponse,
-)
+from equicast_api.schemas.v1 import SettingsOptionsResponse
 
 router = APIRouter(prefix="/settings", tags=["settings"])
 
@@ -25,6 +10,23 @@ router = APIRouter(prefix="/settings", tags=["settings"])
 @router.get("/options", summary="List the settings choices")
 def options() -> SettingsOptionsResponse:
     """Return the choices an account can make for its settings."""
+    from equicast.config.choices import (
+        ACCOUNT_TYPES,
+        CURRENCIES,
+        INCOME_TAX_BANDS,
+        NEWS_DAYS,
+        PRICE_PERIODS,
+        TAX_RESIDENCIES,
+        TRANSACTION_TYPES,
+    )
+
+    from equicast_api.schemas.v1 import (
+        ChoiceResponse,
+        CurrencyResponse,
+        IncomeTaxBandResponse,
+        NewsWindowResponse,
+    )
+
     return SettingsOptionsResponse(
         currencies=[
             CurrencyResponse(code=item.code, name=item.name, symbol=item.symbol)

@@ -1,0 +1,84 @@
+"""Models for the settings of ``/api/v1/users``."""
+
+from typing import Any
+
+from equicast.config.choices import (
+    CURRENCY_CODES,
+    INCOME_TAX_BAND_CODES,
+    MARKET_PROVIDERS,
+    MAX_LIVE_REFRESH_MINUTES,
+    MIN_LIVE_REFRESH_MINUTES,
+    NEWS_DAY_VALUES,
+    PRICE_PERIOD_CODES,
+    TAX_RESIDENCY_CODES,
+    TRANSACTION_TYPE_CODES,
+)
+from pydantic import BaseModel, Field, field_validator
+
+
+def _enum(values: tuple[Any, ...]) -> dict[str, Any]:
+    """List the allowed values in the OpenAPI document; the validator below enforces them."""
+    return {"enum": list(values)}
+
+
+_CHOICES: dict[str, tuple[Any, ...]] = {
+    "currency": CURRENCY_CODES,
+    "transaction_type": TRANSACTION_TYPE_CODES,
+    "tax_residency": TAX_RESIDENCY_CODES,
+    "income_tax_band": INCOME_TAX_BAND_CODES,
+    "news_days": NEWS_DAY_VALUES,
+    "market_provider": MARKET_PROVIDERS,
+    "default_period": PRICE_PERIOD_CODES,
+}
+
+
+class SettingsUpdate(BaseModel):
+    currency: str = Field(
+        max_length=10, description="Default currency.", json_schema_extra=_enum(CURRENCY_CODES)
+    )
+    transaction_type: str = Field(
+        max_length=30,
+        description="How the cost of a holding is worked out.",
+        json_schema_extra=_enum(TRANSACTION_TYPE_CODES),
+    )
+    tax_residency: str = Field(
+        max_length=10,
+        description="Country of tax residency.",
+        json_schema_extra=_enum(TAX_RESIDENCY_CODES),
+    )
+    income_tax_band: str = Field(
+        max_length=20,
+        description="Income tax band: 20%, 40% or 45%.",
+        json_schema_extra=_enum(INCOME_TAX_BAND_CODES),
+    )
+    news_days: int = Field(
+        default=30,
+        description="How many days of news to show on a holding.",
+        json_schema_extra=_enum(NEWS_DAY_VALUES),
+    )
+    market_provider: str = Field(
+        default="yahoo_finance",
+        max_length=30,
+        description="Where market data comes from.",
+        json_schema_extra=_enum(MARKET_PROVIDERS),
+    )
+    live_refresh_minutes: int = Field(
+        default=5,
+        ge=MIN_LIVE_REFRESH_MINUTES,
+        le=MAX_LIVE_REFRESH_MINUTES,
+        description="Minutes between live price refreshes.",
+    )
+    default_period: str = Field(
+        default="MAX",
+        max_length=10,
+        description="The period a price chart opens on.",
+        json_schema_extra=_enum(PRICE_PERIOD_CODES),
+    )
+
+    @field_validator(*_CHOICES)
+    @classmethod
+    def _one_of_the_choices(cls, value: Any, info: Any) -> Any:
+        allowed = _CHOICES[info.field_name]
+        if value not in allowed:
+            raise ValueError(f"must be one of {', '.join(map(str, allowed))}")
+        return value
