@@ -1,0 +1,20 @@
+[desktop]
+title = "equiCast"
+app_id = "com.example.app"
+dev_url = "http://localhost:5173"
+dev_command = "npm run dev"
+# The compiled build ships the built front end in assets/ beside the binary; a source checkout has
+# it in ui/dist.
+assets_dir = "assets"
+dist_dir = "ui/dist"
+ui_dir = "ui"
+# Window and taskbar icon, looked up in the front end build: public/icon.png is copied into dist by
+# the build. Replace it with yours.
+icon_file = "icon.png"
+
+# The loading screen shown while the app starts; its title is the app title.
+[desktop.loading]
+subtitle = "Getting things ready"
+theme = "dark"
+background = "#0b0e14"
+min_display = 5

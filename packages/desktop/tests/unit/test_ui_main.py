@@ -1,7 +1,7 @@
 import pytest
 
 from equicast_desktop import __main__ as ui_main
-from equicast_desktop.app import UiUnavailableError
+from equicast_desktop.errors import UiUnavailableError
 
 
 class Recorder:

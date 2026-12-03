@@ -1,15 +1,21 @@
 """Start the UI with ``equicast-desktop`` or ``python -m equicast_desktop``.
 
-This is the one place in ``equicast_desktop`` that shows output and sets the exit code, so the rest of
-the package stays free of both and the UI executable can be built from ``main``.
+This is the one place in ``equicast_desktop`` that shows output and sets the exit code, so the
+rest of the package stays free of both and the UI executable can be built from ``main``.
 """
+
+from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from equicast_desktop import __version__
-from equicast_desktop.app import UiUnavailableError, run_ui
+from equicast_desktop.app import run_ui
+from equicast_desktop.errors import UiUnavailableError
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def _show_ready(line: str) -> None:

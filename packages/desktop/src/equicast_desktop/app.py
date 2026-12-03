@@ -4,52 +4,30 @@ Cornea serves the built frontend, gates every mounted router behind its session 
 registers the native actions. It never prints or exits; the CLI shows errors and picks exit codes.
 """
 
-import os
+from __future__ import annotations
+
 import sys
 import threading
-from collections.abc import Callable
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter
-
-from equicast_api.config import AuthMode, get_settings
-from equicast_api.routers import v1
-from equicast_desktop import __version__
+from equicast_desktop.errors import UiUnavailableError
+from equicast_desktop.settings import (
+    APP_ID,
+    ASSETS_DIR,
+    ASSETS_PATH,
+    DEV_COMMAND,
+    DEV_URL,
+    ICON,
+    LOADING,
+    TITLE,
+    UI_DIR,
+    VERSION,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from cornea import Shell
-
-PACKAGE_DIR = Path(__file__).parent
-UI_DIR = PACKAGE_DIR / "ui"
-# The compiled build ships the built front end in assets/ beside the binary; a source checkout has
-# it in ui/dist.
-ASSETS_DIR = PACKAGE_DIR / "assets"
-ASSETS_PATH = "assets" if ASSETS_DIR.is_dir() else "ui/dist"
-DEV_URL = "http://localhost:5173"
-DEV_COMMAND = "npm run dev"
-APP_ID = "com.example.app"
-TITLE = "equiCast"
-VERSION = __version__
-# Window and taskbar icon: public/icon.png is copied into dist by the build. Replace it with yours.
-ICON = PACKAGE_DIR / ASSETS_PATH / "icon.png"
-
-
-class UiUnavailableError(RuntimeError):
-    """Raised when the window cannot be used on this system."""
-
-
-def api_router() -> APIRouter:
-    """Return the ``equicast_api`` routes as Cornea mounts them: ``/api/v1/...``.
-
-    Cornea adds the ``/api`` prefix itself and its session gate has already authenticated the
-    request, so the standalone API key check is switched off for this process.
-    """
-    os.environ["EXAMPLE_API_AUTH_MODE"] = AuthMode.NONE
-    get_settings.cache_clear()
-    router = APIRouter(prefix="/v1")
-    router.include_router(v1.router)
-    return router
 
 
 def app_info() -> dict[str, str]:
@@ -57,7 +35,7 @@ def app_info() -> dict[str, str]:
     return {"name": TITLE, "version": VERSION}
 
 
-def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
+def build_shell(*, dev: bool = False, window: bool = True) -> Shell:
     """Build the Cornea shell.
 
     Args:
@@ -69,6 +47,8 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
     """
     if sys.platform != "win32":
         raise UiUnavailableError("The UI needs Windows. The CLI and API work on every system.")
+    from equicast_desktop.api import api_router
+
     try:
         from cornea import DEV_CSP, App, Loading, Process, Security, Shell, Static, Window
     except ImportError as exc:
@@ -97,13 +77,7 @@ def build_shell(*, dev: bool = False, window: bool = True) -> "Shell":
             else None
         ),
         identity=App(id=APP_ID),
-        loading=Loading(
-            title=TITLE,
-            subtitle="Getting things ready",
-            theme="dark",
-            background="#0b0e14",
-            min_display=5,
-        ),
+        loading=Loading(title=TITLE, **LOADING),
     )
     shell.action("app_info")(app_info)
     return shell
@@ -115,6 +89,7 @@ def _refresh_community_isins() -> None:
     The app works from the cached or shipped lists meanwhile.
     """
     from equicast import CommunityFundFamilies, CommunityIndexProviders, CommunityTickers
+
     from equicast_api.routers.v1.market.common import get_screener_sync
     from equicast_api.routers.v1.users.isin import get_isin_store
 
@@ -128,7 +103,8 @@ def _refresh_community_isins() -> None:
     families.refresh_and_apply()
     providers.refresh_and_apply()
     tickers.refresh_and_apply()
-    # With the community's tickers in, refresh the Screener's data if its refresh mode says it is due.
+    # With the community's tickers in, refresh the Screener's data if its refresh mode says it is
+    # due.
     get_screener_sync().start_if_due()
 
 

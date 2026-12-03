@@ -8,7 +8,7 @@ packages/cli/src/example_cli/       Typer + Rich command line: parses input, cal
 packages/api/src/equicast_api/       FastAPI app: routers, schemas (schemas/v1), errors, settings (see api.md)
 packages/desktop/src/equicast_desktop/        Cornea Shell wiring and the `equicast-desktop` command (see ui.md)
 packages/desktop/src/equicast_desktop/ui/     React + Vite frontend (JavaScript)
-tests/                 shared test helpers (frozen-build lookup); each package keeps its own tests/ with an integration/ folder
+tests/                 each package keeps its own tests/ with unit/ and integration/ folders; the frozen-build lookup is in packages/desktop/tests/frozen.py
 installer/             PyInstaller specs, NSIS scripts, nfpm config, pinned tool versions (see packaging.md)
 scripts/               repository settings, OpenAPI export, installer build, release manifests
 docs/                  documentation, including the generated openapi.json and cli-reference.md
