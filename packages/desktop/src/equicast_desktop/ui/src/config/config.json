@@ -1,0 +1,73 @@
+{
+  "theme": {
+    "storageKey": "equicast.theme",
+    "default": "dark"
+  },
+  "logging": {
+    "maxMessageLength": 2000,
+    "maxStackLength": 8000,
+    "repeatWindowSeconds": 5
+  },
+  "api": {
+    "basePath": "/api/v1",
+    "unversionedPrefixes": ["/api/bridge"],
+    "marketProviderHeader": "X-Market-Provider"
+  },
+  "polling": {
+    "screenerStatusMs": 2000,
+    "liveQuoteMs": 15000
+  },
+  "format": {
+    "minorUnits": ["GBp", "GBX", "ZAc", "ILA", "KWF"],
+    "compactDigits": 1,
+    "priceDecimals": 2,
+    "smallPriceDecimals": 4,
+    "smallPriceBelow": 1
+  },
+  "time": {
+    "dayMs": 86400000,
+    "agoMaxDays": 14,
+    "weekDays": 6,
+    "morningUntilHour": 12,
+    "afternoonUntilHour": 18
+  },
+  "layout": {
+    "wideQuery": "(min-width: 1100px)"
+  },
+  "glyphs": {
+    "size": 20,
+    "strokeWidth": 2
+  },
+  "market": {
+    "intradayInterval": "1h"
+  },
+  "charts": {
+    "countMs": 900,
+    "cagr": {
+      "periods": [10, 5, 3, 2, 1]
+    },
+    "pie": {
+      "size": 24,
+      "stroke": 12
+    },
+    "dividends": {
+      "minTiles": 3,
+      "modes": ["Per payment", "Per year"],
+      "periods": ["1Y", "2Y", "3Y", "5Y", "10Y"],
+      "defaultPeriod": "5Y"
+    },
+    "price": {
+      "ticks": 5,
+      "maxPoints": 360,
+      "maxCandles": 90,
+      "modes": ["Line", "Area", "Candles"],
+      "dayMs": 86400000,
+      "mergeGap": 16,
+      "eventKinds": [
+        { "type": "earnings", "label": "Earnings" },
+        { "type": "rating", "label": "Ratings" },
+        { "type": "split", "label": "Splits" }
+      ]
+    }
+  }
+}

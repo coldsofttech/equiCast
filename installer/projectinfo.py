@@ -56,7 +56,7 @@ class ProjectInfo:
 
     @property
     def api_env_prefix(self) -> str:
-        """Prefix of the API's settings: the package name upper-cased (EXAMPLE_API_)."""
+        """Prefix of the API's settings: the package name upper-cased (EQUICAST_API_)."""
         return f"{self.api_package.upper()}_"
 
     def values(self) -> dict[str, str]:

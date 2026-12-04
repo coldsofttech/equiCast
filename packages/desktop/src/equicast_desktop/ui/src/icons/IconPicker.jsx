@@ -1,10 +1,17 @@
 import './IconPicker.css';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Icon } from './icons.jsx';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useDismiss } from '../hooks/useDismiss.js';
+import { Icon } from './Icon.jsx';
 
 /**
- * A dropdown that shows each icon next to its name. `icons` is one of the sets from `icons.jsx`;
+ * A dropdown that shows each icon next to its name. `icons` is one of the sets from `helpers/iconSets.js`;
  * `value` is a stored icon key, or ''.
+ *
+ * @param {object} props
+ * @param {{ key: string, label: string }[]} props.icons
+ * @param {string} props.value
+ * @param {(key: string) => void} props.onChange
+ * @param {string} [props.labelledBy]
  */
 export function IconPicker({ icons, value, onChange, labelledBy }) {
   const OPTIONS = useMemo(
@@ -12,6 +19,7 @@ export function IconPicker({ icons, value, onChange, labelledBy }) {
     [icons],
   );
   const listId = useId();
+  /** @type {import('react').RefObject<HTMLDivElement | null>} */
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -20,14 +28,9 @@ export function IconPicker({ icons, value, onChange, labelledBy }) {
     OPTIONS.findIndex(([key]) => key === value),
   );
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onMouseDown = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false);
-    };
-    document.addEventListener('mousedown', onMouseDown);
-    return () => document.removeEventListener('mousedown', onMouseDown);
-  }, [open]);
+  // Escape is handled on the button, so it only closes the list and not a drawer around it.
+  const closeList = useCallback(() => setOpen(false), []);
+  useDismiss(open, rootRef, closeList, { closeOnEscape: false });
 
   useEffect(() => {
     if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
@@ -38,11 +41,13 @@ export function IconPicker({ icons, value, onChange, labelledBy }) {
     setOpen(true);
   }
 
+  /** @param {number} index */
   function choose(index) {
-    onChange(OPTIONS[index][0]);
+    onChange(OPTIONS.at(index)?.[0] ?? '');
     setOpen(false);
   }
 
+  /** @param {import('react').KeyboardEvent<HTMLButtonElement>} event */
   function onKeyDown(event) {
     const last = OPTIONS.length - 1;
     switch (event.key) {
@@ -101,7 +106,7 @@ export function IconPicker({ icons, value, onChange, labelledBy }) {
         onKeyDown={onKeyDown}
       >
         <Icon name={value} />
-        <span className="icon-picker-text">{OPTIONS[selected][1]}</span>
+        <span className="icon-picker-text">{OPTIONS.at(selected)?.[1]}</span>
         <span className="icon-picker-caret" aria-hidden="true">
           ▾
         </span>

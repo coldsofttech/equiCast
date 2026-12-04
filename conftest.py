@@ -20,7 +20,7 @@ def _clear_caches() -> None:
             get_screener_store,
             get_screener_sync,
         )
-        from equicast_api.routers.v1.users import get_user_store
+        from equicast_api.routers.v1.users.users import get_user_store
     except ImportError:  # the API is optional: a package tested on its own does not have it
         return
     get_settings.cache_clear()
@@ -35,8 +35,8 @@ def _clear_caches() -> None:
 def _fresh_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     """Give every test new settings and an empty user store in a temporary app data folder, with no API key needed."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    monkeypatch.setenv("EXAMPLE_API_AUTH_MODE", "none")
-    monkeypatch.delenv("EXAMPLE_API_API_KEYS", raising=False)
+    monkeypatch.setenv("EQUICAST_API_AUTH_MODE", "none")
+    monkeypatch.delenv("EQUICAST_API_API_KEYS", raising=False)
     _clear_caches()
     yield
     _clear_caches()

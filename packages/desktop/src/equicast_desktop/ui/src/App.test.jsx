@@ -4,11 +4,17 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App.jsx';
 
+/** @param {{ registered: boolean }} options */
 function mockApi({ registered }) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (path) => {
-      const body = path.endsWith('/status') ? { registered } : { id: 1, username: 'ada' };
+      /** @type {object} */
+      let body = { id: 1, username: 'ada' };
+      if (path.endsWith('/status')) body = { registered };
+      else if (path.endsWith('/recovery/questions')) body = { sets: [] };
+      else if (/\/users\/\d+\/accounts$/.test(path)) body = [];
+      else if (/\/users\/\d+\/recovery$/.test(path)) body = { questions: [1, 2, 3] };
       return new Response(JSON.stringify(body), { status: 200 });
     }),
   );

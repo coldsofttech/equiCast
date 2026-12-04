@@ -5,7 +5,7 @@
 
 ``--name`` replaces the word ``example`` everywhere it names something: the packages
 (``example_package`` becomes ``acme_package``), the commands (``example-cli`` becomes ``acme-cli``),
-the settings prefix (``EXAMPLE_API_`` becomes ``ACME_API_``) and the window's app id. ``--title``
+the settings prefix (``EQUICAST_API_`` becomes ``ACME_API_``) and the window's app id. ``--title``
 replaces the window's display name ("Example App"). The two product GUIDs in the NSIS scripts are
 replaced with new ones. Directories named after the packages are renamed too.
 

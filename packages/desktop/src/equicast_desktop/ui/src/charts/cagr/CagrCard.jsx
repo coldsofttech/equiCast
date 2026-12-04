@@ -1,30 +1,36 @@
 import './CagrCard.css';
 import { useEffect, useState } from 'react';
-import { getCagr } from '../../api/api.js';
+import { getCagr } from '../../api/instruments/index.js';
+import config from '../../config/config.json';
+import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
-const PERIODS = [10, 5, 3, 2, 1];
+const PERIODS = config.charts.cagr.periods;
 
-const COUNT_MS = 900;
+const COUNT_MS = config.charts.countMs;
 
+/** @param {number} value */
 function percent(value) {
   return `${value >= 0 ? '+' : ''}${(value * 100).toFixed(2)}%`;
 }
 
-/** Counts from zero up to `value` once `active`, easing out; jumps straight there if motion is reduced. */
+/**
+ * Counts from zero up to `value` once `active`, easing out; jumps straight there if motion is reduced.
+ *
+ * @param {number} value
+ * @param {boolean} active
+ * @param {number} [delay]
+ */
 function useCountUp(value, active, delay = 0) {
   const [shown, setShown] = useState(0);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!active) {
-      setShown(0);
-      return undefined;
-    }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setShown(value);
-      return undefined;
-    }
-    let frame;
+    if (!active || reduced) return undefined;
+    /** @type {number} */
+    let frame = 0;
+    /** @type {number | undefined} */
     let start;
+    /** @param {number} now */
     const step = (now) => {
       start ??= now;
       const progress = Math.min(Math.max((now - start - delay) / COUNT_MS, 0), 1);
@@ -32,12 +38,19 @@ function useCountUp(value, active, delay = 0) {
       if (progress < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [value, active, delay]);
+    return () => {
+      cancelAnimationFrame(frame);
+      setShown(0);
+    };
+  }, [value, active, reduced, delay]);
 
-  return shown;
+  if (!active) return 0;
+  return reduced ? value : shown;
 }
 
+/**
+ * @param {{ value: number, active: boolean, delay: number, className: string }} props
+ */
 function Figure({ value, active, delay, className }) {
   const shown = useCountUp(value, active, delay);
   return <span className={className}>{percent(shown)}</span>;
@@ -47,27 +60,32 @@ function Figure({ value, active, delay, className }) {
  * Compound annual growth over the trailing 10, 5, 3, 2 and 1 years, as bars growing out of a
  * centre line (green up, red down) scaled to the largest figure. Loads on its own, so the page
  * header never waits for price history; windows without enough history are left out.
+ *
+ * @param {{ symbol: string, priceOnly?: boolean, income?: string, rateChange?: boolean }} props
  */
 export function CagrCard({ symbol, priceOnly = false, income = 'dividends', rateChange = false }) {
-  const [rates, setRates] = useState(null);
-  const [error, setError] = useState('');
-  const [revealed, setRevealed] = useState(false);
+  /** @type {[{ symbol: string | null, rates: Record<number, number | null> | null, error: string }, Function]} */
+  const [result, setResult] = useState({ symbol: null, rates: null, error: '' });
+  const [revealedFor, setRevealedFor] = useState(/** @type {string | null} */ (null));
+
+  // Results are keyed by symbol, so a symbol change shows the loading state without resetting in the effect.
+  const settled = result.symbol === symbol;
+  const rates = settled ? result.rates : null;
+  const error = settled ? result.error : '';
+  const revealed = revealedFor === symbol;
 
   useEffect(() => {
     let current = true;
-    setRates(null);
-    setError('');
-    setRevealed(false);
     getCagr(symbol)
       .then((body) => {
         if (!current) return;
-        setRates(body.cagr);
+        setResult({ symbol, rates: body.cagr, error: '' });
         requestAnimationFrame(() => {
-          if (current) setRevealed(true);
+          if (current) setRevealedFor(symbol);
         });
       })
       .catch((err) => {
-        if (current) setError(err.message);
+        if (current) setResult({ symbol, rates: null, error: err.message });
       });
     return () => {
       current = false;
@@ -75,10 +93,11 @@ export function CagrCard({ symbol, priceOnly = false, income = 'dividends', rate
   }, [symbol]);
 
   const rows = rates
-    ? PERIODS.filter((years) => rates[years] != null).map((years) => ({
-        years,
-        value: rates[years],
-      }))
+    ? PERIODS.flatMap((years) => {
+        // eslint-disable-next-line security/detect-object-injection -- `years` comes from the constant PERIODS
+        const value = rates[years];
+        return value == null ? [] : [{ years, value }];
+      })
     : [];
   const hero = rows[0];
   const largest = Math.max(...rows.map((row) => Math.abs(row.value)), Number.EPSILON);

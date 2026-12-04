@@ -1,34 +1,36 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { getRecovery } from './api/api.js';
-import { Dock } from './components/Dock/Dock.jsx';
-import { AccountDetail } from './pages/AccountDetail/AccountDetail.jsx';
-import { Accounts } from './pages/Accounts/Accounts.jsx';
-import { GlobalSettings } from './pages/GlobalSettings/GlobalSettings.jsx';
-import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
-import { HoldingDetail } from './pages/HoldingDetail/HoldingDetail.jsx';
-import { Login } from './pages/Login/Login.jsx';
-import { Profile } from './pages/Profile/Profile.jsx';
-import { Screener } from './pages/Screener/Screener.jsx';
-import { RecoverySetup } from './pages/RecoverySetup/RecoverySetup.jsx';
-import { Settings } from './pages/Settings/Settings.jsx';
+import { getRecovery } from './api/users/index.js';
+import config from './config/config.json';
+import { Dock } from './features/components/Dock/Dock.jsx';
+import { AccountDetail } from './features/pages/AccountDetail/AccountDetail.jsx';
+import { Accounts } from './features/pages/Accounts/Accounts.jsx';
+import { GlobalSettings } from './features/pages/GlobalSettings/GlobalSettings.jsx';
+import { Dashboard } from './features/pages/Dashboard/Dashboard.jsx';
+import { HoldingDetail } from './features/pages/HoldingDetail/HoldingDetail.jsx';
+import { Login } from './features/pages/Login/Login.jsx';
+import { Profile } from './features/pages/Profile/Profile.jsx';
+import { Screener } from './features/pages/Screener/Screener.jsx';
+import { RecoverySetup } from './features/pages/RecoverySetup/RecoverySetup.jsx';
+import { Settings } from './features/pages/Settings/Settings.jsx';
 
-const THEME_KEY = 'equicast.theme';
+const THEME_KEY = config.theme.storageKey;
+const DEFAULT_THEME = config.theme.default;
 
 function initialTheme() {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : DEFAULT_THEME;
   } catch {
-    return 'dark';
+    return DEFAULT_THEME;
   }
 }
 
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
   // Held in memory only, so the login screen shows on every launch.
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(/** @type {{ id: number, currency: string } | null} */ (null));
   // null while it is being checked after sign-in.
-  const [hasRecovery, setHasRecovery] = useState(null);
+  const [hasRecovery, setHasRecovery] = useState(/** @type {boolean | null} */ (null));
   const [balancesHidden, setBalancesHidden] = useState(false);
   // The app settings opened from the login screen, before anyone has signed in.
   const [appSettingsOpen, setAppSettingsOpen] = useState(false);
@@ -43,6 +45,7 @@ export function App() {
   }, [theme]);
 
   // After sign-in, accounts without security questions must set them before anything else.
+  /** @param {{ id: number, currency: string }} signedInUser */
   function signedIn(signedInUser) {
     setUser(signedInUser);
     setHasRecovery(null);

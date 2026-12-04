@@ -1,24 +1,28 @@
 import './PressureCard.css';
 import { useEffect, useState } from 'react';
-import { getPressure } from '../../api/api.js';
+import { getPressure } from '../../api/instruments/index.js';
+import config from '../../config/config.json';
+import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
-const COUNT_MS = 900;
+const COUNT_MS = config.charts.countMs;
 
-/** Counts from zero up to `value` once `active`, easing out; jumps there if motion is reduced. */
+/**
+ * Counts from zero up to `value` once `active`, easing out; jumps there if motion is reduced.
+ *
+ * @param {number} value
+ * @param {boolean} active
+ */
 function useCountUp(value, active) {
   const [shown, setShown] = useState(0);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!active) {
-      setShown(0);
-      return undefined;
-    }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setShown(value);
-      return undefined;
-    }
-    let frame;
+    if (!active || reduced) return undefined;
+    /** @type {number} */
+    let frame = 0;
+    /** @type {number | undefined} */
     let start;
+    /** @param {number} now */
     const step = (now) => {
       start ??= now;
       const progress = Math.min((now - start) / COUNT_MS, 1);
@@ -26,12 +30,17 @@ function useCountUp(value, active) {
       if (progress < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [value, active]);
+    return () => {
+      cancelAnimationFrame(frame);
+      setShown(0);
+    };
+  }, [value, active, reduced]);
 
-  return shown;
+  if (!active) return 0;
+  return reduced ? value : shown;
 }
 
+/** @param {{ value: number, active: boolean, className: string }} props */
 function Share({ value, active, className }) {
   const shown = useCountUp(value, active);
   return <span className={className}>{Math.round(shown * 100)}%</span>;
@@ -40,30 +49,38 @@ function Share({ value, active, className }) {
 /**
  * Buyers against sellers over the last year as a split bar. It is a technical proxy for
  * order-flow sentiment, not real order counts. Loads on its own, like the CAGR card.
+ *
+ * @param {{ symbol: string, isIndex?: boolean }} props
  */
 export function PressureCard({ symbol, isIndex = false }) {
-  const [split, setSplit] = useState(null);
-  const [error, setError] = useState('');
-  const [loaded, setLoaded] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [result, setResult] = useState(
+    /** @type {{ symbol: string | null, split: { buyers: number, sellers: number } | null, error: string }} */ ({
+      symbol: null,
+      split: null,
+      error: '',
+    }),
+  );
+  const [revealedFor, setRevealedFor] = useState(/** @type {string | null} */ (null));
+
+  // Results are keyed by symbol, so a symbol change shows the loading state without resetting in the effect.
+  const settled = result.symbol === symbol;
+  const split = settled ? result.split : null;
+  const error = settled ? result.error : '';
+  const loaded = settled && !error;
+  const revealed = revealedFor === symbol;
 
   useEffect(() => {
     let current = true;
-    setSplit(null);
-    setError('');
-    setLoaded(false);
-    setRevealed(false);
     getPressure(symbol)
       .then((body) => {
         if (!current) return;
-        setSplit(body.buyers == null ? null : body);
-        setLoaded(true);
+        setResult({ symbol, split: body.buyers == null ? null : body, error: '' });
         requestAnimationFrame(() => {
-          if (current) setRevealed(true);
+          if (current) setRevealedFor(symbol);
         });
       })
       .catch((err) => {
-        if (current) setError(err.message);
+        if (current) setResult({ symbol, split: null, error: err.message });
       });
     return () => {
       current = false;

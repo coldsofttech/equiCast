@@ -47,3 +47,4 @@ coverage.xml
 
 # Node (equicast_desktop/ui); its build output is covered by dist/ above
 node_modules/
+.vitest/
