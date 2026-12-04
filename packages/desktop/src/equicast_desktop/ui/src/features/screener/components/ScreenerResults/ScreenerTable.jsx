@@ -1,0 +1,115 @@
+import './ScreenerTable.css';
+import { Link } from 'react-router-dom';
+import config from '../../../../config/config.json';
+import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
+import { InstrumentIcon } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { formatPrice, formatSize } from '../../../../utils/format.js';
+import { SORTS } from '../../helpers/screenerFilters.js';
+import { SortHeader } from './SortHeader.jsx';
+
+const PERCENT_DECIMALS = config.format.percentDecimals;
+
+/**
+ * The matching instruments, sorted by the chosen column; `info` says which columns the type has.
+ * @param {{
+ *   rows: {
+ *     symbol: string,
+ *     name?: string,
+ *     icon_url?: string,
+ *     instrument_type?: string,
+ *     currency?: string,
+ *     price?: number,
+ *     change_percent?: number | null,
+ *     cagr?: number | null,
+ *     trend?: number[],
+ *     market_cap_usd?: number,
+ *   }[],
+ *   busy?: boolean,
+ *   sort: {key: string, ascending: boolean},
+ *   info: {valuation?: boolean, cap?: string},
+ *   onSort: (key: string) => void,
+ * }} props
+ */
+export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
+  return (
+    <div className="screener-table-wrap" aria-busy={busy}>
+      <table className="screener-table">
+        <caption className="visually-hidden">Screener results, sorted by {SORTS[sort.key]}</caption>
+        <thead>
+          <tr>
+            <SortHeader id="symbol" sort={sort} onSort={changeSort}>
+              Instrument
+            </SortHeader>
+            <SortHeader id="price" sort={sort} onSort={changeSort} align="num">
+              Price
+            </SortHeader>
+            <SortHeader id="change" sort={sort} onSort={changeSort} align="num">
+              Day change
+            </SortHeader>
+            {info.valuation && (
+              <th scope="col" className="screener-cagr">
+                <span className="visually-hidden">1-year trend</span>
+              </th>
+            )}
+            {info.valuation && (
+              <SortHeader
+                id="cagr"
+                sort={sort}
+                onSort={changeSort}
+                align="num"
+                className="screener-cagr"
+              >
+                1-year growth
+              </SortHeader>
+            )}
+            {info.cap && (
+              <SortHeader id="market_cap" sort={sort} onSort={changeSort} align="num">
+                {info.cap}
+              </SortHeader>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.symbol}>
+              <td>
+                <Link className="screener-link" to={`/holdings/${encodeURIComponent(row.symbol)}`}>
+                  <InstrumentIcon
+                    url={row.icon_url}
+                    symbol={row.symbol}
+                    type={row.instrument_type}
+                  />
+                  <strong>{row.symbol}</strong>
+                  <span className="muted screener-name">{row.name}</span>
+                </Link>
+              </td>
+              <td className="num">{formatPrice(row.price, row.currency)}</td>
+              <td
+                className={`num ${row.change_percent == null ? '' : row.change_percent >= 0 ? 'screener-up' : 'screener-down'}`}
+              >
+                {row.change_percent == null
+                  ? '—'
+                  : `${row.change_percent >= 0 ? '+' : ''}${row.change_percent.toFixed(PERCENT_DECIMALS)}%`}
+              </td>
+              {info.valuation && (
+                <td
+                  className={`screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
+                >
+                  <Sparkline values={row.trend} label={`${row.symbol} price over the last year`} />
+                </td>
+              )}
+              {info.valuation && (
+                <td
+                  className={`num screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
+                >
+                  {row.cagr == null ? '—' : `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`}
+                </td>
+              )}
+              {info.cap && <td className="num">{formatSize(row.market_cap_usd)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

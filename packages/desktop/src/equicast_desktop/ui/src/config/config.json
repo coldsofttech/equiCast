@@ -22,7 +22,12 @@
     "compactDigits": 1,
     "priceDecimals": 2,
     "smallPriceDecimals": 4,
-    "smallPriceBelow": 1
+    "smallPriceBelow": 1,
+    "percentDecimals": 2,
+    "defaultCurrency": "GBP",
+    "currencyDisplay": "narrowSymbol",
+    "mask": "••••••",
+    "shortMask": "••••"
   },
   "time": {
     "dayMs": 86400000,
@@ -31,12 +36,122 @@
     "morningUntilHour": 12,
     "afternoonUntilHour": 18
   },
+  "screener": {
+    "debounceMs": 400,
+    "pageSize": 25,
+    "types": [
+      {
+        "code": "EQUITY",
+        "label": "Stocks",
+        "cap": "Market cap",
+        "valuation": true,
+        "region": true,
+        "exchange": true
+      },
+      { "code": "ETF", "label": "ETFs", "cap": "Fund size", "region": true, "exchange": true },
+      { "code": "MUTUALFUND", "label": "Funds", "cap": "Fund size", "region": true, "exchange": true },
+      { "code": "INDEX", "label": "Indexes", "region": true },
+      { "code": "CURRENCY", "label": "Currencies" },
+      { "code": "FUTURE", "label": "Futures", "region": true },
+      { "code": "CRYPTOCURRENCY", "label": "Crypto", "cap": "Market cap" }
+    ],
+    "sorts": {
+      "market_cap": "Size",
+      "price": "Price",
+      "change": "Day change",
+      "cagr": "1-year growth",
+      "symbol": "Ticker",
+      "name": "Name"
+    },
+    "defaultSorts": {
+      "sized": { "key": "market_cap", "ascending": false },
+      "unsized": { "key": "symbol", "ascending": true }
+    },
+    "emptyFilters": {
+      "type": "EQUITY",
+      "text": "",
+      "region": "",
+      "exchange": "",
+      "sector": "",
+      "industry": "",
+      "duplicates": "",
+      "marketCapMin": "",
+      "priceMin": "",
+      "priceMax": "",
+      "peMax": "",
+      "yieldMin": "",
+      "cagrMin": "",
+      "changeMin": "",
+      "changeMax": ""
+    },
+    "params": {
+      "text": "q",
+      "region": "region",
+      "exchange": "exchange",
+      "sector": "sector",
+      "industry": "industry",
+      "duplicates": "include_duplicates",
+      "marketCapMin": "market_cap_min",
+      "priceMin": "price_min",
+      "priceMax": "price_max",
+      "peMax": "pe_max",
+      "yieldMin": "dividend_yield_min",
+      "cagrMin": "cagr_min",
+      "changeMin": "change_min",
+      "changeMax": "change_max"
+    },
+    "chipLabels": {
+      "text": "“{value}”",
+      "duplicates": "Including other exchanges",
+      "marketCapMin": "Size ≥ {value}",
+      "priceMin": "Price ≥ {value}",
+      "priceMax": "Price ≤ {value}",
+      "peMax": "P/E ≤ {value}",
+      "yieldMin": "Yield ≥ {value}%",
+      "cagrMin": "1-year growth ≥ {value}%",
+      "changeMin": "Day change ≥ {value}%",
+      "changeMax": "Day change ≤ {value}%"
+    }
+  },
   "layout": {
     "wideQuery": "(min-width: 1100px)"
   },
+  "login": {
+    "pickerLimit": 3
+  },
+  "recovery": {
+    "answerCount": 3,
+    "answerMaxLength": 100
+  },
+  "profile": {
+    "pictureSize": 256,
+    "pictureTypes": ["image/png", "image/jpeg", "image/webp"],
+    "passwordMinLength": 8
+  },
+  "dock": {
+    "logoSize": 36,
+    "shortcutKey": "k",
+    "routes": {
+      "dashboard": "/dashboard",
+      "screener": "/screener",
+      "appSettings": "/app-settings",
+      "holdings": "/holdings",
+      "accounts": "/accounts",
+      "profile": "/profile",
+      "settings": "/settings"
+    }
+  },
   "glyphs": {
     "size": 20,
-    "strokeWidth": 2
+    "strokeWidth": 2,
+    "futureGroups": {
+      "metal": ["GC", "MGC", "SI", "SIL", "HG", "PL", "PA"],
+      "energy": ["CL", "MCL", "BZ", "NG", "HO", "RB"],
+      "grain": ["ZW", "ZC", "ZS", "ZO", "ZR", "ZL", "ZM", "KE"]
+    }
+  },
+  "logo": {
+    "size": 38
   },
   "market": {
     "intradayInterval": "1h"
@@ -69,5 +184,27 @@
         { "type": "split", "label": "Splits" }
       ]
     }
+  },
+  "accounts": {
+    "nameMaxLength": 100,
+    "descriptionMaxLength": 500
+  },
+  "holdings": {
+    "aboutLongDescription": 280,
+    "news": {
+      "tileMin": 230,
+      "tileGap": 16,
+      "minTiles": 2
+    }
+  },
+  "settings": {
+    "refreshModes": [
+      ["daily", "Daily, when the app first starts each day"],
+      ["weekly", "Weekly"],
+      ["manual", "Only when I ask"]
+    ],
+    "providers": [["yahoo_finance", "Yahoo Finance"]],
+    "defaultPeriod": "MAX",
+    "defaultLogLevel": "WARNING"
   }
 }

@@ -1,0 +1,124 @@
+.screener {
+  --screener-up: #2fbf71;
+  --screener-down: #f0616d;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* The title row: the heading on the left, where the data stands on the right. */
+.screener-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.screener-head .page-title + .muted {
+  margin-bottom: 1.25rem;
+}
+
+/* Stays at the top while the title row has scrolled out of view, as on a holding's page. */
+.screener-compact {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.5rem 2.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.screener-compact .screener-data {
+  margin: 0;
+}
+
+.screener-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.screener-tabs button {
+  padding: 0.45rem 1rem;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.screener-tabs button[aria-pressed='true'] {
+  background: var(--chip-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The presets on the left and how many instruments match on the right, on one line. */
+.screener-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.screener-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.screener-preset {
+  padding: 0.4rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.screener-preset[aria-pressed='true'] {
+  background: var(--chip-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.screener-count {
+  min-height: 1.4em;
+  white-space: nowrap;
+}
+
+.screener-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Used by the filters, the results and the data status alike. */
+.screener-clear {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .screener-layout {
+    grid-template-columns: 1fr;
+  }
+}

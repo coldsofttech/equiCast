@@ -2,7 +2,7 @@ import './DividendsCard.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getDividends } from '../../api/instruments/index.js';
 import config from '../../config/config.json';
-import { Drawer } from '../../features/components/Drawer/Drawer.jsx';
+import { Drawer } from '../../shared/components/Drawer/Drawer.jsx';
 import { AllDividends } from './helpers/AllDividends.jsx';
 import { Amount } from './helpers/Amount.jsx';
 import { longDate, valuation } from './helpers/dividends.js';

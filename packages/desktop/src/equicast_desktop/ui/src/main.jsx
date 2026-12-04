@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.jsx';
-import { ErrorBoundary } from './features/components/ErrorBoundary/ErrorBoundary.jsx';
+import { ErrorBoundary } from './shared/components/ErrorBoundary/ErrorBoundary.jsx';
 import { installGlobalHandlers } from './logs/logger.js';
 import './styles/base.css';
 import './styles/controls.css';

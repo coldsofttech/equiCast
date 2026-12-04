@@ -1,0 +1,37 @@
+[
+  {
+    "id": "movers",
+    "label": "Top movers",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "losers",
+    "label": "Biggest drops",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "change", "ascending": true }
+  },
+  {
+    "id": "large",
+    "label": "Large caps",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "200000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "dividend",
+    "label": "High dividend",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "2000000000", "yieldMin": "4" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "value",
+    "label": "Low P/E",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "2000000000", "peMax": "15" },
+    "sort": { "key": "market_cap", "ascending": false }
+  }
+]

@@ -6,7 +6,7 @@ import { getDividends } from '../../api/instruments/index.js';
 import { DividendsCard } from './DividendsCard.jsx';
 
 vi.mock('../../api/instruments/index.js', () => ({ getDividends: vi.fn() }));
-vi.mock('../../features/components/Drawer/Drawer.jsx', () => ({
+vi.mock('../../shared/components/Drawer/Drawer.jsx', () => ({
   Drawer: (
     /** @type {{ open: boolean, title: string, children: import('react').ReactNode }} */ {
       open,

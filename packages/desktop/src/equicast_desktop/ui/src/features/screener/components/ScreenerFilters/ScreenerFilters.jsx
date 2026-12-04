@@ -1,0 +1,169 @@
+import './ScreenerFilters.css';
+import { MARKET_CAPS, REGIONS, exchangeLabel } from '../../helpers/screenerFilters.js';
+import { NumberField } from './NumberField.jsx';
+
+/**
+ * The filters of the Screener; `exchanges`, `sectors` and `industries` are the choices on offer.
+ * @param {{
+ *   filters: Record<string, string>,
+ *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, cap?: string},
+ *   exchanges: {code: string, count: number}[],
+ *   sectors: {name: string}[],
+ *   industries: {name: string}[],
+ *   onChange: (field: string, value: string) => void,
+ *   onReset: () => void,
+ * }} props
+ */
+export function ScreenerFilters({
+  filters,
+  info,
+  exchanges,
+  sectors,
+  industries,
+  onChange: change,
+  onReset,
+}) {
+  return (
+    <form className="screener-filters" onSubmit={(event) => event.preventDefault()}>
+      <div className="screener-filters-head">
+        <h3>Filters</h3>
+        <button type="button" className="screener-clear" onClick={onReset}>
+          Reset
+        </button>
+      </div>
+
+      <label className="screener-field">
+        <span>Ticker or name</span>
+        <input
+          id="screener-text"
+          type="search"
+          autoComplete="off"
+          value={filters.text}
+          onChange={(event) => change('text', event.target.value)}
+        />
+      </label>
+
+      {info.region && (
+        <label className="screener-field">
+          <span>Region</span>
+          <select value={filters.region} onChange={(event) => change('region', event.target.value)}>
+            <option value="">All regions</option>
+            {Object.entries(REGIONS).map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {info.exchange && (
+        <label className="screener-field">
+          <span>Exchange</span>
+          <select
+            value={filters.exchange}
+            onChange={(event) => change('exchange', event.target.value)}
+          >
+            <option value="">All exchanges</option>
+            {exchanges.map((item) => (
+              <option key={item.code} value={item.code}>
+                {exchangeLabel(item.code)} · {item.count.toLocaleString()}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {info.valuation && (
+        <label className="screener-check">
+          <input
+            type="checkbox"
+            checked={filters.duplicates === 'true'}
+            onChange={(event) => change('duplicates', event.target.checked ? 'true' : '')}
+          />
+          <span>Include other exchanges&apos; listings of the same company</span>
+        </label>
+      )}
+
+      {info.valuation && (
+        <>
+          <label className="screener-field">
+            <span>Sector</span>
+            <select
+              value={filters.sector}
+              onChange={(event) => change('sector', event.target.value)}
+            >
+              <option value="">All sectors</option>
+              {sectors.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="screener-field">
+            <span>Industry</span>
+            <select
+              value={filters.industry}
+              onChange={(event) => change('industry', event.target.value)}
+            >
+              <option value="">All industries</option>
+              {industries.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+
+      {info.cap && (
+        <label className="screener-field">
+          <span>{info.cap}</span>
+          <select
+            value={filters.marketCapMin}
+            onChange={(event) => change('marketCapMin', event.target.value)}
+          >
+            {MARKET_CAPS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <div className="screener-pair">
+        <NumberField label="Price from" field="priceMin" filters={filters} onChange={change} />
+        <NumberField label="Price to" field="priceMax" filters={filters} onChange={change} />
+      </div>
+      <div className="screener-pair">
+        <NumberField
+          label="Change from (%)"
+          field="changeMin"
+          filters={filters}
+          onChange={change}
+        />
+        <NumberField label="Change to (%)" field="changeMax" filters={filters} onChange={change} />
+      </div>
+      {info.valuation && (
+        <>
+          <NumberField label="P/E at most" field="peMax" filters={filters} onChange={change} />
+          <NumberField
+            label="Dividend yield at least (%)"
+            field="yieldMin"
+            filters={filters}
+            onChange={change}
+          />
+          <NumberField
+            label="1-year growth at least (%)"
+            field="cagrMin"
+            filters={filters}
+            onChange={change}
+          />
+        </>
+      )}
+    </form>
+  );
+}

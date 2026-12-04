@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
 import { searchMarket } from '../../../api/instruments/index.js';
-import { InstrumentLabel } from '../../../features/components/InstrumentLabel/InstrumentLabel.jsx';
+import { InstrumentLabel } from '../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { comparable } from './compareTypes.js';
 
 /**

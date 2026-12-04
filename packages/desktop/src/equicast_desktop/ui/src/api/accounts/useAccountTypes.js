@@ -3,7 +3,7 @@ import { settingsOptions } from '../settings/settings.js';
 
 /** The account types (code and full name) the API offers; empty until they have loaded. */
 export function useAccountTypes() {
-  const [types, setTypes] = useState([]);
+  const [types, setTypes] = useState(/** @type {{ code: string, name: string }[]} */ ([]));
 
   useEffect(() => {
     let current = true;

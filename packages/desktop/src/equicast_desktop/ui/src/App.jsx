@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { getRecovery } from './api/users/index.js';
 import config from './config/config.json';
-import { Dock } from './features/components/Dock/Dock.jsx';
-import { AccountDetail } from './features/pages/AccountDetail/AccountDetail.jsx';
-import { Accounts } from './features/pages/Accounts/Accounts.jsx';
-import { GlobalSettings } from './features/pages/GlobalSettings/GlobalSettings.jsx';
-import { Dashboard } from './features/pages/Dashboard/Dashboard.jsx';
-import { HoldingDetail } from './features/pages/HoldingDetail/HoldingDetail.jsx';
-import { Login } from './features/pages/Login/Login.jsx';
-import { Profile } from './features/pages/Profile/Profile.jsx';
-import { Screener } from './features/pages/Screener/Screener.jsx';
-import { RecoverySetup } from './features/pages/RecoverySetup/RecoverySetup.jsx';
-import { Settings } from './features/pages/Settings/Settings.jsx';
+import { Dock } from './shared/components/Dock/Dock.jsx';
+import { AccountDetail } from './features/accounts/pages/AccountDetail/AccountDetail.jsx';
+import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
+import { GlobalSettings } from './features/settings/pages/GlobalSettings/GlobalSettings.jsx';
+import { Dashboard } from './features/dashboard/pages/Dashboard/Dashboard.jsx';
+import { HoldingDetail } from './features/holdings/pages/HoldingDetail/HoldingDetail.jsx';
+import { Login } from './features/auth/pages/Login/Login.jsx';
+import { Profile } from './features/profile/pages/Profile/Profile.jsx';
+import { Screener } from './features/screener/pages/Screener/Screener.jsx';
+import { RecoverySetup } from './features/auth/pages/RecoverySetup/RecoverySetup.jsx';
+import { Settings } from './features/settings/pages/Settings/Settings.jsx';
 
 const THEME_KEY = config.theme.storageKey;
 const DEFAULT_THEME = config.theme.default;
@@ -25,10 +25,12 @@ function initialTheme() {
   }
 }
 
+/** @typedef {import('./features/profile/pages/Profile/Profile.jsx').ProfileUser & { currency: string }} AppUser */
+
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
   // Held in memory only, so the login screen shows on every launch.
-  const [user, setUser] = useState(/** @type {{ id: number, currency: string } | null} */ (null));
+  const [user, setUser] = useState(/** @type {AppUser | null} */ (null));
   // null while it is being checked after sign-in.
   const [hasRecovery, setHasRecovery] = useState(/** @type {boolean | null} */ (null));
   const [balancesHidden, setBalancesHidden] = useState(false);
@@ -45,7 +47,7 @@ export function App() {
   }, [theme]);
 
   // After sign-in, accounts without security questions must set them before anything else.
-  /** @param {{ id: number, currency: string }} signedInUser */
+  /** @param {AppUser} signedInUser */
   function signedIn(signedInUser) {
     setUser(signedInUser);
     setHasRecovery(null);
@@ -91,7 +93,7 @@ export function App() {
           <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
           <Route path="/screener" element={<Screener />} />
           <Route path="/app-settings" element={<GlobalSettings />} />
-          <Route path="/profile" element={<Profile user={user} onSaved={setUser} />} />
+          <Route path="/profile" element={<Profile user={user} onSaved={(updated) => setUser((current) => current && { ...current, ...updated })} />} />
           <Route
             path="/settings"
             element={<Settings user={user} onSaved={setUser} onDeleted={() => setUser(null)} />}
