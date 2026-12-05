@@ -2,6 +2,7 @@ import './ScopePanel.css';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { useScope } from '../../hooks/useScope.js';
 import { DEFAULT_LIMIT, SCOPE_FIELDS, saveLabel, summarize } from '../../helpers/scope.js';
+import { ScopeHelp } from './ScopeHelp.jsx';
 import { ScopeRuleCard } from './ScopeRuleCard.jsx';
 
 /**
@@ -134,6 +135,8 @@ export function ScopePanel({ onClose, onSaved }) {
               </button>
             </div>
           </div>
+
+          <ScopeHelp />
         </div>
       )}
     </Drawer>

@@ -140,3 +140,35 @@
   justify-content: flex-end;
   gap: 0.5rem;
 }
+
+.scope-help {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scope-help summary {
+  padding: 0.75rem 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scope-help-body {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.scope-help-body h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.scope-help-body p,
+.scope-help-body ul {
+  margin: 0;
+}
+
+.scope-help-body ul {
+  padding-left: 1.2rem;
+}
