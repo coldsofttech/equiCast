@@ -94,11 +94,16 @@ def load_fund_facts(symbol: str) -> FundFacts:
     fees = fund.get("feesExpensesInvestment") or {}
     cost = number((fees.get("annualReportExpenseRatio") or {}).get("raw"))
     launched = number((stats.get("fundInceptionDate") or {}).get("raw"))
+    # A fund reports its 3-year beta, a stock its 5-year one.
+    beta = number((stats.get("beta3Year") or {}).get("raw"))
+    if beta is None:
+        beta = number((stats.get("beta") or {}).get("raw"))
     return FundFacts(
         family=text(fund.get("family")),
         category=text(fund.get("categoryName")),
         expense_ratio=None if cost is None else round(cost * 100, 4),
         inception=launched,
+        beta=beta,
     )
 
 
