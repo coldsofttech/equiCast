@@ -89,10 +89,10 @@
         "region": true,
         "exchange": true
       },
-      { "code": "INDEX", "label": "Indexes", "region": true },
-      { "code": "CURRENCY", "label": "Currencies" },
-      { "code": "FUTURE", "label": "Futures", "region": true },
-      { "code": "CRYPTOCURRENCY", "label": "Crypto", "cap": "Market cap" }
+      { "code": "INDEX", "label": "Indexes", "region": true, "growth": true },
+      { "code": "CURRENCY", "label": "Currencies", "growth": true },
+      { "code": "FUTURE", "label": "Futures", "region": true, "growth": true },
+      { "code": "CRYPTOCURRENCY", "label": "Crypto", "cap": "Market cap", "growth": true }
     ],
     "sorts": {
       "market_cap": "Size",

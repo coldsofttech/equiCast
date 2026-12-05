@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Screener's Indexes, Currencies, Futures and Crypto tabs now show a price chart and growth, can filter by growth, and have **Top Growers** and **Steady Growers** chips.
 - The Screener's ETFs tab now shows a price chart and growth for each ETF, and can filter by P/E, dividend yield and growth.
 - The Screener's ETFs tab can filter by fund family, fund age (how long ago it launched) and expense ratio, and has a **Low cost** chip. Existing ETFs fill in over the next refresh.
 - The Screener's ETFs tab can filter by category; listings without one (such as many Ireland-listed funds) are left out when a category is chosen.

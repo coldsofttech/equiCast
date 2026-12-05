@@ -16,14 +16,14 @@
   {
     "id": "growers",
     "label": "Top Growers",
-    "types": ["EQUITY", "ETF", "MUTUALFUND"],
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
     "filters": {},
     "sort": { "key": "cagr", "ascending": false }
   },
   {
     "id": "steady",
     "label": "Steady Growers",
-    "types": ["EQUITY", "ETF", "MUTUALFUND"],
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
     "filters": { "cagrMin": "0.01", "changeMin": "0.01" },
     "sort": { "key": "cagr", "ascending": false }
   },
