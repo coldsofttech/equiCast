@@ -16,14 +16,14 @@
   {
     "id": "growers",
     "label": "Top Growers",
-    "types": ["EQUITY"],
+    "types": ["EQUITY", "ETF"],
     "filters": {},
     "sort": { "key": "cagr", "ascending": false }
   },
   {
     "id": "steady",
     "label": "Steady Growers",
-    "types": ["EQUITY"],
+    "types": ["EQUITY", "ETF"],
     "filters": { "cagrMin": "0.01", "changeMin": "0.01" },
     "sort": { "key": "cagr", "ascending": false }
   },
@@ -46,6 +46,34 @@
     "label": "Low P/E",
     "types": ["EQUITY"],
     "filters": { "marketCapMin": "2000000000", "peMax": "15" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-large",
+    "label": "Large funds",
+    "types": ["ETF"],
+    "filters": { "marketCapMin": "10000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-cost",
+    "label": "Low cost",
+    "types": ["ETF"],
+    "filters": { "marketCapMin": "100000000", "expenseMax": "0.2" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-dividend",
+    "label": "High dividend",
+    "types": ["ETF"],
+    "filters": { "marketCapMin": "100000000", "yieldMin": "4" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-value",
+    "label": "Low P/E",
+    "types": ["ETF"],
+    "filters": { "marketCapMin": "100000000", "peMax": "15" },
     "sort": { "key": "market_cap", "ascending": false }
   }
 ]

@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Screener's ETFs tab now shows a price chart and growth for each ETF, and can filter by P/E, dividend yield and growth.
+- The Screener's ETFs tab can filter by fund family, fund age (how long ago it launched) and expense ratio, and has a **Low cost** chip. Existing ETFs fill in over the next refresh.
+- The Screener's ETFs tab has **Top Growers**, **Steady Growers**, **Large funds**, **High dividend** and **Low P/E** chips.
 - The Screener gear panel has a **Reset cache** button (click twice to confirm) that clears your Screener data and downloads it again for your scope.
 - The Screener has a **Top Growers** chip for Stocks that lists the fastest growing securities first.
 - The Screener has a **Steady Growers** chip for Stocks: securities growing over your chosen Growth (years) and up on the day, best growth first.

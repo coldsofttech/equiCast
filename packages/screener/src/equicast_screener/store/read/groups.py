@@ -50,6 +50,13 @@ def industries(
     return _groups(db, Instrument.industry, instrument_type, sector)
 
 
+def families(db: Session, instrument_type: str) -> list[tuple[str, int]]:
+    """Return the fund families of a type's securities with figures and how many each has."""
+    from equicast_screener.db.models import InstrumentTable as Instrument
+
+    return _groups(db, Instrument.fund_family, instrument_type, None)
+
+
 def _groups(
     db: Session, column: Any, instrument_type: str, sector: str | None
 ) -> list[tuple[str, int]]:

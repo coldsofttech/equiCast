@@ -14,7 +14,7 @@ import { ScreenerTable } from './ScreenerTable.jsx';
  *   requestUrl?: string | null,
  *   downloading?: boolean,
  *   sort: {key: string, ascending: boolean},
- *   info: {valuation?: boolean, cap?: string},
+ *   info: {growth?: boolean, cap?: string},
  *   growthYears?: number,
  *   page: number,
  *   onReset: () => void,

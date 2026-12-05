@@ -40,6 +40,12 @@ class InstrumentTable(Base):
     cagr_years: Mapped[int | None]  # how many years back ``cagr`` and ``chart`` reach
     # The weekly closes in the compact form of ``equicast_screener.store.chart``; empty bytes mean
     # a history too short to draw, none that it was never looked up.
+    # What an ETF or fund says about itself (``fund_at`` is when it was last looked up).
+    expense_ratio: Mapped[float | None]  # percent a year
+    fund_family: Mapped[str] = mapped_column(server_default="")
+    fund_category: Mapped[str] = mapped_column(server_default="")
+    fund_inception: Mapped[float | None]  # Unix seconds
+    fund_at: Mapped[float | None]
     chart: Mapped[bytes | None] = mapped_column(LargeBinary)
     updated_at: Mapped[float | None]
     failed_at: Mapped[float | None]

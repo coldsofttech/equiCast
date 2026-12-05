@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from equicast_market.models.company_profile import CompanyProfile
     from equicast_market.models.dividend import Dividend
+    from equicast_market.models.fund_facts import FundFacts
     from equicast_market.models.fundamentals import Fundamentals
     from equicast_market.models.instrument import Instrument
     from equicast_market.models.instrument_details import InstrumentDetails
@@ -32,6 +33,7 @@ _LAZY = {
     "CompanyProfile": "company_profile",
     "Dividend": "dividend",
     "EarningsEvent": "market_event",
+    "FundFacts": "fund_facts",
     "Fundamentals": "fundamentals",
     "Instrument": "instrument",
     "InstrumentDetails": "instrument_details",
@@ -51,6 +53,7 @@ __all__ = [
     "CompanyProfile",
     "Dividend",
     "EarningsEvent",
+    "FundFacts",
     "Fundamentals",
     "Instrument",
     "InstrumentDetails",

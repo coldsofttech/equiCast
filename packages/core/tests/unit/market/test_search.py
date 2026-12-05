@@ -7,6 +7,7 @@ import pytest
 from equicast_market import (
     CompanyProfile,
     Dividend,
+    FundFacts,
     Fundamentals,
     Instrument,
     InstrumentDetails,
@@ -61,6 +62,9 @@ class FakeProvider:
 
     def website(self, symbol: str) -> str:
         return self._answer("website", symbol, default="")  # type: ignore[no-any-return]
+
+    def fund_facts(self, symbol: str) -> FundFacts:
+        return self._answer("fund_facts", symbol, default=FundFacts())  # type: ignore[no-any-return]
 
     def recent_history(self, symbol: str) -> list[PriceBar]:
         return self._answer("recent_history", symbol, default=[])  # type: ignore[no-any-return]
@@ -313,6 +317,7 @@ def test_local_matches_show_the_friendly_type_names(tmp_path: Path, vendor: Fake
 
 SYMBOL_METHODS: list[tuple[str, tuple[Any, ...], str, tuple[Any, ...], Any]] = [
     ("lookup_website", (), "website", (), "https://x.example"),
+    ("lookup_fund_facts", (), "fund_facts", (), FundFacts()),
     ("lookup_history", (), "recent_history", (), [bar(DAY, 1.0)]),
     ("details", (), "details", (), InstrumentDetails("AAPL")),
     ("history", (), "history", (), [bar(DAY, 1.0)]),

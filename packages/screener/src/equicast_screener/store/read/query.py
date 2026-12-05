@@ -9,6 +9,8 @@ if TYPE_CHECKING:
 
     from equicast_screener.models import ScreenerPage, ScreenerRow, ScreenFilter
 
+YEAR = 365.25 * 24 * 3600  # seconds, for a fund's age
+
 
 def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
     """Return a page of the securities with figures that meet the criteria.
@@ -17,6 +19,8 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         ScreenerInputError: If the type or sort is not one the Screener offers, a range is
             reversed, or the page is out of range.
     """
+    import time
+
     from sqlalchemy import ColumnElement, and_, func, or_, select
 
     from equicast_screener.db.models import InstrumentTable as Instrument
@@ -62,6 +66,12 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.dividend_yield >= criteria.dividend_yield_min)
     if criteria.cagr_min is not None:
         where.append(Instrument.cagr >= criteria.cagr_min)
+    if criteria.expense_ratio_max is not None:
+        where.append(Instrument.expense_ratio <= criteria.expense_ratio_max)
+    if criteria.fund_family:
+        where.append(Instrument.fund_family == criteria.fund_family)
+    if criteria.fund_age_min is not None:
+        where.append(Instrument.fund_inception <= time.time() - criteria.fund_age_min * YEAR)
     if criteria.change_min is not None:
         where.append(Instrument.change_percent >= criteria.change_min)
     if criteria.change_max is not None:

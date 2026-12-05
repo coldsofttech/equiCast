@@ -27,7 +27,7 @@ const PERCENT_DECIMALS = config.format.percentDecimals;
  *   }[],
  *   busy?: boolean,
  *   sort: {key: string, ascending: boolean},
- *   info: {valuation?: boolean, cap?: string},
+ *   info: {growth?: boolean, cap?: string},
  *   growthYears?: number,
  *   onSort: (key: string) => void,
  * }} props
@@ -48,12 +48,12 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
             <SortHeader id="change" sort={sort} onSort={changeSort} align="num">
               Day change
             </SortHeader>
-            {info.valuation && (
+            {info.growth && (
               <th scope="col" className="screener-cagr">
                 <span className="visually-hidden">{growthYears}-year trend</span>
               </th>
             )}
-            {info.valuation && (
+            {info.growth && (
               <SortHeader
                 id="cagr"
                 sort={sort}
@@ -93,7 +93,7 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                   ? '—'
                   : `${row.change_percent >= 0 ? '+' : ''}${row.change_percent.toFixed(PERCENT_DECIMALS)}%`}
               </td>
-              {info.valuation && (
+              {info.growth && (
                 <td
                   className={`screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
                 >
@@ -111,13 +111,26 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                   )}
                 </td>
               )}
-              {info.valuation && (
+              {info.growth && (
                 <td
                   className={`num screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
                 >
-                  {row.cagr == null
-                    ? '—'
-                    : `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`}
+                  {row.cagr == null ? (
+                    row.trend?.length ? (
+                      <span
+                        title={`Listed less than ${growthYears} ${growthYears === 1 ? 'year' : 'years'}`}
+                      >
+                        <span aria-hidden="true">—</span>
+                        <span className="visually-hidden">
+                          Listed less than {growthYears} {growthYears === 1 ? 'year' : 'years'}
+                        </span>
+                      </span>
+                    ) : (
+                      '—'
+                    )
+                  ) : (
+                    `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`
+                  )}
                 </td>
               )}
               {info.cap && <td className="num">{formatSize(row.market_cap_usd)}</td>}

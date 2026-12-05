@@ -11,11 +11,14 @@ if TYPE_CHECKING:
 
     from equicast_screener.models import Lookup
 
+# The kinds that say something about the fund itself: its cost, family, category and launch date.
+FUND_TYPES = ("ETF", "MUTUALFUND")
+
 
 def lookups_due(
     db: Session, website_before: float, growth_before: float, growth_years: int = 1
 ) -> list[Lookup]:
-    """Return the securities with figures that need their website, growth, or both looked up.
+    """Return the securities with figures that need their website, growth, fund facts, or any looked up.
 
     A website is looked up for stocks, ETFs and funds, growth for every kind. A security is
     due when it was never looked up, or last before the matching cutoff; growth is also due
@@ -38,9 +41,13 @@ def lookups_due(
         Instrument.cagr_at < growth_before,
         Instrument.cagr_years < growth_years,
     )
+    fund = and_(
+        Instrument.type.in_(FUND_TYPES),
+        or_(Instrument.fund_at.is_(None), Instrument.fund_at < website_before),
+    )
     statement = (
-        select(Instrument.symbol, site, growth, Instrument.market_cap_usd.is_not(None))
-        .where(Instrument.price.is_not(None), or_(site, growth))
+        select(Instrument.symbol, site, growth, Instrument.market_cap_usd.is_not(None), fund)
+        .where(Instrument.price.is_not(None), or_(site, growth, fund))
         .order_by(
             Instrument.market_cap_usd.is_(None),
             Instrument.market_cap_usd.desc(),
@@ -53,6 +60,7 @@ def lookups_due(
             website=bool(record[1]),
             growth=bool(record[2]),
             sized=bool(record[3]),
+            fund=bool(record[4]),
         )
         for record in db.execute(statement)
     ]
@@ -73,6 +81,7 @@ def has_pending_lookups(db: Session) -> bool:
                 Instrument.cagr_at.is_(None),
                 Instrument.chart.is_(None),
                 and_(Instrument.type.in_(WEBSITE_TYPES), Instrument.profiled_at.is_(None)),
+                and_(Instrument.type.in_(FUND_TYPES), Instrument.fund_at.is_(None)),
             ),
         )
         .limit(1)
@@ -89,6 +98,32 @@ def set_website(db: Session, symbol: str, website: str, now: float) -> None:
     if website:
         values["website"] = website
     db.execute(update_instruments().where(Instrument.symbol == symbol).values(**values))
+
+
+def set_fund_facts(
+    db: Session,
+    symbol: str,
+    family: str,
+    category: str,
+    expense_ratio: float | None,
+    inception: float | None,
+    now: float,
+) -> None:
+    """Store what a fund says about itself; a missing figure leaves an empty one, not an old one."""
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.statements import update_instruments
+
+    db.execute(
+        update_instruments()
+        .where(Instrument.symbol == symbol)
+        .values(
+            fund_family=family,
+            fund_category=category,
+            expense_ratio=expense_ratio,
+            fund_inception=inception,
+            fund_at=now,
+        )
+    )
 
 
 def set_cagr(

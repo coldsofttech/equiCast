@@ -59,10 +59,23 @@
         "label": "Stocks",
         "cap": "Market cap",
         "valuation": true,
+        "growth": true,
+        "pe": true,
+        "dividend": true,
         "region": true,
         "exchange": true
       },
-      { "code": "ETF", "label": "ETFs", "cap": "Fund size", "region": true, "exchange": true },
+      {
+        "code": "ETF",
+        "label": "ETFs",
+        "cap": "Fund size",
+        "fund": true,
+        "growth": true,
+        "pe": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
       {
         "code": "MUTUALFUND",
         "label": "Funds",
@@ -102,7 +115,10 @@
       "yieldMin": "",
       "cagrMin": "",
       "changeMin": "",
-      "changeMax": ""
+      "changeMax": "",
+      "expenseMax": "",
+      "fundFamily": "",
+      "fundAge": ""
     },
     "params": {
       "text": "q",
@@ -118,7 +134,10 @@
       "yieldMin": "dividend_yield_min",
       "cagrMin": "cagr_min",
       "changeMin": "change_min",
-      "changeMax": "change_max"
+      "changeMax": "change_max",
+      "expenseMax": "expense_ratio_max",
+      "fundFamily": "fund_family",
+      "fundAge": "fund_age_min"
     },
     "chipLabels": {
       "text": "“{value}”",
@@ -130,7 +149,9 @@
       "yieldMin": "Yield ≥ {value}%",
       "cagrMin": "{years}-year growth ≥ {value}%",
       "changeMin": "Day change ≥ {value}%",
-      "changeMax": "Day change ≤ {value}%"
+      "changeMax": "Day change ≤ {value}%",
+      "expenseMax": "Cost ≤ {value}%",
+      "fundAge": "Launched {value}+ years ago"
     }
   },
   "layout": {

@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from equicast_market.models import (
         CompanyProfile,
         Dividend,
+        FundFacts,
         Fundamentals,
         Instrument,
         InstrumentDetails,
@@ -52,6 +53,16 @@ class MarketDataProvider(Protocol):
 
         A light lookup for filling the Screener in bulk, so the vendor may answer it faster than
         the other methods; the caller decides how many run at once.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def fund_facts(self, symbol: str) -> FundFacts:
+        """Return what the vendor says about an ETF or fund itself; empty if it says nothing.
+
+        A light lookup for filling the Screener in bulk (see ``website``).
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.

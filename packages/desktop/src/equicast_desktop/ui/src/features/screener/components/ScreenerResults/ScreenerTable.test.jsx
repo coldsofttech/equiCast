@@ -132,11 +132,26 @@ describe('ScreenerTable', () => {
     expect(screen.getByRole('button', { name: /Market cap/ })).toBeInTheDocument();
   });
 
-  it('leaves out the growth and trend columns for a type without valuation', () => {
+  it('shows the growth and trend columns for ETFs', () => {
     setup({ info: typeInfo('ETF') });
+    expect(screen.getByRole('button', { name: /1-year growth/ })).toBeInTheDocument();
+    expect(screen.getByText('1-year trend')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Fund size/ })).toBeInTheDocument();
+  });
+
+  it('explains a missing growth when the listing is shorter than the chosen years', () => {
+    setup({
+      info: typeInfo('ETF'),
+      growthYears: 2,
+      rows: [{ ...MISSING, trend: [1, 2, 3] }],
+    });
+    expect(screen.getByText('Listed less than 2 years')).toBeInTheDocument();
+  });
+
+  it('leaves out the growth and trend columns for a type without growth', () => {
+    setup({ info: typeInfo('INDEX') });
     expect(screen.queryByRole('button', { name: /1-year growth/ })).not.toBeInTheDocument();
     expect(screen.queryByText('1-year trend')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Fund size/ })).toBeInTheDocument();
   });
 
   it('leaves out the size column for a type without one', () => {

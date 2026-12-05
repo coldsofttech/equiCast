@@ -2,15 +2,19 @@ import './ScreenerFilters.css';
 import { MARKET_CAPS, REGIONS, exchangeLabel } from '../../helpers/screenerFilters.js';
 import { NumberField } from './NumberField.jsx';
 
+/** How long ago a fund launched, in years, to choose from. */
+const FUND_AGES = [1, 3, 5, 10];
+
 /**
  * The filters of the Screener; `exchanges`, `sectors` and `industries` are the choices on offer.
  * @param {{
  *   filters: Record<string, string>,
- *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, cap?: string},
+ *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, cap?: string},
  *   growthYears?: number,
  *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
  *   industries: {name: string}[],
+ *   families?: {name: string}[],
  *   onChange: (field: string, value: string) => void,
  *   onReset: () => void,
  * }} props
@@ -22,6 +26,7 @@ export function ScreenerFilters({
   exchanges,
   sectors,
   industries,
+  families = [],
   onChange: change,
   onReset,
 }) {
@@ -149,22 +154,62 @@ export function ScreenerFilters({
         />
         <NumberField label="Change to (%)" field="changeMax" filters={filters} onChange={change} />
       </div>
-      {info.valuation && (
+      {info.fund && (
         <>
-          <NumberField label="P/E at most" field="peMax" filters={filters} onChange={change} />
+          <label className="screener-field">
+            <span>Fund family</span>
+            <select
+              value={filters.fundFamily}
+              onChange={(event) => change('fundFamily', event.target.value)}
+            >
+              <option value="">All fund families</option>
+              {families.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="screener-field">
+            <span>Fund age</span>
+            <select
+              value={filters.fundAge}
+              onChange={(event) => change('fundAge', event.target.value)}
+            >
+              <option value="">Any age</option>
+              {FUND_AGES.map((years) => (
+                <option key={years} value={years}>
+                  {years}+ years
+                </option>
+              ))}
+            </select>
+          </label>
           <NumberField
-            label="Dividend yield at least (%)"
-            field="yieldMin"
-            filters={filters}
-            onChange={change}
-          />
-          <NumberField
-            label={`${growthYears}-year growth at least (%)`}
-            field="cagrMin"
+            label="Expense ratio at most (%)"
+            field="expenseMax"
             filters={filters}
             onChange={change}
           />
         </>
+      )}
+      {info.pe && (
+        <NumberField label="P/E at most" field="peMax" filters={filters} onChange={change} />
+      )}
+      {info.dividend && (
+        <NumberField
+          label="Dividend yield at least (%)"
+          field="yieldMin"
+          filters={filters}
+          onChange={change}
+        />
+      )}
+      {info.growth && (
+        <NumberField
+          label={`${growthYears}-year growth at least (%)`}
+          field="cagrMin"
+          filters={filters}
+          onChange={change}
+        />
       )}
     </form>
   );

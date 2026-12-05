@@ -69,6 +69,15 @@ def screen_instruments(
     pe_max: Annotated[float | None, Query(gt=0)] = None,
     dividend_yield_min: Annotated[float | None, Query(ge=0, description="Percent.")] = None,
     cagr_min: Annotated[float | None, Query(description="One-year growth, in percent.")] = None,
+    expense_ratio_max: Annotated[
+        float | None, Query(ge=0, description="Yearly cost of an ETF or fund, in percent.")
+    ] = None,
+    fund_family: Annotated[
+        str | None, Query(max_length=100, description="Only this fund family's.")
+    ] = None,
+    fund_age_min: Annotated[
+        float | None, Query(ge=0, description="Years since an ETF or fund launched.")
+    ] = None,
     change_min: Annotated[float | None, Query(description="Day change, in percent.")] = None,
     change_max: Annotated[float | None, Query(description="Day change, in percent.")] = None,
     in_scope: Annotated[
@@ -106,6 +115,9 @@ def screen_instruments(
                 pe_max=pe_max,
                 dividend_yield_min=dividend_yield_min,
                 cagr_min=cagr_min,
+                expense_ratio_max=expense_ratio_max,
+                fund_family=fund_family or None,
+                fund_age_min=fund_age_min,
                 change_min=change_min,
                 change_max=change_max,
                 sort=sort,
@@ -140,6 +152,17 @@ def list_screener_exchanges(
 def list_screener_sectors(store: Store) -> list[GroupResponse]:
     """Return the sectors stocks are in, by name, to filter by."""
     return [GroupResponse(name=name, count=count) for name, count in store.sectors("EQUITY")]
+
+
+@router.get("/screener/families", summary="List the fund families of a type")
+def list_screener_families(
+    store: Store,
+    instrument_type: Annotated[
+        InstrumentType, Query(alias="type", description="What to screen.")
+    ] = InstrumentType("ETF"),
+) -> list[GroupResponse]:
+    """Return the fund families of a type, by name, to filter by."""
+    return [GroupResponse(name=name, count=count) for name, count in store.families(instrument_type)]
 
 
 @router.get("/screener/industries", summary="List the industries of stocks")

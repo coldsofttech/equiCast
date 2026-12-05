@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from equicast_market import (
         CompanyProfile,
         Dividend,
+        FundFacts,
         Fundamentals,
         Instrument,
         InstrumentDetails,
@@ -132,6 +133,18 @@ class YahooProvider:
         from equicast_market.providers.yfinance.bulk import load_website
 
         return load_website(symbol)
+
+    def fund_facts(self, symbol: str) -> FundFacts:
+        """Return what Yahoo Finance says about a fund itself; empty if it says nothing.
+
+        Not held to one request at a time, so the Screener can fetch many at once.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        from equicast_market.providers.yfinance.bulk import load_fund_facts
+
+        return load_fund_facts(symbol)
 
     def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
         """Return about ``years`` years and a month of daily bars, oldest first; none if empty.

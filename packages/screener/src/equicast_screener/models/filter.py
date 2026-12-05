@@ -34,6 +34,9 @@ class ScreenFilter:
     pe_max: float | None = None
     dividend_yield_min: float | None = None
     cagr_min: float | None = None
+    expense_ratio_max: float | None = None
+    fund_family: str | None = None
+    fund_age_min: float | None = None  # years since launch
     change_min: float | None = None
     change_max: float | None = None
     sort: str = "market_cap"

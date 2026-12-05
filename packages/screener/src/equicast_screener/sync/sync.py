@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
 
-    from equicast_market import PriceBar, Snapshot
+    from equicast_market import FundFacts, PriceBar, Snapshot
 
     from equicast_screener.models import Listing, Scope, SyncStatus
     from equicast_screener.store import ScreenerStore
@@ -31,6 +31,7 @@ class ScreenerSync:
         website: Callable[[str], str] | None = None,
         history: Callable[[str, int], list[PriceBar]] | None = None,
         scope: Callable[[], Scope] | None = None,
+        fund_facts: Callable[[str], FundFacts] | None = None,
     ) -> None:
         import threading
         import time
@@ -44,6 +45,7 @@ class ScreenerSync:
         self._snapshots = snapshots
         self._website = website
         self._history = history
+        self._fund_facts = fund_facts
         self._scope = scope
         self._listings = listings or all_listings
         self._clock = clock
@@ -54,7 +56,7 @@ class ScreenerSync:
         self._generation = 0
         self._pause = RateLimitPause(self._stop, clock)
         self._schedule = Schedule(
-            store, clock, has_lookups=website is not None or history is not None
+            store, clock, has_lookups=website is not None or history is not None or fund_facts is not None
         )
         self._state = "idle"
         self._done = 0
@@ -361,6 +363,7 @@ class ScreenerSync:
             store=self._store,
             website=self._website,
             history=self._history,
+            fund_facts=self._fund_facts,
             clock=self._clock,
             stop=_Halt(self),
             pause=self._pause,

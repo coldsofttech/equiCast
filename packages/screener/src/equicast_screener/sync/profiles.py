@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from equicast_market import PriceBar
+    from equicast_market import FundFacts, PriceBar
 
     from equicast_screener.models import Lookup, Scope
     from equicast_screener.store import ScreenerStore
@@ -33,10 +33,12 @@ def look_up_details(
     advance: Callable[[], None],
     scope: Scope | None = None,
     force: bool = False,
+    fund_facts: Callable[[str], FundFacts] | None = None,
 ) -> bool:
-    """Look up the website and the growth over the scope's years of every security that needs them.
+    """Look up the website, growth and fund facts of every security that needs them.
 
-    A website is for stocks, ETFs and funds (shown as the company icon), growth for every kind.
+    A website is for stocks, ETFs and funds (shown as the company icon), growth for every kind,
+    and the cost, family and launch date for ETFs and funds.
     The figures are already saved, so a vendor that stops answering only ends this step; the
     securities left are tried at the next refresh. A few failures in a row are skipped.
 
@@ -59,7 +61,7 @@ def look_up_details(
         PROFILE_FRESH_DAYS,
     )
 
-    if website is None and history is None:
+    if website is None and history is None and fund_facts is None:
         return True
     now = clock()
     website_before = now + 1 if force else now - PROFILE_FRESH_DAYS * DAY
@@ -76,9 +78,15 @@ def look_up_details(
     total = max(ready, len(due))
     begin(total, total - len(due))
 
-    def look_up(item: Lookup) -> tuple[str, float | None, list[float]] | MarketDataError:
+    def look_up(
+        item: Lookup,
+    ) -> tuple[str, float | None, list[float], FundFacts | None] | MarketDataError:
         try:
             site = ""
+            facts = None
+            if fund_facts is not None and item.fund:
+                find_facts = fund_facts
+                facts = pause.retrying(lambda: find_facts(item.symbol), patient=True)
             if website is not None and item.website:
                 find_site = website
                 site = pause.retrying(lambda: find_site(item.symbol), patient=True)
@@ -92,9 +100,20 @@ def look_up_details(
         except MarketDataError as exc:
             logger.warning("skipped %s in phase profiles: %s", item.symbol, exc)
             return exc
-        return site, rate, trend
+        return site, rate, trend, facts
 
-    def save(item: Lookup, site: str, rate: float | None, trend: list[float]) -> None:
+    def save(
+        item: Lookup, site: str, rate: float | None, trend: list[float], facts: FundFacts | None
+    ) -> None:
+        if facts is not None:
+            store.set_fund_facts(
+                item.symbol,
+                facts.family,
+                facts.category,
+                facts.expense_ratio,
+                facts.inception,
+                clock(),
+            )
         if item.website and website is not None:
             store.set_website(item.symbol, site, clock())
         if item.growth and history is not None:

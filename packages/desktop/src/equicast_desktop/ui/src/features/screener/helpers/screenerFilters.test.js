@@ -27,16 +27,47 @@ describe('toParams', () => {
     expect(params.get('sort')).toBe('market_cap');
   });
 
-  it('leaves out the stock-only filters for an ETF', () => {
+  it('sends the P/E, yield and growth filters for an ETF but not the stock-only ones', () => {
     const params = toParams(
-      { ...EMPTY_FILTERS, type: 'ETF', peMax: '10', yieldMin: '2', region: 'gb' },
+      {
+        ...EMPTY_FILTERS,
+        type: 'ETF',
+        peMax: '10',
+        yieldMin: '2',
+        cagrMin: '5',
+        sector: 'Energy',
+        region: 'gb',
+      },
       SORT,
       0,
     );
     expect(params.get('type')).toBe('ETF');
     expect(params.get('region')).toBe('gb');
+    expect(params.get('pe_max')).toBe('10');
+    expect(params.get('dividend_yield_min')).toBe('2');
+    expect(params.get('cagr_min')).toBe('5');
+    expect(params.has('sector')).toBe(false);
+  });
+
+  it('sends the fund filters for an ETF only', () => {
+    const fund = { expenseMax: '0.2', fundFamily: 'Vanguard', fundAge: '5' };
+    const etf = toParams({ ...EMPTY_FILTERS, type: 'ETF', ...fund }, SORT, 0);
+    expect(etf.get('expense_ratio_max')).toBe('0.2');
+    expect(etf.get('fund_family')).toBe('Vanguard');
+    expect(etf.get('fund_age_min')).toBe('5');
+    const stock = toParams({ ...EMPTY_FILTERS, type: 'EQUITY', ...fund }, SORT, 0);
+    expect(stock.has('expense_ratio_max')).toBe(false);
+  });
+
+  it('leaves out the P/E, yield and growth filters for an index', () => {
+    const params = toParams(
+      { ...EMPTY_FILTERS, type: 'INDEX', peMax: '10', yieldMin: '2', cagrMin: '5' },
+      SORT,
+      0,
+    );
     expect(params.has('pe_max')).toBe(false);
     expect(params.has('dividend_yield_min')).toBe(false);
+    expect(params.has('cagr_min')).toBe(false);
   });
 
   it('leaves out region and size for a type that has neither', () => {
@@ -91,5 +122,14 @@ describe('types and presets', () => {
       for (const field of Object.keys(preset.filters)) expect(EMPTY_FILTERS).toHaveProperty(field);
       for (const type of preset.types) expect(codes).toContain(type);
     }
+  });
+
+  it('give ETFs Top Growers, Steady Growers, High dividend and Low P/E', () => {
+    const labels = PRESETS.filter((preset) => preset.types.includes('ETF')).map(
+      (preset) => preset.label,
+    );
+    expect(labels).toEqual(
+      expect.arrayContaining(['Top Growers', 'Steady Growers', 'High dividend', 'Low P/E']),
+    );
   });
 });

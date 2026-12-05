@@ -23,6 +23,7 @@ function setup(filters = {}, type = 'EQUITY') {
       exchanges={EXCHANGES}
       sectors={SECTORS}
       industries={INDUSTRIES}
+      families={[{ name: 'Vanguard' }]}
       onChange={onChange}
       onReset={onReset}
     />,
@@ -71,6 +72,25 @@ describe('ScreenerFilters', () => {
   it('names the size filter after the type', () => {
     setup({ type: 'ETF' }, 'ETF');
     expect(screen.getByLabelText('Fund size')).toBeInTheDocument();
+  });
+
+  it('offers P/E, yield and growth for ETFs but not sector', () => {
+    setup({ type: 'ETF' }, 'ETF');
+    expect(screen.getByLabelText('P/E at most')).toBeInTheDocument();
+    expect(screen.getByLabelText('Dividend yield at least (%)')).toBeInTheDocument();
+    expect(screen.getByLabelText('1-year growth at least (%)')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Sector')).not.toBeInTheDocument();
+  });
+
+  it('offers fund family, age and expense ratio for ETFs only', () => {
+    const { unmount } = setup({ type: 'ETF' }, 'ETF');
+    expect(screen.getByLabelText('Fund family')).toBeInTheDocument();
+    expect(screen.getByLabelText('Fund age')).toBeInTheDocument();
+    expect(screen.getByLabelText('Expense ratio at most (%)')).toBeInTheDocument();
+    unmount();
+    setup();
+    expect(screen.queryByLabelText('Fund family')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Expense ratio at most (%)')).not.toBeInTheDocument();
   });
 
   it('lists the exchanges without their counts', () => {

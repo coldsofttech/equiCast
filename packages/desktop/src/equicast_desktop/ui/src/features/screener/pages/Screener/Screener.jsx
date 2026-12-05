@@ -231,6 +231,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
           exchanges={data.exchanges}
           sectors={data.sectors}
           industries={data.industries}
+          families={data.families}
           onChange={change}
           onReset={reset}
         />

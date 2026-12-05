@@ -17,6 +17,13 @@ export const getScreenerExchanges = (type, region) =>
 export const getScreenerSectors = () => request('/market/screener/sectors');
 
 /**
+ * The fund families of a type's ETFs or funds, with how many each has.
+ * @param {string} type
+ */
+export const getScreenerFamilies = (type) =>
+  request(`/market/screener/families?type=${encodeURIComponent(type)}`);
+
+/**
  * The industries stocks are in, with how many stocks each has.
  * @param {string} [sector] Only this sector's industries.
  */

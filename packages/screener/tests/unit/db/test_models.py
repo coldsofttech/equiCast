@@ -52,6 +52,8 @@ def test_instrument_required_columns() -> None:
         "sector",
         "industry",
         "website",
+        "fund_family",
+        "fund_category",
     }
 
 

@@ -182,6 +182,13 @@ class ScreenerStore:
         with self._connect() as db:
             return sectors(db, instrument_type)
 
+    def families(self, instrument_type: str) -> list[tuple[str, int]]:
+        """Return the fund families of a type's securities with figures and how many each has."""
+        from equicast_screener.store.read.groups import families
+
+        with self._connect() as db:
+            return families(db, instrument_type)
+
     def industries(self, instrument_type: str, sector: str | None = None) -> list[tuple[str, int]]:
         """Return the industries of a type's securities, in one sector when given."""
         from equicast_screener.store.read.groups import industries
@@ -258,6 +265,21 @@ class ScreenerStore:
 
         with self._connect() as db:
             set_website(db, symbol, website, now)
+
+    def set_fund_facts(
+        self,
+        symbol: str,
+        family: str,
+        category: str,
+        expense_ratio: float | None,
+        inception: float | None,
+        now: float,
+    ) -> None:
+        """Store what an ETF or fund says about itself, and note that it was looked up."""
+        from equicast_screener.store.write.lookups import set_fund_facts
+
+        with self._connect() as db:
+            set_fund_facts(db, symbol, family, category, expense_ratio, inception, now)
 
     def set_cagr(
         self,

@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 
     from equicast_market import (
         CompanyProfile,
+        FundFacts,
         Instrument,
         InstrumentDetails,
         IntradaySeries,
@@ -122,6 +123,17 @@ class MarketSearch(AnalyticsMixin):
             equicast_market.MarketDataError: If the vendor cannot be reached.
         """
         return self._provider.website(check_symbol(symbol))
+
+    def lookup_fund_facts(self, symbol: str) -> FundFacts:
+        """Return the family, category, yearly cost and launch date of a fund; empty if unknown.
+
+        A light lookup for filling the Screener, never cached.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast_market.MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.fund_facts(check_symbol(symbol))
 
     def lookup_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
         """Return about ``years`` years of daily bars for a symbol, oldest first; none if empty.

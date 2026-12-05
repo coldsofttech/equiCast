@@ -3,10 +3,10 @@ from collections.abc import Callable
 from datetime import date, timedelta
 
 import pytest
-from equicast_market import MarketDataError, PriceBar
+from equicast_market import FundFacts, MarketDataError, PriceBar, Snapshot
 
 from equicast_screener import ScreenerStore, ScreenFilter
-from equicast_screener.models import Scope, ScopeRule, ScreenerRow
+from equicast_screener.models import Listing, Scope, ScopeRule, ScreenerRow
 from equicast_screener.sync.pause import RateLimitPause
 from equicast_screener.sync.profiles import look_up_details
 from equicast_screener.sync.settings import MAX_LOOKUP_FAILURES
@@ -43,6 +43,7 @@ def _run(
     *,
     website: Callable[[str], str] | None = None,
     history: Callable[[str, int], list[PriceBar]] | None = None,
+    fund_facts: Callable[[str], FundFacts] | None = None,
     stop: threading.Event | None = None,
     scope: Scope | None = None,
     force: bool = False,
@@ -52,6 +53,7 @@ def _run(
         store=store,
         website=website,
         history=history,
+        fund_facts=fund_facts,
         clock=clock,
         stop=stop,
         pause=RateLimitPause(stop, clock),
@@ -93,6 +95,30 @@ def test_the_website_and_growth_are_looked_up_and_saved(store: ScreenerStore, cl
     assert row.cagr is not None
     assert row.cagr > 0
     assert len(row.trend) > 10
+
+
+def test_a_funds_own_facts_are_looked_up_for_funds_only(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL")
+    store.sync_listings([Listing("VOO", "Vanguard S&P 500", "ETF", "PCX", "us", "USD")])
+    store.apply(
+        ["VOO"], [Snapshot("VOO", price=500.0, market_cap=1e12, currency="USD")], {"USD": 1.0}, 1.0
+    )
+    asked: list[str] = []
+
+    def facts(symbol: str) -> FundFacts:
+        asked.append(symbol)
+        return FundFacts(
+            family="Vanguard", category="Large Blend", expense_ratio=0.03, inception=1e9
+        )
+
+    _run(store, clock, Recorder(), fund_facts=facts)
+
+    assert asked == ["VOO"]
+    found = store.query(ScreenFilter(instrument_type="ETF", expense_ratio_max=0.05, fund_age_min=5))
+    assert [row.symbol for row in found.rows] == ["VOO"]
+    assert store.families("ETF") == [("Vanguard", 1)]
+    assert store.query(ScreenFilter(instrument_type="ETF", fund_family="iShares")).rows == ()
+    assert store.query(ScreenFilter(instrument_type="ETF", expense_ratio_max=0.01)).rows == ()
 
 
 def test_progress_is_reported(store: ScreenerStore, clock: Clock) -> None:

@@ -139,6 +139,7 @@ def test_lookups_are_due_until_done(stocked: ScreenerStore) -> None:
     for symbol in ("AAPL", "MSFT", "SPY"):
         stocked.set_website(symbol, f"https://{symbol}.example", 150.0)
         stocked.set_cagr(symbol, 10.0, 150.0, trend=[1.0, 2.0])
+    stocked.set_fund_facts("SPY", "State Street", "Large Blend", 0.09, 7.0e8, 150.0)
 
     assert stocked.has_pending_lookups() is False
     assert stocked.lookups_due(100.0, 100.0) == []

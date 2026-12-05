@@ -79,6 +79,7 @@ def screener_sync_for(guid: str) -> ScreenerSync:
                 store,
                 market.snapshots,
                 website=market.lookup_website,
+                fund_facts=market.lookup_fund_facts,
                 history=market.lookup_history,
                 scope=lambda: current_scope(get_user_store().scope_of_guid(guid), store),
             )
