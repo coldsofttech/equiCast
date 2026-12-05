@@ -221,7 +221,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
         </p>
       )}
 
-      <ActiveFilters chips={activeChips(filters)} onChange={change} onReset={reset} />
+      <ActiveFilters chips={activeChips(filters, growthYears)} onChange={change} onReset={reset} />
 
       <div className="screener-layout">
         <ScreenerFilters

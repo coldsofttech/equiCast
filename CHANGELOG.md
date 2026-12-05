@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Screener has a **Top Growers** chip for Stocks that lists the fastest growing securities first.
+- The Screener has a **Steady Growers** chip for Stocks: securities growing over your chosen Growth (years) and up on the day, best growth first.
 - The Screener scope panel has a **Growth (years)** setting (1 to 10, default 1) that sets how far back growth and price charts reach; raising it downloads the longer history for your securities.
 
 ### Changed

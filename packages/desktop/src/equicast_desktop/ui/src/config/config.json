@@ -128,7 +128,7 @@
       "priceMax": "Price ≤ {value}",
       "peMax": "P/E ≤ {value}",
       "yieldMin": "Yield ≥ {value}%",
-      "cagrMin": "1-year growth ≥ {value}%",
+      "cagrMin": "{years}-year growth ≥ {value}%",
       "changeMin": "Day change ≥ {value}%",
       "changeMax": "Day change ≤ {value}%"
     }

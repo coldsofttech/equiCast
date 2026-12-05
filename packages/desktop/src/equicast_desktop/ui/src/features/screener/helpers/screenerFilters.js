@@ -62,16 +62,17 @@ const CHIP_LABELS = config.screener.chipLabels;
  * @param {string} field
  * @param {string} [value]
  */
-function chipLabel(field, value = '') {
+function chipLabel(field, value = '', years = 1) {
   // eslint-disable-next-line security/detect-object-injection -- `field` is always a literal key of chipLabels
-  return CHIP_LABELS[field].replace('{value}', value);
+  return CHIP_LABELS[field].replace('{value}', value).replace('{years}', String(years));
 }
 
 /**
  * The chips that describe the filters in force, each with how to clear it.
  * @param {Record<string, string>} filters
+ * @param {number} [growthYears] The years the growth filter is measured over.
  */
-export function activeChips(filters) {
+export function activeChips(filters, growthYears = 1) {
   /** @type {{ field: string, label: string }[]} */
   const chips = [];
   /**
@@ -96,7 +97,7 @@ export function activeChips(filters) {
   if (filters.priceMax) add('priceMax', chipLabel('priceMax', filters.priceMax));
   if (filters.peMax) add('peMax', chipLabel('peMax', filters.peMax));
   if (filters.yieldMin) add('yieldMin', chipLabel('yieldMin', filters.yieldMin));
-  if (filters.cagrMin) add('cagrMin', chipLabel('cagrMin', filters.cagrMin));
+  if (filters.cagrMin) add('cagrMin', chipLabel('cagrMin', filters.cagrMin, growthYears));
   if (filters.changeMin) add('changeMin', chipLabel('changeMin', filters.changeMin));
   if (filters.changeMax) add('changeMax', chipLabel('changeMax', filters.changeMax));
   return chips;
