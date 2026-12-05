@@ -113,6 +113,18 @@ def screen_instruments(
     volume_min: Annotated[
         float | None, Query(ge=0, description="Average daily volume at least.")
     ] = None,
+    volume_24h_min: Annotated[
+        float | None, Query(ge=0, description="Volume over the last day, at least; crypto only.")
+    ] = None,
+    circulating_supply_min: Annotated[
+        float | None, Query(ge=0, description="Coins in circulation, at least; crypto only.")
+    ] = None,
+    expires_within_days: Annotated[
+        float | None, Query(ge=0, description="A future's contract expires within this many days.")
+    ] = None,
+    open_interest_min: Annotated[
+        float | None, Query(ge=0, description="A future's open contracts, at least.")
+    ] = None,
     fund_family: Annotated[
         str | None, Query(max_length=100, description="Only this fund family's.")
     ] = None,
@@ -166,6 +178,10 @@ def screen_instruments(
                 base_currency=base_currency.upper() if base_currency else None,
                 quote_currency=quote_currency.upper() if quote_currency else None,
                 volume_min=volume_min,
+                volume_24h_min=volume_24h_min,
+                circulating_supply_min=circulating_supply_min,
+                expires_within_days=expires_within_days,
+                open_interest_min=open_interest_min,
                 fund_family=fund_family or None,
                 fund_category=fund_category or None,
                 fund_age_min=fund_age_min,

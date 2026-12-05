@@ -35,6 +35,16 @@ class ScreenerRowResponse(BaseModel):
     avg_volume: float | None = Field(
         default=None, description="Average daily volume, in units traded.", examples=[48200000]
     )
+    volatility: float | None = Field(
+        default=None,
+        description="How much the price moved over the last year, in percent a year.",
+        examples=[18.5],
+    )
+    expiry: float | None = Field(
+        default=None,
+        description="When a future's contract expires, in Unix seconds.",
+        examples=[1797811200],
+    )
     in_scope: bool = Field(
         default=True,
         description=(

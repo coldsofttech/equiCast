@@ -116,6 +116,13 @@
     "sort": { "key": "cagr", "ascending": false }
   },
   {
+    "id": "expiring-soon",
+    "label": "Expiring soon",
+    "types": ["FUTURE"],
+    "filters": { "expiresWithin": "30" },
+    "sort": { "key": "expiry", "ascending": true }
+  },
+  {
     "id": "most-active",
     "label": "Most active",
     "types": ["FUTURE", "CRYPTOCURRENCY"],
@@ -127,6 +134,13 @@
     "label": "Large caps",
     "types": ["CRYPTOCURRENCY"],
     "filters": { "marketCapMin": "10000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "stablecoins",
+    "label": "Stablecoins",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "symbols": "USDT-USD,USDC-USD,DAI-USD,USDE29470-USD" },
     "sort": { "key": "market_cap", "ascending": false }
   },
   {
@@ -144,11 +158,18 @@
     "sort": { "key": "change", "ascending": false }
   },
   {
-    "id": "low-volatility-currency",
-    "label": "Low volatility",
+    "id": "stable-pairs",
+    "label": "Stable pairs",
     "types": ["CURRENCY"],
     "filters": { "volatilityMax": "6" },
-    "sort": { "key": "change", "ascending": false }
+    "sort": { "key": "volatility", "ascending": true }
+  },
+  {
+    "id": "volatile-pairs",
+    "label": "Most volatile",
+    "types": ["CURRENCY"],
+    "filters": {},
+    "sort": { "key": "volatility", "ascending": false }
   },
   {
     "id": "low-volatility-crypto",

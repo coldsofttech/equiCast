@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Screener's Futures tab shows each contract's expiry, can filter by days to expiry and open interest, and has an **Expiring soon** chip (contracts expiring within 30 days). Existing futures fill in over the next refresh.
+- The Screener's Crypto tab can filter by 24-hour volume and circulating supply, has a **Stablecoins** chip, and lists 12 more coins, including USDT, USDC, DAI and USDe. Existing coins fill in over the next refresh.
+- The Screener's Currencies tab has **Stable pairs** (replacing its Low volatility chip) and **Most volatile** chips, and the Indexes, Currencies and Crypto tabs show a volatility column.
+- The Screener's Futures tab can filter by category (energy, metals, agriculture, indices, rates) and has **Energy**, **Metals** and **Agriculture** chips.
 - The Screener's Currencies tab lists 17 more pairs, including each major currency against the US dollar (such as EUR/USD and GBP/USD).
 - The Screener's Currencies tab can filter by base and quote currency and has **Majors**, **USD pairs** and **Strengthening vs USD** chips.
 - The Screener's Futures and Crypto tabs show average volume, can filter by it, and have a **Most active** chip. Futures can also filter by exchange.

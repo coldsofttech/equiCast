@@ -3,6 +3,7 @@ import regions from '../../../config/regions.json';
 import exchanges from '../../../config/exchanges.json';
 import marketCaps from '../../../config/market-caps.json';
 import presets from '../../../config/presets.json';
+import futuresCategories from '../../../config/futures-categories.json';
 import { formatSize } from '../../../utils/format.js';
 
 export const PAGE_SIZE = config.screener.pageSize;
@@ -55,8 +56,32 @@ export function defaultSort(type) {
   return { ...(typeInfo(type).cap ? sized : unsized) };
 }
 
+/** The kinds of future, each with the symbols in it. */
+export const FUTURE_CATEGORIES = futuresCategories.map(({ name, chip, symbols }) => ({
+  name,
+  chip: Boolean(chip),
+  symbols: symbols.join(','),
+}));
+
+/**
+ * The category a list of symbols is, if it is one of them.
+ * @param {string} symbols
+ */
+export function categoryOf(symbols) {
+  return FUTURE_CATEGORIES.find((item) => item.symbols === symbols)?.name;
+}
+
 /** Starting points: each is a set of filters plus how to order what they find. */
-export const PRESETS = presets;
+export const PRESETS = [
+  ...presets,
+  ...FUTURE_CATEGORIES.filter((item) => item.chip).map((item) => ({
+    id: `future-${item.name.toLowerCase()}`,
+    label: item.name,
+    types: ['FUTURE'],
+    filters: { symbols: item.symbols },
+    sort: { key: 'change', ascending: false },
+  })),
+];
 
 /** @type {Record<string, string>} */
 const CHIP_LABELS = config.screener.chipLabels;
@@ -84,7 +109,7 @@ export function activeChips(filters, growthYears = 1) {
    */
   const add = (field, label) => chips.push({ field, label });
   if (filters.text) add('text', chipLabel('text', filters.text));
-  if (filters.symbols) add('symbols', chipLabel('symbols'));
+  if (filters.symbols) add('symbols', categoryOf(filters.symbols) ?? chipLabel('symbols'));
   if (filters.region) add('region', REGIONS[filters.region] ?? filters.region);
   if (filters.exchange) add('exchange', exchangeLabel(filters.exchange));
   if (filters.sector) add('sector', filters.sector);
@@ -105,6 +130,14 @@ export function activeChips(filters, growthYears = 1) {
     add('quoteCurrency', chipLabel('quoteCurrency', filters.quoteCurrency));
   }
   if (filters.volumeMin) add('volumeMin', chipLabel('volumeMin', filters.volumeMin));
+  if (filters.volume24hMin) add('volume24hMin', chipLabel('volume24hMin', filters.volume24hMin));
+  if (filters.supplyMin) add('supplyMin', chipLabel('supplyMin', filters.supplyMin));
+  if (filters.expiresWithin) {
+    add('expiresWithin', chipLabel('expiresWithin', filters.expiresWithin));
+  }
+  if (filters.openInterestMin) {
+    add('openInterestMin', chipLabel('openInterestMin', filters.openInterestMin));
+  }
   if (filters.priceMin) add('priceMin', chipLabel('priceMin', filters.priceMin));
   if (filters.priceMax) add('priceMax', chipLabel('priceMax', filters.priceMax));
   if (filters.peMax) add('peMax', chipLabel('peMax', filters.peMax));
@@ -140,6 +173,8 @@ function appliesTo(field, info) {
   if (field === 'marketCapMin' || field === 'marketCapMax') return Boolean(info.cap);
   if (field === 'baseCurrency' || field === 'quoteCurrency') return Boolean(info.pair);
   if (field === 'volumeMin') return Boolean(info.volume);
+  if (field === 'volume24hMin' || field === 'supplyMin') return Boolean(info.coins);
+  if (field === 'expiresWithin' || field === 'openInterestMin') return Boolean(info.contracts);
   if (field === 'peMax') return Boolean(info.pe);
   if (field === 'yieldMin') return Boolean(info.dividend);
   if (field === 'cagrMin') return Boolean(info.growth);

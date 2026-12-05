@@ -53,6 +53,16 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.symbol.like(f"___{criteria.quote_currency}=X"))
     if criteria.volume_min is not None:
         where.append(Instrument.avg_volume >= criteria.volume_min)
+    if criteria.volume_24h_min is not None:
+        where.append(Instrument.volume_24h >= criteria.volume_24h_min)
+    if criteria.circulating_supply_min is not None:
+        where.append(Instrument.circulating_supply >= criteria.circulating_supply_min)
+    if criteria.expires_within_days is not None:
+        now = time.time()
+        where.append(Instrument.expiry >= now)
+        where.append(Instrument.expiry <= now + criteria.expires_within_days * 86_400)
+    if criteria.open_interest_min is not None:
+        where.append(Instrument.open_interest >= criteria.open_interest_min)
     if criteria.text:
         pattern = like_pattern(criteria.text)
         where.append(

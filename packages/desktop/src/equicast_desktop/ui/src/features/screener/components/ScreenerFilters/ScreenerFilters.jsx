@@ -1,5 +1,12 @@
 import './ScreenerFilters.css';
-import { CURRENCIES, MARKET_CAPS, REGIONS, exchangeLabel } from '../../helpers/screenerFilters.js';
+import {
+  CURRENCIES,
+  FUTURE_CATEGORIES,
+  MARKET_CAPS,
+  REGIONS,
+  categoryOf,
+  exchangeLabel,
+} from '../../helpers/screenerFilters.js';
 import { NumberField } from './NumberField.jsx';
 
 /** How long ago a fund launched, in years, to choose from. */
@@ -9,7 +16,7 @@ const FUND_AGES = [1, 3, 5, 10];
  * The filters of the Screener; `exchanges`, `sectors` and `industries` are the choices on offer.
  * @param {{
  *   filters: Record<string, string>,
- *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, noPrice?: boolean, volatility?: boolean, pair?: boolean, volume?: boolean, beta?: string, cap?: string},
+ *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, noPrice?: boolean, volatility?: boolean, pair?: boolean, categories?: boolean, contracts?: boolean, coins?: boolean, volume?: boolean, beta?: string, cap?: string},
  *   growthYears?: number,
  *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
@@ -77,6 +84,28 @@ export function ScreenerFilters({
             {exchanges.map((item) => (
               <option key={item.code} value={item.code}>
                 {exchangeLabel(item.code)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      {info.categories && (
+        <label className="screener-field">
+          <span>Category</span>
+          <select
+            value={categoryOf(filters.symbols) ?? ''}
+            onChange={(event) =>
+              change(
+                'symbols',
+                FUTURE_CATEGORIES.find((item) => item.name === event.target.value)?.symbols ?? '',
+              )
+            }
+          >
+            <option value="">All categories</option>
+            {FUTURE_CATEGORIES.map((item) => (
+              <option key={item.name} value={item.name}>
+                {item.name}
               </option>
             ))}
           </select>
@@ -274,6 +303,38 @@ export function ScreenerFilters({
           filters={filters}
           onChange={change}
         />
+      )}
+      {info.contracts && (
+        <>
+          <NumberField
+            label="Expires within (days)"
+            field="expiresWithin"
+            filters={filters}
+            onChange={change}
+          />
+          <NumberField
+            label="Open interest at least"
+            field="openInterestMin"
+            filters={filters}
+            onChange={change}
+          />
+        </>
+      )}
+      {info.coins && (
+        <>
+          <NumberField
+            label="24h volume at least"
+            field="volume24hMin"
+            filters={filters}
+            onChange={change}
+          />
+          <NumberField
+            label="Circulating supply at least"
+            field="supplyMin"
+            filters={filters}
+            onChange={change}
+          />
+        </>
       )}
       {info.volatility && (
         <NumberField

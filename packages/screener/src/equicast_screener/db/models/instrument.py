@@ -48,6 +48,10 @@ class InstrumentTable(Base):
     fund_at: Mapped[float | None]
     beta: Mapped[float | None]  # 5-year for a stock, 3-year for an ETF or fund
     volatility: Mapped[float | None]  # percent a year, over the last year
+    volume_24h: Mapped[float | None]  # a cryptocurrency's volume over the last day
+    circulating_supply: Mapped[float | None]  # a cryptocurrency's coins in circulation
+    expiry: Mapped[float | None]  # a future's contract expiry, Unix seconds
+    open_interest: Mapped[float | None]  # a future's open contracts
     chart: Mapped[bytes | None] = mapped_column(LargeBinary)
     updated_at: Mapped[float | None]
     failed_at: Mapped[float | None]

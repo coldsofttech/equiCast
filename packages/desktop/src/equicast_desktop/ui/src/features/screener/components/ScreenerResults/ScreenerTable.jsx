@@ -8,6 +8,7 @@ import { SORTS } from '../../helpers/screenerFilters.js';
 import { SortHeader } from './SortHeader.jsx';
 
 const PERCENT_DECIMALS = config.format.percentDecimals;
+const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 const VOLUME_FORMAT = new Intl.NumberFormat(undefined, {
   notation: 'compact',
   maximumFractionDigits: 1,
@@ -29,10 +30,12 @@ const VOLUME_FORMAT = new Intl.NumberFormat(undefined, {
  *     in_scope?: boolean,
  *     market_cap_usd?: number,
  *     avg_volume?: number | null,
+ *     volatility?: number | null,
+ *     expiry?: number | null,
  *   }[],
  *   busy?: boolean,
  *   sort: {key: string, ascending: boolean},
- *   info: {growth?: boolean, cap?: string, volume?: boolean},
+ *   info: {growth?: boolean, cap?: string, volume?: boolean, volatility?: boolean, contracts?: boolean},
  *   growthYears?: number,
  *   onSort: (key: string) => void,
  * }} props
@@ -67,6 +70,16 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                 className="screener-cagr"
               >
                 {growthYears}-year growth
+              </SortHeader>
+            )}
+            {info.volatility && (
+              <SortHeader id="volatility" sort={sort} onSort={changeSort} align="num">
+                Volatility
+              </SortHeader>
+            )}
+            {info.contracts && (
+              <SortHeader id="expiry" sort={sort} onSort={changeSort} align="num">
+                Expiry
               </SortHeader>
             )}
             {info.volume && (
@@ -141,6 +154,16 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                   ) : (
                     `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`
                   )}
+                </td>
+              )}
+              {info.volatility && (
+                <td className="num">
+                  {row.volatility == null ? '—' : `${row.volatility.toFixed(PERCENT_DECIMALS)}%`}
+                </td>
+              )}
+              {info.contracts && (
+                <td className="num">
+                  {row.expiry == null ? '—' : DATE_FORMAT.format(new Date(row.expiry * 1000))}
                 </td>
               )}
               {info.volume && (

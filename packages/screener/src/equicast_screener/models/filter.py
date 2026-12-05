@@ -30,6 +30,10 @@ class ScreenFilter:
     base_currency: str | None = None  # a currency pair's first code, such as EUR in EURUSD=X
     quote_currency: str | None = None  # a currency pair's second code, such as USD
     volume_min: float | None = None  # average daily volume
+    volume_24h_min: float | None = None  # a cryptocurrency's volume over the last day
+    circulating_supply_min: float | None = None  # a cryptocurrency's coins in circulation
+    expires_within_days: float | None = None  # a future's contract expires within this many days
+    open_interest_min: float | None = None  # a future's open contracts
     include_duplicates: bool = False
     market_cap_min: float | None = None
     market_cap_max: float | None = None

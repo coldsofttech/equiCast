@@ -23,6 +23,10 @@ QUOTE_FIELDS = ",".join(
         "trailingPE",
         "dividendYield",
         "averageDailyVolume3Month",
+        "volume24Hr",
+        "circulatingSupply",
+        "expireDate",
+        "openInterest",
         "sector",
         "industry",
     )
@@ -51,6 +55,10 @@ def snapshot_from_quote(quote: dict[str, Any]) -> Snapshot:
         pe_ratio=_number(quote.get("trailingPE")),
         dividend_yield=_number(quote.get("dividendYield")),
         average_volume=_number(quote.get("averageDailyVolume3Month")),
+        volume_24h=_number(quote.get("volume24Hr")),
+        circulating_supply=_number(quote.get("circulatingSupply")),
+        expiry=_number(quote.get("expireDate")),
+        open_interest=_number(quote.get("openInterest")),
         sector=str(quote.get("sector") or ""),
         industry=str(quote.get("industry") or ""),
     )

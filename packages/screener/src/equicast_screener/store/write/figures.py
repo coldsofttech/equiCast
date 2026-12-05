@@ -98,6 +98,10 @@ def apply(
                 pe_ratio=snapshot.pe_ratio,
                 dividend_yield=snapshot.dividend_yield,
                 avg_volume=snapshot.average_volume,
+                volume_24h=snapshot.volume_24h,
+                circulating_supply=snapshot.circulating_supply,
+                expiry=snapshot.expiry,
+                open_interest=snapshot.open_interest,
                 fundamentals_at=now,
             )
         )

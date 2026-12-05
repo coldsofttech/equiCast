@@ -20,6 +20,8 @@ class ScreenerRow:
     dividend_yield: float | None
     cagr: float | None = None
     avg_volume: float | None = None
+    volatility: float | None = None  # percent a year, over the last year
+    expiry: float | None = None  # a future's contract expiry, in Unix seconds
     website: str = ""
     trend: tuple[float, ...] = ()  # weekly closes over the last year, oldest first
 
