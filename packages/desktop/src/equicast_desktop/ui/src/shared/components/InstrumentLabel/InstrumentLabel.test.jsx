@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { fireEvent, render, screen } from '@testing-library/react';
-import {
-  InstrumentGlyph,
-  InstrumentIcon,
-  InstrumentLabel,
-  TypeBadge,
-} from './InstrumentLabel.jsx';
+import { InstrumentGlyph, InstrumentIcon, InstrumentLabel, TypeBadge } from './InstrumentLabel.jsx';
 
 /** @param {HTMLElement} container */
 const firstPath = (container) => container.querySelector('svg path')?.getAttribute('d');

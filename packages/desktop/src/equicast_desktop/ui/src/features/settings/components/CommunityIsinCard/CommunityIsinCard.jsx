@@ -27,8 +27,8 @@ export function CommunityIsinCard() {
         Community ISIN list
       </h3>
       <p className="muted">
-        ISINs the community has filled in, used when your market provider has none. It is
-        refreshed each time the app starts.
+        ISINs the community has filled in, used when your market provider has none. It is refreshed
+        each time the app starts.
       </p>
       {error && (
         <p className="login-error" role="alert">

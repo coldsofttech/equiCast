@@ -24,7 +24,7 @@ describe('PriceReadout', () => {
     expect(container).toHaveTextContent(`C ${price(11)}`);
   });
 
-  it('shows each instrument\'s close when comparing', () => {
+  it("shows each instrument's close when comparing", () => {
     const { container } = render(<PriceReadout {...compared} />);
     expect(container).toHaveTextContent(`AAPL ${price(11)}`);
     expect(container).toHaveTextContent(`MSFT ${price(20)}`);

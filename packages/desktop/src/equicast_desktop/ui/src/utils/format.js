@@ -26,9 +26,10 @@ export function formatPrice(price, currency) {
     return new Intl.NumberFormat(undefined, {
       style: 'currency',
       currency: currency || 'USD',
-      maximumFractionDigits: price < config.format.smallPriceBelow
-        ? config.format.smallPriceDecimals
-        : config.format.priceDecimals,
+      maximumFractionDigits:
+        price < config.format.smallPriceBelow
+          ? config.format.smallPriceDecimals
+          : config.format.priceDecimals,
     }).format(price);
   } catch {
     return `${price.toFixed(2)} ${currency}`;

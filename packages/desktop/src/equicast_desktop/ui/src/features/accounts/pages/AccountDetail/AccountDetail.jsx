@@ -16,7 +16,10 @@ import { Icon } from '../../../../icons/Icon.jsx';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
-import { InstrumentIcon, TypeBadge } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import {
+  InstrumentIcon,
+  TypeBadge,
+} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 
@@ -39,9 +42,11 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const navigate = useNavigate();
   /** @param {number} amount */
   const money = (amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP', currencyDisplay: 'narrowSymbol' }).format(
-      amount,
-    );
+    new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: user.currency || 'GBP',
+      currencyDisplay: 'narrowSymbol',
+    }).format(amount);
   const [account, setAccount] = useState(/** @type {Account | null} */ (null));
   const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState(false);
@@ -234,35 +239,35 @@ export function AccountDetail({ user, balancesHidden = false }) {
             </div>
           ) : (
             <ul className="holding-list">
-                {holdings.map((holding) => {
-                  // There are no live prices yet, so a holding is valued at what it cost.
-                  const value = holding.quantity * holding.average_price;
-                  return (
-                    <li key={holding.id} className="profile-card holding-item holding-position">
-                      <span className="holding-main">
-                        <span className="instrument-name">
-                          <InstrumentIcon
-                            url={holding.icon_url}
-                            symbol={holding.ticker}
-                            type={holding.instrument_type}
-                          />
-                          <strong>{holding.ticker}</strong>
-                          {holding.name && <span className="muted">{holding.name}</span>}
-                          <TypeBadge type={holding.instrument_type} />
-                        </span>
-                        <span className="muted">
-                          {holding.quantity} {holding.quantity === 1 ? 'share' : 'shares'}
-                        </span>
+              {holdings.map((holding) => {
+                // There are no live prices yet, so a holding is valued at what it cost.
+                const value = holding.quantity * holding.average_price;
+                return (
+                  <li key={holding.id} className="profile-card holding-item holding-position">
+                    <span className="holding-main">
+                      <span className="instrument-name">
+                        <InstrumentIcon
+                          url={holding.icon_url}
+                          symbol={holding.ticker}
+                          type={holding.instrument_type}
+                        />
+                        <strong>{holding.ticker}</strong>
+                        {holding.name && <span className="muted">{holding.name}</span>}
+                        <TypeBadge type={holding.instrument_type} />
                       </span>
-                      <span className="holding-figures">
-                        <strong>{balancesHidden ? hidden : money(value)}</strong>
-                        <span className="muted">
-                          {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
-                        </span>
+                      <span className="muted">
+                        {holding.quantity} {holding.quantity === 1 ? 'share' : 'shares'}
                       </span>
-                    </li>
-                  );
-                })}
+                    </span>
+                    <span className="holding-figures">
+                      <strong>{balancesHidden ? hidden : money(value)}</strong>
+                      <span className="muted">
+                        {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>

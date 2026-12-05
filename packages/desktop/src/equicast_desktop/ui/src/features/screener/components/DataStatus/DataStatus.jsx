@@ -7,7 +7,7 @@ import { useCountdown } from '../../../../hooks/useCountdown.js';
 const PHASE_LABELS = {
   prices: 'Downloading prices',
   profiles: 'Looking up websites and growth',
-  waiting: 'Paused to avoid limits, resuming',
+  waiting: 'Paused, resuming',
 };
 
 /**

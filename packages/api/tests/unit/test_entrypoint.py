@@ -1,4 +1,5 @@
 import runpy
+import sys
 from typing import Any
 
 import pytest
@@ -80,11 +81,16 @@ def test_a_misconfigured_authentication_stops_everything_before_logging(
     assert run == []
 
 
-def test_running_the_module_serves(run: list[Any]) -> None:
+def test_running_the_module_serves(run: list[Any], monkeypatch: pytest.MonkeyPatch) -> None:
+    # Run it afresh, as ``python -m`` does, instead of on top of the copy imported above.
+    monkeypatch.delitem(sys.modules, "equicast_api.__main__")
     runpy.run_module("equicast_api.__main__", run_name="__main__")
     assert run[-1][0] == ("equicast_api.main:create_app",)
 
 
-def test_importing_the_module_does_not_serve(run: list[Any]) -> None:
+def test_importing_the_module_does_not_serve(
+    run: list[Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delitem(sys.modules, "equicast_api.__main__")
     runpy.run_module("equicast_api.__main__", run_name="not_main")
     assert run == []

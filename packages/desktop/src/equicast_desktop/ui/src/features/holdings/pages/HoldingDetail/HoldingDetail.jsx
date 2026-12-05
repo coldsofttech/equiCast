@@ -215,11 +215,19 @@ export function HoldingDetail({ user }) {
             symbol={instrument.symbol}
             rateChange={normalise(instrument.quote_type) === 'currency'}
             // Only a total-return index (e.g. ^SP500TR) reinvests dividends; other indices are price-only.
-            priceOnly={normalise(instrument.quote_type) === 'index' && !/TR$/i.test(instrument.symbol)}
+            priceOnly={
+              normalise(instrument.quote_type) === 'index' && !/TR$/i.test(instrument.symbol)
+            }
             // Funds pay capital gain distributions as well as dividends.
-            income={['etf', 'mutualfund'].includes(normalise(instrument.quote_type)) ? 'distributions' : 'dividends'}
+            income={
+              ['etf', 'mutualfund'].includes(normalise(instrument.quote_type))
+                ? 'distributions'
+                : 'dividends'
+            }
           />
-          {!['mutualfund', 'future', 'currency', 'cryptocurrency'].includes(normalise(instrument.quote_type)) && (
+          {!['mutualfund', 'future', 'currency', 'cryptocurrency'].includes(
+            normalise(instrument.quote_type),
+          ) && (
             <PressureCard
               symbol={instrument.symbol}
               isIndex={normalise(instrument.quote_type) === 'index'}
@@ -230,9 +238,9 @@ export function HoldingDetail({ user }) {
           <StatsCard symbol={instrument.symbol} type={instrument.quote_type} />
         </div>
       </div>
-      {!['index', 'future', 'currency', 'cryptocurrency'].includes(normalise(instrument.quote_type)) && (
-        <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />
-      )}
+      {!['index', 'future', 'currency', 'cryptocurrency'].includes(
+        normalise(instrument.quote_type),
+      ) && <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />}
       <AboutCard symbol={instrument.symbol} />
     </section>
   );

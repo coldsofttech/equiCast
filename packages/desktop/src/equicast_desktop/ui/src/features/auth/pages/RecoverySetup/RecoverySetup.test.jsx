@@ -31,7 +31,9 @@ describe('RecoverySetup', () => {
 
   it('asks for the security questions', () => {
     render(<RecoverySetup user={user} onDone={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Set your security questions' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Set your security questions' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save and continue' })).toBeEnabled();
   });
 

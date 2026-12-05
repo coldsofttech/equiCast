@@ -12,7 +12,7 @@ from equicast_market import (
 )
 from fastapi.testclient import TestClient
 
-BASE = "/api/v1/market/instruments"
+BASE = "/api/v1/users/1/market/instruments"
 
 
 DAY = date(2026, 3, 2)
@@ -33,7 +33,7 @@ def test_a_first_live_request_has_no_price_yet(client: TestClient, live: Any) ->
         "currency": "",
         "updated": None,
     }
-    assert live.calls == [("yahoo_finance", "AAPL", 5)]
+    assert live.calls == [("test-user|yahoo_finance", "AAPL", 5)]
 
 
 def test_a_stored_live_price_is_returned_with_its_change(client: TestClient, live: Any) -> None:
@@ -60,7 +60,7 @@ def test_the_refresh_rate_and_provider_are_passed_on(client: TestClient, live: A
         params={"refresh_minutes": 15},
         headers={"X-Market-Provider": "yahoo_finance"},
     )
-    assert live.calls == [("yahoo_finance", "AAPL", 15)]
+    assert live.calls == [("test-user|yahoo_finance", "AAPL", 15)]
 
 
 @pytest.mark.parametrize("minutes", [0, -1, 61])

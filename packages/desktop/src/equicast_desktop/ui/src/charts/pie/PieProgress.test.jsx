@@ -5,7 +5,9 @@ import { PieProgress } from './PieProgress.jsx';
 
 describe('PieProgress', () => {
   it('reports how far along it is', async () => {
-    const { container } = render(<PieProgress value={20100} max={29577} label="Refresh progress" />);
+    const { container } = render(
+      <PieProgress value={20100} max={29577} label="Refresh progress" />,
+    );
     const bar = screen.getByRole('progressbar', { name: 'Refresh progress' });
     expect(bar).toHaveAttribute('aria-valuenow', '68');
     expect(await axe(container)).toHaveNoViolations();

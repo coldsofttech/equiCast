@@ -65,7 +65,9 @@ function renderPage({ balancesHidden = false } = {}) {
         <Routes>
           <Route
             path="/accounts/:accountId"
-            element={<AccountDetail user={{ id: 1, currency: 'GBP' }} balancesHidden={balancesHidden} />}
+            element={
+              <AccountDetail user={{ id: 1, currency: 'GBP' }} balancesHidden={balancesHidden} />
+            }
           />
           <Route path="/accounts" element={<h1>Accounts list</h1>} />
         </Routes>
@@ -79,7 +81,9 @@ async function confirmDelete() {
   const user = userEvent.setup();
   await screen.findByRole('heading', { name: 'Main ISA' });
   await user.click(screen.getByRole('button', { name: 'Delete account' }));
-  const drawer = /** @type {HTMLElement} */ (screen.getByText(/permanently delete/).closest('.drawer-form'));
+  const drawer = /** @type {HTMLElement} */ (
+    screen.getByText(/permanently delete/).closest('.drawer-form')
+  );
   await user.click(within(drawer).getByRole('button', { name: 'Delete account' }));
 }
 
@@ -123,7 +127,10 @@ describe('AccountDetail', () => {
     api.getAccount.mockRejectedValue(new Error('Account not found'));
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent('Account not found');
-    expect(screen.getByRole('link', { name: 'Back to accounts' })).toHaveAttribute('href', '/accounts');
+    expect(screen.getByRole('link', { name: 'Back to accounts' })).toHaveAttribute(
+      'href',
+      '/accounts',
+    );
   });
 
   it('saves edits to the account', async () => {
@@ -137,7 +144,11 @@ describe('AccountDetail', () => {
     await user.type(name, 'Renamed ISA');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByRole('heading', { name: 'Renamed ISA' })).toBeInTheDocument();
-    expect(api.updateAccount).toHaveBeenCalledWith(1, 7, expect.objectContaining({ name: 'Renamed ISA' }));
+    expect(api.updateAccount).toHaveBeenCalledWith(
+      1,
+      7,
+      expect.objectContaining({ name: 'Renamed ISA' }),
+    );
     expect(screen.queryByRole('textbox', { name: /Name/ })).not.toBeInTheDocument();
   });
 
@@ -150,7 +161,11 @@ describe('AccountDetail', () => {
     await user.type(screen.getByRole('textbox', { name: /Name/ }), 'Income');
     await user.click(screen.getByRole('button', { name: 'Add pie' }));
     expect(await screen.findByText('Income')).toBeInTheDocument();
-    expect(api.createPie).toHaveBeenCalledWith(1, 7, { name: 'Income', description: '', icon: null });
+    expect(api.createPie).toHaveBeenCalledWith(1, 7, {
+      name: 'Income',
+      description: '',
+      icon: null,
+    });
   });
 
   it('adds a holding picked from the search', async () => {

@@ -115,9 +115,7 @@ describe('placeEvents', () => {
   const place = (events) => placeEvents(events, bars, xOf, 500, nearest);
 
   it('places nothing without bars', () => {
-    expect(placeEvents([{ type: 'split', date: '2024-01-02' }], [], xOf, 500, nearest)).toEqual(
-      [],
-    );
+    expect(placeEvents([{ type: 'split', date: '2024-01-02' }], [], xOf, 500, nearest)).toEqual([]);
   });
 
   it('sits an event at the bar nearest its date', () => {

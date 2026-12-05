@@ -4,3 +4,4 @@ cache_dir = "cache"
 screener_dir = "screener"
 screener_db = "cache.db"
 market_dir = "market"
+shutdown_wait_seconds = 10

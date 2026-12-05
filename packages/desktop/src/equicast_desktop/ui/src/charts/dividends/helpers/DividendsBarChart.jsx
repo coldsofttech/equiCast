@@ -39,7 +39,12 @@ export function DividendsBarChart(
               y1={y(tick * step)}
               y2={y(tick * step)}
             />
-            <text className="dividends-tick" x={MARGIN.left - 8} y={y(tick * step) + 4} textAnchor="end">
+            <text
+              className="dividends-tick"
+              x={MARGIN.left - 8}
+              y={y(tick * step) + 4}
+              textAnchor="end"
+            >
               {money(tick * step, currency)}
             </text>
           </g>

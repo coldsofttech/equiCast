@@ -12,8 +12,7 @@ export function useCountdown(seconds) {
     if (!seconds) return undefined;
     const end = Date.now() + seconds * 1000;
     const timer = setInterval(
-      () =>
-        setTick({ from: seconds, left: Math.max(0, Math.ceil((end - Date.now()) / 1000)) }),
+      () => setTick({ from: seconds, left: Math.max(0, Math.ceil((end - Date.now()) / 1000)) }),
       1000,
     );
     return () => clearInterval(timer);

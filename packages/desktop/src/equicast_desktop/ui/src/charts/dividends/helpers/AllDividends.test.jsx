@@ -19,10 +19,7 @@ const payments = [
 ];
 
 /** @returns {string[]} the table's ex-dividend dates, top to bottom */
-const rowDates = () =>
-  screen
-    .getAllByRole('rowheader')
-    .map((cell) => cell.textContent ?? '');
+const rowDates = () => screen.getAllByRole('rowheader').map((cell) => cell.textContent ?? '');
 
 describe('AllDividends', () => {
   it('summarises the payments in the default period', () => {

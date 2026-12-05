@@ -11,7 +11,12 @@ function setup(props = {}) {
     <table>
       <thead>
         <tr>
-          <SortHeader id="price" sort={{ key: 'symbol', ascending: true }} onSort={onSort} {...props}>
+          <SortHeader
+            id="price"
+            sort={{ key: 'symbol', ascending: true }}
+            onSort={onSort}
+            {...props}
+          >
             Price
           </SortHeader>
         </tr>

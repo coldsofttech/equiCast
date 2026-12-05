@@ -73,7 +73,9 @@ describe('ScreenerTable', () => {
 
   it('describes the sorting for screen readers', () => {
     setup({ sort: { key: 'price', ascending: false } });
-    expect(screen.getByRole('table', { name: 'Screener results, sorted by Price' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('table', { name: 'Screener results, sorted by Price' }),
+    ).toBeInTheDocument();
   });
 
   it('links each instrument to its holding page', () => {

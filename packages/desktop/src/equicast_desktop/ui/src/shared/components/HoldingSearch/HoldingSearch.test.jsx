@@ -24,7 +24,14 @@ describe('HoldingSearch', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('lists the instruments it finds', async () => {
-    mockApi([{ symbol: 'VWRL.L', name: 'Vanguard FTSE All-World', exchange: 'LSE', instrument_type: 'ETF' }]);
+    mockApi([
+      {
+        symbol: 'VWRL.L',
+        name: 'Vanguard FTSE All-World',
+        exchange: 'LSE',
+        instrument_type: 'ETF',
+      },
+    ]);
     const { container } = render(<HoldingSearch />);
 
     await userEvent.type(screen.getByLabelText('Search ticker or name'), 'vwrl{Enter}');

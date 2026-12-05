@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     MAX_MARKET_CAP_USD: float
     MAX_PAGE_SIZE: int
     MAX_OFFSET: int
+    DOWNLOAD_POLL_SECONDS: float
 
 # Seconds to wait before each new try while the vendor is limiting requests.
 RATE_LIMIT_WAITS = (10, 30, 60, 120, 300)
@@ -51,6 +52,7 @@ def __getattr__(name: str) -> Any:
         "MAX_MARKET_CAP_USD": values["market_cap"]["max_usd"],
         "MAX_PAGE_SIZE": values["query"]["max_page_size"],
         "MAX_OFFSET": values["query"]["max_offset"],
+        "DOWNLOAD_POLL_SECONDS": values["download"]["poll_seconds"],
     }
     if name not in loaded:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

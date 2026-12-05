@@ -18,18 +18,27 @@ from equicast_api.routers.v1.market.common import (
     get_market_search,
     get_screener_store,
     get_screener_sync,
+    get_shared_market,
+    get_user_guid,
     icon_url,
 )
+
+GUID = "11111111-1111-1111-1111-111111111111"
+OTHER = "22222222-2222-2222-2222-222222222222"
 
 
 @pytest.fixture(autouse=True)
 def _fresh_caches() -> Iterator[None]:
-    caches = (get_screener_store, get_screener_sync, common._market_search, get_live_quotes)
-    for cache in caches:
-        cache.cache_clear()
+    caches = (common._screener_store, common._market_search, get_live_quotes)
+
+    def clear() -> None:
+        for cache in caches:
+            cache.cache_clear()
+        common._SYNCS.clear()
+
+    clear()
     yield
-    for cache in caches:
-        cache.cache_clear()
+    clear()
 
 
 # --- documentation of errors --------------------------------------------------------------------
@@ -73,49 +82,63 @@ def test_an_unusable_website_gives_no_link(website: str) -> None:
 
 
 def test_the_screener_store_lives_next_to_the_apps_database(tmp_path: Path) -> None:
-    store = get_screener_store()
+    store = get_screener_store(GUID)
     assert isinstance(store, ScreenerStore)
-    expected = tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / "screener" / "cache.db"
+    expected = (
+        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / GUID / "screener" / "cache.db"
+    )
     assert store._path == expected
 
 
-def test_the_screener_store_is_built_once() -> None:
-    assert get_screener_store() is get_screener_store()
+def test_the_screener_store_is_built_once_per_user() -> None:
+    assert get_screener_store(GUID) is get_screener_store(GUID)
+    assert get_screener_store(GUID) is not get_screener_store(OTHER)
 
 
-def test_the_screener_job_is_built_once_on_that_store() -> None:
-    sync = get_screener_sync()
+def test_the_screener_job_is_built_once_per_user_on_that_users_store() -> None:
+    sync = get_screener_sync(GUID)
     assert isinstance(sync, ScreenerSync)
-    assert get_screener_sync() is sync
+    assert get_screener_sync(GUID) is sync
+    assert get_screener_sync(OTHER) is not sync
+    assert common.running_syncs() == [sync, get_screener_sync(OTHER)]
 
 
 # --- the market search --------------------------------------------------------------------------
 
 
-def test_a_market_search_is_built_per_provider_and_kept() -> None:
-    first = common._market_search(Provider.YAHOO_FINANCE)
+def test_a_market_search_is_built_per_user_and_provider_and_kept() -> None:
+    first = common._market_search(GUID, Provider.YAHOO_FINANCE)
     assert isinstance(first, MarketSearch)
-    assert common._market_search(Provider.YAHOO_FINANCE) is first
+    assert common._market_search(GUID, Provider.YAHOO_FINANCE) is first
+    assert common._market_search(OTHER, Provider.YAHOO_FINANCE) is not first
 
 
 def test_the_cache_lives_next_to_the_apps_database(tmp_path: Path) -> None:
-    search = common._market_search(Provider.YAHOO_FINANCE)
+    search = common._market_search(GUID, Provider.YAHOO_FINANCE)
     cached = search._provider
     assert cached._cache.directory == str(  # type: ignore[attr-defined]
-        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / "market"
+        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / GUID / "market"
+    )
+
+
+def test_what_belongs_to_no_user_is_cached_in_a_shared_folder(tmp_path: Path) -> None:
+    cached = get_shared_market()._provider
+    assert cached._cache.directory == str(  # type: ignore[attr-defined]
+        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / "shared" / "market"
     )
 
 
 def test_the_dependency_defaults_to_yahoo_finance() -> None:
-    assert get_market_search() is common._market_search(Provider.YAHOO_FINANCE)
+    assert get_market_search(GUID) is common._market_search(GUID, Provider.YAHOO_FINANCE)
 
 
 def test_the_dependency_reads_the_provider_header() -> None:
     app = FastAPI()
+    app.dependency_overrides[get_user_guid] = lambda: GUID
 
     @app.get("/who")
     def who(market: Market) -> dict[str, bool]:
-        return {"same": market is common._market_search(Provider.YAHOO_FINANCE)}
+        return {"same": market is common._market_search(GUID, Provider.YAHOO_FINANCE)}
 
     client = TestClient(app)
     assert client.get("/who").json() == {"same": True}
@@ -131,7 +154,8 @@ def test_the_provider_header_is_documented() -> None:
     @app.get("/who")
     def who(market: Market) -> None: ...
 
-    parameter = app.openapi()["paths"]["/who"]["get"]["parameters"][0]
+    parameters = app.openapi()["paths"]["/who"]["get"]["parameters"]
+    parameter = next(item for item in parameters if item["in"] == "header")
     assert parameter["name"] == "x-market-provider"
     assert parameter["in"] == "header"
     assert parameter["schema"]["default"] == "yahoo_finance"
@@ -172,7 +196,7 @@ def test_the_live_refresher_asks_the_search_of_the_named_provider(
 
     monkeypatch.setattr(MarketSearch, "quote", quote)
     live = get_live_quotes()
-    assert live._fetch("yahoo_finance", "aapl") == "q"  # type: ignore[comparison-overlap]
+    assert live._fetch(common.live_key(GUID, Provider.YAHOO_FINANCE), "aapl") == "q"  # type: ignore[comparison-overlap]
     assert seen == ["aapl"]
     live.stop()
 
@@ -180,4 +204,4 @@ def test_the_live_refresher_asks_the_search_of_the_named_provider(
 def test_the_live_refresher_refuses_an_unknown_provider() -> None:
     live = get_live_quotes()
     with pytest.raises(ValueError, match="is not a valid Provider"):
-        live._fetch("bloomberg", "aapl")
+        live._fetch(f"{GUID}|bloomberg", "aapl")

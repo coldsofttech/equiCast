@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from equicast_api.routers.v1.market.common import get_screener_sync
 
-BASE = "/api/v1/market"
+BASE = "/api/v1/users/1/market"
 
 
 class FakeSync:

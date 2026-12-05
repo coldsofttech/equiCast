@@ -43,8 +43,10 @@
 .login-panel {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  padding: 2rem;
+  min-width: 0;
+  padding: 4rem 2rem 2rem;
 }
 
 .login-gear {
@@ -70,9 +72,19 @@
 
 .login-form {
   width: 100%;
+  min-width: 0;
   max-width: 22rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.1rem;
+}
+
+.login-form select,
+.login-form input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 .login-tabs {
@@ -149,6 +161,7 @@
 
 .login-form label {
   display: grid;
+  min-width: 0;
   gap: 0.35rem;
   color: var(--muted);
 }

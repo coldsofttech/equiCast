@@ -46,7 +46,9 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
   const [incomeTaxBand, setIncomeTaxBand] = useState(user.income_tax_band);
   const [newsDays, setNewsDays] = useState(String(user.news_days ?? 30));
-  const [defaultPeriod, setDefaultPeriod] = useState(user.default_period ?? config.settings.defaultPeriod);
+  const [defaultPeriod, setDefaultPeriod] = useState(
+    user.default_period ?? config.settings.defaultPeriod,
+  );
   const [liveMinutes, setLiveMinutes] = useState(String(user.live_refresh_minutes ?? 5));
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
@@ -98,10 +100,12 @@ export function Settings({ user, onSaved, onDeleted }) {
     : [[incomeTaxBand, incomeTaxBand]];
 
   /** @param {(value: string) => void} setter */
-  const edit = (setter) => (/** @type {import('react').ChangeEvent<HTMLSelectElement | HTMLInputElement>} */ event) => {
-    setter(event.target.value);
-    setSaved(false);
-  };
+  const edit =
+    (setter) =>
+    (/** @type {import('react').ChangeEvent<HTMLSelectElement | HTMLInputElement>} */ event) => {
+      setter(event.target.value);
+      setSaved(false);
+    };
 
   /** @param {import('react').FormEvent} event */
   async function submit(event) {
@@ -151,140 +155,143 @@ export function Settings({ user, onSaved, onDeleted }) {
       <h1 className="page-title">Your settings</h1>
       <p className="muted">Choose how equiCast shows and works out your numbers.</p>
       <div className="settings-layout">
-      <form className="settings-main" onSubmit={submit}>
-      <div className="settings-pair">
-      <div className="profile-card" role="group" aria-labelledby="general-title">
-        <h3 id="general-title" className="settings-danger-title">
-          General
-        </h3>
-        <Select label="Default currency" value={currency} options={currencyOptions} onChange={edit(setCurrency)} />
-        <Select
-          label="Transaction type"
-          value={transactionType}
-          options={choiceOptions(transactionTypes, transactionType)}
-          onChange={edit(setTransactionType)}
-        />
-        <div className="profile-row">
-          <Select
-            label="Tax residency"
-            value={taxResidency}
-            options={choiceOptions(taxResidencies, taxResidency)}
-            onChange={edit(setTaxResidency)}
-          />
-          <Select
-            label="Income tax band"
-            value={incomeTaxBand}
-            options={taxBandOptions}
-            onChange={edit(setIncomeTaxBand)}
-          />
-        </div>
-      </div>
-
-      <div className="profile-card" role="group" aria-labelledby="market-title">
-        <h3 id="market-title" className="settings-danger-title">
-          Market data
-        </h3>
-        <Select
-          label="Provider"
-          value={provider}
-          options={PROVIDERS}
-          onChange={edit(setProvider)}
-          disabled={PROVIDERS.length === 1}
-        />
-        <Select
-          label="News shown on holdings"
-          value={newsDays}
-          options={newsOptions}
-          onChange={edit(setNewsDays)}
-        />
-        <Select
-          label="Default prices series"
-          value={defaultPeriod}
-          options={choiceOptions(periods, defaultPeriod)}
-          onChange={edit(setDefaultPeriod)}
-        />
-        <label>
-          Live price refresh (minutes)
-          <span className="login-field">
-            <input
-              type="number"
-              min="1"
-              max="60"
-              step="1"
-              required
-              value={liveMinutes}
-              onChange={edit(setLiveMinutes)}
-            />
-          </span>
-        </label>
-      </div>
-      </div>
-      {error && (
-        <p className="login-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="profile-actions">
-        <button type="submit" className="login-submit profile-save" disabled={busy}>
-          Save changes
-        </button>
-        {saved && (
-          <p className="profile-saved" role="status">
-            Saved
-          </p>
-        )}
-      </div>
-      </form>
-
-      <form className="profile-card settings-danger" onSubmit={remove}>
-        <h3 className="settings-danger-title">Delete account</h3>
-        <p className="muted">
-          This permanently removes your account and cannot be undone.
-        </p>
-        {confirming ? (
-          <>
-            <label>
-              Enter your password to confirm
-              <span className="login-field">
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+        <form className="settings-main" onSubmit={submit}>
+          <div className="settings-pair">
+            <div className="profile-card" role="group" aria-labelledby="general-title">
+              <h3 id="general-title" className="settings-danger-title">
+                General
+              </h3>
+              <Select
+                label="Default currency"
+                value={currency}
+                options={currencyOptions}
+                onChange={edit(setCurrency)}
+              />
+              <Select
+                label="Transaction type"
+                value={transactionType}
+                options={choiceOptions(transactionTypes, transactionType)}
+                onChange={edit(setTransactionType)}
+              />
+              <div className="profile-row">
+                <Select
+                  label="Tax residency"
+                  value={taxResidency}
+                  options={choiceOptions(taxResidencies, taxResidency)}
+                  onChange={edit(setTaxResidency)}
                 />
-              </span>
-            </label>
-            {deleteError && (
-              <p className="login-error" role="alert">
-                {deleteError}
+                <Select
+                  label="Income tax band"
+                  value={incomeTaxBand}
+                  options={taxBandOptions}
+                  onChange={edit(setIncomeTaxBand)}
+                />
+              </div>
+            </div>
+
+            <div className="profile-card" role="group" aria-labelledby="market-title">
+              <h3 id="market-title" className="settings-danger-title">
+                Market data
+              </h3>
+              <Select
+                label="Provider"
+                value={provider}
+                options={PROVIDERS}
+                onChange={edit(setProvider)}
+                disabled={PROVIDERS.length === 1}
+              />
+              <Select
+                label="News shown on holdings"
+                value={newsDays}
+                options={newsOptions}
+                onChange={edit(setNewsDays)}
+              />
+              <Select
+                label="Default prices series"
+                value={defaultPeriod}
+                options={choiceOptions(periods, defaultPeriod)}
+                onChange={edit(setDefaultPeriod)}
+              />
+              <label>
+                Live price refresh (minutes)
+                <span className="login-field">
+                  <input
+                    type="number"
+                    min="1"
+                    max="60"
+                    step="1"
+                    required
+                    value={liveMinutes}
+                    onChange={edit(setLiveMinutes)}
+                  />
+                </span>
+              </label>
+            </div>
+          </div>
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="profile-actions">
+            <button type="submit" className="login-submit profile-save" disabled={busy}>
+              Save changes
+            </button>
+            {saved && (
+              <p className="profile-saved" role="status">
+                Saved
               </p>
             )}
+          </div>
+        </form>
+
+        <form className="profile-card settings-danger" onSubmit={remove}>
+          <h3 className="settings-danger-title">Delete account</h3>
+          <p className="muted">This permanently removes your account and cannot be undone.</p>
+          {confirming ? (
+            <>
+              <label>
+                Enter your password to confirm
+                <span className="login-field">
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </span>
+              </label>
+              {deleteError && (
+                <p className="login-error" role="alert">
+                  {deleteError}
+                </p>
+              )}
+              <div className="profile-actions">
+                <button type="submit" className="settings-delete" disabled={busy}>
+                  Delete my account
+                </button>
+                <button
+                  type="button"
+                  className="profile-link"
+                  onClick={() => {
+                    setConfirming(false);
+                    setPassword('');
+                    setDeleteError('');
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : (
             <div className="profile-actions">
-              <button type="submit" className="settings-delete" disabled={busy}>
-                Delete my account
-              </button>
-              <button
-                type="button"
-                className="profile-link"
-                onClick={() => {
-                  setConfirming(false);
-                  setPassword('');
-                  setDeleteError('');
-                }}
-              >
-                Cancel
+              <button type="button" className="settings-delete" onClick={() => setConfirming(true)}>
+                Delete account
               </button>
             </div>
-          </>
-        ) : (
-          <div className="profile-actions">
-            <button type="button" className="settings-delete" onClick={() => setConfirming(true)}>
-              Delete account
-            </button>
-          </div>
-        )}
-      </form>
+          )}
+        </form>
       </div>
     </section>
   );

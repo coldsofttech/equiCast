@@ -27,7 +27,13 @@ export function PieProgress({ value, max, label, paused = false }) {
       aria-valuemax={100}
       aria-valuenow={Math.round(fraction * 100)}
     >
-      <circle className="pie-progress-track" cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} strokeWidth={STROKE} />
+      <circle
+        className="pie-progress-track"
+        cx={SIZE / 2}
+        cy={SIZE / 2}
+        r={RADIUS}
+        strokeWidth={STROKE}
+      />
       {/* A stroke as wide as the radius makes the arc a filled slice. */}
       <circle
         className="pie-progress-fill"

@@ -33,7 +33,8 @@ export function IconPicker({ icons, value, onChange, labelledBy }) {
   useDismiss(open, rootRef, closeList, { closeOnEscape: false });
 
   useEffect(() => {
-    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+    if (open)
+      document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
   }, [open, active, listId]);
 
   function openList() {

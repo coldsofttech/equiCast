@@ -27,6 +27,7 @@ CACHE_DIR: str = _MARKET["cache_dir"]
 SCREENER_DIR: str = _MARKET["screener_dir"]
 SCREENER_DB: str = _MARKET["screener_db"]
 MARKET_DIR: str = _MARKET["market_dir"]
+SHUTDOWN_WAIT_SECONDS: float = _MARKET["shutdown_wait_seconds"]
 
 # The members come from the TOML file, so mypy cannot see them.
 InstrumentType = StrEnum(  # type: ignore[misc]

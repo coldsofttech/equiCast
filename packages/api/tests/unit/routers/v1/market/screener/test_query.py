@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from equicast_api.routers.v1.market.common import get_screener_store
 from equicast_api.routers.v1.market.screener import query as module
 
-BASE = "/api/v1/market"
+BASE = "/api/v1/users/1/market"
 
 
 class FakeStore:

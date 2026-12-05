@@ -18,8 +18,7 @@ export const createAccount = (userId, account) =>
  * @param {number} userId
  * @param {number} accountId
  */
-export const getAccount = (userId, accountId) =>
-  request(`/users/${userId}/accounts/${accountId}`);
+export const getAccount = (userId, accountId) => request(`/users/${userId}/accounts/${accountId}`);
 
 /**
  * @param {number} userId

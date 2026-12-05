@@ -44,7 +44,8 @@ export function AllDividends(
   // A year picked under a longer period may not exist in a shorter one.
   const chosenYear = years.includes(year) ? year : '';
   const shown = useMemo(
-    () => (chosenYear ? inPeriod.filter((payment) => payment.date.startsWith(chosenYear)) : inPeriod),
+    () =>
+      chosenYear ? inPeriod.filter((payment) => payment.date.startsWith(chosenYear)) : inPeriod,
     [inPeriod, chosenYear],
   );
   const total = shown.reduce((sum, payment) => sum + worth.value(payment), 0);
@@ -74,14 +75,24 @@ export function AllDividends(
     <div className="dividends-all">
       <div className="chart-modes" role="group" aria-label="Dividend chart">
         {MODES.map((name) => (
-          <button key={name} type="button" aria-pressed={mode === name} onClick={() => setMode(name)}>
+          <button
+            key={name}
+            type="button"
+            aria-pressed={mode === name}
+            onClick={() => setMode(name)}
+          >
             {name}
           </button>
         ))}
       </div>
       <div className="chart-periods" role="group" aria-label="Time period">
         {periods.map((key) => (
-          <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>
+          <button
+            key={key}
+            type="button"
+            aria-pressed={period === key}
+            onClick={() => setPeriod(key)}
+          >
             {key}
           </button>
         ))}
@@ -115,7 +126,12 @@ export function AllDividends(
           </span>
           <div className="dividends-chips" role="group" aria-labelledby="dividends-sort-label">
             {Object.keys(SORTS).map((name) => (
-              <button key={name} type="button" aria-pressed={sort === name} onClick={() => setSort(name)}>
+              <button
+                key={name}
+                type="button"
+                aria-pressed={sort === name}
+                onClick={() => setSort(name)}
+              >
                 {name}
               </button>
             ))}
@@ -123,8 +139,8 @@ export function AllDividends(
         </div>
       </div>
       <p className="dividends-summary">
-        {shown.length} {shown.length === 1 ? 'payment' : 'payments'} · {money(total, worth.currency)}{' '}
-        in total
+        {shown.length} {shown.length === 1 ? 'payment' : 'payments'} ·{' '}
+        {money(total, worth.currency)} in total
       </p>
       {bars.length > 0 ? (
         <DividendsBarChart
@@ -151,7 +167,11 @@ export function AllDividends(
               <td>
                 <Amount payment={payment} worth={worth} />
               </td>
-              <td>{payment.rate != null && payment.currency !== currency ? payment.rate.toFixed(4) : '—'}</td>
+              <td>
+                {payment.rate != null && payment.currency !== currency
+                  ? payment.rate.toFixed(4)
+                  : '—'}
+              </td>
             </tr>
           ))}
         </tbody>

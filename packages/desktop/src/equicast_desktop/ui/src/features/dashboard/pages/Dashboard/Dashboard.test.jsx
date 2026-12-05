@@ -25,7 +25,8 @@ function mockApi(reply) {
   );
 }
 
-const accountsReply = (/** @type {unknown} */ body) => () => new Response(JSON.stringify(body), { status: 200 });
+const accountsReply = (/** @type {unknown} */ body) => () =>
+  new Response(JSON.stringify(body), { status: 200 });
 
 function Where() {
   const { pathname, state } = useLocation();
@@ -38,7 +39,10 @@ function renderDashboard({ balancesHidden = false, user = USER } = {}) {
     <StrictMode>
       <MemoryRouter initialEntries={['/dashboard']}>
         <Routes>
-          <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
+          <Route
+            path="/dashboard"
+            element={<Dashboard user={user} balancesHidden={balancesHidden} />}
+          />
           <Route path="*" element={<Where />} />
         </Routes>
       </MemoryRouter>
@@ -53,7 +57,12 @@ describe('Dashboard', () => {
     mockApi(accountsReply([]));
     renderDashboard();
 
-    expect(screen.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Ada Lovelace$/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /^Good (morning|afternoon|evening), Ada Lovelace$/,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText('GBP')).toBeInTheDocument();
     expect(await screen.findByText('No accounts yet')).toBeInTheDocument();
   });
@@ -103,7 +112,9 @@ describe('Dashboard', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: 'Create an account' }));
 
-    expect(screen.getByTestId('where')).toHaveTextContent(`${config.dock.routes.accounts} (create)`);
+    expect(screen.getByTestId('where')).toHaveTextContent(
+      `${config.dock.routes.accounts} (create)`,
+    );
   });
 
   it('shows an empty goals section', async () => {

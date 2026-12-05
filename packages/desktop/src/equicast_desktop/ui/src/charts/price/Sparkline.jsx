@@ -1,9 +1,8 @@
 import { useId } from 'react';
 import './Sparkline.css';
+import config from '../../config/config.json';
 
-const WIDTH = 80;
-const HEIGHT = 24;
-const PAD = 2;
+const { width: WIDTH, height: HEIGHT, pad: PAD } = config.charts.sparkline;
 
 /**
  * A small line chart of `values`, oldest first. The first value is the baseline: the line is green
@@ -39,7 +38,8 @@ export function Sparkline({ values, label }) {
   const min = Math.min(...values);
   const span = Math.max(...values) - min || 1;
   const step = (WIDTH - 2 * PAD) / (values.length - 1);
-  const y = (/** @type {number} */ value) => HEIGHT - PAD - ((value - min) / span) * (HEIGHT - 2 * PAD);
+  const y = (/** @type {number} */ value) =>
+    HEIGHT - PAD - ((value - min) / span) * (HEIGHT - 2 * PAD);
   const points = values
     .map((value, index) => `${(PAD + index * step).toFixed(1)},${y(value).toFixed(1)}`)
     .join(' ');

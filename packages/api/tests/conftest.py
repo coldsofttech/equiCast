@@ -15,18 +15,18 @@ def _clear_caches() -> None:
     from equicast_api.config import get_settings
     from equicast_api.routers.v1.logs import get_app_settings
     from equicast_api.routers.v1.market.common import (
+        _SYNCS,
         _market_search,
-        get_screener_store,
-        get_screener_sync,
+        _screener_store,
     )
     from equicast_api.routers.v1.users.users import get_user_store
 
     get_settings.cache_clear()
     get_app_settings.cache_clear()
     get_user_store.cache_clear()
-    get_screener_store.cache_clear()
-    get_screener_sync.cache_clear()
+    _screener_store.cache_clear()
     _market_search.cache_clear()
+    _SYNCS.clear()
 
 
 @pytest.fixture(autouse=True)

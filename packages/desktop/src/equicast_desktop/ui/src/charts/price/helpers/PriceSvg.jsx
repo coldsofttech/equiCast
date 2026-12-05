@@ -52,8 +52,24 @@ export function PriceSvg({
   onTrack,
   onLeave,
 }) {
-  const { base, compareBase, value, min, max, t0, t1, plotH, x, y, path, spanDays, axis, yTicks, xTicks, step } =
-    geometry;
+  const {
+    base,
+    compareBase,
+    value,
+    min,
+    max,
+    t0,
+    t1,
+    plotH,
+    x,
+    y,
+    path,
+    spanDays,
+    axis,
+    yTicks,
+    xTicks,
+    step,
+  } = geometry;
 
   return (
     <svg

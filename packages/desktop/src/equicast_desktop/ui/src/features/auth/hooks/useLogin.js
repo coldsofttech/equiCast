@@ -34,6 +34,8 @@ export function useLogin(onSignedIn) {
   const [confirm, setConfirm] = useState('');
   // Resetting a password has two steps: the answers, then the new password.
   const [verified, setVerified] = useState(false);
+  // Creating an account has two steps: username and password, then the security questions.
+  const [questionsStep, setQuestionsStep] = useState(false);
   const { sets, error: setsError } = useRecoveryQuestions();
 
   useEffect(() => {
@@ -44,9 +46,10 @@ export function useLogin(onSignedIn) {
         setAccounts(body.usernames ?? []);
         setPictures(
           Object.fromEntries(
-            (body.profiles ?? []).map(
-              (/** @type {{ username: string, picture: string }} */ p) => [p.username, p.picture],
-            ),
+            (body.profiles ?? []).map((/** @type {{ username: string, picture: string }} */ p) => [
+              p.username,
+              p.picture,
+            ]),
           ),
         );
         setMode(body.registered ? 'signin' : 'create');
@@ -64,6 +67,10 @@ export function useLogin(onSignedIn) {
     setNotice('');
     if (mode === 'recover' && verified && password !== confirm) {
       setError('The new passwords do not match');
+      return;
+    }
+    if (mode === 'create' && !questionsStep) {
+      setQuestionsStep(true);
       return;
     }
     setBusy(true);
@@ -104,8 +111,14 @@ export function useLogin(onSignedIn) {
     setAnswers(emptyAnswers());
     setChoices(emptyChoices());
     setVerified(false);
+    setQuestionsStep(false);
     setError('');
     setNotice('');
+  }
+
+  function backToCredentials() {
+    setQuestionsStep(false);
+    setError('');
   }
 
   async function forgot() {
@@ -147,6 +160,8 @@ export function useLogin(onSignedIn) {
     picking,
     awaitingPick: picking && !username,
     verified,
+    questionsStep,
+    backToCredentials,
     accounts,
     pictures,
     username,

@@ -24,7 +24,9 @@ describe('CagrCard', () => {
   });
 
   it('shows the longest available window as the headline and each window as a row', async () => {
-    vi.mocked(getCagr).mockResolvedValue({ cagr: { 10: null, 5: 0.0712, 3: 0.05, 2: -0.02, 1: 0.1 } });
+    vi.mocked(getCagr).mockResolvedValue({
+      cagr: { 10: null, 5: 0.0712, 3: 0.05, 2: -0.02, 1: 0.1 },
+    });
     render(<CagrCard symbol="AAA" />);
     expect(await screen.findByText('per year, last 5 years')).toBeInTheDocument();
     expect(await screen.findAllByText('+7.12%')).toHaveLength(2);

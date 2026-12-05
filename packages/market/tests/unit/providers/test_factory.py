@@ -1,5 +1,6 @@
 import sys
 import types
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +30,22 @@ def _fake_yahoo(monkeypatch: pytest.MonkeyPatch) -> None:
     module.YahooProvider = FakeYahooProvider  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, YAHOO_MODULE, module)
     FakeYahooProvider.created = 0
+
+
+@pytest.fixture(autouse=True)
+def _close_caches(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Close every cache a test opens, so no sqlite connection is left to the garbage collector."""
+    opened: list[CachedProvider] = []
+    original = CachedProvider.__init__
+
+    def recording_init(self: CachedProvider, *args: Any, **kwargs: Any) -> None:
+        original(self, *args, **kwargs)
+        opened.append(self)
+
+    monkeypatch.setattr(CachedProvider, "__init__", recording_init)
+    yield
+    for provider in opened:
+        provider._cache.close()
 
 
 @pytest.fixture

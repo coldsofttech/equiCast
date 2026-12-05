@@ -8,8 +8,10 @@ function mockMedia(matches) {
   const listeners = new Set();
   const list = {
     matches,
-    addEventListener: (/** @type {string} */ _event, /** @type {() => void} */ fn) => listeners.add(fn),
-    removeEventListener: (/** @type {string} */ _event, /** @type {() => void} */ fn) => listeners.delete(fn),
+    addEventListener: (/** @type {string} */ _event, /** @type {() => void} */ fn) =>
+      listeners.add(fn),
+    removeEventListener: (/** @type {string} */ _event, /** @type {() => void} */ fn) =>
+      listeners.delete(fn),
   };
   window.matchMedia = /** @type {any} */ (vi.fn(() => list));
   return (/** @type {boolean} */ next) => {

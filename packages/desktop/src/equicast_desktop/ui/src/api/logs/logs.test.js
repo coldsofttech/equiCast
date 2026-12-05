@@ -12,14 +12,14 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** @type {[name: string, call: () => Promise<unknown>, path: string, options?: RequestInit][]} */
 const cases = [
-    ['reads the level', () => getLogLevel(), '/logs/level'],
-    [
-      'sets the level',
-      () => setLogLevel('DEBUG'),
-      '/logs/level',
-      { method: 'PUT', body: JSON.stringify({ level: 'DEBUG' }) },
-    ],
-    ['deletes the logs', () => deleteLogs(), '/logs', { method: 'DELETE' }],
+  ['reads the level', () => getLogLevel(), '/logs/level'],
+  [
+    'sets the level',
+    () => setLogLevel('DEBUG'),
+    '/logs/level',
+    { method: 'PUT', body: JSON.stringify({ level: 'DEBUG' }) },
+  ],
+  ['deletes the logs', () => deleteLogs(), '/logs', { method: 'DELETE' }],
 ];
 
 describe('logs API', () => {

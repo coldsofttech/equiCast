@@ -119,7 +119,9 @@ export function IsinCard({ userId, instrument }) {
             ) : (
               <BsInfoCircle aria-hidden="true" />
             )}
-            {missing ? 'No ISIN was found for this holding' : `Source: ${SOURCES[resolved.source ?? '']}`}
+            {missing
+              ? 'No ISIN was found for this holding'
+              : `Source: ${SOURCES[resolved.source ?? '']}`}
           </p>
           <form className="isin-panel-form" onSubmit={save}>
             <label className="login-field">

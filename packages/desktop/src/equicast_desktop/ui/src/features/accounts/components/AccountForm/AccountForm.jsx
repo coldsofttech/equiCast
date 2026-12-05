@@ -118,7 +118,12 @@ export function AccountForm({ account, submitLabel, onSubmit }) {
       </label>
       <div className="drawer-field">
         <span id={iconLabelId}>Icon</span>
-        <IconPicker icons={ACCOUNT_ICONS} value={icon} onChange={setIcon} labelledBy={iconLabelId} />
+        <IconPicker
+          icons={ACCOUNT_ICONS}
+          value={icon}
+          onChange={setIcon}
+          labelledBy={iconLabelId}
+        />
       </div>
       {error && (
         <p className="login-error" role="alert">

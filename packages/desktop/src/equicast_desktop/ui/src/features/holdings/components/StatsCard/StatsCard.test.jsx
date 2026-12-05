@@ -76,10 +76,16 @@ describe('StatsCard', () => {
     const toggle = await screen.findByRole('button', { name: 'See all' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
 
     const groups = within(screen.getByRole('group', { name: 'Metric group' }));
-    expect(groups.getByRole('button', { name: 'Valuation' })).toHaveAttribute('aria-pressed', 'true');
+    expect(groups.getByRole('button', { name: 'Valuation' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByText('Forward P/E')).toBeInTheDocument();
     // Only groups with at least one value get a tab.
     expect(groups.queryByRole('button', { name: 'Leverage' })).not.toBeInTheDocument();
@@ -124,8 +130,14 @@ describe('StatsCard', () => {
       </StrictMode>,
     );
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'See all' })).toHaveAttribute('aria-expanded', 'false');
+    expect(await screen.findByRole('button', { name: 'See all' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     expect(rowValue('Beta')).toHaveTextContent('2.00');
-    expect(screen.getByRole('button', { name: 'Valuation' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Valuation' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });

@@ -26,9 +26,11 @@ describe('useRecoveryQuestions', () => {
   it('ignores a late response after unmount', async () => {
     /** @type {(body: { sets: string[][] }) => void} */
     let resolve = () => {};
-    vi.mocked(recoveryQuestions).mockReturnValue(new Promise((r) => {
+    vi.mocked(recoveryQuestions).mockReturnValue(
+      new Promise((r) => {
         resolve = r;
-      }));
+      }),
+    );
     const { result, unmount } = renderHook(() => useRecoveryQuestions());
     unmount();
     resolve({ sets: [['a']] });

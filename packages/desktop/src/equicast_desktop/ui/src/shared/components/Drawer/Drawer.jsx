@@ -30,7 +30,11 @@ export function Drawer({ open, title, onClose, children }) {
   if (!open) return null;
 
   return (
-    <div className="drawer-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div
+      className="drawer-backdrop"
+      role="presentation"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
       <aside
         className="drawer"
         role="dialog"

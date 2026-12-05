@@ -11,9 +11,7 @@ export const getIsin = (userId, symbol, instrument = {}) => {
   const query = new URLSearchParams(
     Object.entries(instrument).filter(([, value]) => value),
   ).toString();
-  return request(
-    `/users/${userId}/isin/${encodeURIComponent(symbol)}${query ? `?${query}` : ''}`,
-  );
+  return request(`/users/${userId}/isin/${encodeURIComponent(symbol)}${query ? `?${query}` : ''}`);
 };
 
 /**
@@ -43,5 +41,4 @@ export const clearIsin = (userId, symbol, exchange) =>
   );
 
 /** Fetches the community's ISIN list again; resolves to whether a newer one was stored. */
-export const refreshCommunityIsins = () =>
-  request('/isin/community/refresh', { method: 'POST' });
+export const refreshCommunityIsins = () => request('/isin/community/refresh', { method: 'POST' });

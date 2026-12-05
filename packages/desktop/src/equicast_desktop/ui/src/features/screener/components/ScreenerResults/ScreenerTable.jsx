@@ -102,7 +102,9 @@ export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
                 <td
                   className={`num screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
                 >
-                  {row.cagr == null ? '—' : `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`}
+                  {row.cagr == null
+                    ? '—'
+                    : `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`}
                 </td>
               )}
               {info.cap && <td className="num">{formatSize(row.market_cap_usd)}</td>}

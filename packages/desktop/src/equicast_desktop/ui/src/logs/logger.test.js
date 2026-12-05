@@ -55,7 +55,9 @@ describe('logger', () => {
 
   it('logs an uncaught error', () => {
     installGlobalHandlers();
-    window.dispatchEvent(new ErrorEvent('error', { message: 'bad thing', error: new Error('bad') }));
+    window.dispatchEvent(
+      new ErrorEvent('error', { message: 'bad thing', error: new Error('bad') }),
+    );
     expect(sent().some((entry) => entry.message === 'bad thing')).toBe(true);
   });
 });

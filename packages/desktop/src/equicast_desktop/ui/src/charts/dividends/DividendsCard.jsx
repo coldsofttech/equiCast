@@ -7,9 +7,7 @@ import { AllDividends } from './helpers/AllDividends.jsx';
 import { Amount } from './helpers/Amount.jsx';
 import { longDate, valuation } from './helpers/dividends.js';
 
-const TILE_MIN = 200;
-const TILE_GAP = 16;
-const MIN_TILES = config.charts.dividends.minTiles;
+const { tileMin: TILE_MIN, tileGap: TILE_GAP, minTiles: MIN_TILES } = config.charts.dividends;
 /** @typedef {import('./helpers/dividends.js').Payment} Payment */
 
 /** @type {Payment[]} */
@@ -80,7 +78,11 @@ export function DividendsCard(
             Dividends
           </h2>
           {hasPayments && list.length > tiles && (
-            <button type="button" className="link-button stats-toggle" onClick={() => setOpen(true)}>
+            <button
+              type="button"
+              className="link-button stats-toggle"
+              onClick={() => setOpen(true)}
+            >
               See all ({list.length})
             </button>
           )}
@@ -91,7 +93,11 @@ export function DividendsCard(
           </p>
         )}
         {hasPayments && (
-          <div ref={bodyRef} className="dividends-body" style={/** @type {import('react').CSSProperties} */ ({ '--tiles': tiles })}>
+          <div
+            ref={bodyRef}
+            className="dividends-body"
+            style={/** @type {import('react').CSSProperties} */ ({ '--tiles': tiles })}
+          >
             <ul className="dividends-grid-tiles">
               {[...list]
                 .reverse()

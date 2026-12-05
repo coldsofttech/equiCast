@@ -1,4 +1,4 @@
-"""Market data, served under ``/api/v1/market``."""
+"""Market data, served under ``/api/v1/users/{user_id}/market``."""
 
 from typing import Annotated
 
@@ -7,10 +7,18 @@ from equicast_market.images import fetch_news_image
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
 from equicast_api.routers.v1.market import instruments, screener
-from equicast_api.routers.v1.market.common import ICON_ERRORS, SEARCH_ERRORS, Market, icon_url
+from equicast_api.routers.v1.market.common import (
+    ICON_ERRORS,
+    SEARCH_ERRORS,
+    Market,
+    SharedMarket,
+    icon_url,
+)
 from equicast_api.schemas.v1 import InstrumentResponse
 
 router = APIRouter(prefix="/market", tags=["market"])
+# Icons and news thumbnails are not a user's data, so they are served outside ``/users/{user_id}``.
+public_router = APIRouter(prefix="/market", tags=["market"])
 router.include_router(instruments.router)
 router.include_router(screener.router)
 
@@ -40,7 +48,7 @@ def search_instruments(
     ]
 
 
-@router.get(
+@public_router.get(
     "/news-image",
     summary="Get a news thumbnail",
     responses={
@@ -65,14 +73,14 @@ def get_news_image(
     return Response(body, media_type=kind, headers={"Cache-Control": "max-age=86400"})
 
 
-@router.get(
+@public_router.get(
     "/icon",
     summary="Get a company icon",
     responses={**ICON_ERRORS, status.HTTP_200_OK: {"content": {"image/png": {}}}},
     response_class=Response,
 )
 def get_icon(
-    market: Market,
+    market: SharedMarket,
     website: Annotated[
         str,
         Query(max_length=253, description="Company website.", examples=["https://www.apple.com"]),

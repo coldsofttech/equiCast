@@ -1,14 +1,22 @@
 """What the market routes share: errors, the market search dependency and icon links."""
 
-from functools import lru_cache
-from typing import Annotated, Any
+import threading
+from functools import cache
+from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast import MarketSearch
 from equicast_market.providers import Provider
 from equicast_screener import ScreenerStore, ScreenerSync
-from fastapi import Depends, Header, status
+from fastapi import Depends, Header, HTTPException, status
 
 from equicast_api.live import LiveQuotes
+from equicast_api.routers.v1.ids import UserId
+from equicast_api.routers.v1.users.users import Users
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from equicast_market import Quote
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},
@@ -21,55 +29,117 @@ SEARCH_ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
-@lru_cache
-def get_screener_store() -> ScreenerStore:
-    """Return the Screener's local data, created once per process next to the app's database."""
+def user_cache_dir(guid: str) -> Path:
+    """Return the folder holding one user's market and Screener data."""
     from equicast import default_db_path
 
-    from equicast_api.config import CACHE_DIR, SCREENER_DB, SCREENER_DIR
+    from equicast_api.config import CACHE_DIR
 
-    return ScreenerStore(default_db_path().parent / CACHE_DIR / SCREENER_DIR / SCREENER_DB)
+    return default_db_path().parent / CACHE_DIR / guid
 
 
-@lru_cache
-def _market_search(provider: Provider) -> MarketSearch:
-    from equicast import default_db_path
+def get_user_guid(user_id: UserId, users: Users) -> str:
+    """Return the GUID naming the cache folders of the user in the path."""
+    guid = users.guid(user_id)
+    if guid is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no such user")
+    return guid
 
-    from equicast_api.config import CACHE_DIR, MARKET_DIR
+
+Guid = Annotated[str, Depends(get_user_guid)]
+
+
+@cache
+def _screener_store(guid: str) -> ScreenerStore:
+    from equicast_api.config import SCREENER_DB, SCREENER_DIR
+
+    return ScreenerStore(user_cache_dir(guid) / SCREENER_DIR / SCREENER_DB)
+
+
+@cache
+def _market_search(guid: str, provider: Provider) -> MarketSearch:
+    from equicast_api.config import MARKET_DIR
 
     return MarketSearch.for_provider(
-        provider, default_db_path().parent / CACHE_DIR / MARKET_DIR, get_screener_store()
+        provider, user_cache_dir(guid) / MARKET_DIR, _screener_store(guid)
     )
 
 
-@lru_cache
-def get_screener_sync() -> ScreenerSync:
-    """Return the job that keeps the Screener's data up to date, created once per process."""
-    market = _market_search(Provider.YAHOO_FINANCE)
-    return ScreenerSync(
-        get_screener_store(),
-        market.snapshots,
-        website=market.lookup_website,
-        history=market.lookup_history,
-    )
+_SYNCS: dict[str, ScreenerSync] = {}
+_SYNCS_LOCK = threading.Lock()
+
+
+def screener_sync_for(guid: str) -> ScreenerSync:
+    """Return the job that keeps one user's Screener data up to date, created once per user."""
+    with _SYNCS_LOCK:
+        if guid not in _SYNCS:
+            market = _market_search(guid, Provider.YAHOO_FINANCE)
+            _SYNCS[guid] = ScreenerSync(
+                _screener_store(guid),
+                market.snapshots,
+                website=market.lookup_website,
+                history=market.lookup_history,
+            )
+        return _SYNCS[guid]
+
+
+def running_syncs() -> list[ScreenerSync]:
+    """Return the refresh jobs created so far, one per user."""
+    with _SYNCS_LOCK:
+        return list(_SYNCS.values())
+
+
+def get_screener_store(guid: Guid) -> ScreenerStore:
+    """Return the signed-in user's Screener data."""
+    return _screener_store(guid)
+
+
+def get_screener_sync(guid: Guid) -> ScreenerSync:
+    """Return the signed-in user's Screener refresh job."""
+    return screener_sync_for(guid)
 
 
 def get_market_search(
+    guid: Guid,
     x_market_provider: Annotated[
         Provider, Header(description="The market data provider the signed-in user chose.")
     ] = Provider.YAHOO_FINANCE,
 ) -> MarketSearch:
     """Return a search over the market data vendor the request names, cached on disk."""
-    return _market_search(x_market_provider)
+    return _market_search(guid, x_market_provider)
 
 
 Market = Annotated[MarketSearch, Depends(get_market_search)]
 
+SHARED_CACHE = "shared"
 
-@lru_cache
+
+def get_shared_market(
+    x_market_provider: Annotated[
+        Provider, Header(description="The market data provider the signed-in user chose.")
+    ] = Provider.YAHOO_FINANCE,
+) -> MarketSearch:
+    """Return a search for what belongs to no user, such as company icons."""
+    return _market_search(SHARED_CACHE, x_market_provider)
+
+
+SharedMarket = Annotated[MarketSearch, Depends(get_shared_market)]
+
+
+def live_key(guid: str, provider: Provider) -> str:
+    """Return the key a live quote is watched under, so each user's quotes use their own cache."""
+    return f"{guid}|{provider.value}"
+
+
+@cache
 def get_live_quotes() -> LiveQuotes:
     """Return the background price refresher, created once per process."""
-    return LiveQuotes(lambda provider, symbol: _market_search(Provider(provider)).quote(symbol))
+
+    def fetch(key: str, symbol: str) -> Quote | None:
+        guid, provider = key.split("|")
+        return _market_search(guid, Provider(provider)).quote(symbol)
+
+    return LiveQuotes(fetch)
 
 
 Live = Annotated[LiveQuotes, Depends(get_live_quotes)]

@@ -21,9 +21,7 @@ export const getScreenerSectors = () => request('/market/screener/sectors');
  * @param {string} [sector] Only this sector's industries.
  */
 export const getScreenerIndustries = (sector) =>
-  request(
-    `/market/screener/industries${sector ? `?sector=${encodeURIComponent(sector)}` : ''}`,
-  );
+  request(`/market/screener/industries${sector ? `?sector=${encodeURIComponent(sector)}` : ''}`);
 
 /** Whether the Screener's data is refreshing, how far along, and when it last finished. */
 export const getScreenerStatus = () => request('/market/screener/status');

@@ -32,6 +32,7 @@ def test_a_row_is_a_named_tuple_with_these_fields() -> None:
         "market_provider",
         "live_refresh_minutes",
         "default_period",
+        "guid",
     )
 
 
@@ -77,7 +78,8 @@ def test_add_returns_the_new_id(repo: UserRepository) -> None:
 
 def test_a_new_user_has_the_default_preferences(repo: UserRepository) -> None:
     row = repo.find_by_id(repo.add("alice", SALT, HASH))
-    assert row == UserRow(row.id, "alice", SALT, HASH)  # type: ignore[union-attr]
+    assert row == UserRow(row.id, "alice", SALT, HASH, guid=row.guid)  # type: ignore[union-attr]
+    assert row.guid
 
 
 def test_add_refuses_a_taken_username(repo: UserRepository) -> None:
@@ -321,6 +323,7 @@ def test_user_row_copies_a_table_object() -> None:
         market_provider="yahoo_finance",
         live_refresh_minutes=15,
         default_period="1Y",
+        guid="g-7",
     )
     assert user_row(table) == UserRow(
         7,
@@ -339,5 +342,6 @@ def test_user_row_copies_a_table_object() -> None:
         "yahoo_finance",
         15,
         "1Y",
+        "g-7",
     )
     assert module.user_row is user_row

@@ -37,7 +37,11 @@ describe('PieForm', () => {
     await user.type(screen.getByRole('textbox', { name: /Name/ }), 'Growth');
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Tech and AI');
     await user.click(screen.getByRole('button', { name: 'Add pie' }));
-    expect(onSubmit).toHaveBeenCalledWith({ name: 'Growth', description: 'Tech and AI', icon: null });
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: 'Growth',
+      description: 'Tech and AI',
+      icon: null,
+    });
   });
 
   it('does not submit without a name', async () => {

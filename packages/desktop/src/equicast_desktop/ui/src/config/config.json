@@ -11,7 +11,9 @@
   "api": {
     "basePath": "/api/v1",
     "unversionedPrefixes": ["/api/bridge"],
-    "marketProviderHeader": "X-Market-Provider"
+    "marketProviderHeader": "X-Market-Provider",
+    "marketPrefix": "/market",
+    "publicMarketPaths": ["/market/icon", "/market/news-image"]
   },
   "polling": {
     "screenerStatusMs": 2000,
@@ -49,7 +51,13 @@
         "exchange": true
       },
       { "code": "ETF", "label": "ETFs", "cap": "Fund size", "region": true, "exchange": true },
-      { "code": "MUTUALFUND", "label": "Funds", "cap": "Fund size", "region": true, "exchange": true },
+      {
+        "code": "MUTUALFUND",
+        "label": "Funds",
+        "cap": "Fund size",
+        "region": true,
+        "exchange": true
+      },
       { "code": "INDEX", "label": "Indexes", "region": true },
       { "code": "CURRENCY", "label": "Currencies" },
       { "code": "FUTURE", "label": "Futures", "region": true },
@@ -161,11 +169,18 @@
     "cagr": {
       "periods": [10, 5, 3, 2, 1]
     },
+    "sparkline": {
+      "width": 80,
+      "height": 24,
+      "pad": 2
+    },
     "pie": {
       "size": 24,
       "stroke": 12
     },
     "dividends": {
+      "tileMin": 200,
+      "tileGap": 16,
       "minTiles": 3,
       "modes": ["Per payment", "Per year"],
       "periods": ["1Y", "2Y", "3Y", "5Y", "10Y"],

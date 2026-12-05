@@ -30,6 +30,14 @@ class UserStore(RecoveryMixin):
         """Location of the database file."""
         return self._database.path
 
+    def guids(self) -> list[str]:
+        """Return every user's cache GUID, oldest account first."""
+        return self._users.guids()
+
+    def guid(self, user_id: int) -> str | None:
+        """Return the GUID that names this user's cache folders, or ``None`` if there is no user."""
+        return self._users.guid_of(user_id)
+
     def has_users(self) -> bool:
         """Return whether any account exists."""
         return self._users.any()

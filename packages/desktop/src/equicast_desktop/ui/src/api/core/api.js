@@ -7,14 +7,20 @@ import config from '../../config/config.json';
 /** @type {string | null} */
 let marketProvider = null;
 
+// The signed-in user's id. Market and Screener data is kept per user, so their paths are served
+// under `/users/{id}`.
+/** @type {number | null} */
+let userId = null;
+
 /**
- * Remembers the provider from a user the API returned.
- * @template {{market_provider?: string}} T
+ * Remembers the provider and id from a user the API returned.
+ * @template {{id?: number, market_provider?: string}} T
  * @param {T} user
  * @returns {T}
  */
 export function remember(user) {
   marketProvider = user.market_provider ?? marketProvider;
+  userId = user.id ?? userId;
   return user;
 }
 
@@ -32,14 +38,18 @@ export function onRequestFailed(listener) {
 }
 
 /**
- * The address of an API path such as `/market/news`. `/auth` and `/api/...` paths (the native
+ * The address of an API path such as `/market/news`, which is served under the signed-in user. `/auth` and `/api/...` paths (the native
  * bridge) live outside the versioned API and are left as they are.
  * @param {string} path
  */
 export function apiUrl(path) {
-  return config.api.unversionedPrefixes.some((prefix) => path.startsWith(prefix))
-    ? path
-    : config.api.basePath + path;
+  if (config.api.unversionedPrefixes.some((prefix) => path.startsWith(prefix))) return path;
+  const { marketPrefix, publicMarketPaths } = config.api;
+  const userScoped =
+    userId !== null &&
+    path.startsWith(`${marketPrefix}/`) &&
+    !publicMarketPaths.some((prefix) => path.startsWith(prefix));
+  return config.api.basePath + (userScoped ? `/users/${userId}` : '') + path;
 }
 
 /**

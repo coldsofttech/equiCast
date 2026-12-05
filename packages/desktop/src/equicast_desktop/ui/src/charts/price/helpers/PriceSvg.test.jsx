@@ -118,7 +118,9 @@ describe('PriceSvg', () => {
   it('labels five ticks along the time axis', () => {
     const { container } = renderSvg();
     const labels = container.querySelectorAll('text.chart-axis[text-anchor]');
-    const bottom = [...labels].filter((label) => label.getAttribute('y') === String(PLOT_HEIGHT - 8));
+    const bottom = [...labels].filter(
+      (label) => label.getAttribute('y') === String(PLOT_HEIGHT - 8),
+    );
     expect(bottom).toHaveLength(5);
     expect(bottom[0]).toHaveAttribute('text-anchor', 'start');
     expect(bottom[4]).toHaveAttribute('text-anchor', 'end');

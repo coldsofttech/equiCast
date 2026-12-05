@@ -2,7 +2,18 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // Names of the code-splitting groups below; each one is written into its own assets/<name>/ folder.
-const GROUPS = ['icons', 'vendor', 'charts', 'components', 'shared', 'pages', 'api', 'logs', 'hooks', 'utils'];
+const GROUPS = [
+  'icons',
+  'vendor',
+  'charts',
+  'components',
+  'shared',
+  'pages',
+  'api',
+  'logs',
+  'hooks',
+  'utils',
+];
 
 // Stylesheets written next to their group's script, in assets/<group>/.
 const STYLE_FOLDERS = ['icons.css', 'charts.css', 'shared.css'];
@@ -19,21 +30,27 @@ export default defineConfig({
       output: {
         chunkFileNames: (chunk) => {
           if (GROUPS.includes(chunk.name)) return `assets/${chunk.name}/[name]-[hash].js`;
-          if (FEATURES.includes(chunk.name)) return `assets/features/${chunk.name}/[name]-[hash].js`;
+          if (FEATURES.includes(chunk.name))
+            return `assets/features/${chunk.name}/[name]-[hash].js`;
           return 'assets/[name]-[hash].js';
         },
         // The group and feature stylesheets sit beside their scripts; every other asset stays flat in assets/.
         assetFileNames: (asset) => {
           const style = asset.names?.find((name) => name.endsWith('.css'))?.replace(/\.css$/, '');
-          if (style && STYLE_FOLDERS.includes(`${style}.css`)) return `assets/${style}/[name]-[hash][extname]`;
-          if (style && FEATURES.includes(style)) return `assets/features/${style}/[name]-[hash][extname]`;
+          if (style && STYLE_FOLDERS.includes(`${style}.css`))
+            return `assets/${style}/[name]-[hash][extname]`;
+          if (style && FEATURES.includes(style))
+            return `assets/features/${style}/[name]-[hash][extname]`;
           return 'assets/[name]-[hash][extname]';
         },
         // Third-party packages (apart from the icon library) go into assets/vendor/vendor-*.js.
         // Icons, the chart cards, the components, the shared components, the pages, the API client, the logger, the shared hooks and the shared helpers each get their own assets/<group>/*.js file, apart from the app code.
         codeSplitting: {
           groups: [
-            { name: 'icons', test: /node_modules[\\/]react-icons|src[\\/]icons[\\/](?!.*\.test\.)/ },
+            {
+              name: 'icons',
+              test: /node_modules[\\/]react-icons|src[\\/]icons[\\/](?!.*\.test\.)/,
+            },
             { name: 'vendor', test: /node_modules[\\/]/ },
             { name: 'charts', test: /src[\\/]charts[\\/](?!.*\.test\.)/ },
             { name: 'components', test: /src[\\/]features[\\/]components[\\/]/ },

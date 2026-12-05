@@ -97,6 +97,7 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "live_refresh_minutes",
                 "default_period",
                 "market_provider",
+                "guid",
             ],
         ),
     ],

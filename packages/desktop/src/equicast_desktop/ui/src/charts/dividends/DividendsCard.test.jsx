@@ -125,7 +125,9 @@ describe('DividendsCard', () => {
       ).toBeInTheDocument();
       await userEvent.click(within(dialog).getByRole('button', { name: 'Per year' }));
       expect(within(dialog).getByRole('img', { name: /Dividends per year/ })).toBeInTheDocument();
-      expect(within(dialog).getByText(String(year - 1), { selector: 'strong' })).toBeInTheDocument();
+      expect(
+        within(dialog).getByText(String(year - 1), { selector: 'strong' }),
+      ).toBeInTheDocument();
     });
   });
 

@@ -47,6 +47,7 @@ class ScreenerSync:
         self._clock = clock
         self._lock = threading.Lock()
         self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
         self._pause = RateLimitPause(self._stop, clock)
         self._schedule = Schedule(
             store, clock, has_lookups=website is not None or history is not None
@@ -123,16 +124,28 @@ class ScreenerSync:
 
         if not self._begin():
             return False
-        threading.Thread(target=self._run, args=(force,), name="screener-sync", daemon=True).start()
+        self._thread = threading.Thread(
+            target=self._run, args=(force,), name="screener-sync", daemon=True
+        )
+        self._thread.start()
         return True
 
     def start_if_due(self) -> bool:
         """Refresh in the background if the refresh mode says it is time."""
         return self.is_due() and self.start()
 
-    def stop(self) -> None:
-        """Ask a running refresh to stop after the batch it is on."""
+    def stop(self, *, wait: float | None = None) -> None:
+        """Ask a running refresh to stop after the batch it is on.
+
+        With ``wait``, also wait up to that many seconds for its thread to finish. A request
+        already in flight may complete, but nothing new starts.
+        """
+        import threading
+
         self._stop.set()
+        thread = self._thread
+        if wait is not None and thread is not None and thread is not threading.current_thread():
+            thread.join(wait)
 
     def run(self, *, force: bool = False) -> bool:
         """Refresh now, and return whether it finished; ``False`` if one is already running."""
@@ -151,11 +164,22 @@ class ScreenerSync:
         return True
 
     def _run(self, force: bool) -> bool:
+        from equicast_screener.sync.download_slot import DOWNLOAD_SLOT
+
+        self._stop.clear()
+        if not DOWNLOAD_SLOT.acquire(self._stop):
+            self._finish("idle", "")
+            return False
+        try:
+            return self._run_slotted(force)
+        finally:
+            DOWNLOAD_SLOT.release()
+
+    def _run_slotted(self, force: bool) -> bool:
         from equicast_market import MarketDataError, RateLimitError
 
         from equicast_screener.logs import logger
 
-        self._stop.clear()
         try:
             finished = self._refresh(force)
         except RateLimitError:

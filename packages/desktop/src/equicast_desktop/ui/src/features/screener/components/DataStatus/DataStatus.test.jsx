@@ -23,9 +23,7 @@ describe('DataStatus', () => {
 
   it('shows the progress of a running refresh', async () => {
     const { container } = render(<DataStatus status={RUNNING} onRefresh={vi.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Downloading prices… 1,200 of 30,000',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Downloading prices… 1,200 of 30,000');
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -43,15 +41,16 @@ describe('DataStatus', () => {
     render(
       <DataStatus status={{ ...RUNNING, phase: 'waiting', resume_in: 75 }} onRefresh={vi.fn()} />,
     );
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Paused to avoid limits, resuming in 1:15…',
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Paused, resuming in 1:15…');
   });
 
   it('explains a rate limit and offers to try again', async () => {
     const onRefresh = vi.fn();
     const { container } = render(
-      <DataStatus status={{ ...IDLE, state: 'failed', rate_limited: true }} onRefresh={onRefresh} />,
+      <DataStatus
+        status={{ ...IDLE, state: 'failed', rate_limited: true }}
+        onRefresh={onRefresh}
+      />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Yahoo Finance is limiting requests');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));

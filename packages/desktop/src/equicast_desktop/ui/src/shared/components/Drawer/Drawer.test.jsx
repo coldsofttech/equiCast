@@ -78,7 +78,9 @@ describe('Drawer', () => {
   it('has no accessibility violations', async () => {
     renderDrawer();
     // aria-allowed-role: the panel is an <aside role="dialog">, which axe rejects.
-    const results = await axe(document.body, { rules: { 'aria-allowed-role': { enabled: false } } });
+    const results = await axe(document.body, {
+      rules: { 'aria-allowed-role': { enabled: false } },
+    });
     expect(results.violations).toEqual([]);
   });
 });

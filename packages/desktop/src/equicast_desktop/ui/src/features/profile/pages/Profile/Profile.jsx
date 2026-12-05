@@ -1,7 +1,12 @@
 import './Profile.css';
 import config from '../../../../config/config.json';
 import { useEffect, useState } from 'react';
-import { changePassword, getRecovery, setRecovery, updateProfile } from '../../../../api/users/index.js';
+import {
+  changePassword,
+  getRecovery,
+  setRecovery,
+  updateProfile,
+} from '../../../../api/users/index.js';
 import { PasswordInput } from '../../../../shared/components/PasswordInput/PasswordInput.jsx';
 import {
   RecoveryQuestions,
@@ -106,71 +111,87 @@ export function Profile({ user, onSaved }) {
       <h1 className="page-title">Your profile</h1>
       <p className="muted">Update how you appear in equiCast.</p>
       <div className="profile-layout">
-      <form className="profile-card" onSubmit={submit}>
-        <div className="profile-picture">
-          <span
-            className="avatar profile-avatar"
-            aria-hidden="true"
-            style={picture ? { backgroundImage: `url(${picture})` } : undefined}
-          >
-            {!picture && <span className="profile-initials">{initials.toUpperCase()}</span>}
-          </span>
-          <div className="profile-picture-actions">
-            <label className="profile-button">
-              Change photo
-              <input
-                className="visually-hidden"
-                type="file"
-                accept={config.profile.pictureTypes.join(',')}
-                onChange={choosePicture}
-              />
-            </label>
-            {picture && (
-              <button type="button" className="profile-link" onClick={() => setPicture(null)}>
-                Remove
-              </button>
-            )}
-            <p className="muted profile-hint">PNG, JPEG or WebP.</p>
+        <form className="profile-card" onSubmit={submit}>
+          <div className="profile-picture">
+            <span
+              className="avatar profile-avatar"
+              aria-hidden="true"
+              style={picture ? { backgroundImage: `url(${picture})` } : undefined}
+            >
+              {!picture && <span className="profile-initials">{initials.toUpperCase()}</span>}
+            </span>
+            <div className="profile-picture-actions">
+              <label className="profile-button">
+                Change photo
+                <input
+                  className="visually-hidden"
+                  type="file"
+                  accept={config.profile.pictureTypes.join(',')}
+                  onChange={choosePicture}
+                />
+              </label>
+              {picture && (
+                <button type="button" className="profile-link" onClick={() => setPicture(null)}>
+                  Remove
+                </button>
+              )}
+              <p className="muted profile-hint">PNG, JPEG or WebP.</p>
+            </div>
           </div>
-        </div>
-        <div className="profile-row">
+          <div className="profile-row">
+            <label>
+              First name
+              <span className="login-field">
+                <input
+                  type="text"
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={edit(setFirstName)}
+                />
+              </span>
+            </label>
+            <label>
+              Last name
+              <span className="login-field">
+                <input
+                  type="text"
+                  autoComplete="family-name"
+                  value={lastName}
+                  onChange={edit(setLastName)}
+                />
+              </span>
+            </label>
+          </div>
           <label>
-            First name
+            Username
             <span className="login-field">
-              <input type="text" autoComplete="given-name" value={firstName} onChange={edit(setFirstName)} />
+              <input
+                type="text"
+                autoComplete="username"
+                required
+                value={username}
+                onChange={edit(setUsername)}
+              />
             </span>
           </label>
-          <label>
-            Last name
-            <span className="login-field">
-              <input type="text" autoComplete="family-name" value={lastName} onChange={edit(setLastName)} />
-            </span>
-          </label>
-        </div>
-        <label>
-          Username
-          <span className="login-field">
-            <input type="text" autoComplete="username" required value={username} onChange={edit(setUsername)} />
-          </span>
-        </label>
-        {error && (
-          <p className="login-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="profile-actions">
-          <button type="submit" className="login-submit profile-save" disabled={busy}>
-            Save changes
-          </button>
-          {saved && (
-            <p className="profile-saved" role="status">
-              Saved
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
             </p>
           )}
-        </div>
-      </form>
-      <PasswordCard userId={user.id} />
-      <RecoveryCard userId={user.id} />
+          <div className="profile-actions">
+            <button type="submit" className="login-submit profile-save" disabled={busy}>
+              Save changes
+            </button>
+            {saved && (
+              <p className="profile-saved" role="status">
+                Saved
+              </p>
+            )}
+          </div>
+        </form>
+        <PasswordCard userId={user.id} />
+        <RecoveryCard userId={user.id} />
       </div>
     </section>
   );
@@ -221,7 +242,11 @@ function RecoveryCard({ userId }) {
   }
 
   return (
-    <form className="profile-card profile-card-wide" aria-labelledby="recovery-title" onSubmit={submit}>
+    <form
+      className="profile-card profile-card-wide"
+      aria-labelledby="recovery-title"
+      onSubmit={submit}
+    >
       <h2 id="recovery-title" className="profile-card-title">
         Security questions
       </h2>

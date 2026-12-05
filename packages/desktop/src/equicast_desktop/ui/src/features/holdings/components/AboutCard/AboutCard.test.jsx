@@ -67,7 +67,10 @@ describe('AboutCard', () => {
     const toggle = await screen.findByRole('button', { name: 'Show more' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
-    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Show less' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
   it('has no toggle for a short description', async () => {
@@ -92,7 +95,8 @@ describe('AboutCard', () => {
     const { rerender } = renderCard('VWRL');
     await screen.findByText('Short description.');
     fetchMock.mockImplementation(
-      async () => new Response(JSON.stringify({ ...profile, description: 'Other.' }), { status: 200 }),
+      async () =>
+        new Response(JSON.stringify({ ...profile, description: 'Other.' }), { status: 200 }),
     );
     rerender(
       <StrictMode>

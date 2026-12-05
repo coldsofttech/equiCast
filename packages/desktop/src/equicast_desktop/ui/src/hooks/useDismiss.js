@@ -14,8 +14,10 @@ export function useDismiss(open, ref, close, { closeOnEscape = true } = {}) {
     if (!open) return undefined;
     /** @param {MouseEvent | KeyboardEvent} event */
     const dismiss = (event) => {
-      const outside = event.type === 'mousedown' && !ref.current?.contains(/** @type {Node} */ (event.target));
-      const escape = closeOnEscape && event.type === 'keydown' && 'key' in event && event.key === 'Escape';
+      const outside =
+        event.type === 'mousedown' && !ref.current?.contains(/** @type {Node} */ (event.target));
+      const escape =
+        closeOnEscape && event.type === 'keydown' && 'key' in event && event.key === 'Escape';
       if (outside || escape) close();
     };
     document.addEventListener('mousedown', dismiss);

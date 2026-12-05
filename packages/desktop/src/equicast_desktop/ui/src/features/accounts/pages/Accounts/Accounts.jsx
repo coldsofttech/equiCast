@@ -22,9 +22,11 @@ export function Accounts({ user, balancesHidden = false }) {
   const location = useLocation();
   /** @param {number} amount */
   const money = (amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency: user.currency || 'GBP', currencyDisplay: 'narrowSymbol' }).format(
-      amount,
-    );
+    new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: user.currency || 'GBP',
+      currencyDisplay: 'narrowSymbol',
+    }).format(amount);
   const [accounts, setAccounts] = useState(/** @type {Account[]} */ ([]));
   const [loadError, setLoadError] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(Boolean(location.state?.create));

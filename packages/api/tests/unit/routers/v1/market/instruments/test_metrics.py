@@ -5,7 +5,7 @@ from typing import Any
 from equicast.models import InstrumentStats, PriceRange
 from fastapi.testclient import TestClient
 
-BASE = "/api/v1/market/instruments"
+BASE = "/api/v1/users/1/market/instruments"
 
 
 def test_growth_is_keyed_by_years_as_text(client: TestClient, market: Any) -> None:

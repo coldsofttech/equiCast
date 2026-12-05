@@ -75,7 +75,9 @@ describe('ScreenerFilters', () => {
 
   it('lists the exchanges with their counts', () => {
     setup();
-    expect(screen.getByRole('option', { name: /Nasdaq Global Select \(NMS\) · 4,321/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('option', { name: /Nasdaq Global Select \(NMS\) · 4,321/ }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('option', { name: /NYSE \(NYQ\) · 2,100/ })).toBeInTheDocument();
   });
 

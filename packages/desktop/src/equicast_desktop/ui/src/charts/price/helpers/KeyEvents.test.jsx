@@ -4,8 +4,21 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EventFilters, EventMarkers, EventPopover } from './KeyEvents.jsx';
 
-const beat = { type: 'earnings', date: '2024-01-02', reported_eps: 1.6, eps_estimate: 1.5, surprise_pct: 6.29 };
-const upgrade = { type: 'rating', date: '2024-01-02', action: 'up', firm: 'Acme', from_grade: 'Hold', to_grade: 'Buy' };
+const beat = {
+  type: 'earnings',
+  date: '2024-01-02',
+  reported_eps: 1.6,
+  eps_estimate: 1.5,
+  surprise_pct: 6.29,
+};
+const upgrade = {
+  type: 'rating',
+  date: '2024-01-02',
+  action: 'up',
+  firm: 'Acme',
+  from_grade: 'Hold',
+  to_grade: 'Buy',
+};
 
 function markers(events) {
   return [{ id: '0-2024-01-02', x: 50, events }];
@@ -73,7 +86,10 @@ describe('EventFilters', () => {
 
   it('shows a button per type with its count, disabled when there is none', () => {
     render(<EventFilters counts={counts} kinds={new Set(['earnings'])} onToggle={() => {}} />);
-    expect(screen.getByRole('button', { name: /^Earnings/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Earnings/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByRole('button', { name: /^Earnings/ })).toHaveTextContent('2');
     expect(screen.getByRole('button', { name: /^Ratings/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /^Splits/ })).toBeDisabled();

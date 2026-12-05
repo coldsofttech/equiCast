@@ -78,7 +78,8 @@ export function periodsFor(payments, today) {
   const keys = [];
   for (const key of PERIOD_KEYS) {
     keys.push(key);
-    if (periodStart(key, today) <= first) return keys;
+    const start = periodStart(key, today);
+    if (start && start <= first) return keys;
   }
   return [...keys, 'MAX'];
 }
@@ -122,6 +123,7 @@ export function totalsByYear(payments, value) {
 export function niceScale(max) {
   const raw = (max > 0 ? max : 1) / 4;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((multiple) => multiple * power).find((size) => size >= raw) ?? power * 10;
+  const step =
+    [1, 2, 5, 10].map((multiple) => multiple * power).find((size) => size >= raw) ?? power * 10;
   return { step, top: step * 4 };
 }

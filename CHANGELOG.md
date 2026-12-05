@@ -8,9 +8,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The `EXAMPLE_API_LOG_LEVEL` setting is gone; the log level is now chosen in App settings.
 - Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
+- Each user on a computer now has their own market and Screener data, and Reset cache clears only the signed-in user's. Only one Screener download runs at a time.
+- Closing the app now stops the Screener download and leaves nothing running in the background; it carries on at the next start.
 
 ### Fixed
 
+- Signing back in after logging out now opens the home screen instead of the page you were last on.
 - The Screener now pauses and carries on by itself when Yahoo Finance limits requests, instead of stopping the download, and says so while it waits; the second step (websites, growth and charts) keeps going until it is done.
 
 ### Added

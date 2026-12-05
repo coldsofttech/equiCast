@@ -118,11 +118,7 @@ function AboutProfile({ symbol }) {
           )}
           {profile.description && (
             <div>
-              <p
-                id="about-description"
-                className="about-description"
-                data-clamped={long && !open}
-              >
+              <p id="about-description" className="about-description" data-clamped={long && !open}>
                 {profile.description}
               </p>
               {long && (
@@ -141,7 +137,9 @@ function AboutProfile({ symbol }) {
           <dl className="about-facts">
             {profile.ceos.length > 0 && (
               <Fact icon={BsPersonBadge} label={profile.ceos.length > 1 ? 'CEOs' : 'CEO'}>
-                {profile.ceos.map((ceo) => `${ceo.name.replace(/\s+/g, ' ')} (${ceo.role})`).join(', ')}
+                {profile.ceos
+                  .map((ceo) => `${ceo.name.replace(/\s+/g, ' ')} (${ceo.role})`)
+                  .join(', ')}
               </Fact>
             )}
             {profile.website && (

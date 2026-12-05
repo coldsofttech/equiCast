@@ -6,7 +6,7 @@ from equicast_market import MarketDataError
 from equicast_market.providers import Provider
 from fastapi import APIRouter, Header, HTTPException, Path, Query, status
 
-from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Live, Market
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Guid, Live, Market, live_key
 from equicast_api.schemas.v1 import (
     HistoryResponse,
     IntradayResponse,
@@ -43,6 +43,7 @@ def get_instrument_market_status(
 )
 def get_instrument_live_price(
     live: Live,
+    guid: Guid,
     symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
     refresh_minutes: Annotated[
         int, Query(ge=1, le=60, description="Minutes between refreshes.")
@@ -61,7 +62,7 @@ def get_instrument_live_price(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, detail="symbol must not be empty"
         )
-    quote, updated = live.watch(x_market_provider.value, symbol, refresh_minutes)
+    quote, updated = live.watch(live_key(guid, x_market_provider), symbol, refresh_minutes)
     if quote is None:
         return LiveQuoteResponse(
             price=None, previous_close=None, change_percent=None, updated=updated

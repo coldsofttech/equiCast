@@ -29,8 +29,8 @@ export function ResetCacheCard() {
         Reset cache
       </h3>
       <p className="muted">
-        Deletes the market data and the Screener data stored on this computer. They are
-        downloaded again when needed.
+        Deletes the market data and the Screener data stored on this computer. They are downloaded
+        again when needed.
       </p>
       {error && (
         <p className="login-error" role="alert">

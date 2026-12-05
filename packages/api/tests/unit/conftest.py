@@ -28,6 +28,8 @@ from equicast_api.routers.v1.market.common import (
     get_market_search,
     get_screener_store,
     get_screener_sync,
+    get_shared_market,
+    get_user_guid,
 )
 from equicast_api.routers.v1.users.accounts.accounts import get_account_store
 from equicast_api.routers.v1.users.accounts.holdings import get_holding_store
@@ -163,7 +165,9 @@ def client(
     app.dependency_overrides[get_pie_store] = lambda: stores.pies
     app.dependency_overrides[get_isin_store] = lambda: stores.isins
     app.dependency_overrides[get_app_settings] = lambda: stores.app_settings
+    app.dependency_overrides[get_user_guid] = lambda: "test-user"
     app.dependency_overrides[get_market_search] = lambda: market
+    app.dependency_overrides[get_shared_market] = lambda: market
     app.dependency_overrides[get_live_quotes] = lambda: live
     return TestClient(app)
 

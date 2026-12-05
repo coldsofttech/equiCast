@@ -49,6 +49,8 @@ export function App() {
   // After sign-in, accounts without security questions must set them before anything else.
   /** @param {AppUser} signedInUser */
   function signedIn(signedInUser) {
+    // The router reads the URL hash, which outlives a sign-out, so start from the home screen.
+    window.location.hash = '';
     setUser(signedInUser);
     setHasRecovery(null);
     getRecovery(signedInUser.id)
@@ -83,23 +85,37 @@ export function App() {
         {!hasRecovery ? (
           <RecoverySetup user={user} onDone={() => setHasRecovery(true)} />
         ) : (
-        <Routes>
-          <Route path="/dashboard" element={<Dashboard user={user} balancesHidden={balancesHidden} />} />
-          <Route path="/accounts" element={<Accounts user={user} balancesHidden={balancesHidden} />} />
-          <Route
-            path="/accounts/:accountId"
-            element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
-          />
-          <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
-          <Route path="/screener" element={<Screener />} />
-          <Route path="/app-settings" element={<GlobalSettings />} />
-          <Route path="/profile" element={<Profile user={user} onSaved={(updated) => setUser((current) => current && { ...current, ...updated })} />} />
-          <Route
-            path="/settings"
-            element={<Settings user={user} onSaved={setUser} onDeleted={() => setUser(null)} />}
-          />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+          <Routes>
+            <Route
+              path="/dashboard"
+              element={<Dashboard user={user} balancesHidden={balancesHidden} />}
+            />
+            <Route
+              path="/accounts"
+              element={<Accounts user={user} balancesHidden={balancesHidden} />}
+            />
+            <Route
+              path="/accounts/:accountId"
+              element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
+            />
+            <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
+            <Route path="/screener" element={<Screener />} />
+            <Route path="/app-settings" element={<GlobalSettings />} />
+            <Route
+              path="/profile"
+              element={
+                <Profile
+                  user={user}
+                  onSaved={(updated) => setUser((current) => current && { ...current, ...updated })}
+                />
+              }
+            />
+            <Route
+              path="/settings"
+              element={<Settings user={user} onSaved={setUser} onDeleted={() => setUser(null)} />}
+            />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
         )}
       </main>
     </HashRouter>

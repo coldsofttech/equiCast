@@ -91,11 +91,16 @@ function StatsBody({ symbol, type }) {
   /** @type {Stat[]} */
   const rows = [];
   if (stats) {
-    rows.push(
-      ['Market cap', stats.market_cap, (v) => money(v, { notation: 'compact', maximumFractionDigits: 2 })],
-    );
+    rows.push([
+      'Market cap',
+      stats.market_cap,
+      (v) => money(v, { notation: 'compact', maximumFractionDigits: 2 }),
+    ]);
     if (!crypto) rows.push(['P/E ratio', stats.pe_ratio, ratio]);
-    rows.push(['Beta', stats.beta, ratio], ['Volatility', stats.volatility, (v) => `${(v * 100).toFixed(1)}%`]);
+    rows.push(
+      ['Beta', stats.beta, ratio],
+      ['Volatility', stats.volatility, (v) => `${(v * 100).toFixed(1)}%`],
+    );
     if (!crypto) {
       rows.push(
         ['Dividend yield', stats.dividend_yield, percent],
@@ -150,7 +155,9 @@ function StatsBody({ symbol, type }) {
       ]
     : [];
   const tabs = sections
-    .filter(([name, items]) => (!crypto || name === 'Risk') && items.some(([, value]) => value != null))
+    .filter(
+      ([name, items]) => (!crypto || name === 'Risk') && items.some(([, value]) => value != null),
+    )
     .map(([name]) => name);
   const current = tabs.includes(section) ? section : tabs[0];
   const tiles = (sections.find(([name]) => name === current)?.[1] ?? []).filter(
@@ -223,7 +230,11 @@ function StatsBody({ symbol, type }) {
               </div>
               <div className="stats-tiles" key={current}>
                 {tiles.map(([label, value, format], index) => (
-                  <div key={label} className="stats-tile" style={{ animationDelay: `${index * 50}ms` }}>
+                  <div
+                    key={label}
+                    className="stats-tile"
+                    style={{ animationDelay: `${index * 50}ms` }}
+                  >
                     <span className="stats-tile-label">{label}</span>
                     <strong>{format(value)}</strong>
                   </div>

@@ -67,7 +67,7 @@ export function useEvents(symbol, enabled) {
     };
   }, [enabled, symbol, state.symbol]);
 
-  return enabled && symbol && state.symbol === symbol ? state :{ events: null, error: '' };
+  return enabled && symbol && state.symbol === symbol ? state : { events: null, error: '' };
 }
 
 /**

@@ -2,6 +2,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -24,6 +25,8 @@ def _run_server(**settings: str) -> Iterator[str]:
     port = _free_port()
     env = {
         **os.environ,
+        # The server keeps its database and caches here, never in the developer's own.
+        "LOCALAPPDATA": tempfile.mkdtemp(),
         "EQUICAST_API_PORT": str(port),
         "EQUICAST_API_HOST": "127.0.0.1",
         # The contract test reads the OpenAPI document from the running server.
@@ -55,6 +58,16 @@ def base_url() -> Iterator[str]:
     """A server with authentication switched off."""
     with _run_server(EQUICAST_API_AUTH_MODE="none") as url:
         yield url
+
+
+@pytest.fixture(scope="session")
+def user_id(base_url: str) -> int:
+    """An account on the server, whose id the per-user market routes are served under."""
+    response = httpx.post(
+        f"{base_url}/api/v1/auth/register",
+        json={"username": "integration", "password": "correct horse battery"},
+    )
+    return int(response.json()["id"])
 
 
 @pytest.fixture(scope="session")

@@ -86,7 +86,9 @@ describe('Login', () => {
   });
 
   it('walks through password recovery and returns to sign in', async () => {
-    vi.mocked(recoveryPrompt).mockResolvedValue({ questions: ['First pet?', 'Street?', 'Teacher?'] });
+    vi.mocked(recoveryPrompt).mockResolvedValue({
+      questions: ['First pet?', 'Street?', 'Teacher?'],
+    });
     vi.mocked(verifyRecovery).mockResolvedValue({});
     render(<Login onSignedIn={() => {}} />);
     await userEvent.click(await screen.findByRole('button', { name: 'ada' }));

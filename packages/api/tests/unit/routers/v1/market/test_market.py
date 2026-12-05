@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 
 from equicast_api.routers.v1 import market as module
 
-BASE = "/api/v1/market"
+BASE = "/api/v1/users/1/market"
+PUBLIC = "/api/v1/market"
 APPLE = Instrument("AAPL", "Apple Inc.", "NMS", "Equity", "https://www.apple.com")
 
 
@@ -58,7 +59,7 @@ def test_a_missing_or_too_long_query_is_422(client: TestClient, params: dict[str
 
 def test_an_icon_is_returned_as_a_cacheable_png(client: TestClient, market: Any) -> None:
     market.results["icon"] = b"\x89PNG"
-    response = client.get(f"{BASE}/icon", params={"website": "https://www.apple.com"})
+    response = client.get(f"{PUBLIC}/icon", params={"website": "https://www.apple.com"})
     assert response.status_code == 200
     assert response.content == b"\x89PNG"
     assert response.headers["content-type"] == "image/png"
@@ -67,22 +68,22 @@ def test_an_icon_is_returned_as_a_cacheable_png(client: TestClient, market: Any)
 
 
 def test_a_website_without_an_icon_is_404(client: TestClient) -> None:
-    assert client.get(f"{BASE}/icon", params={"website": "https://x.example"}).status_code == 404
+    assert client.get(f"{PUBLIC}/icon", params={"website": "https://x.example"}).status_code == 404
 
 
 def test_an_icon_service_failure_is_502(client: TestClient, market: Any) -> None:
     market.results["icon"] = MarketDataError("down")
-    assert client.get(f"{BASE}/icon", params={"website": "https://x.example"}).status_code == 502
+    assert client.get(f"{PUBLIC}/icon", params={"website": "https://x.example"}).status_code == 502
 
 
 def test_an_invalid_website_is_422(client: TestClient, market: Any) -> None:
     market.results["icon"] = ValueError("bad website")
-    assert client.get(f"{BASE}/icon", params={"website": "x"}).status_code == 422
+    assert client.get(f"{PUBLIC}/icon", params={"website": "x"}).status_code == 422
 
 
 @pytest.mark.parametrize("params", [{}, {"website": "w" * 254}])
 def test_a_missing_or_too_long_website_is_422(client: TestClient, params: dict[str, str]) -> None:
-    assert client.get(f"{BASE}/icon", params=params).status_code == 422
+    assert client.get(f"{PUBLIC}/icon", params=params).status_code == 422
 
 
 # --- the news thumbnail -------------------------------------------------------------------------
@@ -92,7 +93,7 @@ def test_a_news_image_is_returned_with_its_type(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(module, "fetch_news_image", lambda url: (b"jpegdata", "image/jpeg"))
-    response = client.get(f"{BASE}/news-image", params={"url": "https://s.yimg.com/a.jpg"})
+    response = client.get(f"{PUBLIC}/news-image", params={"url": "https://s.yimg.com/a.jpg"})
     assert response.status_code == 200
     assert response.content == b"jpegdata"
     assert response.headers["content-type"] == "image/jpeg"
@@ -104,13 +105,13 @@ def test_the_address_is_passed_on_unchanged(
 ) -> None:
     seen: list[str] = []
     monkeypatch.setattr(module, "fetch_news_image", lambda url: seen.append(url))
-    client.get(f"{BASE}/news-image", params={"url": "https://s.yimg.com/a.jpg?x=1"})
+    client.get(f"{PUBLIC}/news-image", params={"url": "https://s.yimg.com/a.jpg?x=1"})
     assert seen == ["https://s.yimg.com/a.jpg?x=1"]
 
 
 def test_a_refused_address_is_404(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(module, "fetch_news_image", lambda url: None)
-    response = client.get(f"{BASE}/news-image", params={"url": "https://evil.example/a.jpg"})
+    response = client.get(f"{PUBLIC}/news-image", params={"url": "https://evil.example/a.jpg"})
     assert response.status_code == 404
     assert response.json()["detail"] == "no image at this address"
 
@@ -121,14 +122,14 @@ def test_a_fetch_failure_is_502(client: TestClient, monkeypatch: pytest.MonkeyPa
 
     monkeypatch.setattr(module, "fetch_news_image", fail)
     assert (
-        client.get(f"{BASE}/news-image", params={"url": "https://s.yimg.com/a.jpg"}).status_code
+        client.get(f"{PUBLIC}/news-image", params={"url": "https://s.yimg.com/a.jpg"}).status_code
         == 502
     )
 
 
 @pytest.mark.parametrize("params", [{}, {"url": "u" * 2001}])
 def test_a_missing_or_too_long_address_is_422(client: TestClient, params: dict[str, str]) -> None:
-    assert client.get(f"{BASE}/news-image", params=params).status_code == 422
+    assert client.get(f"{PUBLIC}/news-image", params=params).status_code == 422
 
 
 # --- the cache ----------------------------------------------------------------------------------

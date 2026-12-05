@@ -167,8 +167,8 @@ export function CagrCard({ symbol, priceOnly = false, income = 'dividends', rate
         {rateChange
           ? 'Annualised change in the exchange rate over each trailing window.'
           : priceOnly
-          ?'Compound annual growth rate over each trailing window, price return excluding dividends.'
-          : `Compound annual growth rate over each trailing window, including reinvested ${income}.`}
+            ? 'Compound annual growth rate over each trailing window, price return excluding dividends.'
+            : `Compound annual growth rate over each trailing window, including reinvested ${income}.`}
       </p>
     </section>
   );

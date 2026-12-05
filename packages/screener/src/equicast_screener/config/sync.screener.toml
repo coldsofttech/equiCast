@@ -5,6 +5,9 @@ default_threads = 0
 daily_days = 1
 weekly_days = 7
 
+[screener.download]
+poll_seconds = 0.5
+
 [screener.freshness]
 row_fresh_hours = 20
 fundamentals_fresh_days = 7

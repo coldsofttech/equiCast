@@ -8,7 +8,7 @@ from equicast_market import (
 )
 from fastapi.testclient import TestClient
 
-BASE = "/api/v1/market/instruments"
+BASE = "/api/v1/users/1/market/instruments"
 
 
 GET_ENDPOINTS: list[tuple[str, str]] = [

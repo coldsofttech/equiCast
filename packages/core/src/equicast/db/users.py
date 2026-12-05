@@ -32,6 +32,7 @@ class UserRow(NamedTuple):
     market_provider: str = "yahoo_finance"
     live_refresh_minutes: int = 5
     default_period: str = "MAX"
+    guid: str = ""
 
 
 def user_row(user: UserTable) -> UserRow:
@@ -52,6 +53,7 @@ def user_row(user: UserTable) -> UserRow:
         user.market_provider,
         user.live_refresh_minutes,
         user.default_period,
+        user.guid,
     )
 
 
@@ -122,6 +124,24 @@ class UserRepository:
         with self._database.session() as session:
             user = session.scalar(select(UserTable).where(UserTable.username == username))
             return user_row(user) if user else None
+
+    def guids(self) -> list[str]:
+        """Return every user's cache GUID, oldest account first."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
+        with self._database.session() as session:
+            return list(session.scalars(select(UserTable.guid).order_by(UserTable.id)))
+
+    def guid_of(self, user_id: int) -> str | None:
+        """Return the GUID that names this user's cache folders, or ``None`` if there is no user."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
+        with self._database.session() as session:
+            return session.scalar(select(UserTable.guid).where(UserTable.id == user_id))
 
     def find_by_id(self, user_id: int) -> UserRow | None:
         """Return the user with this id, or ``None``."""

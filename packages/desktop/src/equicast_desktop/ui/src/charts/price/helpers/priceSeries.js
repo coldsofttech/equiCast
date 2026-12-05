@@ -114,7 +114,9 @@ export function availablePeriods(bars) {
   if (bars.length === 0) return [];
   const first = bars[0].date;
   const last = bars[bars.length - 1].date;
-  const covered = PERIODS.filter((period) => first <= period.from(last)).map((period) => period.key);
+  const covered = PERIODS.filter((period) => first <= period.from(last)).map(
+    (period) => period.key,
+  );
   return [...covered, 'MAX'];
 }
 

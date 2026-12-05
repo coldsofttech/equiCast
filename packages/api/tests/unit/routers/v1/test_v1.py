@@ -13,7 +13,7 @@ def test_every_area_of_the_api_is_mounted(client: TestClient) -> None:
         ("GET", "/api/v1/settings/options", 200),
         ("GET", "/api/v1/logs/level", 200),
         ("GET", "/api/v1/users/1/accounts", 200),
-        ("GET", "/api/v1/market/screener", 200),
+        ("GET", "/api/v1/users/1/market/screener", 200),
         ("GET", "/api/v1/whoami", 200),
     ]
     for method, path, status in probes:
@@ -57,4 +57,5 @@ def test_every_documented_path_is_under_the_expected_prefixes() -> None:
     get_settings.cache_clear()
     schema = create_app().openapi()
     assert all(path.startswith(("/api/v1/", "/health", "/ready")) for path in schema["paths"])
-    assert any(path.startswith("/api/v1/market/instruments/") for path in schema["paths"])
+    instruments = "/api/v1/users/{user_id}/market/instruments/"
+    assert any(path.startswith(instruments) for path in schema["paths"])

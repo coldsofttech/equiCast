@@ -48,60 +48,67 @@ export function ScreenerDataCard() {
         background so searching stays fast.
       </p>
       <form className="settings-main" onSubmit={save}>
-      <div className="screener-data-fields">
-      <label>
-        Refresh
-        <span className="login-field">
-          <select
-            value={mode}
-            disabled={!status}
-            onChange={(event) => pick({ mode: /** @type {RefreshMode} */ (event.target.value) })}
+        <div className="screener-data-fields">
+          <label>
+            Refresh
+            <span className="login-field">
+              <select
+                value={mode}
+                disabled={!status}
+                onChange={(event) =>
+                  pick({ mode: /** @type {RefreshMode} */ (event.target.value) })
+                }
+              >
+                {MODES.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </label>
+          <label>
+            Fetch with
+            <span className="login-field">
+              <select
+                value={threads}
+                disabled={!status}
+                onChange={(event) => pick({ threads: Number(event.target.value) })}
+              >
+                {Array.from({ length: (status?.max_threads ?? 0) + 1 }, (_, count) => (
+                  <option key={count} value={count}>
+                    {count === 0 ? 'One request at a time' : `${count} at once`}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </label>
+        </div>
+        <div className="profile-actions">
+          <button type="submit" className="login-submit profile-save" disabled={!changed}>
+            Save changes
+          </button>
+          <button
+            type="button"
+            className="profile-button"
+            disabled={!status || running}
+            onClick={refresh}
           >
-            {MODES.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </span>
-      </label>
-      <label>
-        Fetch with
-        <span className="login-field">
-          <select
-            value={threads}
-            disabled={!status}
-            onChange={(event) => pick({ threads: Number(event.target.value) })}
-          >
-            {Array.from({ length: (status?.max_threads ?? 0) + 1 }, (_, count) => (
-              <option key={count} value={count}>
-                {count === 0 ? 'One request at a time' : `${count} at once`}
-              </option>
-            ))}
-          </select>
-        </span>
-      </label>
-      </div>
-      <div className="profile-actions">
-        <button type="submit" className="login-submit profile-save" disabled={!changed}>
-          Save changes
-        </button>
-        <button type="button" className="profile-button" disabled={!status || running} onClick={refresh}>
-          Refresh now
-        </button>
-        {saved && (
+            Refresh now
+          </button>
+          {saved && (
+            <p className="profile-saved" role="status">
+              Saved
+            </p>
+          )}
           <p className="profile-saved" role="status">
-            Saved
+            {running
+              ? `Refreshing… ${status.done.toLocaleString()} of ${status.total.toLocaleString()}`
+              : last
+                ? `Last refreshed ${last}`
+                : 'Not refreshed yet'}
           </p>
-        )}
-        <p className="profile-saved" role="status">
-          {running
-            ? `Refreshing… ${status.done.toLocaleString()} of ${status.total.toLocaleString()}`
-            : last
-              ? `Last refreshed ${last}`
-              : 'Not refreshed yet'}
-        </p>
-      </div>
+        </div>
       </form>
       {error && (
         <p className="login-error" role="alert">

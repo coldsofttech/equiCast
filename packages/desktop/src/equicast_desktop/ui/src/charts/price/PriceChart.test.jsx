@@ -2,12 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  getEvents,
-  getHistory,
-  getIntraday,
-  searchMarket,
-} from '../../api/instruments/index.js';
+import { getEvents, getHistory, getIntraday, searchMarket } from '../../api/instruments/index.js';
 import { PriceChart } from './PriceChart.jsx';
 
 vi.mock('../../api/instruments/index.js', () => ({
@@ -130,7 +125,9 @@ describe('PriceChart', () => {
 
     it('searches for something to compare against and shows both', async () => {
       await compareWith();
-      expect(await screen.findByRole('button', { name: 'Stop comparing with BBB' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('button', { name: 'Stop comparing with BBB' }),
+      ).toBeInTheDocument();
       expect(searchMarket).toHaveBeenCalledWith('bee');
       expect(getHistory).toHaveBeenCalledWith('BBB');
     });

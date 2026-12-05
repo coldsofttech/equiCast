@@ -72,7 +72,10 @@ describe('useScreenerData', () => {
       /** @type {any} */ ({ url: 'https://example.test/request' }),
     );
     const { result } = renderHook(() => useScreenerData(props({ text: 'zzzz' })));
-    await waitFor(() => expect(result.current.requestUrl).toBe('https://example.test/request'), SETTLE);
+    await waitFor(
+      () => expect(result.current.requestUrl).toBe('https://example.test/request'),
+      SETTLE,
+    );
     expect(getTickerRequest).toHaveBeenCalledWith('zzzz', 'EQUITY');
   });
 

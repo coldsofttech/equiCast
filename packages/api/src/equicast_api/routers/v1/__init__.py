@@ -15,7 +15,8 @@ router.include_router(accounts.router)
 router.include_router(holdings.router)
 router.include_router(isin.router)
 router.include_router(pies.router)
-router.include_router(market.router)
+router.include_router(market.router, prefix="/users/{user_id}")
+router.include_router(market.public_router)
 router.include_router(whoami.router)
 
 __all__ = ["router"]

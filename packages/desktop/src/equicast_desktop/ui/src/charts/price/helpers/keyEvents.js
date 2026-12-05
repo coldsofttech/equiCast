@@ -111,7 +111,9 @@ export function eventDetails(event) {
     if (event.from_grade || event.to_grade) {
       rows.push([
         'Rating',
-        event.from_grade ? `${event.from_grade} → ${event.to_grade || '—'}` : (event.to_grade ?? ''),
+        event.from_grade
+          ? `${event.from_grade} → ${event.to_grade || '—'}`
+          : (event.to_grade ?? ''),
       ]);
     }
     if (event.current_price_target != null) {

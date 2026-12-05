@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-BASE = "/api/v1/market"
+BASE = "/api/v1/users/1/market"
 
 
 def test_the_ticker_request_without_a_type(client: TestClient) -> None:

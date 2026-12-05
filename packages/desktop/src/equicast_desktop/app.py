@@ -90,7 +90,7 @@ def _refresh_community_isins() -> None:
     """
     from equicast import CommunityFundFamilies, CommunityIndexProviders, CommunityTickers
 
-    from equicast_api.routers.v1.market.common import get_screener_sync
+    from equicast_api.lifecycle import start_due_syncs
     from equicast_api.routers.v1.users.isin import get_isin_store
 
     families = CommunityFundFamilies()
@@ -105,7 +105,7 @@ def _refresh_community_isins() -> None:
     tickers.refresh_and_apply()
     # With the community's tickers in, refresh the Screener's data if its refresh mode says it is
     # due.
-    get_screener_sync().start_if_due()
+    start_due_syncs()
 
 
 def run_ui(
@@ -122,14 +122,18 @@ def run_ui(
     Raises:
         UiUnavailableError: If the UI needs Windows, or Cornea is not installed.
     """
+    from equicast_api.lifecycle import shutdown_screener
     from equicast_api.logs import start_logging
 
     start_logging()
     shell = build_shell(dev=dev, window=window)
     threading.Thread(target=_refresh_community_isins, daemon=True).start()
-    if on_ready is None:
-        shell.run()
-        return
-    from cornea import ready_line
+    try:
+        if on_ready is None:
+            shell.run()
+            return
+        from cornea import ready_line
 
-    shell.run(on_ready=lambda ready: on_ready(ready_line(ready)))
+        shell.run(on_ready=lambda ready: on_ready(ready_line(ready)))
+    finally:
+        shutdown_screener()

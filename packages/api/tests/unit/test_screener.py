@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from equicast_api.main import create_app
 from equicast_api.routers.v1.market.common import get_screener_store, get_screener_sync
 
-BASE = "/api/v1/market"
+BASE = "/api/v1/users/1/market"
 APPLE = Listing("AAPL", "Apple Inc.", "EQUITY", "NMS", "us", "USD")
 SHELL = Listing("SHEL.L", "Shell plc", "EQUITY", "LSE", "gb", "GBP")
 VWRL = Listing("VWRL.L", "Vanguard FTSE All-World UCITS ETF", "ETF", "LSE", "gb", "GBP")

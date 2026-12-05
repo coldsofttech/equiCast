@@ -4,7 +4,12 @@ import { axe } from 'vitest-axe';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import config from '../../../../config/config.json';
-import { changePassword, getRecovery, setRecovery, updateProfile } from '../../../../api/users/index.js';
+import {
+  changePassword,
+  getRecovery,
+  setRecovery,
+  updateProfile,
+} from '../../../../api/users/index.js';
 import { useRecoveryQuestions } from '../../../../hooks/useRecoveryQuestions.js';
 import { Profile } from './Profile.jsx';
 
@@ -143,7 +148,9 @@ describe('Profile', () => {
   describe('picture', () => {
     const close = vi.fn();
     const drawImage = vi.fn();
-    const context = /** @type {CanvasRenderingContext2D} */ (/** @type {unknown} */ ({ drawImage }));
+    const context = /** @type {CanvasRenderingContext2D} */ (
+      /** @type {unknown} */ ({ drawImage })
+    );
 
     /**
      * @param {number} width
@@ -152,7 +159,9 @@ describe('Profile', () => {
     function stubImage(width, height) {
       vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width, height, close }));
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
-      vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,AAA');
+      vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+        'data:image/png;base64,AAA',
+      );
     }
 
     it('scales a large photo down to the configured size and offers to remove it', async () => {
@@ -214,7 +223,10 @@ describe('Profile', () => {
     });
 
     it('says so when the canvas cannot be used', async () => {
-      vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 10, height: 10, close }));
+      vi.stubGlobal(
+        'createImageBitmap',
+        vi.fn().mockResolvedValue({ width: 10, height: 10, close }),
+      );
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
       setup();
       await userEvent.upload(screen.getByLabelText('Change photo'), picture());

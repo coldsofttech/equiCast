@@ -190,11 +190,16 @@ def test_community_lists_are_applied_then_refreshed_then_the_screener_is_started
         def start_if_due(self) -> None:
             calls.append("screener.start")
 
+    class Users:
+        def guids(self) -> list[str]:
+            return ["guid"]
+
+    monkeypatch.setattr(equicast, "UserStore", Users)
+    monkeypatch.setattr(common, "screener_sync_for", lambda guid: Sync())
     monkeypatch.setattr(equicast, "CommunityFundFamilies", community("families"))
     monkeypatch.setattr(equicast, "CommunityIndexProviders", community("providers"))
     monkeypatch.setattr(equicast, "CommunityTickers", community("tickers"))
     monkeypatch.setattr(isin, "get_isin_store", Store)
-    monkeypatch.setattr(common, "get_screener_sync", Sync)
 
     ui_app._refresh_community_isins()
 

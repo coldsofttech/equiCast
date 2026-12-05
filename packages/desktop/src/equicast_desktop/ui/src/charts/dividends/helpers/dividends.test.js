@@ -117,11 +117,7 @@ describe('withinPeriod', () => {
 
 describe('totalsByYear', () => {
   it('adds up each calendar year, oldest first', () => {
-    const payments = [
-      payment('2023-03-01', 1),
-      payment('2023-09-01', 2),
-      payment('2024-03-01', 4),
-    ];
+    const payments = [payment('2023-03-01', 1), payment('2023-09-01', 2), payment('2024-03-01', 4)];
     expect(totalsByYear(payments, (item) => item.amount)).toEqual([
       { year: '2023', total: 3 },
       { year: '2024', total: 4 },

@@ -1,5 +1,7 @@
 """The ``users`` table."""
 
+import uuid
+
 from sqlalchemy import LargeBinary, String
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -32,3 +34,4 @@ class UserTable(Base):
     market_provider: Mapped[str] = mapped_column(
         default="yahoo_finance", server_default="yahoo_finance"
     )
+    guid: Mapped[str] = mapped_column(String, unique=True, default=lambda: str(uuid.uuid4()))

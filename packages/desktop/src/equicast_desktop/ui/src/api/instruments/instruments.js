@@ -35,9 +35,7 @@ export const getMarketStatus = (symbol) =>
  * @param {number} minutes How often the API refreshes the price.
  */
 export const getLiveQuote = (symbol, minutes) =>
-  request(
-    `/market/instruments/${encodeURIComponent(symbol)}/live?refresh_minutes=${minutes}`,
-  );
+  request(`/market/instruments/${encodeURIComponent(symbol)}/live?refresh_minutes=${minutes}`);
 
 /** @param {string} symbol A ticker. */
 export const getPressure = (symbol) =>
@@ -68,8 +66,7 @@ export const getDividends = (symbol, currency) =>
   );
 
 /** @param {string} query A ticker or name. */
-export const searchMarket = (query) =>
-  request(`/market/search?q=${encodeURIComponent(query)}`);
+export const searchMarket = (query) => request(`/market/search?q=${encodeURIComponent(query)}`);
 
 /**
  * @param {string} query The symbol searched for.
@@ -77,6 +74,4 @@ export const searchMarket = (query) =>
  * Returns a prefilled GitHub issue for asking the community to add it.
  */
 export const getTickerRequest = (query, type) =>
-  request(
-    `/market/ticker-request?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ''}`,
-  );
+  request(`/market/ticker-request?q=${encodeURIComponent(query)}${type ? `&type=${type}` : ''}`);

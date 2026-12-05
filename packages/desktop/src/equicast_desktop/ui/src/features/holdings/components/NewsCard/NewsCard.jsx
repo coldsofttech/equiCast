@@ -77,13 +77,17 @@ function AllNews({ articles }) {
   const [query, setQuery] = useState('');
   const [publisher, setPublisher] = useState('');
   const publishers = useMemo(
-    () => [...new Set(articles.flatMap((article) => (article.publisher ? [article.publisher] : [])))].sort(),
+    () =>
+      [
+        ...new Set(articles.flatMap((article) => (article.publisher ? [article.publisher] : []))),
+      ].sort(),
     [articles],
   );
   const needle = query.trim().toLowerCase();
   const shown = articles.filter(
     (article) =>
-      (!publisher || article.publisher === publisher) && article.title.toLowerCase().includes(needle),
+      (!publisher || article.publisher === publisher) &&
+      article.title.toLowerCase().includes(needle),
   );
   /** @type {{ name: string, items: Article[] }[]} */
   const groups = [];
@@ -187,46 +191,54 @@ function NewsBody({ symbol, days = 30 }) {
 
   return (
     <>
-    <section className="news-card" aria-labelledby="news-title" aria-busy={!articles && !error}>
-      <div className="stats-head">
-        <div>
-          <h2 id="news-title" className="cagr-title">
-            News
-          </h2>
-          <p className="news-window">Last {days} days</p>
+      <section className="news-card" aria-labelledby="news-title" aria-busy={!articles && !error}>
+        <div className="stats-head">
+          <div>
+            <h2 id="news-title" className="cagr-title">
+              News
+            </h2>
+            <p className="news-window">Last {days} days</p>
+          </div>
+          {articles && articles.length > tiles && (
+            <button
+              type="button"
+              className="link-button stats-toggle"
+              onClick={() => setOpen(true)}
+            >
+              See all ({articles.length})
+            </button>
+          )}
         </div>
-        {articles && articles.length > tiles && (
-          <button type="button" className="link-button stats-toggle" onClick={() => setOpen(true)}>
-            See all ({articles.length})
-          </button>
+        {error && (
+          <p className="login-error" role="alert">
+            {error}
+          </p>
         )}
-      </div>
-      {error && (
-        <p className="login-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div ref={bodyRef} className="news-body" style={/** @type {import('react').CSSProperties} */ ({ '--tiles': tiles })}>
-      {!articles && !error && (
-        <div className="news-grid" role="status">
-          <span className="visually-hidden">Loading news…</span>
-          {Array.from({ length: tiles }, (_, index) => (
-            <span key={index} className="news-skeleton" />
-          ))}
+        <div
+          ref={bodyRef}
+          className="news-body"
+          style={/** @type {import('react').CSSProperties} */ ({ '--tiles': tiles })}
+        >
+          {!articles && !error && (
+            <div className="news-grid" role="status">
+              <span className="visually-hidden">Loading news…</span>
+              {Array.from({ length: tiles }, (_, index) => (
+                <span key={index} className="news-skeleton" />
+              ))}
+            </div>
+          )}
+          {articles && articles.length === 0 && (
+            <p className="muted">No news in the last {days} days.</p>
+          )}
+          {articles && articles.length > 0 && (
+            <div className="news-grid">
+              {articles.slice(0, tiles).map((article) => (
+                <Tile key={article.url} article={article} />
+              ))}
+            </div>
+          )}
         </div>
-      )}
-      {articles && articles.length === 0 && (
-        <p className="muted">No news in the last {days} days.</p>
-      )}
-      {articles && articles.length > 0 && (
-        <div className="news-grid">
-          {articles.slice(0, tiles).map((article) => (
-            <Tile key={article.url} article={article} />
-          ))}
-        </div>
-      )}
-      </div>
-    </section>
+      </section>
       {/* Outside the card: its entrance animation would otherwise anchor the fixed drawer to it. */}
       <Drawer open={open} title={`News · last ${days} days`} onClose={() => setOpen(false)}>
         {articles && <AllNews articles={articles} />}

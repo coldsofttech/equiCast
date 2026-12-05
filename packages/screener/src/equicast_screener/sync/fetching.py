@@ -16,7 +16,7 @@ def fetch_each[T, R](
     With ``workers`` at 0 the items are fetched one after another, in order. Otherwise that
     many run at once and the results come back in the order they finish. Only the caller
     saves anything, so the store is never written from two threads at once. Closing the
-    iterator drops the items not yet started.
+    iterator drops the items not yet started and waits for the ones in flight.
     """
     if workers == 0:
         for item in items:
@@ -30,4 +30,4 @@ def fetch_each[T, R](
         for future in as_completed(futures):
             yield futures[future], future.result()
     finally:
-        pool.shutdown(wait=False, cancel_futures=True)
+        pool.shutdown(wait=True, cancel_futures=True)

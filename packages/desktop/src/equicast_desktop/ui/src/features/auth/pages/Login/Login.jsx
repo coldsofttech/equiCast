@@ -16,6 +16,7 @@ import config from '../../../../config/config.json';
 export function Login({ onSignedIn, onOpenSettings }) {
   const login = useLogin(onSignedIn);
   const { mode, creating, recovering, picking, awaitingPick, verified, username } = login;
+  const onQuestions = creating && login.questionsStep;
 
   if (mode === null && !login.error) return null;
 
@@ -62,7 +63,7 @@ export function Login({ onSignedIn, onOpenSettings }) {
               username={username}
               onPick={login.pick}
             />
-          ) : (
+          ) : onQuestions ? null : (
             <label>
               Username
               <span className="login-field">
@@ -76,7 +77,7 @@ export function Login({ onSignedIn, onOpenSettings }) {
               </span>
             </label>
           )}
-          {!awaitingPick && !(recovering && !verified) && (
+          {!awaitingPick && !onQuestions && !(recovering && !verified) && (
             <label>
               {recovering ? 'New password' : 'Password'}
               <PasswordInput
@@ -101,7 +102,7 @@ export function Login({ onSignedIn, onOpenSettings }) {
               />
             </label>
           )}
-          {creating && login.sets.length > 0 && (
+          {onQuestions && login.sets.length > 0 && (
             <RecoveryQuestions
               sets={login.sets}
               value={login.choices}
@@ -117,15 +118,22 @@ export function Login({ onSignedIn, onOpenSettings }) {
             <button
               type="submit"
               className="login-submit"
-              disabled={login.busy || mode === null || (creating && login.sets.length === 0)}
+              disabled={login.busy || mode === null || (onQuestions && login.sets.length === 0)}
             >
               {creating
-                ? 'Create account'
+                ? onQuestions
+                  ? 'Create account'
+                  : 'Continue'
                 : recovering
                   ? verified
                     ? 'Reset password'
                     : 'Verify answers'
                   : 'Continue'}
+            </button>
+          )}
+          {onQuestions && (
+            <button type="button" className="profile-link" onClick={login.backToCredentials}>
+              Back
             </button>
           )}
           {!creating && !recovering && username && (

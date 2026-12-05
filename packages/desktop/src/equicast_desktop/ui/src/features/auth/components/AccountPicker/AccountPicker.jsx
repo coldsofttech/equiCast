@@ -14,22 +14,22 @@ export function AccountPicker({ accounts, pictures, username, onPick }) {
       {accounts.map((name) => {
         const picture = pictureByName.get(name);
         return (
-        <button
-          key={name}
-          type="button"
-          className="login-profile"
-          aria-pressed={name === username}
-          onClick={() => onPick(name)}
-        >
-          <span
-            className={picture ? 'login-avatar login-avatar-photo' : 'login-avatar'}
-            aria-hidden="true"
-            style={picture ? { backgroundImage: `url(${picture})` } : undefined}
+          <button
+            key={name}
+            type="button"
+            className="login-profile"
+            aria-pressed={name === username}
+            onClick={() => onPick(name)}
           >
-            {!picture && name.charAt(0).toUpperCase()}
-          </span>
-          <span className="login-profile-name">{name}</span>
-        </button>
+            <span
+              className={picture ? 'login-avatar login-avatar-photo' : 'login-avatar'}
+              aria-hidden="true"
+              style={picture ? { backgroundImage: `url(${picture})` } : undefined}
+            >
+              {!picture && name.charAt(0).toUpperCase()}
+            </span>
+            <span className="login-profile-name">{name}</span>
+          </button>
         );
       })}
     </div>
