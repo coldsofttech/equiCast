@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from equicast_market.models import (
         CompanyProfile,
         Dividend,
+        FundFacts,
         Fundamentals,
         Instrument,
         InstrumentDetails,
@@ -173,6 +174,14 @@ class CachedProvider:
             MarketDataError: If the vendor cannot be reached.
         """
         return self._provider.website(symbol)
+
+    def fund_facts(self, symbol: str) -> FundFacts:
+        """Return what Yahoo Finance says about a fund itself; never cached, as the Screener stores it.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached.
+        """
+        return self._provider.fund_facts(symbol)
 
     def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
         """Return about ``years`` years of daily bars; never cached, as the Screener stores them.

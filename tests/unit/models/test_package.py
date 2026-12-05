@@ -11,6 +11,7 @@ def test_all_lists_every_public_name() -> None:
         "CompanyProfile",
         "Dividend",
         "EarningsEvent",
+        "FundFacts",
         "Fundamentals",
         "Instrument",
         "InstrumentDetails",

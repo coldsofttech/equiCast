@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from equicast_market import PriceBar
+    from equicast_market import FundFacts, PriceBar
 
 
 def _get(path: str, symbol: str, params: dict[str, Any]) -> dict[str, Any] | None:
@@ -72,6 +72,33 @@ def load_website(symbol: str) -> str:
     kind = info.get("quoteType") or {}
     return text(asset.get("website")) or fund_family_website(
         text(fund.get("family")), text(kind.get("longName")), text(kind.get("shortName"))
+    )
+
+
+def load_fund_facts(symbol: str) -> FundFacts:
+    """Return the family, category, yearly cost and launch date of a fund; empty if unknown.
+
+    Raises:
+        MarketDataError: If Yahoo Finance cannot be reached.
+    """
+    from equicast_market.config import SUMMARY_PATH
+    from equicast_market.models import FundFacts
+    from equicast_market.values import number, text
+
+    body = _get(SUMMARY_PATH, symbol, {"modules": "fundProfile,defaultKeyStatistics"})
+    found = ((body or {}).get("quoteSummary") or {}).get("result") or []
+    if not found:
+        return FundFacts()
+    fund = found[0].get("fundProfile") or {}
+    stats = found[0].get("defaultKeyStatistics") or {}
+    fees = fund.get("feesExpensesInvestment") or {}
+    cost = number((fees.get("annualReportExpenseRatio") or {}).get("raw"))
+    launched = number((stats.get("fundInceptionDate") or {}).get("raw"))
+    return FundFacts(
+        family=text(fund.get("family")),
+        category=text(fund.get("categoryName")),
+        expense_ratio=None if cost is None else round(cost * 100, 4),
+        inception=launched,
     )
 
 

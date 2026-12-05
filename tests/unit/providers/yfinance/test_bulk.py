@@ -15,6 +15,7 @@ from equicast_market.config import (
 from equicast_market.providers.yfinance.bulk import (
     _at,
     _get,
+    load_fund_facts,
     load_recent_history,
     load_website,
 )
@@ -166,6 +167,43 @@ def test_get_logs_retries_and_the_final_failure(
         _get("/p/", "AAPL", {})
     levels = [record.levelno for record in caplog.records]
     assert levels == [logging.WARNING, logging.WARNING, logging.ERROR]
+
+
+# --- load_fund_facts ----------------------------------------------------------------------------
+
+
+def test_fund_facts_come_from_the_fund_profile_and_statistics(yf_data: type[FakeYfData]) -> None:
+    yf_data.script = [
+        _summary(
+            fundProfile={
+                "family": " Vanguard ",
+                "categoryName": "Large Blend",
+                "feesExpensesInvestment": {"annualReportExpenseRatio": {"raw": 0.0003}},
+            },
+            defaultKeyStatistics={"fundInceptionDate": {"raw": 974073600}},
+        )
+    ]
+    facts = load_fund_facts("VOO")
+    url, params = yf_data.calls[0]
+    assert params == {"modules": "fundProfile,defaultKeyStatistics"}
+    assert (facts.family, facts.category) == ("Vanguard", "Large Blend")
+    assert facts.expense_ratio == 0.03
+    assert facts.inception == 974073600
+
+
+def test_fund_facts_are_empty_for_a_security_that_is_not_a_fund(
+    yf_data: type[FakeYfData],
+) -> None:
+    yf_data.script = [_summary(fundProfile=None, defaultKeyStatistics={})]
+    facts = load_fund_facts("AAPL")
+    assert (facts.family, facts.category, facts.expense_ratio, facts.inception) == ("", "", None, None)
+
+
+def test_fund_facts_are_empty_when_yahoo_does_not_know_the_symbol(
+    yf_data: type[FakeYfData],
+) -> None:
+    yf_data.script = [{"quoteSummary": {"result": None}}]
+    assert load_fund_facts("NOPE").expense_ratio is None
 
 
 # --- load_website -------------------------------------------------------------------------------

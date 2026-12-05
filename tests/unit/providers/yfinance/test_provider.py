@@ -365,7 +365,7 @@ def test_every_public_method_is_documented() -> None:
     methods: list[Callable[..., Any]] = [
         getattr(YahooProvider, name) for name in vars(YahooProvider) if not name.startswith("_")
     ]
-    assert len(methods) == 15
+    assert len(methods) == 16
     assert all(method.__doc__ for method in methods)
 
 
