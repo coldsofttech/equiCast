@@ -2,7 +2,7 @@
 
 The first step of a refresh (price, day change, market cap, sector, industry) always covers every
 listing, about 30,000 securities, in about 30 batch requests. The scope limits the **second step**
-only: the website, the one-year growth and the weekly chart, which cost one request per security.
+only: the website, the growth and the weekly chart over `growth_years`, which cost one request per security.
 A security out of scope keeps its first-step figures and is still listed; it just has no website,
 growth or chart.
 
@@ -105,3 +105,16 @@ hidden), carried by `MarketSettings.screener_show_all`, `User`, `UserResponse` a
 `PUT /users/{id}/settings`. In the settings request it is optional: left out, the stored value is
 kept, so the Settings page does not reset it. The Screener saves it through that route and updates
 the signed-in user.
+
+## Growth years
+
+`growth_years` (1 to 10, default 1) is saved with the scope per user (`users.scope_growth_years`,
+`Scope.growth_years`) and is part of `PUT/GET /screener/scope`. The second step downloads that many
+years of daily bars, works the CAGR out over them (`CAGR(years)`) and keeps the weekly closes of the
+same span as the chart. Each security remembers how far back it reaches (`instruments.cagr_years`).
+
+- Raising the years makes every security with fewer due again. They count in `to_download`, so the
+  panel's request count and the confirm prompt include them.
+- Lowering them downloads nothing: `ScreenerStore.shorten_growth` cuts the kept weekly closes to the
+  new span and works the growth out again from them (weekly, so it can differ slightly from a
+  daily figure).

@@ -123,8 +123,8 @@ class MarketSearch(AnalyticsMixin):
         """
         return self._provider.website(check_symbol(symbol))
 
-    def lookup_history(self, symbol: str) -> list[PriceBar]:
-        """Return about a year of daily bars for a symbol, oldest first; empty if there are none.
+    def lookup_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
+        """Return about ``years`` years of daily bars for a symbol, oldest first; none if empty.
 
         A light lookup for filling the Screener, never cached.
 
@@ -132,7 +132,7 @@ class MarketSearch(AnalyticsMixin):
             ValidationError: If the symbol is empty or too long.
             equicast_market.MarketDataError: If the vendor cannot be reached.
         """
-        return self._provider.recent_history(check_symbol(symbol))
+        return self._provider.recent_history(check_symbol(symbol), years)
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the details of one instrument, or ``None`` if the vendor does not know it.

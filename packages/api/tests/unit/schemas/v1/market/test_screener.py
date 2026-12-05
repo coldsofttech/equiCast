@@ -69,10 +69,10 @@ def test_row_texts_are_limited(field: str, limit: int) -> None:
         ScreenerRowResponse(**{**ROW, field: "x" * (limit + 1)})  # type: ignore[arg-type]
 
 
-def test_a_trend_has_at_most_sixty_weeks() -> None:
-    assert len(ScreenerRowResponse(**ROW, trend=[1.0] * 60).trend) == 60  # type: ignore[arg-type]
+def test_a_trend_has_at_most_600_weeks() -> None:
+    assert len(ScreenerRowResponse(**ROW, trend=[1.0] * 600).trend) == 600  # type: ignore[arg-type]
     with pytest.raises(ValidationError):
-        ScreenerRowResponse(**ROW, trend=[1.0] * 61)  # type: ignore[arg-type]
+        ScreenerRowResponse(**ROW, trend=[1.0] * 601)  # type: ignore[arg-type]
 
 
 def test_the_default_trend_is_not_shared() -> None:

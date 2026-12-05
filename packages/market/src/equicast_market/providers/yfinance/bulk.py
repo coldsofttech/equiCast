@@ -82,8 +82,8 @@ def _at(values: Any, index: int) -> float | None:
     return float(value) if isinstance(value, int | float) and value == value else None
 
 
-def load_recent_history(symbol: str) -> list[PriceBar]:
-    """Return about a year and a month of daily bars, oldest first; empty if there are none.
+def load_recent_history(symbol: str, years: int = 1) -> list[PriceBar]:
+    """Return about ``years`` years and a month of daily bars, oldest first; none if empty.
 
     Prices are adjusted for splits and dividends, as in the full history.
 
@@ -100,7 +100,7 @@ def load_recent_history(symbol: str) -> list[PriceBar]:
         CHART_PATH,
         symbol,
         {
-            "period1": int((now - timedelta(days=HISTORY_DAYS)).timestamp()),
+            "period1": int((now - timedelta(days=HISTORY_DAYS + 365 * (years - 1))).timestamp()),
             "period2": int(now.timestamp()),
             "interval": "1d",
             "includeAdjustedClose": "true",

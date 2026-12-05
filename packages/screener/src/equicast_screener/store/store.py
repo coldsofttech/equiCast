@@ -236,12 +236,14 @@ class ScreenerStore:
         with self._connect() as db:
             return growth_count(db)
 
-    def lookups_due(self, website_before: float, growth_before: float) -> list[Lookup]:
+    def lookups_due(
+        self, website_before: float, growth_before: float, growth_years: int = 1
+    ) -> list[Lookup]:
         """Return the securities with figures that need their website, growth, or both looked up."""
         from equicast_screener.store.write.lookups import lookups_due
 
         with self._connect() as db:
-            return lookups_due(db, website_before, growth_before)
+            return lookups_due(db, website_before, growth_before, growth_years)
 
     def has_pending_lookups(self) -> bool:
         """Return whether a security with figures never had its website or growth looked up."""
@@ -258,13 +260,25 @@ class ScreenerStore:
             set_website(db, symbol, website, now)
 
     def set_cagr(
-        self, symbol: str, cagr: float | None, now: float, trend: Sequence[float] = ()
+        self,
+        symbol: str,
+        cagr: float | None,
+        now: float,
+        trend: Sequence[float] = (),
+        years: int = 1,
     ) -> None:
-        """Store a security's one-year growth in percent and the closes it is drawn from."""
+        """Store a security's yearly growth in percent over ``years`` and the closes it is from."""
         from equicast_screener.store.write.lookups import set_cagr
 
         with self._connect() as db:
-            set_cagr(db, symbol, cagr, now, trend)
+            set_cagr(db, symbol, cagr, now, trend, years)
+
+    def shorten_growth(self, years: int) -> None:
+        """Cut the growth and chart of securities that reach back further than ``years`` years."""
+        from equicast_screener.store.write.lookups import shorten_growth
+
+        with self._connect() as db:
+            shorten_growth(db, years)
 
     def search(self, query: str, limit: int) -> list[ScreenerRow]:
         """Return the securities whose symbol or name contains the text, best match first."""

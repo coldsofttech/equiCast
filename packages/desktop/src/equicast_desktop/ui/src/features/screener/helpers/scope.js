@@ -27,9 +27,14 @@ export function valueLabel(field, value) {
   return value;
 }
 
+export const GROWTH_YEARS = Array.from({ length: 10 }, (_, index) => index + 1);
+
+/** @param {number} years */
+export const growthLabel = (years) => (years === 1 ? 'one-year' : `${years}-year`);
+
 /**
  * The scope as the API takes it: rules with nothing chosen are left out.
- * @param {{everything: boolean, rules: {field: string, values: string[]}[], limit: number | null}} draft
+ * @param {{everything: boolean, rules: {field: string, values: string[]}[], limit: number | null, growth_years: number}} draft
  */
 export function toRequest(draft) {
   return {
@@ -38,6 +43,7 @@ export function toRequest(draft) {
       .filter((rule) => rule.values.length > 0)
       .map(({ field, values }) => ({ field, values })),
     limit: draft.limit,
+    growth_years: draft.growth_years,
   };
 }
 
@@ -63,6 +69,16 @@ export function summarize(impact) {
   const covered = `${impact.in_scope.toLocaleString()} of ${impact.total.toLocaleString()} securities`;
   if (impact.to_download === 0) return `${covered} · nothing new to download`;
   return `${covered} · about ${describeDuration(impact.seconds)} first download`;
+}
+
+/**
+ * A few words on which securities a draft picks, for a collapsed section.
+ * @param {{everything: boolean, rules: {values: string[]}[]}} draft
+ */
+export function summarizeScope(draft) {
+  if (draft.everything) return 'Everything';
+  const rules = draft.rules.filter((rule) => rule.values.length > 0).length;
+  return rules === 1 ? '1 rule' : `${rules} rules`;
 }
 
 /**

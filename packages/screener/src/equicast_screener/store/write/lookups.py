@@ -12,11 +12,14 @@ if TYPE_CHECKING:
     from equicast_screener.models import Lookup
 
 
-def lookups_due(db: Session, website_before: float, growth_before: float) -> list[Lookup]:
+def lookups_due(
+    db: Session, website_before: float, growth_before: float, growth_years: int = 1
+) -> list[Lookup]:
     """Return the securities with figures that need their website, growth, or both looked up.
 
     A website is looked up for stocks, ETFs and funds, growth for every kind. A security is
-    due when it was never looked up, or last before the matching cutoff. They come by market
+    due when it was never looked up, or last before the matching cutoff; growth is also due
+    when it reaches back fewer than ``growth_years`` years. They come by market
     cap, largest first, with those of no known size last.
     """
     from sqlalchemy import and_, or_, select
@@ -33,6 +36,7 @@ def lookups_due(db: Session, website_before: float, growth_before: float) -> lis
         Instrument.cagr_at.is_(None),
         Instrument.chart.is_(None),
         Instrument.cagr_at < growth_before,
+        Instrument.cagr_years < growth_years,
     )
     statement = (
         select(Instrument.symbol, site, growth, Instrument.market_cap_usd.is_not(None))
@@ -88,9 +92,14 @@ def set_website(db: Session, symbol: str, website: str, now: float) -> None:
 
 
 def set_cagr(
-    db: Session, symbol: str, cagr: float | None, now: float, trend: Sequence[float] = ()
+    db: Session,
+    symbol: str,
+    cagr: float | None,
+    now: float,
+    trend: Sequence[float] = (),
+    years: int = 1,
 ) -> None:
-    """Store a security's one-year growth in percent (empty if its history is too short).
+    """Store a security's growth in percent a year over ``years`` (empty if its history is short).
 
     The trend is the closes the growth is drawn from, oldest first; none is stored as empty,
     so a security without history is not looked up again just for its trend.
@@ -102,5 +111,31 @@ def set_cagr(
     db.execute(
         update_instruments()
         .where(Instrument.symbol == symbol)
-        .values(cagr=cagr, cagr_at=now, chart=encode_chart(trend))
+        .values(cagr=cagr, cagr_at=now, cagr_years=years, chart=encode_chart(trend))
     )
+
+
+def shorten_growth(db: Session, years: int) -> None:
+    """Cut the growth and chart of securities that reach back more than ``years`` years to it.
+
+    The growth is worked out again from the weekly closes already kept, so nothing is downloaded.
+    """
+    from sqlalchemy import select
+
+    from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.chart import WEEKS_PER_YEAR, decode_chart, encode_chart
+    from equicast_screener.store.statements import update_instruments
+
+    rows = db.execute(
+        select(Instrument.symbol, Instrument.chart).where(Instrument.cagr_years > years)
+    )
+    for symbol, data in list(rows):
+        closes = decode_chart(data)[-(years * WEEKS_PER_YEAR + 1) :]
+        rate = None
+        if len(closes) > years * WEEKS_PER_YEAR and closes[0] > 0 and closes[-1] > 0:
+            rate = ((closes[-1] / closes[0]) ** (1 / years) - 1) * 100
+        db.execute(
+            update_instruments()
+            .where(Instrument.symbol == symbol)
+            .values(cagr=rate, cagr_years=years, chart=encode_chart(closes) if data else data)
+        )

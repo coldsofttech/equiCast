@@ -174,7 +174,7 @@ def test_websites_growth_and_trends_are_looked_up_after_the_prices(store: Screen
         phases.append(holder["sync"].status().phase)
         return f"https://{symbol.lower()}.example"
 
-    sync = holder["sync"] = _sync(store, website=website, history=lambda symbol: _bars())
+    sync = holder["sync"] = _sync(store, website=website, history=lambda symbol, years: _bars())
 
     assert sync.run() is True
 

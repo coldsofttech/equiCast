@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The Screener scope panel has a **Growth (years)** setting (1 to 10, default 1) that sets how far back growth and price charts reach; raising it downloads the longer history for your securities.
+
 ### Changed
 
 - The Screener and market data now take up much less space on disk, and Reset cache gives the space back.

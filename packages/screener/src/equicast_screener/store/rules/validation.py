@@ -40,6 +40,7 @@ def validate(criteria: ScreenFilter) -> None:
 
 def validate_scope(scope: Scope) -> None:
     from equicast_screener.errors import InvalidScopeError
+    from equicast_screener.models.scope import MAX_GROWTH_YEARS
     from equicast_screener.sync.settings import SCOPE_FIELDS
 
     for rule in scope.rules:
@@ -49,3 +50,5 @@ def validate_scope(scope: Scope) -> None:
             raise InvalidScopeError("a rule needs at least one value")
     if scope.limit is not None and scope.limit < 1:
         raise InvalidScopeError("the limit must be at least 1")
+    if not 1 <= scope.growth_years <= MAX_GROWTH_YEARS:
+        raise InvalidScopeError(f"the growth years must be from 1 to {MAX_GROWTH_YEARS}")

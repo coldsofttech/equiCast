@@ -127,7 +127,7 @@ class FakeVendor:
         self._call("website", symbol)
         return next((i.website for i in self.instruments if i.symbol == symbol), "")
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
         self._call("recent_history", symbol)
         return self.history_by_symbol.get(symbol, [])[-400:]
 

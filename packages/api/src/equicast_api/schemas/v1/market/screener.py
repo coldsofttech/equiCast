@@ -41,9 +41,9 @@ class ScreenerRowResponse(BaseModel):
     )
     trend: list[float] = Field(
         default_factory=list,
-        max_length=60,
+        max_length=600,
         description=(
-            "Weekly closes over the last year, oldest first, for a small line chart. "
+            "Weekly closes over the scope's growth years, oldest first, for a small line chart. "
             "Empty until looked up."
         ),
         examples=[[201.5, 204.1, 210.9]],

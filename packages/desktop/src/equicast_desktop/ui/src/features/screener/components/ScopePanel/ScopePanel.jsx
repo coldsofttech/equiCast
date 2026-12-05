@@ -1,14 +1,23 @@
 import './ScopePanel.css';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { useScope } from '../../hooks/useScope.js';
-import { DEFAULT_LIMIT, SCOPE_FIELDS, saveLabel, summarize } from '../../helpers/scope.js';
+import {
+  DEFAULT_LIMIT,
+  GROWTH_YEARS,
+  SCOPE_FIELDS,
+  growthLabel,
+  saveLabel,
+  summarize,
+  summarizeScope,
+} from '../../helpers/scope.js';
 import { RefreshSettings } from './RefreshSettings.jsx';
 import { ScopeHelp } from './ScopeHelp.jsx';
 import { ScopeRuleCard } from './ScopeRuleCard.jsx';
+import { ScopeSection } from './ScopeSection.jsx';
 
 /**
  * The panel that opens from the gear on the Screener: which securities get their website,
- * one-year growth and chart looked up. Prices, sectors and sizes are always downloaded for all.
+ * growth and chart looked up, over the years chosen. Prices, sectors and sizes are always downloaded for all.
  * @param {{ onClose: () => void, onSaved: () => void }} props
  */
 export function ScopePanel({ onClose, onSaved }) {
@@ -27,7 +36,9 @@ export function ScopePanel({ onClose, onSaved }) {
 
   return (
     <Drawer open title="Screener scope" onClose={onClose}>
-      <RefreshSettings />
+      <ScopeSection title="Data refresh" hint="When and how fast">
+        <RefreshSettings />
+      </ScopeSection>
       {!draft ? (
         error ? (
           <p className="login-error" role="alert">
@@ -42,10 +53,38 @@ export function ScopePanel({ onClose, onSaved }) {
         <div className="scope">
           <p className="muted">
             Prices, sizes and sectors are always downloaded for every security. The scope chooses
-            which ones also get their website, one-year growth and chart, which take one request
-            each.
+            which ones also get their website, {growthLabel(draft.growth_years)} growth and chart,
+            which take one request each.
           </p>
 
+          <ScopeSection
+            title="Growth period"
+            hint={`${growthLabel(draft.growth_years)} growth`}
+          >
+            <label className="scope-growth">
+              Growth (years)
+              <span className="login-field">
+                <select
+                  value={draft.growth_years}
+                  onChange={(event) =>
+                    scope.setGrowthYears(Number.parseInt(event.target.value, 10))
+                  }
+                >
+                  {GROWTH_YEARS.map((years) => (
+                    <option key={years} value={years}>
+                      {years === 1 ? '1 year' : `${years} years`}
+                    </option>
+                  ))}
+                </select>
+              </span>
+            </label>
+            <p className="muted">
+              How far back growth and price charts reach. A longer period downloads more history; a
+              shorter one just trims what is kept.
+            </p>
+          </ScopeSection>
+
+          <ScopeSection title="Which securities" hint={summarizeScope(draft)}>
           <fieldset className="scope-mode">
             <legend className="visually-hidden">Which securities</legend>
             <label>
@@ -117,6 +156,7 @@ export function ScopePanel({ onClose, onSaved }) {
               )}
             </div>
           </fieldset>
+          </ScopeSection>
 
           {error && (
             <p className="login-error" role="alert">
@@ -138,7 +178,7 @@ export function ScopePanel({ onClose, onSaved }) {
             </div>
           </div>
 
-          <ScopeHelp />
+          <ScopeHelp growthYears={draft.growth_years} />
         </div>
       )}
     </Drawer>

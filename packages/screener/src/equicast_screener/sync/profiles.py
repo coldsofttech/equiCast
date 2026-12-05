@@ -24,7 +24,7 @@ def look_up_details(
     *,
     store: ScreenerStore,
     website: Callable[[str], str] | None,
-    history: Callable[[str], list[PriceBar]] | None,
+    history: Callable[[str, int], list[PriceBar]] | None,
     clock: Callable[[], float],
     stop: Stop,
     pause: RateLimitPause,
@@ -34,7 +34,7 @@ def look_up_details(
     scope: Scope | None = None,
     force: bool = False,
 ) -> bool:
-    """Look up the website and the one-year growth of every security that needs them.
+    """Look up the website and the growth over the scope's years of every security that needs them.
 
     A website is for stocks, ETFs and funds (shown as the company icon), growth for every kind.
     The figures are already saved, so a vendor that stops answering only ends this step; the
@@ -65,7 +65,8 @@ def look_up_details(
     website_before = now + 1 if force else now - PROFILE_FRESH_DAYS * DAY
     growth_before = now + 1 if force else now - CAGR_FRESH_DAYS * DAY
     wanted = None if scope is None else store.scope_symbols(scope, ready_only=True)
-    found = store.lookups_due(website_before, growth_before)
+    years = 1 if scope is None else scope.growth_years
+    found = store.lookups_due(website_before, growth_before, years)
     if wanted is not None:
         found = [item for item in found if item.symbol in wanted]
     due = outside_in(found)
@@ -85,9 +86,9 @@ def look_up_details(
             trend: list[float] = []
             if history is not None and item.growth:
                 find_bars = history
-                bars = pause.retrying(lambda: find_bars(item.symbol), patient=True)
-                rate = CAGR(1).calculate(bars)
-                trend = weekly_closes(bars)
+                bars = pause.retrying(lambda: find_bars(item.symbol, years), patient=True)
+                rate = CAGR(years).calculate(bars)
+                trend = weekly_closes(bars, years)
         except MarketDataError as exc:
             logger.warning("skipped %s in phase profiles: %s", item.symbol, exc)
             return exc
@@ -97,7 +98,9 @@ def look_up_details(
         if item.website and website is not None:
             store.set_website(item.symbol, site, clock())
         if item.growth and history is not None:
-            store.set_cagr(item.symbol, None if rate is None else rate * 100, clock(), trend)
+            store.set_cagr(
+                item.symbol, None if rate is None else rate * 100, clock(), trend, years
+            )
 
     failures = 0
     with closing(fetch_each(look_up, due, workers)) as results:

@@ -8,6 +8,7 @@ const SCOPE = {
   everything: false,
   rules: [{ field: 'region', values: ['us'] }],
   limit: 3000,
+  growth_years: 1,
   saved: false,
 };
 const OPTIONS = {
@@ -107,7 +108,21 @@ describe('ScopePanel', () => {
       everything: false,
       rules: [{ field: 'region', values: ['us'] }],
       limit: 3000,
+      growth_years: 1,
     });
+  });
+
+  it('saves the chosen growth years and words the copy to match', async () => {
+    const calls = mockApi();
+    renderPanel();
+
+    await userEvent.selectOptions(await screen.findByLabelText('Growth (years)'), '5');
+    expect(screen.getAllByText(/5-year growth and chart/).length).toBeGreaterThan(0);
+    await userEvent.click(await screen.findByRole('button', { name: /^Save/ }));
+
+    await waitFor(() => expect(calls.some((call) => call.method === 'PUT')).toBe(true));
+    const put = calls.find((call) => call.method === 'PUT');
+    expect(JSON.parse(put?.body ?? '{}').growth_years).toBe(5);
   });
 
   it('adds a value to a rule and removes it again', async () => {

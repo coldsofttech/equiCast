@@ -39,12 +39,23 @@ def _to_scope(body: ScopeRequest) -> Scope:
     from equicast_screener import Scope, ScopeRule
 
     rules = tuple(ScopeRule(rule.field, tuple(rule.values)) for rule in body.rules)
-    return Scope(everything=body.everything, rules=rules, limit=body.limit)
+    return Scope(
+        everything=body.everything,
+        rules=rules,
+        limit=body.limit,
+        growth_years=body.growth_years,
+    )
 
 
 def _response(scope: Scope, *, saved: bool) -> ScopeResponse:
     rules = [ScopeRuleModel(field=rule.field, values=list(rule.values)) for rule in scope.rules]  # type: ignore[arg-type]
-    return ScopeResponse(everything=scope.everything, rules=rules, limit=scope.limit, saved=saved)
+    return ScopeResponse(
+        everything=scope.everything,
+        rules=rules,
+        limit=scope.limit,
+        growth_years=scope.growth_years,
+        saved=saved,
+    )
 
 
 def _look_up_now(sync: ScreenerSync) -> None:
@@ -58,7 +69,7 @@ def _look_up_now(sync: ScreenerSync) -> None:
         if current.phase == "prices":
             return
         sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
-    sync.start()
+    sync.start(lookups_only=True)
 
 
 @router.get("/screener/scope", summary="Get the Screener scope")
@@ -78,16 +89,32 @@ def get_screener_scope(scope: CurrentScope, user_id: UserId, users: Users) -> Sc
 def put_screener_scope(
     body: ScopeRequest, user_id: UserId, users: Users, store: Store, sync: Sync
 ) -> ScopeResponse:
-    """Save the scope; if it adds securities, start looking them up. Nothing is ever deleted."""
+    """Save the scope; if it adds securities or more years, start looking them up.
+
+    Fewer years only trim the growth and chart already kept, and end a lookup still working
+    on the longer period. Nothing else is ever deleted.
+    """
     scope = _to_scope(body)
     try:
         impact = store.scope_impact(scope)
+        before = users.scope(user_id)
         users.set_scope(user_id, scope)
+        # A second step already running holds the old years, so it is stopped and begun again.
+        retarget = (
+            scope.growth_years != (before.growth_years if before else 1)
+            and sync.status().state == "running"
+            and sync.status().phase != "prices"
+        )
+        if retarget:
+            sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
+        store.shorten_growth(scope.growth_years)
     except ScreenerInputError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     except UnknownUserError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no such user") from exc
-    if impact.to_download:
+    if retarget:
+        sync.start(lookups_only=True)
+    elif impact.to_download:
         _look_up_now(sync)
     return _response(scope, saved=True)
 

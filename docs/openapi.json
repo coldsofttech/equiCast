@@ -2548,7 +2548,7 @@
             "items": {
               "type": "number"
             },
-            "maxItems": 60,
+            "maxItems": 600,
             "title": "Trend",
             "type": "array"
           }

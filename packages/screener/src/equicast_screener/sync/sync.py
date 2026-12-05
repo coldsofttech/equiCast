@@ -29,7 +29,7 @@ class ScreenerSync:
         listings: Callable[[], Iterable[Listing]] | None = None,
         clock: Callable[[], float] | None = None,
         website: Callable[[str], str] | None = None,
-        history: Callable[[str], list[PriceBar]] | None = None,
+        history: Callable[[str, int], list[PriceBar]] | None = None,
         scope: Callable[[], Scope] | None = None,
     ) -> None:
         import threading
@@ -136,14 +136,17 @@ class ScreenerSync:
         stored = self._store.get_meta("lookup_speed")
         return float(stored) if stored else None
 
-    def start(self, *, force: bool = False) -> bool:
-        """Refresh in a background thread; return ``False`` if one is already running."""
+    def start(self, *, force: bool = False, lookups_only: bool = False) -> bool:
+        """Refresh in a background thread; return ``False`` if one is already running.
+
+        With ``lookups_only`` the first step (prices) is skipped and only the second runs.
+        """
         import threading
 
-        if not self._begin():
+        if not self._begin(lookups_only=lookups_only):
             return False
         self._thread = threading.Thread(
-            target=self._run, args=(force,), name="screener-sync", daemon=True
+            target=self._run, args=(force, lookups_only), name="screener-sync", daemon=True
         )
         self._thread.start()
         return True
@@ -181,7 +184,7 @@ class ScreenerSync:
         """Refresh now, and return whether it finished; ``False`` if one is already running."""
         return self._begin() and self._run(force)
 
-    def _begin(self) -> bool:
+    def _begin(self, *, lookups_only: bool = False) -> bool:
         with self._lock:
             if self._state == "running":
                 return False
@@ -189,11 +192,11 @@ class ScreenerSync:
             self._done = self._total = 0
             self._error = ""
             self._limited = False
-            self._phase = "prices"
+            self._phase = "profiles" if lookups_only else "prices"
         self._pause.reset()
         return True
 
-    def _run(self, force: bool) -> bool:
+    def _run(self, force: bool, lookups_only: bool = False) -> bool:
         from equicast_screener.sync.download_slot import DOWNLOAD_SLOT
 
         self._stopping = False
@@ -202,22 +205,23 @@ class ScreenerSync:
             self._finish("idle", "")
             return False
         try:
-            return self._run_slotted(force)
+            return self._run_slotted(force, lookups_only)
         finally:
             # Whatever way the refresh ended, leave the write-ahead log empty.
             self._store.checkpoint()
             DOWNLOAD_SLOT.release()
 
-    def _run_slotted(self, force: bool) -> bool:
+    def _run_slotted(self, force: bool, lookups_only: bool = False) -> bool:
         while True:
             self._store.ensure()
             self._generation = self._store.generation
-            outcome = self._attempt(force)
+            outcome = self._attempt(force, lookups_only)
+            lookups_only = False
             if outcome is not None:
                 return outcome
             self._restart_from_prices()
 
-    def _attempt(self, force: bool) -> bool | None:
+    def _attempt(self, force: bool, lookups_only: bool = False) -> bool | None:
         """Refresh once; return ``None`` if the file was deleted, so it must start over."""
         from equicast_market import MarketDataError, RateLimitError
 
@@ -226,7 +230,7 @@ class ScreenerSync:
 
         try:
             try:
-                finished = self._refresh(force)
+                finished = self._look_up(force) if lookups_only else self._refresh(force)
             finally:
                 self._remember_speed()
         except RateLimitError:
@@ -309,7 +313,6 @@ class ScreenerSync:
         from contextlib import closing
 
         from equicast_screener.sync.fetching import fetch_each
-        from equicast_screener.sync.profiles import look_up_details
         from equicast_screener.sync.settings import (
             BATCH_SIZE,
             DAY,
@@ -348,6 +351,12 @@ class ScreenerSync:
         self._store.convert_missing(rates)
         self._store.mark_primary(rates)
         self._schedule.mark_completed()
+        return self._look_up(force)
+
+    def _look_up(self, force: bool) -> bool:
+        """Run the second step: each security in scope gets its website, growth and chart."""
+        from equicast_screener.sync.profiles import look_up_details
+
         return look_up_details(
             store=self._store,
             website=self._website,

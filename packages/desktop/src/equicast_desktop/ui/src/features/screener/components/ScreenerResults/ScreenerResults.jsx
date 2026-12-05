@@ -15,6 +15,7 @@ import { ScreenerTable } from './ScreenerTable.jsx';
  *   downloading?: boolean,
  *   sort: {key: string, ascending: boolean},
  *   info: {valuation?: boolean, cap?: string},
+ *   growthYears?: number,
  *   page: number,
  *   onReset: () => void,
  *   onSort: (key: string) => void,
@@ -30,6 +31,7 @@ export function ScreenerResults({
   downloading,
   sort,
   info,
+  growthYears = 1,
   page,
   onReset,
   onSort,
@@ -74,7 +76,14 @@ export function ScreenerResults({
       )}
 
       {rows.length > 0 && (
-        <ScreenerTable rows={rows} busy={busy} sort={sort} info={info} onSort={onSort} />
+        <ScreenerTable
+          rows={rows}
+          busy={busy}
+          sort={sort}
+          info={info}
+          growthYears={growthYears}
+          onSort={onSort}
+        />
       )}
 
       {total > PAGE_SIZE && (

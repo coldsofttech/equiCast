@@ -36,6 +36,13 @@ class ScopeRequest(BaseModel):
         description="Keep only this many of what the rules match, the largest by market cap.",
         examples=[3000],
     )
+    growth_years: int = Field(
+        default=1,
+        ge=1,
+        le=10,
+        description="How many years back the growth and the price chart of the scope reach.",
+        examples=[1],
+    )
 
 
 class ScopeResponse(ScopeRequest):

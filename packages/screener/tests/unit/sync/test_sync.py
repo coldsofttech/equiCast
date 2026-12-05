@@ -475,3 +475,19 @@ def test_a_stopped_refresh_is_not_restarted_by_a_deleted_file(
 
     assert sync.status().state == "idle"
     assert deleter.calls == 1
+
+
+def test_a_lookups_only_start_skips_the_price_step(store: ScreenerStore, clock: Clock) -> None:
+    calls: list[list[str]] = []
+
+    def vendor(symbols: list[str]) -> list[Snapshot]:
+        calls.append(symbols)
+        return []
+
+    sync = _sync(store, clock, vendor)
+
+    assert sync.start(lookups_only=True)
+    _wait_until_idle(sync)
+
+    assert calls == []
+    assert sync.status().state == "idle"

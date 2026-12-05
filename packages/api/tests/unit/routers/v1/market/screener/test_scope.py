@@ -32,7 +32,7 @@ class FakeSync:
     def status(self) -> Any:
         return self.current
 
-    def start(self) -> bool:
+    def start(self, *, lookups_only: bool = False) -> bool:
         self.started += 1
         return True
 
@@ -90,6 +90,7 @@ def test_a_user_who_has_not_chosen_starts_with_the_largest_of_their_country(
         "everything": False,
         "rules": [{"field": "region", "values": ["gb"]}],
         "limit": 3000,
+        "growth_years": 1,
         "saved": False,
     }
 
@@ -103,7 +104,24 @@ def test_a_saved_scope_is_returned_as_saved(
     body = client.get(base(user_id)).json()
 
     assert saved.status_code == 200
-    assert body == {"everything": False, "rules": rules, "limit": None, "saved": True}
+    assert body == {
+        "everything": False,
+        "rules": rules,
+        "limit": None,
+        "growth_years": 1,
+        "saved": True,
+    }
+
+
+def test_growth_years_are_saved_and_must_be_from_1_to_10(
+    client: TestClient, sync: FakeSync, user_id: int
+) -> None:
+    saved = client.put(base(user_id), json={"growth_years": 5})
+
+    assert saved.status_code == 200
+    assert client.get(base(user_id)).json()["growth_years"] == 5
+    assert client.put(base(user_id), json={"growth_years": 11}).status_code == 422
+    assert client.put(base(user_id), json={"growth_years": 0}).status_code == 422
 
 
 def test_saving_a_wider_scope_starts_the_lookups(
@@ -138,6 +156,18 @@ def test_a_refresh_on_its_second_step_is_stopped_and_started_again(
     sync.current = SyncStatus("running", 1, 10, None, "daily", 0, phase="profiles")
 
     client.put(base(user_id), json={"everything": True})
+
+    assert (sync.started, sync.stopped) == (1, 1)
+
+
+def test_fewer_growth_years_end_a_second_step_still_on_the_longer_period(
+    client: TestClient, sync: FakeSync, user_id: int
+) -> None:
+    client.put(base(user_id), json={"growth_years": 3})
+    sync.started = sync.stopped = 0
+    sync.current = SyncStatus("running", 1, 10, None, "daily", 0, phase="profiles")
+
+    client.put(base(user_id), json={"growth_years": 1})
 
     assert (sync.started, sync.stopped) == (1, 1)
 

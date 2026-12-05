@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 
 
+MAX_GROWTH_YEARS = 10
+
+
 @dataclass(frozen=True)
 class ScopeRule:
     """One include rule: a security matches when its ``field`` is any of the ``values``.
@@ -21,12 +24,14 @@ class Scope:
 
     A security is in scope if any rule matches it. ``everything`` ignores the rules. ``limit``
     keeps only that many of the securities the rules match, the largest by market cap; a ticker
-    in a ``tickers`` rule is kept whatever its size.
+    in a ``tickers`` rule is kept whatever its size. ``growth_years`` is how many years back the
+    growth and the price chart of the securities in scope reach.
     """
 
     everything: bool = False
     rules: tuple[ScopeRule, ...] = ()
     limit: int | None = None
+    growth_years: int = 1
 
 
 @dataclass(frozen=True)

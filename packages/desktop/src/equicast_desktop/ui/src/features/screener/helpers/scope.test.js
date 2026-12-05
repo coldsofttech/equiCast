@@ -35,6 +35,7 @@ describe('toRequest', () => {
     const draft = {
       everything: false,
       limit: 3000,
+      growth_years: 5,
       rules: [
         { id: 1, field: 'region', values: ['us'] },
         { id: 2, field: 'type', values: [] },
@@ -43,6 +44,7 @@ describe('toRequest', () => {
     expect(toRequest(draft)).toEqual({
       everything: false,
       limit: 3000,
+      growth_years: 5,
       rules: [{ field: 'region', values: ['us'] }],
     });
   });

@@ -28,10 +28,11 @@ const PERCENT_DECIMALS = config.format.percentDecimals;
  *   busy?: boolean,
  *   sort: {key: string, ascending: boolean},
  *   info: {valuation?: boolean, cap?: string},
+ *   growthYears?: number,
  *   onSort: (key: string) => void,
  * }} props
  */
-export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
+export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort: changeSort }) {
   return (
     <div className="screener-table-wrap" aria-busy={busy}>
       <table className="screener-table">
@@ -49,7 +50,7 @@ export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
             </SortHeader>
             {info.valuation && (
               <th scope="col" className="screener-cagr">
-                <span className="visually-hidden">1-year trend</span>
+                <span className="visually-hidden">{growthYears}-year trend</span>
               </th>
             )}
             {info.valuation && (
@@ -60,7 +61,7 @@ export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
                 align="num"
                 className="screener-cagr"
               >
-                1-year growth
+                {growthYears}-year growth
               </SortHeader>
             )}
             {info.cap && (

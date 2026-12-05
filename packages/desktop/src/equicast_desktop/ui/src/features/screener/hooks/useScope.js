@@ -20,7 +20,7 @@ const messageOf = (err) => (err instanceof Error ? err.message : String(err));
  */
 export function useScope() {
   const [draft, setDraft] = useState(
-    /** @type {{everything: boolean, rules: {id: number, field: string, values: string[]}[], limit: number | null} | null} */ (
+    /** @type {{everything: boolean, rules: {id: number, field: string, values: string[]}[], limit: number | null, growth_years: number} | null} */ (
       null
     ),
   );
@@ -47,6 +47,7 @@ export function useScope() {
         setDraft({
           everything: scope.everything,
           limit: scope.limit,
+          growth_years: scope.growth_years,
           rules: scope.rules.map((/** @type {{field: string, values: string[]}} */ rule) => ({
             ...rule,
             id: nextId.current++,
@@ -90,6 +91,9 @@ export function useScope() {
 
   /** @param {number | null} limit */
   const setLimit = (limit) => change((current) => ({ ...current, limit }));
+
+  /** @param {number} growth_years */
+  const setGrowthYears = (growth_years) => change((current) => ({ ...current, growth_years }));
 
   /** @param {string} field */
   const addRule = (field) =>
@@ -135,6 +139,7 @@ export function useScope() {
     saving,
     setEverything,
     setLimit,
+    setGrowthYears,
     addRule,
     removeRule,
     updateRule,

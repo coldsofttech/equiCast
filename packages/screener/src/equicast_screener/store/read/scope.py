@@ -95,14 +95,23 @@ def scope_symbols(db: Session, scope: Scope, *, ready_only: bool = False) -> set
 def impact(db: Session, scope: Scope) -> ScopeImpact:
     """Return how many securities there are, how many the scope covers, and how many of those
     still wait for their first lookup."""
-    from sqlalchemy import func, select
+    from sqlalchemy import func, or_, select
 
     from equicast_screener.db.models import InstrumentTable as Instrument
     from equicast_screener.models import ScopeImpact
 
     total = int(db.scalar(select(func.count()).select_from(Instrument)) or 0)
     wanted = scope_symbols(db, scope)
-    waiting = set(db.scalars(select(Instrument.symbol).where(Instrument.cagr_at.is_(None))))
+    waiting = set(
+        db.scalars(
+            select(Instrument.symbol).where(
+                or_(
+                    Instrument.cagr_at.is_(None),
+                    Instrument.cagr_years < scope.growth_years,
+                )
+            )
+        )
+    )
     if wanted is None:
         return ScopeImpact(total=total, in_scope=total, to_download=len(waiting))
     return ScopeImpact(total=total, in_scope=len(wanted), to_download=len(wanted & waiting))

@@ -1,7 +1,7 @@
 import './Screener.css';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BsGear } from 'react-icons/bs';
-import { useScreenerStatus } from '../../../../api/screener/index.js';
+import { getScreenerScope, useScreenerStatus } from '../../../../api/screener/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
 import { ActiveFilters } from '../../components/ActiveFilters/ActiveFilters.jsx';
 import { DataStatus } from '../../components/DataStatus/DataStatus.jsx';
@@ -40,6 +40,14 @@ export function Screener({ user = null, onSaved = () => {} }) {
   // The server leaves the scope out of the screen when it is everything or nothing is ready yet.
   const data = useScreenerData({ filters, sort, page, status, inScopeOnly: !showAll });
   const info = typeInfo(filters.type);
+  // How many years back growth and charts reach, as chosen in the scope panel.
+  const [growthYears, setGrowthYears] = useState(1);
+  const loadGrowthYears = useCallback(() => {
+    getScreenerScope()
+      .then((scope) => setGrowthYears(scope.growth_years ?? 1))
+      .catch(() => {});
+  }, []);
+  useEffect(loadGrowthYears, [loadGrowthYears]);
 
   /**
    * @param {string} field
@@ -149,7 +157,11 @@ export function Screener({ user = null, onSaved = () => {} }) {
           </button>
         </div>
       </div>
-      {scopeOpen && <ScopePanel onClose={() => setScopeOpen(false)} onSaved={reload} />}
+      {scopeOpen && <ScopePanel onClose={() => setScopeOpen(false)} onSaved={() => {
+            reload();
+            loadGrowthYears();
+          }}
+        />}
 
       <div className="screener-tabs" role="group" aria-label="Type">
         {TYPES.map((item) => (
@@ -215,6 +227,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
         <ScreenerFilters
           filters={filters}
           info={info}
+          growthYears={growthYears}
           exchanges={data.exchanges}
           sectors={data.sectors}
           industries={data.industries}
@@ -230,6 +243,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
           downloading={status?.ready === 0}
           sort={sort}
           info={info}
+          growthYears={growthYears}
           page={page}
           onChange={change}
           onReset={reset}

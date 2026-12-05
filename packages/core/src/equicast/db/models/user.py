@@ -38,4 +38,5 @@ class UserTable(Base):
     scope_saved: Mapped[bool] = mapped_column(default=False, server_default="0")
     scope_everything: Mapped[bool] = mapped_column(default=False, server_default="0")
     scope_limit: Mapped[int | None]
+    scope_growth_years: Mapped[int] = mapped_column(default=1, server_default="1")
     screener_show_all: Mapped[bool] = mapped_column(default=False, server_default="0")

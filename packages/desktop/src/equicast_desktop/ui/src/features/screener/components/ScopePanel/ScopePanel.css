@@ -176,17 +176,60 @@
 .scope-refresh {
   display: grid;
   gap: 0.75rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--border);
 }
 
-.scope-refresh-title {
-  margin: 0;
-  font-size: 1rem;
+.scope-section {
+  margin-bottom: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+
+.scope-section summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.scope-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.scope-section-title {
+  font-weight: 600;
+}
+
+.scope-section-hint {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.scope-section-chevron {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.scope-section[open] .scope-section-chevron {
+  transform: rotate(180deg);
+}
+
+.scope-section-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.9rem 0.9rem;
 }
 
 .scope-refresh-form {
   display: grid;
   gap: 1rem;
+}
+
+.scope-growth {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 14rem;
 }

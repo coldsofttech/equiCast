@@ -37,6 +37,7 @@ class InstrumentTable(Base):
     website: Mapped[str] = mapped_column(server_default="")
     cagr: Mapped[float | None]
     cagr_at: Mapped[float | None]
+    cagr_years: Mapped[int | None]  # how many years back ``cagr`` and ``chart`` reach
     # The weekly closes in the compact form of ``equicast_screener.store.chart``; empty bytes mean
     # a history too short to draw, none that it was never looked up.
     chart: Mapped[bytes | None] = mapped_column(LargeBinary)

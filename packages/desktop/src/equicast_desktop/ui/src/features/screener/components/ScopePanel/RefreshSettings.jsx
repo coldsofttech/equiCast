@@ -39,10 +39,7 @@ export function RefreshSettings() {
   }
 
   return (
-    <section className="scope-refresh" aria-labelledby="screener-data-title">
-      <h3 id="screener-data-title" className="scope-refresh-title">
-        Data refresh
-      </h3>
+    <div className="scope-refresh">
       <p className="muted">
         How your Screener data is kept up to date in the background. These choices are yours alone.
       </p>
@@ -119,6 +116,6 @@ export function RefreshSettings() {
           The last refresh stopped: {status.error}
         </p>
       )}
-    </section>
+    </div>
   );
 }

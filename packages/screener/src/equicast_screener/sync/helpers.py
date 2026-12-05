@@ -19,13 +19,13 @@ def max_threads() -> int:
     return os.cpu_count() or 1
 
 
-def weekly_closes(prices: list[PriceBar]) -> list[float]:
-    """Return the last close of each week over the year up to the latest close, oldest first."""
+def weekly_closes(prices: list[PriceBar], years: int = 1) -> list[float]:
+    """Return the last close of each week over ``years`` up to the latest close, oldest first."""
     from datetime import timedelta
 
     if not prices:
         return []
-    cutoff = prices[-1].day - timedelta(days=365)
+    cutoff = prices[-1].day - timedelta(days=365 * years)
     weeks: dict[tuple[int, int], float] = {}
     for bar in prices:
         if bar.day >= cutoff:

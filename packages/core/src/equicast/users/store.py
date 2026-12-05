@@ -49,7 +49,12 @@ class UserStore(RecoveryMixin):
         if row is None:
             return None
         rules = tuple(ScopeRule(field, values) for field, values in row.rules)
-        return Scope(everything=row.everything, rules=rules, limit=row.limit)
+        return Scope(
+            everything=row.everything,
+            rules=rules,
+            limit=row.limit,
+            growth_years=row.growth_years,
+        )
 
     def scope_of_guid(self, guid: str) -> Scope | None:
         """Return the saved Screener scope of the user with this cache GUID, if there is one."""
@@ -68,6 +73,7 @@ class UserStore(RecoveryMixin):
         row = ScopeRow(
             scope.everything,
             scope.limit,
+            scope.growth_years,
             tuple((rule.field, tuple(rule.values)) for rule in scope.rules),
         )
         if not self._scopes.set(user_id, row):

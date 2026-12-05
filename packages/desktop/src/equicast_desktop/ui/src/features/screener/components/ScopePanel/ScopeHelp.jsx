@@ -1,7 +1,10 @@
+import { growthLabel } from '../../helpers/scope.js';
+
 /**
  * An expandable guide under the Save button that explains, in plain words, how the rules work.
+ * @param {{ growthYears?: number }} props
  */
-export function ScopeHelp() {
+export function ScopeHelp({ growthYears = 1 }) {
   return (
     <details className="scope-help">
       <summary>How do rules work?</summary>
@@ -46,7 +49,7 @@ export function ScopeHelp() {
         <p>
           Prices, sizes and sectors are always downloaded for every security, so every tab and
           filter keeps working. The scope only chooses which securities also get their website,
-          one-year growth and chart. Each takes one request, and the summary above tells you how
+          {growthLabel(growthYears)} growth and chart. Each takes one request, and the summary above tells you how
           many are new before you save.
         </p>
 

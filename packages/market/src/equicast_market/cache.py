@@ -174,13 +174,13 @@ class CachedProvider:
         """
         return self._provider.website(symbol)
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
-        """Return about a year of daily bars; never cached, as the Screener stores the result.
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
+        """Return about ``years`` years of daily bars; never cached, as the Screener stores them.
 
         Raises:
             MarketDataError: If the vendor cannot be reached.
         """
-        return self._provider.recent_history(symbol)
+        return self._provider.recent_history(symbol, years)
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         """Return the cached details for this symbol, asking the vendor on a miss.

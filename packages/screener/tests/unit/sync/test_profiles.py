@@ -42,7 +42,7 @@ def _run(
     recorder: Recorder,
     *,
     website: Callable[[str], str] | None = None,
-    history: Callable[[str], list[PriceBar]] | None = None,
+    history: Callable[[str, int], list[PriceBar]] | None = None,
     stop: threading.Event | None = None,
     scope: Scope | None = None,
     force: bool = False,
@@ -84,7 +84,7 @@ def test_the_website_and_growth_are_looked_up_and_saved(store: ScreenerStore, cl
         clock,
         recorder,
         website=lambda symbol: f"https://{symbol.lower()}.example",
-        history=lambda symbol: _bars(),
+        history=lambda symbol, years: _bars(),
     )
 
     row = _row(store, "AAPL")
@@ -111,7 +111,7 @@ def test_what_an_earlier_run_did_counts_as_done(store: ScreenerStore, clock: Clo
     store.set_cagr("AAPL", 1.0, clock(), [1.0])
     recorder = Recorder()
 
-    _run(store, clock, recorder, website=lambda symbol: "", history=lambda symbol: _bars())
+    _run(store, clock, recorder, website=lambda symbol: "", history=lambda symbol, years: _bars())
 
     assert (recorder.total, recorder.done) == (2, 1)
 
@@ -124,7 +124,7 @@ def test_only_the_securities_in_scope_are_looked_up(store: ScreenerStore, clock:
         store,
         clock,
         recorder,
-        history=lambda symbol: _bars(),
+        history=lambda symbol, years: _bars(),
         scope=Scope(rules=(ScopeRule("tickers", ("MSFT", "NVDA")),)),
     )
 
@@ -138,7 +138,7 @@ def test_what_is_out_of_scope_keeps_the_figures_of_the_first_step(
 ) -> None:
     stock(store, "AAPL", "MSFT")
 
-    _run(store, clock, Recorder(), history=lambda symbol: _bars(), scope=Scope())
+    _run(store, clock, Recorder(), history=lambda symbol, years: _bars(), scope=Scope())
 
     assert _row(store, "AAPL").price == 10.0
     assert _row(store, "AAPL").cagr is None
@@ -147,7 +147,7 @@ def test_what_is_out_of_scope_keeps_the_figures_of_the_first_step(
 def test_everything_in_scope_looks_up_every_security(store: ScreenerStore, clock: Clock) -> None:
     stock(store, "AAPL", "MSFT")
 
-    _run(store, clock, Recorder(), history=lambda symbol: _bars(), scope=Scope(everything=True))
+    _run(store, clock, Recorder(), history=lambda symbol, years: _bars(), scope=Scope(everything=True))
 
     assert _row(store, "AAPL").cagr is not None
     assert _row(store, "MSFT").cagr is not None
@@ -171,11 +171,11 @@ def test_nothing_is_looked_up_twice_unless_forced(store: ScreenerStore, clock: C
         calls.append(symbol)
         return "https://a.example"
 
-    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars())
-    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars())
+    _run(store, clock, Recorder(), website=website, history=lambda symbol, years: _bars())
+    _run(store, clock, Recorder(), website=website, history=lambda symbol, years: _bars())
     assert calls == ["AAPL"]
 
-    _run(store, clock, Recorder(), website=website, history=lambda symbol: _bars(), force=True)
+    _run(store, clock, Recorder(), website=website, history=lambda symbol, years: _bars(), force=True)
     assert calls == ["AAPL", "AAPL"]
 
 

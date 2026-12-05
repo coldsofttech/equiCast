@@ -13,7 +13,12 @@ from equicast_api.schemas.v1 import (
 
 
 def test_a_request_defaults_to_selected_with_no_rules_and_no_limit() -> None:
-    assert ScopeRequest().model_dump() == {"everything": False, "rules": [], "limit": None}
+    assert ScopeRequest().model_dump() == {
+        "everything": False,
+        "rules": [],
+        "limit": None,
+        "growth_years": 1,
+    }
 
 
 def test_a_rule_names_a_known_field_and_at_least_one_value() -> None:

@@ -9,6 +9,7 @@ from equicast_screener.store.write.lookups import (
     lookups_due,
     set_cagr,
     set_website,
+    shorten_growth,
 )
 
 from ..conftest import instrument
@@ -149,3 +150,46 @@ def test_set_cagr_without_history_stores_an_empty_trend(session: Session) -> Non
 
     row = _row(session, "A")
     assert (row.cagr, row.cagr_at, row.chart) == (None, 60.0, b"")
+
+
+def test_lookups_due_wants_growth_again_when_it_reaches_back_too_few_years(
+    session: Session,
+) -> None:
+    session.add_all(
+        [
+            instrument("A", profiled_at=100.0, cagr_at=100.0, cagr_years=1, chart=encode_chart([1.0])),
+            instrument("B", profiled_at=100.0, cagr_at=100.0, cagr_years=3, chart=encode_chart([1.0])),
+        ]
+    )
+    session.commit()
+
+    assert [item.symbol for item in lookups_due(session, 0.0, 0.0, growth_years=3)] == ["A"]
+    assert lookups_due(session, 0.0, 0.0, growth_years=1) == []
+
+
+def test_set_cagr_remembers_how_many_years_it_reaches_back(session: Session) -> None:
+    session.add(instrument("A"))
+    session.commit()
+
+    set_cagr(session, "A", 5.0, 60.0, [1.0, 2.0], years=4)
+
+    assert _row(session, "A").cagr_years == 4
+
+
+def test_shorten_growth_works_out_growth_from_the_kept_weeks(session: Session) -> None:
+    weeks = [100.0 * 1.1 ** (week / 52) for week in range(52 * 3 + 1)]
+    session.add_all(
+        [
+            instrument("A", cagr=9.0, cagr_at=1.0, cagr_years=3, chart=encode_chart(weeks)),
+            instrument("B", cagr=2.0, cagr_at=1.0, cagr_years=1, chart=encode_chart([1.0])),
+        ]
+    )
+    session.commit()
+
+    shorten_growth(session, 1)
+
+    first, second = _row(session, "A"), _row(session, "B")
+    assert first.cagr_years == 1
+    assert first.cagr == pytest.approx(10.0, abs=0.1)
+    assert len(decode_chart(first.chart)) == 53
+    assert (second.cagr, second.cagr_years) == (2.0, 1)

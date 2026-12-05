@@ -7,6 +7,7 @@ import { NumberField } from './NumberField.jsx';
  * @param {{
  *   filters: Record<string, string>,
  *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, cap?: string},
+ *   growthYears?: number,
  *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
  *   industries: {name: string}[],
@@ -17,6 +18,7 @@ import { NumberField } from './NumberField.jsx';
 export function ScreenerFilters({
   filters,
   info,
+  growthYears = 1,
   exchanges,
   sectors,
   industries,
@@ -157,7 +159,7 @@ export function ScreenerFilters({
             onChange={change}
           />
           <NumberField
-            label="1-year growth at least (%)"
+            label={`${growthYears}-year growth at least (%)`}
             field="cagrMin"
             filters={filters}
             onChange={change}

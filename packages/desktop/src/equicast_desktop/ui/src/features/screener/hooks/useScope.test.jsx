@@ -19,6 +19,7 @@ const SCOPE = {
   everything: false,
   rules: [{ field: 'region', values: ['us'] }],
   limit: 3000,
+  growth_years: 1,
   saved: true,
 };
 const OPTIONS = { total: 10, details_ready: true, fields: [] };
@@ -46,6 +47,7 @@ describe('useScope', () => {
       everything: false,
       rules: [{ field: 'region', values: ['us'] }],
       limit: 3000,
+      growth_years: 1,
     });
   });
 
@@ -77,6 +79,7 @@ describe('useScope', () => {
         expect(previewScreenerScope).toHaveBeenLastCalledWith({
           everything: true,
           limit: null,
+          growth_years: 1,
           rules: [
             { field: 'region', values: ['us'] },
             { field: 'type', values: ['ETF'] },
@@ -102,6 +105,7 @@ describe('useScope', () => {
       everything: false,
       rules: [{ field: 'region', values: ['us'] }],
       limit: 3000,
+      growth_years: 1,
     });
   });
 

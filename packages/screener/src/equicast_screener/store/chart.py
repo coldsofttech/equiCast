@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+WEEKS_PER_YEAR = 52
 _RANGE = struct.Struct("<ff")
 _STEPS = 0xFFFF
 

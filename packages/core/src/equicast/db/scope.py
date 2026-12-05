@@ -9,10 +9,11 @@ if TYPE_CHECKING:
 
 
 class ScopeRow(NamedTuple):
-    """A saved scope: the Everything switch, the limit and each rule's ``(field, values)``."""
+    """A saved scope: the Everything switch, the limit, the growth years and each rule's ``(field, values)``."""
 
     everything: bool
     limit: int | None
+    growth_years: int
     rules: tuple[tuple[str, tuple[str, ...]], ...]
 
 
@@ -40,6 +41,7 @@ class ScopeRepository:
             return ScopeRow(
                 user.scope_everything,
                 user.scope_limit,
+                user.scope_growth_years,
                 tuple((field, tuple(values)) for field, values in rules),
             )
 
@@ -56,6 +58,7 @@ class ScopeRepository:
             user.scope_saved = True
             user.scope_everything = scope.everything
             user.scope_limit = scope.limit
+            user.scope_growth_years = scope.growth_years
             session.execute(delete(ScopeRuleTable).where(ScopeRuleTable.user_id == user_id))
             session.add_all(
                 ScopeRuleTable(user_id=user_id, field=field, values=list(values))
