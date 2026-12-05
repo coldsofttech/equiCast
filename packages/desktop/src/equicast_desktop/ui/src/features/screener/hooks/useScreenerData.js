@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import config from '../../../config/config.json';
 import { getTickerRequest } from '../../../api/instruments/index.js';
 import {
+  getScreenerCategories,
   getScreenerExchanges,
   getScreenerFamilies,
   getScreenerIndustries,
@@ -30,6 +31,7 @@ export function useScreenerData({ filters, sort, page, status, inScopeOnly = fal
   const [industries, setIndustries] = useState({ sector: '', list: [] });
   // The fund families of the chosen type's ETFs or funds.
   const [families, setFamilies] = useState({ type: '', list: [] });
+  const [categories, setCategories] = useState({ type: '', list: [] });
   // What the last request returned, with the request it answered; a different request is pending.
   const [settled, setSettled] = useState(
     /** @type {{ key: string, body: { rows: any[], total: number } | null, error: string, requestUrl: string }} */ ({
@@ -98,6 +100,19 @@ export function useScreenerData({ filters, sort, page, status, inScopeOnly = fal
   }, [dataVersion, info.fund, filters.type]);
 
   useEffect(() => {
+    if (!info.fund) return undefined;
+    let current = true;
+    getScreenerCategories(filters.type)
+      .then((list) => {
+        if (current) setCategories({ type: filters.type, list });
+      })
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [dataVersion, info.fund, filters.type]);
+
+  useEffect(() => {
     let current = true;
     const timer = setTimeout(() => {
       const query = new URLSearchParams(params);
@@ -133,5 +148,6 @@ export function useScreenerData({ filters, sort, page, status, inScopeOnly = fal
     sectors,
     industries: industries.sector === filters.sector ? industries.list : [],
     families: families.type === filters.type ? families.list : [],
+    categories: categories.type === filters.type ? categories.list : [],
   };
 }

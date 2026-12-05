@@ -70,6 +70,8 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.expense_ratio <= criteria.expense_ratio_max)
     if criteria.fund_family:
         where.append(Instrument.fund_family == criteria.fund_family)
+    if criteria.fund_category:
+        where.append(Instrument.fund_category == criteria.fund_category)
     if criteria.fund_age_min is not None:
         where.append(Instrument.fund_inception <= time.time() - criteria.fund_age_min * YEAR)
     if criteria.change_min is not None:

@@ -15,6 +15,7 @@ const FUND_AGES = [1, 3, 5, 10];
  *   sectors: {name: string}[],
  *   industries: {name: string}[],
  *   families?: {name: string}[],
+ *   categories?: {name: string}[],
  *   onChange: (field: string, value: string) => void,
  *   onReset: () => void,
  * }} props
@@ -27,6 +28,7 @@ export function ScreenerFilters({
   sectors,
   industries,
   families = [],
+  categories = [],
   onChange: change,
   onReset,
 }) {
@@ -169,6 +171,25 @@ export function ScreenerFilters({
                 </option>
               ))}
             </select>
+          </label>
+          <label className="screener-field">
+            <span>Category</span>
+            <select
+              value={filters.fundCategory}
+              onChange={(event) => change('fundCategory', event.target.value)}
+              aria-describedby="screener-category-note"
+            >
+              <option value="">All categories</option>
+              {categories.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <small id="screener-category-note">
+              Some listings, such as many Ireland-listed funds, have no category and are left out
+              when one is chosen.
+            </small>
           </label>
           <label className="screener-field">
             <span>Fund age</span>

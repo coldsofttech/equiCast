@@ -75,6 +75,9 @@ def screen_instruments(
     fund_family: Annotated[
         str | None, Query(max_length=100, description="Only this fund family's.")
     ] = None,
+    fund_category: Annotated[
+        str | None, Query(max_length=100, description="Only this fund category's.")
+    ] = None,
     fund_age_min: Annotated[
         float | None, Query(ge=0, description="Years since an ETF or fund launched.")
     ] = None,
@@ -117,6 +120,7 @@ def screen_instruments(
                 cagr_min=cagr_min,
                 expense_ratio_max=expense_ratio_max,
                 fund_family=fund_family or None,
+                fund_category=fund_category or None,
                 fund_age_min=fund_age_min,
                 change_min=change_min,
                 change_max=change_max,
@@ -163,6 +167,19 @@ def list_screener_families(
 ) -> list[GroupResponse]:
     """Return the fund families of a type, by name, to filter by."""
     return [GroupResponse(name=name, count=count) for name, count in store.families(instrument_type)]
+
+
+@router.get("/screener/categories", summary="List the fund categories of a type")
+def list_screener_categories(
+    store: Store,
+    instrument_type: Annotated[
+        InstrumentType, Query(alias="type", description="What to screen.")
+    ] = InstrumentType("ETF"),
+) -> list[GroupResponse]:
+    """Return the fund categories of a type, by name, to filter by."""
+    return [
+        GroupResponse(name=name, count=count) for name, count in store.categories(instrument_type)
+    ]
 
 
 @router.get("/screener/industries", summary="List the industries of stocks")

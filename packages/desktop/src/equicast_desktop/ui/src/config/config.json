@@ -80,6 +80,9 @@
         "code": "MUTUALFUND",
         "label": "Funds",
         "cap": "Fund size",
+        "fund": true,
+        "growth": true,
+        "dividend": true,
         "region": true,
         "exchange": true
       },
@@ -118,6 +121,7 @@
       "changeMax": "",
       "expenseMax": "",
       "fundFamily": "",
+      "fundCategory": "",
       "fundAge": ""
     },
     "params": {
@@ -137,6 +141,7 @@
       "changeMax": "change_max",
       "expenseMax": "expense_ratio_max",
       "fundFamily": "fund_family",
+      "fundCategory": "fund_category",
       "fundAge": "fund_age_min"
     },
     "chipLabels": {

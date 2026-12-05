@@ -24,6 +24,13 @@ export const getScreenerFamilies = (type) =>
   request(`/market/screener/families?type=${encodeURIComponent(type)}`);
 
 /**
+ * The fund categories of a type's ETFs or funds, with how many each has.
+ * @param {string} type
+ */
+export const getScreenerCategories = (type) =>
+  request(`/market/screener/categories?type=${encodeURIComponent(type)}`);
+
+/**
  * The industries stocks are in, with how many stocks each has.
  * @param {string} [sector] Only this sector's industries.
  */

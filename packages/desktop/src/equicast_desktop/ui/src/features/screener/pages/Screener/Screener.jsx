@@ -232,6 +232,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
           sectors={data.sectors}
           industries={data.industries}
           families={data.families}
+          categories={data.categories}
           onChange={change}
           onReset={reset}
         />

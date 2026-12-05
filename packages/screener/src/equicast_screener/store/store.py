@@ -189,6 +189,13 @@ class ScreenerStore:
         with self._connect() as db:
             return families(db, instrument_type)
 
+    def categories(self, instrument_type: str) -> list[tuple[str, int]]:
+        """Return the fund categories of a type's securities with figures and how many each has."""
+        from equicast_screener.store.read.groups import categories
+
+        with self._connect() as db:
+            return categories(db, instrument_type)
+
     def industries(self, instrument_type: str, sector: str | None = None) -> list[tuple[str, int]]:
         """Return the industries of a type's securities, in one sector when given."""
         from equicast_screener.store.read.groups import industries
