@@ -5,6 +5,17 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { Screener } from './Screener.jsx';
 
+/**
+ * The data line, whose text is split across spans, found by what it says as a whole.
+ * @param {RegExp} text
+ */
+function dataLine(text) {
+  return screen.findByText((_, element) => {
+    const line = element?.getAttribute('role') === 'status' ? element.textContent : null;
+    return line !== null && text.test(line);
+  });
+}
+
 const ROW = {
   symbol: 'AAPL',
   name: 'Apple Inc.',
@@ -91,7 +102,7 @@ describe('Screener', () => {
 
     expect(await screen.findByRole('link', { name: /AAPL/ })).toBeInTheDocument();
     expect(screen.getByText('1 match')).toBeInTheDocument();
-    expect(await screen.findByText(/29,576 securities · updated/)).toBeInTheDocument();
+    expect(await dataLine(/^29,576 securities · updated /)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Screener' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -115,7 +126,7 @@ describe('Screener', () => {
     });
     renderPage();
 
-    await screen.findByText(/100 securities/);
+    await dataLine(/^100 securities/);
     expect(screen.queryByText(/have growth/)).toBeNull();
   });
 
@@ -202,13 +213,11 @@ describe('Screener', () => {
         '/screener?': { rows: [ROW], total: 1 },
       });
       const { unmount } = renderPage({ user: USER });
-      expect(
-        await screen.findByText(/4,200 securities in your scope · updated/),
-      ).toBeInTheDocument();
+      expect(await dataLine(/^4,200 securities in your scope · updated /)).toBeInTheDocument();
       unmount();
 
       renderPage({ user: { ...USER, screener_show_all: true } });
-      expect(await screen.findByText(/29,663 securities · updated/)).toBeInTheDocument();
+      expect(await dataLine(/^29,663 securities · updated /)).toBeInTheDocument();
     });
   });
 
@@ -347,7 +356,7 @@ describe('Screener', () => {
       '/screener?': { rows: [ROW], total: 1 },
     });
     const { container } = renderPage();
-    await screen.findByText(/29,576 securities · updated/);
+    await dataLine(/^29,576 securities · updated /);
     expect(container.querySelector('.screener-compact')).toBeNull();
 
     act(() => notify(false));

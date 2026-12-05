@@ -6,9 +6,13 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
-- The equiCast API as a standalone package: health and readiness checks, sign-in, settings, logs, accounts, holdings, pies and market data (Screener and instruments).
+- The equiCast API as a standalone package, with health and readiness checks.
+- Sign-in, profile, password change and a forgotten password reset with security questions.
+- Settings for currency, transaction type, tax details, the market data vendor and the log level, and a way to delete your account along with its market and Screener data.
+- Investment accounts, holdings found by ticker search, pies and ISIN overrides, and a search across them.
+- Market data for each holding and instrument: price chart with key events, growth, rating, statistics, about, news and dividends converted to your currency, with pages suited to funds, indexes and futures.
+- The Screener: filters, sorting and paging for every security type, ready-made chips, refresh progress and a way to reset its data.
+- Each user's own Screener data and scope, including which securities get websites, growth and charts and how many years of growth and chart are downloaded.
 - Requests need an API key unless authentication is switched off, and errors are reported as problem details.
-
-### Changed
-
 - Settings are read from `EQUICAST_API_*` environment variables or a `.env` file; an example is in `.env.example`.
+- Problems are written to the equiCast log files.

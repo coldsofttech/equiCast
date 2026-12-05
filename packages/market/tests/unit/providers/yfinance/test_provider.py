@@ -244,7 +244,7 @@ THROTTLED: list[tuple[str, str, tuple[Any, ...], tuple[Any, ...]]] = [
 ]
 UNTHROTTLED: list[tuple[str, str, tuple[Any, ...]]] = [
     ("website", "load_website", ("A",)),
-    ("recent_history", "load_recent_history", ("A",)),
+    ("recent_history", "load_recent_history", ("A", 1)),
     ("icon", "fetch_favicon", ("a.com",)),
 ]
 

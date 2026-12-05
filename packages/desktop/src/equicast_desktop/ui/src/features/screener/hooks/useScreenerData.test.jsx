@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { getTickerRequest } from '../../../api/instruments/index.js';
 import {
+  getScreenerCategories,
   getScreenerExchanges,
   getScreenerFamilies,
   getScreenerIndustries,
@@ -13,6 +14,7 @@ import { useScreenerData } from './useScreenerData.js';
 
 vi.mock('../../../api/instruments/index.js', () => ({ getTickerRequest: vi.fn() }));
 vi.mock('../../../api/screener/index.js', () => ({
+  getScreenerCategories: vi.fn(),
   getScreenerExchanges: vi.fn(),
   getScreenerFamilies: vi.fn(),
   getScreenerIndustries: vi.fn(),
@@ -36,6 +38,7 @@ describe('useScreenerData', () => {
     vi.mocked(getScreenerIndustries).mockReset().mockResolvedValue([]);
     vi.mocked(getScreenerSectors).mockReset().mockResolvedValue([]);
     vi.mocked(getScreenerFamilies).mockReset().mockResolvedValue([]);
+    vi.mocked(getScreenerCategories).mockReset().mockResolvedValue([]);
     vi.mocked(screenMarket)
       .mockReset()
       .mockResolvedValue(/** @type {any} */ ({ rows: [], total: 0 }));

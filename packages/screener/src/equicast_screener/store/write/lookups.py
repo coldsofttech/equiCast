@@ -20,7 +20,7 @@ FACTS_TYPES = ("EQUITY", *FUND_TYPES)
 def lookups_due(
     db: Session, website_before: float, growth_before: float, growth_years: int = 1
 ) -> list[Lookup]:
-    """Return the securities with figures that need their website, growth, fund facts, or any looked up.
+    """Return the securities that need their website, growth, fund facts, or any of them looked up.
 
     A website is looked up for stocks, ETFs and funds, growth for every kind. A security is
     due when it was never looked up, or last before the matching cutoff; growth is also due

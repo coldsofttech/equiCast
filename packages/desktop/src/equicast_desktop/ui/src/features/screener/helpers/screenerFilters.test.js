@@ -59,7 +59,7 @@ describe('toParams', () => {
     expect(stock.has('expense_ratio_max')).toBe(false);
   });
 
-  it('leaves out the P/E, yield and growth filters for an index', () => {
+  it('leaves out the P/E and yield filters, but keeps growth, for an index', () => {
     const params = toParams(
       { ...EMPTY_FILTERS, type: 'INDEX', peMax: '10', yieldMin: '2', cagrMin: '5' },
       SORT,
@@ -67,7 +67,7 @@ describe('toParams', () => {
     );
     expect(params.has('pe_max')).toBe(false);
     expect(params.has('dividend_yield_min')).toBe(false);
-    expect(params.has('cagr_min')).toBe(false);
+    expect(params.get('cagr_min')).toBe('5');
   });
 
   it('leaves out region and size for a type that has neither', () => {

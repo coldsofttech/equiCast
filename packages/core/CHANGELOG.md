@@ -6,6 +6,17 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
-- The core library behind equiCast: user accounts with security questions, investment accounts, pies and holdings, and market search, all without printing or exiting so any front end can reuse it.
-- Limits, choices and cache times are read from TOML files shipped with the package.
-- Problems are written to the equiCast log files.
+- The core library behind equiCast, which never prints or exits so any front end can reuse it.
+- Sign-in with a local user database, with each user's data kept on their own computer.
+- Profiles with a name, username and picture, shown as tiles on the sign-in screen when there are one or two accounts.
+- Password changes that refuse a password you used before, and a forgotten password reset with security questions.
+- Settings for currency, transaction type and tax details, and a way to delete your account.
+- Investment accounts with their own detail page, and holdings found by searching Yahoo Finance for a ticker.
+- Pies to group holdings within an account, and ISIN overrides for securities with a wrong or missing ISIN.
+- A search across your accounts, pies and holdings.
+- For each holding, a price chart with key events, growth, rating, statistics, about and news, and dividends converted to your currency.
+- A market data vendor you choose for yourself, with the lifetime of cached answers set in the settings.
+- A Screener that runs on locally refreshed data, with its own data and settings for each user.
+- A choice of which Screener securities get websites, growth and charts, and of how many years of growth and chart are downloaded.
+- File logging with a log level you choose in the App settings.
+- Limits and choices are read from TOML files shipped with the package.

@@ -5,7 +5,10 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Lookup:
-    """What the second step looks up for one security: its website, its growth, a fund's own facts, or any of them."""
+    """What the second step looks up for one security.
+
+    That is its website, its growth, a fund's own facts, or any of them.
+    """
 
     symbol: str
     website: bool

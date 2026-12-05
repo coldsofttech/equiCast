@@ -104,6 +104,7 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "scope_saved",
                 "scope_everything",
                 "scope_limit",
+                "scope_growth_years",
                 "screener_show_all",
             ],
         ),

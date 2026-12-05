@@ -227,4 +227,5 @@ def test_a_reset_stops_clears_and_downloads_again(
     assert response.content == b""
     assert store.events == ["stop", "clear", "start"]
     assert sync.started == [True]
-    assert len(sync.stops) == 1 and sync.stops[0] is not None
+    assert len(sync.stops) == 1
+    assert sync.stops[0] is not None

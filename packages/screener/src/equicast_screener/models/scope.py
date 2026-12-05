@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 
-
 MAX_GROWTH_YEARS = 10
 
 

@@ -1,4 +1,4 @@
-"""Reads and writes of a user's Screener scope: ``scope_rules`` and the scope columns of ``users``."""
+"""Reads and writes of a user's Screener scope: ``scope_rules`` and ``users``' scope columns."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class ScopeRow(NamedTuple):
-    """A saved scope: the Everything switch, the limit, the growth years and each rule's ``(field, values)``."""
+    """A saved scope: the Everything switch, the limit, the growth years and each rule."""
 
     everything: bool
     limit: int | None

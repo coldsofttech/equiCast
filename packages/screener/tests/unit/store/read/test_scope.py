@@ -15,7 +15,9 @@ from ..conftest import instrument
 
 
 def _scope(*rules: tuple[str, ...], limit: int | None = None) -> Scope:
-    return Scope(rules=tuple(ScopeRule(field, values) for field, *values in rules), limit=limit)
+    return Scope(
+        rules=tuple(ScopeRule(field, tuple(values)) for field, *values in rules), limit=limit
+    )
 
 
 def test_everything_covers_every_security_and_is_none(market: Session) -> None:

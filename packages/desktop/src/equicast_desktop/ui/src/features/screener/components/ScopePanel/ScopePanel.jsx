@@ -57,10 +57,7 @@ export function ScopePanel({ onClose, onSaved, onStarted = () => {} }) {
             which take one request each.
           </p>
 
-          <ScopeSection
-            title="Growth period"
-            hint={`${growthLabel(draft.growth_years)} growth`}
-          >
+          <ScopeSection title="Growth period" hint={`${growthLabel(draft.growth_years)} growth`}>
             <label className="scope-growth">
               Growth (years)
               <span className="login-field">
@@ -85,77 +82,79 @@ export function ScopePanel({ onClose, onSaved, onStarted = () => {} }) {
           </ScopeSection>
 
           <ScopeSection title="Which securities" hint={summarizeScope(draft)}>
-          <fieldset className="scope-mode">
-            <legend className="visually-hidden">Which securities</legend>
-            <label>
-              <input
-                type="radio"
-                name="scope-mode"
-                checked={draft.everything}
-                onChange={() => scope.setEverything(true)}
-              />
-              Everything
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="scope-mode"
-                checked={!draft.everything}
-                onChange={() => scope.setEverything(false)}
-              />
-              Selected
-            </label>
-          </fieldset>
-
-          <fieldset className="scope-rules" disabled={draft.everything}>
-            <legend className="visually-hidden">Rules</legend>
-            <p className="muted scope-hint">A security is included if it matches any rule.</p>
-            {draft.rules.length > 0 && (
-              <ul className="scope-list">
-                {draft.rules.map((rule, index) => (
-                  <ScopeRuleCard
-                    key={rule.id}
-                    rule={rule}
-                    position={index + 1}
-                    choices={choicesOf(rule.field)}
-                    detailsReady={options?.details_ready ?? false}
-                    onChange={(changes) => scope.updateRule(rule.id, changes)}
-                    onRemove={() => scope.removeRule(rule.id)}
-                  />
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              className="button-outline"
-              onClick={() => scope.addRule(SCOPE_FIELDS[0].field)}
-            >
-              Add a rule
-            </button>
-
-            <div className="scope-limit">
+            <fieldset className="scope-mode">
+              <legend className="visually-hidden">Which securities</legend>
               <label>
                 <input
-                  type="checkbox"
-                  checked={draft.limit !== null}
-                  onChange={(event) => scope.setLimit(event.target.checked ? DEFAULT_LIMIT : null)}
+                  type="radio"
+                  name="scope-mode"
+                  checked={draft.everything}
+                  onChange={() => scope.setEverything(true)}
                 />
-                Only the largest by market cap
+                Everything
               </label>
-              {draft.limit !== null && (
+              <label>
                 <input
-                  type="number"
-                  min="1"
-                  aria-label="How many to keep"
-                  value={draft.limit}
-                  onChange={(event) => {
-                    const count = Number.parseInt(event.target.value, 10);
-                    scope.setLimit(Number.isNaN(count) || count < 1 ? 1 : count);
-                  }}
+                  type="radio"
+                  name="scope-mode"
+                  checked={!draft.everything}
+                  onChange={() => scope.setEverything(false)}
                 />
+                Selected
+              </label>
+            </fieldset>
+
+            <fieldset className="scope-rules" disabled={draft.everything}>
+              <legend className="visually-hidden">Rules</legend>
+              <p className="muted scope-hint">A security is included if it matches any rule.</p>
+              {draft.rules.length > 0 && (
+                <ul className="scope-list">
+                  {draft.rules.map((rule, index) => (
+                    <ScopeRuleCard
+                      key={rule.id}
+                      rule={rule}
+                      position={index + 1}
+                      choices={choicesOf(rule.field)}
+                      detailsReady={options?.details_ready ?? false}
+                      onChange={(changes) => scope.updateRule(rule.id, changes)}
+                      onRemove={() => scope.removeRule(rule.id)}
+                    />
+                  ))}
+                </ul>
               )}
-            </div>
-          </fieldset>
+              <button
+                type="button"
+                className="button-outline"
+                onClick={() => scope.addRule(SCOPE_FIELDS[0].field)}
+              >
+                Add a rule
+              </button>
+
+              <div className="scope-limit">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={draft.limit !== null}
+                    onChange={(event) =>
+                      scope.setLimit(event.target.checked ? DEFAULT_LIMIT : null)
+                    }
+                  />
+                  Only the largest by market cap
+                </label>
+                {draft.limit !== null && (
+                  <input
+                    type="number"
+                    min="1"
+                    aria-label="How many to keep"
+                    value={draft.limit}
+                    onChange={(event) => {
+                      const count = Number.parseInt(event.target.value, 10);
+                      scope.setLimit(Number.isNaN(count) || count < 1 ? 1 : count);
+                    }}
+                  />
+                )}
+              </div>
+            </fieldset>
           </ScopeSection>
 
           {error && (

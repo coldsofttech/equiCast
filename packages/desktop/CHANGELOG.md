@@ -7,3 +7,12 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 ### Added
 
 - The equiCast desktop app: a native Windows window for the tool, with a `--no-window` mode that only serves the app so a browser can be used.
+- Sign-in with profile tiles when there are one or two accounts, a floating chip cloud on the brand panel, and a forgotten password reset with security questions.
+- A Dashboard with a greeting by name, an Accounts page with account cards, and account pages with holdings and pies.
+- Profile and Settings pages for name, username, picture, password, currency, transaction type, tax details and the market data vendor, with Delete account on the Profile page.
+- Ticker search, also opened with Ctrl+K and moved through with the arrow keys, that leaves out option contracts, and a spotlight search across your accounts.
+- A page for each holding with a price chart and key events, growth, rating, statistics, about, news and dividends in your currency, with layouts suited to stocks, funds, ETFs, indexes, futures, currencies and crypto, and icons for instruments without one.
+- ISIN overrides for securities with a wrong or missing ISIN.
+- A Screener with a tab for each security type, filters, sorting, charts, growth, ready-made chips and a guide to its scope rules.
+- A gear panel in the Screener for each user's scope, years of growth and chart, refresh schedule and threads, with a Reset cache button, and a shorter data line on small screens.
+- A log level you choose in the App settings, with the logs shown in the app.

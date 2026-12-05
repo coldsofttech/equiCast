@@ -6,9 +6,15 @@ All notable changes to `equicast-screener` are documented here. The format follo
 
 ### Added
 
-- The Screener keeps a local copy of market figures for every known security, kept up to date in the background, that you can filter, sort and search without waiting on a data vendor.
-- Filters cover type, region, exchange, sector, industry, market cap, price, day change, P/E, dividend yield and one-year growth, with sorting and paging.
+- A local copy of market figures for stocks, ETFs, funds, indexes, currencies, futures and crypto across the Americas, Europe, the UK, Asia-Pacific, the Middle East and Africa, kept up to date in the background so you can filter, sort and search without waiting on a data vendor.
+- Filters for type, region, exchange, sector, industry, market cap, price, day change, P/E, dividend yield, beta and growth, with sorting and paging.
+- Fund filters for family, category, age and expense ratio, and currency filters for base and quote currency.
+- Volume, 24-hour volume, circulating supply, expiry, open interest and futures category filters for futures and crypto, and a volatility column and sort.
+- Ready-made chips such as Top Growers, Steady Growers, Large funds, Low cost, High dividend, Low P/E, Low volatility, Most active, Most volatile, Majors, Stablecoins and Energy, Metals and Agriculture.
+- Each security gets its website, growth over 1, 2, 3, 5 and 10 years and a chart of weekly closes, with the number of years downloaded chosen per user.
+- Each user can limit which securities get websites, growth and charts, such as only the largest by market cap, while indexes, currencies, futures and crypto always stay in.
 - Securities listed on several exchanges are shown once, on their main exchange, unless every listing is asked for.
 - Market caps in other currencies are converted to US dollars, and ones that cannot be real are ignored.
-- Refreshes run daily, weekly or on request, can fetch on several threads at once, and wait and carry on by themselves when the vendor limits requests.
-- Each security gets its website, one-year growth and a year of weekly closes in a second step after the prices.
+- Prices refresh daily, growth and fundamentals weekly and sectors monthly, or on request, with progress shown for downloading prices and looking up sectors.
+- Refreshes can fetch on several threads at once, and wait and carry on by themselves when the vendor limits requests.
+- Each user has their own Screener data, kept compact on disk and rebuilt automatically if it is deleted.

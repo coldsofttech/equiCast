@@ -42,6 +42,15 @@ if TYPE_CHECKING:
         LiveQuoteResponse,
         MarketStatusResponse,
     )
+    from equicast_api.schemas.v1.market.scope import (
+        ScopeFieldResponse,
+        ScopeImpactResponse,
+        ScopeOptionsResponse,
+        ScopeRequest,
+        ScopeResponse,
+        ScopeRuleModel,
+        ScopeValueResponse,
+    )
     from equicast_api.schemas.v1.market.screener import (
         ExchangeResponse,
         GroupResponse,
@@ -51,15 +60,6 @@ if TYPE_CHECKING:
         ScreenerStatusResponse,
         ThreadsRequest,
         TickerRequestResponse,
-    )
-    from equicast_api.schemas.v1.market.scope import (
-        ScopeFieldResponse,
-        ScopeImpactResponse,
-        ScopeOptionsResponse,
-        ScopeRequest,
-        ScopeResponse,
-        ScopeRuleModel,
-        ScopeValueResponse,
     )
     from equicast_api.schemas.v1.settings import (
         ChoiceResponse,

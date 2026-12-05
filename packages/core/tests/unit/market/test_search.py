@@ -7,8 +7,8 @@ import pytest
 from equicast_market import (
     CompanyProfile,
     Dividend,
-    FundFacts,
     Fundamentals,
+    FundFacts,
     Instrument,
     InstrumentDetails,
     IntradaySeries,
@@ -66,7 +66,7 @@ class FakeProvider:
     def fund_facts(self, symbol: str) -> FundFacts:
         return self._answer("fund_facts", symbol, default=FundFacts())  # type: ignore[no-any-return]
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
         return self._answer("recent_history", symbol, default=[])  # type: ignore[no-any-return]
 
     def details(self, symbol: str) -> InstrumentDetails | None:

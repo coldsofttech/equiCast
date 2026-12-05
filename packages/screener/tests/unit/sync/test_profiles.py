@@ -174,7 +174,13 @@ def test_what_is_out_of_scope_keeps_the_figures_of_the_first_step(
 def test_everything_in_scope_looks_up_every_security(store: ScreenerStore, clock: Clock) -> None:
     stock(store, "AAPL", "MSFT")
 
-    _run(store, clock, Recorder(), history=lambda symbol, years: _bars(), scope=Scope(everything=True))
+    _run(
+        store,
+        clock,
+        Recorder(),
+        history=lambda symbol, years: _bars(),
+        scope=Scope(everything=True),
+    )
 
     assert _row(store, "AAPL").cagr is not None
     assert _row(store, "MSFT").cagr is not None
@@ -202,7 +208,9 @@ def test_nothing_is_looked_up_twice_unless_forced(store: ScreenerStore, clock: C
     _run(store, clock, Recorder(), website=website, history=lambda symbol, years: _bars())
     assert calls == ["AAPL"]
 
-    _run(store, clock, Recorder(), website=website, history=lambda symbol, years: _bars(), force=True)
+    _run(
+        store, clock, Recorder(), website=website, history=lambda symbol, years: _bars(), force=True
+    )
     assert calls == ["AAPL", "AAPL"]
 
 

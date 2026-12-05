@@ -90,6 +90,9 @@ def test_a_row_carries_every_figure_and_an_icon_link() -> None:
         "dividend_yield": 0.5,
         "icon_url": "/api/v1/market/icon?website=https%3A%2F%2Fwww.apple.com",
         "cagr": 12.4,
+        "avg_volume": None,
+        "volatility": None,
+        "expiry": None,
         "in_scope": True,
         "trend": [1.0, 2.0, 3.0],
     }
@@ -109,7 +112,9 @@ def test_a_row_is_in_scope_when_its_symbol_is_in_the_set_or_there_is_none() -> N
 
 
 def test_the_website_itself_is_not_exposed() -> None:
-    assert "website" not in module._row_response(row(website="https://x.example"), None).model_dump()
+    assert (
+        "website" not in module._row_response(row(website="https://x.example"), None).model_dump()
+    )
 
 
 def test_a_screen_returns_the_page(client: TestClient, store: FakeStore) -> None:

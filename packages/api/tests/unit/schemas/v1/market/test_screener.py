@@ -40,6 +40,9 @@ def test_a_row_needs_a_symbol_and_a_type() -> None:
         "dividend_yield": None,
         "icon_url": None,
         "cagr": None,
+        "avg_volume": None,
+        "volatility": None,
+        "expiry": None,
         "in_scope": True,
         "trend": [],
     }

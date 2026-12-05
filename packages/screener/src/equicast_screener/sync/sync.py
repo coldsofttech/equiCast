@@ -56,7 +56,9 @@ class ScreenerSync:
         self._generation = 0
         self._pause = RateLimitPause(self._stop, clock)
         self._schedule = Schedule(
-            store, clock, has_lookups=website is not None or history is not None or fund_facts is not None
+            store,
+            clock,
+            has_lookups=website is not None or history is not None or fund_facts is not None,
         )
         self._state = "idle"
         self._done = 0

@@ -41,6 +41,10 @@ def test_path_and_fields() -> None:
         "trailingPE",
         "dividendYield",
         "averageDailyVolume3Month",
+        "volume24Hr",
+        "circulatingSupply",
+        "expireDate",
+        "openInterest",
         "sector",
         "industry",
     ]
@@ -90,8 +94,8 @@ def test_every_field_is_mapped() -> None:
         33.0,
         0.5,
         5e7,
-        "Technology",
-        "Consumer Electronics",
+        sector="Technology",
+        industry="Consumer Electronics",
     )
 
 

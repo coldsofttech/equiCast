@@ -36,6 +36,9 @@ def _record(**changes: object) -> SimpleNamespace:
         "pe_ratio": 3.0,
         "dividend_yield": 0.1,
         "cagr": 4.0,
+        "avg_volume": 5.0,
+        "volatility": 6.0,
+        "expiry": 7.0,
         "website": "https://apple.example",
         "chart": encode_chart([1.0, 2.5, 3.0]),
     }
@@ -62,6 +65,9 @@ def test_columns_are_the_ones_a_row_is_built_from() -> None:
         "pe_ratio",
         "dividend_yield",
         "cagr",
+        "avg_volume",
+        "volatility",
+        "expiry",
         "website",
         "chart",
     ]
@@ -73,6 +79,9 @@ def test_sorts_name_the_columns_a_screen_can_sort_on() -> None:
         "price": "price",
         "change": "change_percent",
         "cagr": "cagr",
+        "volume": "avg_volume",
+        "volatility": "volatility",
+        "expiry": "expiry",
         "symbol": "symbol",
         "name": "name",
     }
@@ -106,6 +115,9 @@ def test_to_row_copies_the_record() -> None:
         pe_ratio=3.0,
         dividend_yield=0.1,
         cagr=4.0,
+        avg_volume=5.0,
+        volatility=6.0,
+        expiry=7.0,
         website="https://apple.example",
         trend=(1.0, 2.5, 3.0),
     )

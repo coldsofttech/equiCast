@@ -10,9 +10,9 @@ from equicast_market import provider as provider_module
 from equicast_market.cache import CachedProvider
 from equicast_market.models import (
     CompanyProfile,
-    FundFacts,
     Dividend,
     Fundamentals,
+    FundFacts,
     Instrument,
     InstrumentDetails,
     IntradaySeries,
@@ -75,7 +75,7 @@ def test_every_method_is_documented_and_lists_its_errors(name: str) -> None:
         ("snapshots", ["self", "symbols"]),
         ("website", ["self", "symbol"]),
         ("fund_facts", ["self", "symbol"]),
-        ("recent_history", ["self", "symbol"]),
+        ("recent_history", ["self", "symbol", "years"]),
         ("profile", ["self", "symbol"]),
         ("fundamentals", ["self", "symbol"]),
         ("history", ["self", "symbol"]),

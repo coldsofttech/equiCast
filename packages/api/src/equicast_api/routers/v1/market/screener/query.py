@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 router = APIRouter()
 
 _DEFAULT_TYPE = InstrumentType("EQUITY")
+_FUND_TYPE = InstrumentType("ETF")
 _DEFAULT_SORT = ScreenerSort("market_cap")
 
 
@@ -196,10 +197,8 @@ def screen_instruments(
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    symbols = store.scope_symbols(scope, ready_only=True)
-    return ScreenerResponse(
-        rows=[_row_response(row, symbols) for row in page.rows], total=page.total
-    )
+    ready = store.scope_symbols(scope, ready_only=True)
+    return ScreenerResponse(rows=[_row_response(row, ready) for row in page.rows], total=page.total)
 
 
 @router.get("/screener/exchanges", summary="List the exchanges of a type")
@@ -226,10 +225,12 @@ def list_screener_families(
     store: Store,
     instrument_type: Annotated[
         InstrumentType, Query(alias="type", description="What to screen.")
-    ] = InstrumentType("ETF"),
+    ] = _FUND_TYPE,
 ) -> list[GroupResponse]:
     """Return the fund families of a type, by name, to filter by."""
-    return [GroupResponse(name=name, count=count) for name, count in store.families(instrument_type)]
+    return [
+        GroupResponse(name=name, count=count) for name, count in store.families(instrument_type)
+    ]
 
 
 @router.get("/screener/categories", summary="List the fund categories of a type")
@@ -237,7 +238,7 @@ def list_screener_categories(
     store: Store,
     instrument_type: Annotated[
         InstrumentType, Query(alias="type", description="What to screen.")
-    ] = InstrumentType("ETF"),
+    ] = _FUND_TYPE,
 ) -> list[GroupResponse]:
     """Return the fund categories of a type, by name, to filter by."""
     return [

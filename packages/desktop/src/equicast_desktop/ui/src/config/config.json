@@ -89,12 +89,56 @@
         "region": true,
         "exchange": true
       },
-      { "code": "INDEX", "label": "Indexes", "region": true, "growth": true, "noPrice": true, "volatility": true },
-      { "code": "CURRENCY", "label": "Currencies", "growth": true, "volatility": true, "pair": true },
-      { "code": "FUTURE", "label": "Futures", "region": true, "exchange": true, "growth": true, "volume": true, "categories": true, "contracts": true },
-      { "code": "CRYPTOCURRENCY", "label": "Crypto", "cap": "Market cap", "growth": true, "volatility": true, "volume": true, "coins": true }
+      {
+        "code": "INDEX",
+        "label": "Indexes",
+        "region": true,
+        "growth": true,
+        "noPrice": true,
+        "volatility": true
+      },
+      {
+        "code": "CURRENCY",
+        "label": "Currencies",
+        "growth": true,
+        "volatility": true,
+        "pair": true
+      },
+      {
+        "code": "FUTURE",
+        "label": "Futures",
+        "region": true,
+        "exchange": true,
+        "growth": true,
+        "volume": true,
+        "categories": true,
+        "contracts": true
+      },
+      {
+        "code": "CRYPTOCURRENCY",
+        "label": "Crypto",
+        "cap": "Market cap",
+        "growth": true,
+        "volatility": true,
+        "volume": true,
+        "coins": true
+      }
     ],
-    "currencies": ["AUD", "CAD", "CHF", "CNY", "EUR", "GBP", "HKD", "INR", "JPY", "NZD", "SEK", "SGD", "USD"],
+    "currencies": [
+      "AUD",
+      "CAD",
+      "CHF",
+      "CNY",
+      "EUR",
+      "GBP",
+      "HKD",
+      "INR",
+      "JPY",
+      "NZD",
+      "SEK",
+      "SGD",
+      "USD"
+    ],
     "sorts": {
       "volume": "Avg volume",
       "volatility": "Volatility",

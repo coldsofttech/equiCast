@@ -6,11 +6,15 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from equicast_market import Snapshot
-from equicast_screener import Listing, ScreenerStore, ScreenerSync
+from equicast_screener import Listing, Scope, ScreenerStore, ScreenerSync
 from fastapi.testclient import TestClient
 
 from equicast_api.main import create_app
-from equicast_api.routers.v1.market.common import get_screener_store, get_screener_sync
+from equicast_api.routers.v1.market.common import (
+    get_scope,
+    get_screener_store,
+    get_screener_sync,
+)
 
 BASE = "/api/v1/users/1/market"
 APPLE = Listing("AAPL", "Apple Inc.", "EQUITY", "NMS", "us", "USD")
@@ -36,6 +40,7 @@ def _client(
     app = create_app()
     app.dependency_overrides[get_screener_store] = lambda: store
     app.dependency_overrides[get_screener_sync] = lambda: sync
+    app.dependency_overrides[get_scope] = lambda: Scope(everything=True)
     return TestClient(app), sync
 
 

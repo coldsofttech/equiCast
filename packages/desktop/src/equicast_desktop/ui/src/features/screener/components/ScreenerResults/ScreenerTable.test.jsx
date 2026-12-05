@@ -149,14 +149,15 @@ describe('ScreenerTable', () => {
   });
 
   it('leaves out the growth and trend columns for a type without growth', () => {
-    setup({ info: typeInfo('INDEX') });
+    setup({ info: { ...typeInfo('INDEX'), growth: false } });
     expect(screen.queryByRole('button', { name: /1-year growth/ })).not.toBeInTheDocument();
     expect(screen.queryByText('1-year trend')).not.toBeInTheDocument();
   });
 
   it('leaves out the size column for a type without one', () => {
     setup({ info: typeInfo('CURRENCY') });
-    expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+    expect(screen.queryByRole('button', { name: /Market cap|Fund size/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(6);
   });
 
   it('marks the sorted column and its direction', () => {
