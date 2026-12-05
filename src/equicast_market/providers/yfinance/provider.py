@@ -133,8 +133,8 @@ class YahooProvider:
 
         return load_website(symbol)
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
-        """Return about a year and a month of daily bars, oldest first; empty if there are none.
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
+        """Return about ``years`` years and a month of daily bars, oldest first; none if empty.
 
         Not held to one request at a time, so the Screener can fetch many at once.
 
@@ -143,7 +143,7 @@ class YahooProvider:
         """
         from equicast_market.providers.yfinance.bulk import load_recent_history
 
-        return load_recent_history(symbol)
+        return load_recent_history(symbol, years)
 
     @_one_at_a_time
     def details(self, symbol: str) -> InstrumentDetails | None:

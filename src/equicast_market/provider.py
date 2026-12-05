@@ -58,8 +58,8 @@ class MarketDataProvider(Protocol):
         """
         ...
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
-        """Return about a year and a month of daily bars, oldest first; empty if there are none.
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
+        """Return about ``years`` years and a month of daily bars, oldest first; none if empty.
 
         A light lookup for filling the Screener in bulk (see ``website``).
 
