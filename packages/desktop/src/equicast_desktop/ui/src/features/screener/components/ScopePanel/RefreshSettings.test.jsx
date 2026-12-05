@@ -27,6 +27,10 @@ function mockStatus(initial) {
         current = { ...current, refresh_mode: JSON.parse(options.body).mode };
         return new Response(null, { status: 204 });
       }
+      if (path.endsWith('/screener/reset') && options.method === 'POST') {
+        current = { ...current, state: 'running', done: 0, total: 10, last_completed: null };
+        return new Response(null, { status: 202 });
+      }
       if (path.endsWith('/screener/refresh')) {
         current = { ...current, state: 'running', done: 5, total: 10 };
         return new Response(null, { status: 202 });
@@ -71,6 +75,33 @@ describe('RefreshSettings', () => {
 
     expect(await screen.findByText(/Refreshing… 5 of 10/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Refresh now' })).toBeDisabled();
+  });
+
+  it('resets the cache only on a second click of the same button', async () => {
+    const calls = mockStatus(IDLE);
+    const onStarted = vi.fn();
+    render(<RefreshSettings onStarted={onStarted} />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset cache' }));
+    expect(calls.some((call) => call.path.endsWith('/screener/reset'))).toBe(false);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Click again to confirm' }));
+
+    expect(await screen.findByText(/Refreshing… 0 of 10/)).toBeInTheDocument();
+    expect(calls.filter((call) => call.path.endsWith('/screener/reset'))).toHaveLength(1);
+    expect(onStarted).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Reset cache' })).toBeInTheDocument();
+  });
+
+  it('cancels the reset when focus leaves the button', async () => {
+    const calls = mockStatus(IDLE);
+    render(<RefreshSettings />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Reset cache' }));
+    await userEvent.click(screen.getByLabelText('Refresh'));
+
+    expect(screen.getByRole('button', { name: 'Reset cache' })).toBeInTheDocument();
+    expect(calls.some((call) => call.path.endsWith('/screener/reset'))).toBe(false);
   });
 
   it('says so when it has never refreshed, and why the last refresh stopped', async () => {

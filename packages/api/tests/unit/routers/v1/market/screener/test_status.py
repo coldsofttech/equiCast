@@ -16,6 +16,8 @@ class FakeSync:
     def __init__(self) -> None:
         self.current = SyncStatus("idle", 0, 0, None, "daily", 0)
         self.started: list[bool] = []
+        self.stops: list[float | None] = []
+        self.events: list[str] | None = None
         self.due_starts = 0
         self.can_start = True
         self.modes: list[str] = []
@@ -25,8 +27,15 @@ class FakeSync:
     def status(self) -> SyncStatus:
         return self.current
 
+    def stop(self, *, wait: float | None = None) -> None:
+        self.stops.append(wait)
+        if self.events is not None:
+            self.events.append("stop")
+
     def start(self, force: bool = False) -> bool:
         self.started.append(force)
+        if self.events is not None:
+            self.events.append("start")
         return self.can_start
 
     def restart_if_recreated(self) -> bool:
@@ -45,9 +54,13 @@ class FakeSync:
 class FakeStore:
     def __init__(self) -> None:
         self.in_scope: set[str] | None = None
+        self.events: list[str] = []
 
     def scope_symbols(self, scope: Any, ready_only: bool = False) -> set[str] | None:
         return self.in_scope
+
+    def clear(self) -> None:
+        self.events.append("clear")
 
     def regions(self) -> set[str]:
         return {"us"}
@@ -203,3 +216,15 @@ def test_the_status_asks_the_sync_to_restart_a_recreated_cache(
     assert client.get(f"{BASE}/screener/status").status_code == 200
 
     assert sync.due_starts == 1
+
+
+def test_a_reset_stops_clears_and_downloads_again(
+    client: TestClient, sync: FakeSync, store: FakeStore
+) -> None:
+    sync.events = store.events
+    response = client.post(f"{BASE}/screener/reset")
+    assert response.status_code == 202
+    assert response.content == b""
+    assert store.events == ["stop", "clear", "start"]
+    assert sync.started == [True]
+    assert len(sync.stops) == 1 and sync.stops[0] is not None

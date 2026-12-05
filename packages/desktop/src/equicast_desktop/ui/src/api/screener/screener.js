@@ -53,6 +53,9 @@ export const previewScreenerScope = (scope) =>
 /** Starts refreshing the Screener's data in the background. */
 export const refreshScreener = () => request('/market/screener/refresh', { method: 'POST' });
 
+/** Clears the user's Screener data and downloads it again for their scope. */
+export const resetScreener = () => request('/market/screener/reset', { method: 'POST' });
+
 /** @param {'daily'|'weekly'|'manual'} mode When the Screener's data refreshes on its own. */
 export const setScreenerRefreshMode = (mode) =>
   request('/market/screener/refresh-mode', { method: 'PUT', body: JSON.stringify({ mode }) });

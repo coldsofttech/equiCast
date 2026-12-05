@@ -2202,6 +2202,17 @@
             "title": "Everything",
             "type": "boolean"
           },
+          "growth_years": {
+            "default": 1,
+            "description": "How many years back the growth and the price chart of the scope reach.",
+            "examples": [
+              1
+            ],
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Growth Years",
+            "type": "integer"
+          },
           "limit": {
             "anyOf": [
               {
@@ -2239,6 +2250,17 @@
             "description": "Look up every security and ignore the rules.",
             "title": "Everything",
             "type": "boolean"
+          },
+          "growth_years": {
+            "default": 1,
+            "description": "How many years back the growth and the price chart of the scope reach.",
+            "examples": [
+              1
+            ],
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Growth Years",
+            "type": "integer"
           },
           "limit": {
             "anyOf": [
@@ -2537,7 +2559,7 @@
             "type": "string"
           },
           "trend": {
-            "description": "Weekly closes over the last year, oldest first, for a small line chart. Empty until looked up.",
+            "description": "Weekly closes over the scope's growth years, oldest first, for a small line chart. Empty until looked up.",
             "examples": [
               [
                 201.5,
@@ -2596,6 +2618,15 @@
               3000
             ],
             "title": "Growth",
+            "type": "integer"
+          },
+          "in_scope": {
+            "default": 0,
+            "description": "Instruments with figures that are in the user's scope; all of them when the scope is everything.",
+            "examples": [
+              3000
+            ],
+            "title": "In Scope",
             "type": "integer"
           },
           "last_completed": {
@@ -2683,15 +2714,6 @@
               29000
             ],
             "title": "Total",
-            "type": "integer"
-          },
-          "in_scope": {
-            "default": 0,
-            "description": "Instruments with figures that are in the user's scope; all of them when the scope is everything.",
-            "examples": [
-              3000
-            ],
-            "title": "In Scope",
             "type": "integer"
           }
         },
@@ -2846,6 +2868,18 @@
             "title": "News Days",
             "type": "integer"
           },
+          "screener_show_all": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the Screener also lists securities outside the scope, which have a price only. Left out, the stored choice is kept.",
+            "title": "Screener Show All"
+          },
           "tax_residency": {
             "description": "Country of tax residency.",
             "enum": [
@@ -2864,19 +2898,6 @@
             "maxLength": 30,
             "title": "Transaction Type",
             "type": "string"
-          },
-          "screener_show_all": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "description": "Whether the Screener also lists securities outside the scope, which have a price only. Left out, the stored choice is kept.",
-            "title": "Screener Show All"
           }
         },
         "required": [
@@ -3353,6 +3374,12 @@
             "description": "Profile picture as a data URL.",
             "title": "Picture"
           },
+          "screener_show_all": {
+            "default": false,
+            "description": "Whether the Screener also lists securities outside the scope.",
+            "title": "Screener Show All",
+            "type": "boolean"
+          },
           "tax_residency": {
             "default": "UK",
             "title": "Tax Residency",
@@ -3366,12 +3393,6 @@
           "username": {
             "title": "Username",
             "type": "string"
-          },
-          "screener_show_all": {
-            "default": false,
-            "description": "Whether the Screener also lists securities outside the scope.",
-            "title": "Screener Show All",
-            "type": "boolean"
           }
         },
         "required": [
@@ -6434,6 +6455,47 @@
         ]
       }
     },
+    "/api/v1/users/{user_id}/market/screener/reset": {
+      "post": {
+        "description": "Forget this user's Screener data, then download it again for their scope.\n\nA refresh still running is stopped first. The scope, growth years, refresh mode and\nthreads are kept, and the shared market data is not touched.",
+        "operationId": "reset_screener_api_v1_users__user_id__market_screener_reset_post",
+        "parameters": [
+          {
+            "description": "The user's id.",
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "description": "The user's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "User Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear the Screener's data and download it again",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
     "/api/v1/users/{user_id}/market/screener/scope": {
       "get": {
         "description": "Return which securities get their website, growth and chart looked up.\n\nA user who has not chosen one gets the largest securities of their country.",
@@ -6482,7 +6544,7 @@
         ]
       },
       "put": {
-        "description": "Save the scope; if it adds securities, start looking them up. Nothing is ever deleted.",
+        "description": "Save the scope; if it adds securities or more years, start looking them up.\n\nFewer years only trim the growth and chart already kept, and end a lookup still working\non the longer period. Nothing else is ever deleted.",
         "operationId": "put_screener_scope_api_v1_users__user_id__market_screener_scope_put",
         "parameters": [
           {

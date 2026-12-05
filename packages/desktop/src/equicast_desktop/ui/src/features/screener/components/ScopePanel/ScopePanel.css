@@ -233,3 +233,37 @@
   gap: 0.35rem;
   max-width: 14rem;
 }
+
+/* The refresh buttons show an icon alone when the panel is narrow; the name stays for readers. */
+.scope-refresh-form {
+  container-type: inline-size;
+}
+
+.scope-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scope-action-icon {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  .scope-action-icon {
+    display: block;
+  }
+
+  .scope-action:not(.scope-action-confirming) .scope-action-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .scope-action {
+    padding: 0.7rem;
+  }
+}

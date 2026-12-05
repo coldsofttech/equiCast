@@ -157,7 +157,7 @@ export function Screener({ user = null, onSaved = () => {} }) {
           </button>
         </div>
       </div>
-      {scopeOpen && <ScopePanel onClose={() => setScopeOpen(false)} onSaved={() => {
+      {scopeOpen && <ScopePanel onClose={() => setScopeOpen(false)} onStarted={reload} onSaved={() => {
             reload();
             loadGrowthYears();
           }}

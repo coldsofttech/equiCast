@@ -18,9 +18,9 @@ import { ScopeSection } from './ScopeSection.jsx';
 /**
  * The panel that opens from the gear on the Screener: which securities get their website,
  * growth and chart looked up, over the years chosen. Prices, sectors and sizes are always downloaded for all.
- * @param {{ onClose: () => void, onSaved: () => void }} props
+ * @param {{ onClose: () => void, onSaved: () => void, onStarted?: () => void }} props
  */
-export function ScopePanel({ onClose, onSaved }) {
+export function ScopePanel({ onClose, onSaved, onStarted = () => {} }) {
   const scope = useScope();
   const { draft, options, impact, error, saving } = scope;
 
@@ -37,7 +37,7 @@ export function ScopePanel({ onClose, onSaved }) {
   return (
     <Drawer open title="Screener scope" onClose={onClose}>
       <ScopeSection title="Data refresh" hint="When and how fast">
-        <RefreshSettings />
+        <RefreshSettings onStarted={onStarted} />
       </ScopeSection>
       {!draft ? (
         error ? (

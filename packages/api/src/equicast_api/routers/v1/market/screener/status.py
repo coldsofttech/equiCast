@@ -52,6 +52,26 @@ def refresh_screener(sync: Sync) -> Response:
     return Response(status_code=status.HTTP_202_ACCEPTED)
 
 
+@router.post(
+    "/screener/reset",
+    summary="Clear the Screener's data and download it again",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_class=Response,
+)
+def reset_screener(sync: Sync, store: Store) -> Response:
+    """Forget this user's Screener data, then download it again for their scope.
+
+    A refresh still running is stopped first. The scope, growth years, refresh mode and
+    threads are kept, and the shared market data is not touched.
+    """
+    from equicast_api.config import SHUTDOWN_WAIT_SECONDS
+
+    sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
+    store.clear()
+    sync.start(force=True)
+    return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
 @router.put(
     "/screener/refresh-mode",
     summary="Choose when the Screener's data refreshes",

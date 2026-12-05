@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   getScreenerStatus,
   refreshScreener,
+  resetScreener,
   setScreenerRefreshMode,
   setScreenerThreads,
 } from './screener.js';
@@ -57,6 +58,18 @@ export function useScreenerStatus() {
     await load(failed);
   }, [load]);
 
+  const reset = useCallback(async () => {
+    setError('');
+    let failed = false;
+    try {
+      await resetScreener();
+    } catch (err) {
+      setError(messageOf(err));
+      failed = true;
+    }
+    await load(failed);
+  }, [load]);
+
   const chooseMode = useCallback(
     /** @param {'daily'|'weekly'|'manual'} mode */
     async (mode) => {
@@ -91,5 +104,5 @@ export function useScreenerStatus() {
     [load],
   );
 
-  return { status, error, refresh, reload: load, chooseMode, chooseThreads };
+  return { status, error, refresh, reset, reload: load, chooseMode, chooseThreads };
 }

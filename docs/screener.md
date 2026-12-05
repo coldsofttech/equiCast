@@ -61,6 +61,7 @@ All under `/api/v1/market`:
 | `GET /screener/exchanges` | The exchanges that have instruments of a `type` (and `region`), largest first. |
 | `GET /screener/status` | `state` (`idle`, `running`, `failed`), progress, when it last finished and the refresh mode. |
 | `POST /screener/refresh` | Start a refresh now (`409` if one is running). |
+| `POST /screener/reset` | Stop any refresh, clear this user's Screener data, and download it again for their scope. |
 | `PUT /screener/refresh-mode` | Choose `daily`, `weekly` or `manual`. |
 | `GET/PUT /screener/scope`, `GET /screener/scope/options`, `POST /screener/scope/preview` | Which securities get their second-step lookups; see `screener-scope.md`. These are served under `/users/{user_id}/market`. |
 | `GET /ticker-request?q=` | A prefilled GitHub issue for a missing ticker (optional `type`). |
