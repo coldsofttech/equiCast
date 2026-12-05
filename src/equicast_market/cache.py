@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Any
 
 from equicast_market.config import CacheTtls
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
     from equicast_market.models import (
@@ -28,6 +30,49 @@ if TYPE_CHECKING:
 CACHE_VERSION = 13
 
 
+class DiskStore:
+    """A ``diskcache`` folder that keeps no connection open between calls.
+
+    Like the Screener's database, a connection lives only as long as one call, so nothing is left
+    open when a user's cache is dropped and the folder can be deleted at any time (Windows will
+    not delete an open one).
+    """
+
+    def __init__(self, directory: str) -> None:
+        self.directory = directory
+        # Create the folder now, so a folder that cannot be used fails here.
+        with self._open():
+            pass
+
+    @contextmanager
+    def _open(self) -> Iterator[Any]:
+        from diskcache import Cache  # type: ignore[import-untyped]
+
+        cache = Cache(self.directory)
+        try:
+            yield cache
+        finally:
+            cache.close()
+
+    def get(self, key: object) -> Any:
+        """Return the value kept under ``key``, or ``None``."""
+        with self._open() as cache:
+            return cache.get(key)
+
+    def set(self, key: object, value: object, expire: float | None = None) -> None:
+        """Keep a value under ``key`` until ``expire`` seconds from now."""
+        with self._open() as cache:
+            cache.set(key, value, expire=expire)
+
+    def clear(self) -> None:
+        """Forget everything."""
+        with self._open() as cache:
+            cache.clear()
+
+    def close(self) -> None:
+        """Do nothing: no connection is held between calls. Kept so callers may close anyway."""
+
+
 class CachedProvider:
     """Answer repeated searches from disk instead of asking the vendor again.
 
@@ -41,11 +86,9 @@ class CachedProvider:
         directory: Path,
         ttls: CacheTtls | None = None,
     ) -> None:
-        from diskcache import Cache  # type: ignore[import-untyped]
-
         self._provider = provider
         self._ttls = ttls or CacheTtls()
-        self._cache = Cache(str(directory))
+        self._cache = DiskStore(str(directory))
 
     def clear(self) -> None:
         """Forget everything cached, so the next lookups ask the vendor again."""

@@ -474,6 +474,17 @@ def test_expired_entry_is_fetched_again(
     provider._cache.close()
 
 
+def test_no_connection_is_left_open_between_calls(
+    cached: CachedProvider, vendor: FakeProvider
+) -> None:
+    import shutil
+
+    vendor.results.update(search=[INSTRUMENT])
+    cached.search("a")
+    # Windows refuses to delete a folder holding an open database.
+    shutil.rmtree(cached._cache.directory)
+
+
 def test_clear_forgets_everything(cached: CachedProvider, vendor: FakeProvider) -> None:
     vendor.results.update(search=[INSTRUMENT], details=InstrumentDetails("A"), icon=b"x")
     cached.search("a")
