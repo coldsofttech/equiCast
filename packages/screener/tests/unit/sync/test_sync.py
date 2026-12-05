@@ -1,6 +1,7 @@
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -331,3 +332,146 @@ def test_the_lookup_speed_is_measured_and_kept_when_the_refresh_ends(
     assert sync.lookup_speed() == 4.0
     sync._remember_speed()
     assert _sync(store, clock).lookup_speed() == 4.0
+
+
+def test_the_write_ahead_log_is_emptied_when_a_refresh_ends(
+    store: ScreenerStore, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(store, "checkpoint", lambda: calls.append("checkpoint"))
+
+    assert _sync(store, clock).run() is True
+
+    assert calls == ["checkpoint"]
+
+
+def test_the_write_ahead_log_is_emptied_when_a_refresh_is_stopped_or_fails(
+    store: ScreenerStore, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(store, "checkpoint", lambda: calls.append("checkpoint"))
+
+    def failing(symbols: list[str]) -> list[Snapshot]:
+        raise MarketDataError("down")
+
+    assert _sync(store, clock, failing).run() is False
+
+    assert calls == ["checkpoint"]
+
+
+def test_a_sync_can_be_asked_to_empty_the_write_ahead_log(
+    store: ScreenerStore, clock: Clock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(store, "checkpoint", lambda: calls.append("checkpoint"))
+
+    _sync(store, clock).checkpoint()
+
+    assert calls == ["checkpoint"]
+
+
+def test_a_refresh_starts_again_after_the_cache_file_is_deleted(
+    store: ScreenerStore, clock: Clock, tmp_path: Path
+) -> None:
+    sync = _sync(store, clock)
+    assert sync.run() is True
+    for suffix in ("", "-wal", "-shm"):
+        (tmp_path / f"screener.db{suffix}").unlink(missing_ok=True)
+
+    status = sync.status()
+    assert (status.ready, status.last_completed) == (0, None)
+    assert sync.restart_if_recreated() is True
+    assert sync.restart_if_recreated() is False
+    _wait_until_idle(sync)
+
+    status = sync.status()
+    assert (status.state, status.ready) == ("idle", 3)
+
+
+class Deleter:
+    """Deletes the cache file the first time it is called, then answers as the vendor would."""
+
+    def __init__(self, store: ScreenerStore, path: Path) -> None:
+        self.store = store
+        self.path = path
+        self.calls = 0
+        self.restarted: list[bool] = []
+        self.sync: ScreenerSync | None = None
+
+    def delete(self) -> None:
+        self.calls += 1
+        if self.calls > 1:
+            return
+        for suffix in ("", "-wal", "-shm"):
+            self.path.with_name(self.path.name + suffix).unlink(missing_ok=True)
+        self.store.counts()  # something else reopens the store, which makes the file afresh
+        assert self.sync is not None
+        self.restarted.append(self.sync.restart_if_recreated())
+
+
+def test_a_refresh_in_its_second_phase_starts_over_when_the_file_is_deleted(
+    store: ScreenerStore, clock: Clock, tmp_path: Path
+) -> None:
+    vendor = Vendor()
+    deleter = Deleter(store, tmp_path / "screener.db")
+
+    def website(symbol: str) -> str:
+        deleter.delete()
+        return f"https://{symbol.lower()}.example"
+
+    sync = _sync(store, clock, vendor, website=website)
+    deleter.sync = sync
+
+    assert sync.run() is True
+
+    # Prices were fetched again for every security, and the lookups then ran on the new file.
+    fetched = [symbol for batch in vendor.batches for symbol in batch]
+    assert sorted(fetched) == sorted(["AAPL", "MSFT", "NVDA"] * 2)
+    rows = {row.symbol: row.website for row in store.query(ScreenFilter()).rows}
+    assert rows == {s: f"https://{s.lower()}.example" for s in ("AAPL", "MSFT", "NVDA")}
+    status = sync.status()
+    assert (status.state, status.error, status.ready) == ("idle", "", 3)
+    assert status.last_completed == NOON
+    # A second refresh was not started while the first one wound down.
+    assert deleter.restarted == [False]
+
+
+def test_a_refresh_in_its_first_phase_starts_over_when_the_file_is_deleted(
+    store: ScreenerStore, clock: Clock, tmp_path: Path
+) -> None:
+    deleter = Deleter(store, tmp_path / "screener.db")
+    vendor = Vendor()
+
+    def deleting_vendor(symbols: list[str]) -> list[Snapshot]:
+        deleter.delete()
+        return vendor(symbols)
+
+    sync = _sync(store, clock, deleting_vendor)
+    deleter.sync = sync
+
+    assert sync.run() is True
+
+    assert len(store.query(ScreenFilter()).rows) == 3
+    assert sync.status().state == "idle"
+    assert deleter.restarted == [False]
+
+
+def test_a_stopped_refresh_is_not_restarted_by_a_deleted_file(
+    store: ScreenerStore, clock: Clock, tmp_path: Path
+) -> None:
+    deleter = Deleter(store, tmp_path / "screener.db")
+    vendor = Vendor()
+
+    def stopping_vendor(symbols: list[str]) -> list[Snapshot]:
+        deleter.delete()
+        assert deleter.sync is not None
+        deleter.sync.stop()
+        return vendor(symbols)
+
+    sync = _sync(store, clock, stopping_vendor)
+    deleter.sync = sync
+
+    assert sync.run() is False
+
+    assert sync.status().state == "idle"
+    assert deleter.calls == 1

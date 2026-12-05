@@ -19,7 +19,7 @@ def start_due_syncs() -> None:
 
 
 def shutdown_screener() -> None:
-    """Stop every Screener refresh and wait for its threads, so nothing writes to the cache after.
+    """Stop every Screener refresh, wait for its threads and empty the caches' write-ahead logs.
 
     A refresh that was stopped carries on at the next start; what it saved stays.
     """
@@ -30,4 +30,6 @@ def shutdown_screener() -> None:
         sync.stop()
     for sync in syncs:
         sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
+    for sync in syncs:
+        sync.checkpoint()
     get_live_quotes().stop()

@@ -50,6 +50,8 @@ class ScreenerSync:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._stopping = False
+        self._generation = 0
         self._pause = RateLimitPause(self._stop, clock)
         self._schedule = Schedule(
             store, clock, has_lookups=website is not None or history is not None
@@ -150,6 +152,13 @@ class ScreenerSync:
         """Refresh in the background if the refresh mode says it is time."""
         return self.is_due() and self.start()
 
+    def restart_if_recreated(self) -> bool:
+        """Refresh again if the store's file was deleted and made afresh; return whether it began.
+
+        The data is gone, so the refresh mode decides as for a first download.
+        """
+        return self._store.take_recreated() and self.start_if_due()
+
     def stop(self, *, wait: float | None = None) -> None:
         """Ask a running refresh to stop after the batch it is on.
 
@@ -158,10 +167,15 @@ class ScreenerSync:
         """
         import threading
 
+        self._stopping = True
         self._stop.set()
         thread = self._thread
         if wait is not None and thread is not None and thread is not threading.current_thread():
             thread.join(wait)
+
+    def checkpoint(self) -> None:
+        """Empty the store's write-ahead log, as the app does when it closes."""
+        self._store.checkpoint()
 
     def run(self, *, force: bool = False) -> bool:
         """Refresh now, and return whether it finished; ``False`` if one is already running."""
@@ -182,6 +196,7 @@ class ScreenerSync:
     def _run(self, force: bool) -> bool:
         from equicast_screener.sync.download_slot import DOWNLOAD_SLOT
 
+        self._stopping = False
         self._stop.clear()
         if not DOWNLOAD_SLOT.acquire(self._stop):
             self._finish("idle", "")
@@ -189,11 +204,24 @@ class ScreenerSync:
         try:
             return self._run_slotted(force)
         finally:
+            # Whatever way the refresh ended, leave the write-ahead log empty.
+            self._store.checkpoint()
             DOWNLOAD_SLOT.release()
 
     def _run_slotted(self, force: bool) -> bool:
+        while True:
+            self._store.ensure()
+            self._generation = self._store.generation
+            outcome = self._attempt(force)
+            if outcome is not None:
+                return outcome
+            self._restart_from_prices()
+
+    def _attempt(self, force: bool) -> bool | None:
+        """Refresh once; return ``None`` if the file was deleted, so it must start over."""
         from equicast_market import MarketDataError, RateLimitError
 
+        from equicast_screener.errors import ScreenerDatabaseError
         from equicast_screener.logs import logger
 
         try:
@@ -211,12 +239,44 @@ class ScreenerSync:
             logger.exception("refresh failed in phase %s", self._phase)
             self._finish("failed", str(exc))
             return False
-        except Exception:
+        except Exception as exc:
+            if isinstance(exc, ScreenerDatabaseError) and self._file_recreated():
+                logger.warning("cache.db was deleted during phase %s, starting over", self._phase)
+                return None
             logger.exception("refresh crashed in phase %s", self._phase)
             self._finish("failed", "the data could not be refreshed")
             raise
+        if not finished and self._file_recreated():
+            logger.warning("cache.db was deleted during phase %s, starting over", self._phase)
+            return None
         self._finish("idle", "")
         return finished
+
+    def _file_recreated(self) -> bool:
+        """Return whether the file was deleted since this attempt began (and nobody stopped it)."""
+        self._store.ensure()
+        return not self._stopping and self._store.generation != self._generation
+
+    def _restart_from_prices(self) -> None:
+        """Forget this attempt's progress, as the data it was building is gone."""
+        with self._lock:
+            self._phase = "prices"
+            self._done = self._total = 0
+            self._lookups_began = None
+            self._error = ""
+            self._limited = False
+        self._stop.clear()
+        self._pause.reset()
+
+    def _halted(self) -> bool:
+        """Return whether the refresh must end: it was stopped or its file was deleted."""
+        if self._stop.is_set():
+            return True
+        if self._file_recreated():
+            # Wake the lookup threads too, so none carries on with data for the old file.
+            self._stop.set()
+            return True
+        return False
 
     def _remember_speed(self) -> None:
         speed = self._measured_speed()
@@ -273,14 +333,14 @@ class ScreenerSync:
         batches = [due[start : start + BATCH_SIZE] for start in range(0, len(due), BATCH_SIZE)]
         with closing(fetch_each(self._load_snapshots, batches, self.threads)) as results:
             for batch, snapshots in results:
-                if self._stop.is_set():
+                if self._halted():
                     return False
                 self._store.apply(
                     batch, snapshots, rates, self._clock(), fundamentals_before, identity_before
                 )
                 with self._lock:
                     self._done += len(batch)
-        if self._stop.is_set():
+        if self._halted():
             return False
         missing = self._store.unconverted_currencies() - rates.keys()
         if missing:
@@ -293,7 +353,7 @@ class ScreenerSync:
             website=self._website,
             history=self._history,
             clock=self._clock,
-            stop=self._stop,
+            stop=_Halt(self),
             pause=self._pause,
             workers=self.threads,
             begin=self._begin_profiles,
@@ -335,3 +395,13 @@ class ScreenerSync:
             if rate is not None:
                 rates[currency] = rate
         return rates
+
+
+class _Halt:
+    """Tells the lookup step to end when the refresh was stopped or its file was deleted."""
+
+    def __init__(self, sync: ScreenerSync) -> None:
+        self._sync = sync
+
+    def is_set(self) -> bool:
+        return self._sync._halted()

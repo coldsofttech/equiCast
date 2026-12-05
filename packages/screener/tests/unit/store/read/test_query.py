@@ -32,7 +32,7 @@ def test_rows_carry_the_stored_figures(market: Session) -> None:
         "US",
     )
     assert (row.price, row.change_percent, row.market_cap_usd) == (200.0, 1.0, 3e12)
-    assert row.trend == (1.0, 2.5, 3.0)
+    assert row.trend == pytest.approx((1.0, 2.5, 3.0), abs=1e-4)
 
 
 def test_other_types_are_screened_separately(market: Session) -> None:

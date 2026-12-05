@@ -13,6 +13,10 @@ if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
 
+# SQLite's value for ``PRAGMA auto_vacuum`` that frees pages only when asked.
+INCREMENTAL = 2
+
+
 @cache
 def _migrate_lock() -> threading.Lock:
     """Alembic keeps its state in module globals, so only one thread may migrate at a time."""
@@ -37,6 +41,7 @@ class ScreenerDatabase:
         )
         event.listen(self._engine, "connect", _write_ahead_log)
         self._migrate()
+        self._enable_incremental_vacuum()
 
     @property
     def path(self) -> Path:
@@ -53,6 +58,79 @@ class ScreenerDatabase:
         from sqlalchemy.orm import Session
 
         return Session(self._engine, expire_on_commit=False)
+
+    def ensure(self) -> bool:
+        """Recreate the file and its tables if they were deleted since they were made.
+
+        Nothing is kept in the file that cannot be fetched again, so a missing file (or one a
+        reconnect left empty) is made afresh and migrated, as on the first run. Stale ``-wal``
+        and ``-shm`` files of a deleted database are removed first. Return whether it did.
+
+        Raises:
+            ScreenerDatabaseError: If the file cannot be recreated.
+        """
+        from sqlalchemy.exc import SQLAlchemyError
+
+        try:
+            if self._path.is_file() and self._has_tables():
+                return False
+        except SQLAlchemyError:
+            pass  # unreadable: fall through and rebuild it
+        from equicast_screener.logs import logger
+
+        logger.warning("cache.db is missing or empty, recreating it (%s)", self._path)
+        if not self._path.exists():
+            for suffix in ("-wal", "-shm"):
+                self._path.with_name(self._path.name + suffix).unlink(missing_ok=True)
+        self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._migrate()
+        self._enable_incremental_vacuum()
+        return True
+
+    def _has_tables(self) -> bool:
+        with self._engine.connect() as connection:
+            found = connection.exec_driver_sql(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='instruments'"
+            ).first()
+        return found is not None
+
+    def checkpoint(self) -> None:
+        """Move the write-ahead log into the database file and empty it, so it stays small."""
+        with self._engine.connect() as connection:
+            connection.exec_driver_sql("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+
+    def reclaim(self) -> None:
+        """Give the space of deleted rows back to the disk, which the file does not do by itself."""
+        with self._engine.connect() as connection:
+            # Each step frees one page, so every row has to be fetched for the whole run.
+            cursor = connection.connection.cursor()
+            try:
+                cursor.execute("PRAGMA incremental_vacuum")
+                cursor.fetchall()
+            finally:
+                cursor.close()
+            connection.commit()
+        self.checkpoint()
+
+    def _enable_incremental_vacuum(self) -> None:
+        """Make the file give back freed space on request (see :meth:`reclaim`).
+
+        The setting only takes hold in a new file or after a ``VACUUM``, so a file made before it
+        is vacuumed once, the first time it is opened. A failure only costs the saving.
+        """
+        from sqlalchemy.exc import SQLAlchemyError
+
+        from equicast_screener.logs import logger
+
+        try:
+            with self._engine.connect() as connection:
+                if connection.exec_driver_sql("PRAGMA auto_vacuum").scalar() == INCREMENTAL:
+                    return
+                connection.exec_driver_sql(f"PRAGMA auto_vacuum={INCREMENTAL}")
+                connection.exec_driver_sql("VACUUM")
+                connection.commit()
+        except SQLAlchemyError:
+            logger.warning("cannot turn on incremental vacuum for %s", self._path, exc_info=True)
 
     def _migrate(self) -> None:
         """Bring the file up to the latest schema.

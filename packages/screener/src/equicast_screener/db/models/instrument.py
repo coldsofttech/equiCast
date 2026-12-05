@@ -1,6 +1,6 @@
 """The ``instruments`` table."""
 
-from sqlalchemy import Index
+from sqlalchemy import Index, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 
 from equicast_screener.db.models.base import Base
@@ -37,6 +37,8 @@ class InstrumentTable(Base):
     website: Mapped[str] = mapped_column(server_default="")
     cagr: Mapped[float | None]
     cagr_at: Mapped[float | None]
-    trend: Mapped[str | None]
+    # The weekly closes in the compact form of ``equicast_screener.store.chart``; empty bytes mean
+    # a history too short to draw, none that it was never looked up.
+    chart: Mapped[bytes | None] = mapped_column(LargeBinary)
     updated_at: Mapped[float | None]
     failed_at: Mapped[float | None]

@@ -1,7 +1,9 @@
+import pytest
 from sqlalchemy.orm import Session
 
 from equicast_screener.db.models import InstrumentTable
 from equicast_screener.models import Lookup
+from equicast_screener.store.chart import decode_chart, encode_chart
 from equicast_screener.store.write.lookups import (
     has_pending_lookups,
     lookups_due,
@@ -23,8 +25,12 @@ def _stocked(session: Session) -> Session:
     session.add_all(
         [
             instrument("A", market_cap_usd=5.0, profiled_at=None, cagr_at=None),
-            instrument("B", market_cap_usd=7.0, profiled_at=100.0, cagr_at=100.0, trend="1"),
-            instrument("C", market_cap_usd=9.0, profiled_at=10.0, cagr_at=100.0, trend="1"),
+            instrument(
+                "B", market_cap_usd=7.0, profiled_at=100.0, cagr_at=100.0, chart=encode_chart([1.0])
+            ),
+            instrument(
+                "C", market_cap_usd=9.0, profiled_at=10.0, cagr_at=100.0, chart=encode_chart([1.0])
+            ),
             instrument("D", type="CRYPTOCURRENCY", cagr_at=None),
             instrument("E", price=None, profiled_at=None, cagr_at=None),
         ]
@@ -52,7 +58,7 @@ def test_securities_without_figures_are_not_looked_up(session: Session) -> None:
 
 
 def test_a_missing_trend_makes_growth_due(session: Session) -> None:
-    session.add(instrument("T", profiled_at=100.0, cagr_at=100.0, trend=None))
+    session.add(instrument("T", profiled_at=100.0, cagr_at=100.0, chart=None))
     session.commit()
 
     due = lookups_due(session, 50.0, 50.0)
@@ -72,21 +78,25 @@ def test_pending_lookups_exist_for_a_priced_security_never_looked_up(session: Se
 
 
 def test_no_pending_lookups_when_everything_was_looked_up(session: Session) -> None:
-    session.add(instrument("A", cagr_at=1.0, trend="1", profiled_at=1.0))
+    session.add(instrument("A", cagr_at=1.0, chart=encode_chart([1.0]), profiled_at=1.0))
     session.commit()
 
     assert has_pending_lookups(session) is False
 
 
 def test_a_website_type_never_profiled_is_pending(session: Session) -> None:
-    session.add(instrument("A", cagr_at=1.0, trend="1", profiled_at=None))
+    session.add(instrument("A", cagr_at=1.0, chart=encode_chart([1.0]), profiled_at=None))
     session.commit()
 
     assert has_pending_lookups(session) is True
 
 
 def test_a_type_without_websites_is_not_pending_for_its_profile(session: Session) -> None:
-    session.add(instrument("A", type="CRYPTOCURRENCY", cagr_at=1.0, trend="1", profiled_at=None))
+    session.add(
+        instrument(
+            "A", type="CRYPTOCURRENCY", cagr_at=1.0, chart=encode_chart([1.0]), profiled_at=None
+        )
+    )
     session.commit()
 
     assert has_pending_lookups(session) is False
@@ -126,7 +136,9 @@ def test_set_cagr_stores_growth_and_the_trend_oldest_first(session: Session) -> 
     set_cagr(session, "A", 12.5, 60.0, trend=[1.0, 2.5, 1.234567])
 
     row = _row(session, "A")
-    assert (row.cagr, row.cagr_at, row.trend) == (12.5, 60.0, "1,2.5,1.23457")
+    assert (row.cagr, row.cagr_at) == (12.5, 60.0)
+    assert row.chart == encode_chart([1.0, 2.5, 1.234567])
+    assert decode_chart(row.chart) == pytest.approx((1.0, 2.5, 1.234567), abs=1e-4)
 
 
 def test_set_cagr_without_history_stores_an_empty_trend(session: Session) -> None:
@@ -136,4 +148,4 @@ def test_set_cagr_without_history_stores_an_empty_trend(session: Session) -> Non
     set_cagr(session, "A", None, 60.0)
 
     row = _row(session, "A")
-    assert (row.cagr, row.cagr_at, row.trend) == (None, 60.0, "")
+    assert (row.cagr, row.cagr_at, row.chart) == (None, 60.0, b"")

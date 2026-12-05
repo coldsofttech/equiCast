@@ -182,3 +182,122 @@ def test_the_store_reports_what_a_scope_covers(stocked: ScreenerStore) -> None:
     assert stocked.scope_options().fields["type"] == (("EQUITY", 2), ("ETF", 1))
     assert stocked.regions() == {"US"}
     assert stocked.growth_count() == 0
+
+
+def test_a_chart_comes_back_with_its_shape(stocked: ScreenerStore) -> None:
+    year = [100.0 + (week * 7) % 13 for week in range(52)]
+    stocked.set_cagr("AAPL", 10.0, 150.0, trend=year)
+
+    rows = {row.symbol: row for row in stocked.query(ScreenFilter()).rows}
+
+    assert rows["AAPL"].trend == pytest.approx(year, abs=1e-3)
+    assert rows["MSFT"].trend == ()
+
+
+def test_clear_gives_the_space_back_to_the_disk(store: ScreenerStore, tmp_path: Path) -> None:
+    store.sync_listings([Listing(f"S{n}", "x" * 200, "EQUITY") for n in range(3000)])
+    store.checkpoint()
+    path = tmp_path / "cache" / "screener.db"
+    full = path.stat().st_size
+
+    store.clear()
+
+    assert path.stat().st_size < full / 2
+
+
+def test_checkpoint_before_the_database_is_opened_does_nothing(
+    store: ScreenerStore, tmp_path: Path
+) -> None:
+    store.checkpoint()
+
+    assert not (tmp_path / "cache" / "screener.db").exists()
+
+
+def test_a_failed_checkpoint_is_not_an_error(
+    stocked: ScreenerStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sqlalchemy.exc import OperationalError
+
+    def busy() -> None:
+        raise OperationalError("PRAGMA", {}, Exception("database is locked"))
+
+    assert stocked._database is not None
+    monkeypatch.setattr(stocked._database, "checkpoint", busy)
+
+    stocked.checkpoint()
+
+
+def _delete_cache(path: Path) -> None:
+    for suffix in ("", "-wal", "-shm"):
+        path.with_name(path.name + suffix).unlink(missing_ok=True)
+
+
+def test_a_deleted_file_is_recreated_as_an_empty_cache(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    path = tmp_path / "cache" / "screener.db"
+    assert stocked.counts() == (3, 3)
+    _delete_cache(path)
+
+    assert stocked.query(ScreenFilter()).rows == ()
+    assert stocked.counts() == (0, 0)
+    assert stocked.get_meta("last_completed") is None
+    assert path.is_file()
+
+
+def test_a_file_left_empty_by_a_reconnect_is_given_its_tables(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    path = tmp_path / "cache" / "screener.db"
+    stocked.counts()
+    _delete_cache(path)
+    path.touch()  # what a silent reconnect leaves behind: a file with no tables
+
+    assert stocked.counts() == (0, 0)
+
+
+def test_stale_write_ahead_files_of_a_deleted_file_are_removed(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    path = tmp_path / "cache" / "screener.db"
+    stocked.counts()
+    path.unlink()
+    wal = path.with_name(path.name + "-wal")
+    wal.write_bytes(b"stale")
+    path.with_name(path.name + "-shm").write_bytes(b"stale")
+
+    assert stocked.counts() == (0, 0)
+    assert not wal.exists() or wal.read_bytes() != b"stale"
+
+
+def test_a_cache_deleted_after_use_can_be_filled_again(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    _delete_cache(tmp_path / "cache" / "screener.db")
+
+    stocked.sync_listings([Listing("IBM", "IBM", "EQUITY", exchange="NYQ", region="US")])
+
+    assert stocked.counts() == (1, 0)
+
+
+def test_housekeeping_does_not_recreate_a_deleted_file(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    path = tmp_path / "cache" / "screener.db"
+    stocked.counts()
+    _delete_cache(path)
+
+    stocked.checkpoint()
+
+    assert not path.exists()
+
+
+def test_the_store_says_once_that_its_file_was_recreated(
+    stocked: ScreenerStore, tmp_path: Path
+) -> None:
+    assert stocked.take_recreated() is False
+    _delete_cache(tmp_path / "cache" / "screener.db")
+    stocked.counts()
+
+    assert stocked.take_recreated() is True
+    assert stocked.take_recreated() is False

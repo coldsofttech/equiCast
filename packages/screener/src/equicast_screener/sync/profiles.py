@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    import threading
     from collections.abc import Callable
 
     from equicast_market import PriceBar
@@ -15,13 +14,19 @@ if TYPE_CHECKING:
     from equicast_screener.sync.pause import RateLimitPause
 
 
+class Stop(Protocol):
+    """Something that says when the step must end, as a ``threading.Event`` does."""
+
+    def is_set(self) -> bool: ...
+
+
 def look_up_details(
     *,
     store: ScreenerStore,
     website: Callable[[str], str] | None,
     history: Callable[[str], list[PriceBar]] | None,
     clock: Callable[[], float],
-    stop: threading.Event,
+    stop: Stop,
     pause: RateLimitPause,
     workers: int,
     begin: Callable[[int, int], None],
@@ -96,10 +101,10 @@ def look_up_details(
 
     failures = 0
     with closing(fetch_each(look_up, due, workers)) as results:
-        for item, found in results:
+        for item, result in results:
             if stop.is_set():
                 return False
-            if isinstance(found, MarketDataError):
+            if isinstance(result, MarketDataError):
                 failures += 1
                 if failures >= MAX_LOOKUP_FAILURES:
                     logger.warning(
@@ -108,6 +113,6 @@ def look_up_details(
                     return True
             else:
                 failures = 0
-                save(item, *found)
+                save(item, *result)
             advance()
     return not stop.is_set()

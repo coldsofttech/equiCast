@@ -70,7 +70,7 @@ def test_instrument_required_columns() -> None:
         "profiled_at",
         "cagr",
         "cagr_at",
-        "trend",
+        "chart",
         "updated_at",
         "failed_at",
     ],

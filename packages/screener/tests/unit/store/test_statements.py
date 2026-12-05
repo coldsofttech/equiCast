@@ -1,3 +1,4 @@
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -7,6 +8,7 @@ from sqlalchemy.dialects import sqlite
 from equicast_screener.config import settings
 from equicast_screener.models import ScreenerRow
 from equicast_screener.store import statements
+from equicast_screener.store.chart import encode_chart
 from equicast_screener.store.statements import (
     delete_instruments,
     like_pattern,
@@ -35,7 +37,7 @@ def _record(**changes: object) -> SimpleNamespace:
         "dividend_yield": 0.1,
         "cagr": 4.0,
         "website": "https://apple.example",
-        "trend": "1,2.5,3",
+        "chart": encode_chart([1.0, 2.5, 3.0]),
     }
     return SimpleNamespace(**{**values, **changes})
 
@@ -61,7 +63,7 @@ def test_columns_are_the_ones_a_row_is_built_from() -> None:
         "dividend_yield",
         "cagr",
         "website",
-        "trend",
+        "chart",
     ]
 
 
@@ -89,7 +91,9 @@ def test_unknown_module_attributes_are_rejected() -> None:
 
 
 def test_to_row_copies_the_record() -> None:
-    assert to_row(_record()) == ScreenerRow(
+    row = to_row(_record())
+    assert row.trend == pytest.approx((1.0, 2.5, 3.0), abs=1e-4)
+    assert replace(row, trend=(1.0, 2.5, 3.0)) == ScreenerRow(
         symbol="AAPL",
         name="Apple",
         instrument_type="EQUITY",
@@ -107,9 +111,9 @@ def test_to_row_copies_the_record() -> None:
     )
 
 
-@pytest.mark.parametrize("trend", [None, ""])
-def test_to_row_reads_a_missing_trend_as_empty(trend: str | None) -> None:
-    assert to_row(_record(trend=trend)).trend == ()
+@pytest.mark.parametrize("chart", [None, b""])
+def test_to_row_reads_a_missing_chart_as_empty(chart: bytes | None) -> None:
+    assert to_row(_record(chart=chart)).trend == ()
 
 
 @pytest.mark.parametrize(

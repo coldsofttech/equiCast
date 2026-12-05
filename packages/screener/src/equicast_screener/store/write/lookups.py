@@ -31,7 +31,7 @@ def lookups_due(db: Session, website_before: float, growth_before: float) -> lis
     )
     growth = or_(
         Instrument.cagr_at.is_(None),
-        Instrument.trend.is_(None),
+        Instrument.chart.is_(None),
         Instrument.cagr_at < growth_before,
     )
     statement = (
@@ -67,7 +67,7 @@ def has_pending_lookups(db: Session) -> bool:
             Instrument.price.is_not(None),
             or_(
                 Instrument.cagr_at.is_(None),
-                Instrument.trend.is_(None),
+                Instrument.chart.is_(None),
                 and_(Instrument.type.in_(WEBSITE_TYPES), Instrument.profiled_at.is_(None)),
             ),
         )
@@ -96,10 +96,11 @@ def set_cagr(
     so a security without history is not looked up again just for its trend.
     """
     from equicast_screener.db.models import InstrumentTable as Instrument
+    from equicast_screener.store.chart import encode_chart
     from equicast_screener.store.statements import update_instruments
 
     db.execute(
         update_instruments()
         .where(Instrument.symbol == symbol)
-        .values(cagr=cagr, cagr_at=now, trend=",".join(f"{value:.6g}" for value in trend))
+        .values(cagr=cagr, cagr_at=now, chart=encode_chart(trend))
     )

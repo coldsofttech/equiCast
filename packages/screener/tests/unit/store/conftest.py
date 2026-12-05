@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from equicast_screener.db import ScreenerDatabase
 from equicast_screener.db.models import InstrumentTable
+from equicast_screener.store.chart import encode_chart
 
 
 def instrument(symbol: str, **values: object) -> InstrumentTable:
@@ -45,7 +46,7 @@ def market(session: Session) -> Session:
                 cagr=20.0,
                 sector="Tech",
                 industry="Hardware",
-                trend="1,2.5,3",
+                chart=encode_chart([1.0, 2.5, 3.0]),
             ),
             instrument(
                 "MSFT",

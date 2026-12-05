@@ -16,6 +16,7 @@ class FakeSync:
     def __init__(self) -> None:
         self.current = SyncStatus("idle", 0, 0, None, "daily", 0)
         self.started: list[bool] = []
+        self.due_starts = 0
         self.can_start = True
         self.modes: list[str] = []
         self.threads: list[int] = []
@@ -27,6 +28,10 @@ class FakeSync:
     def start(self, force: bool = False) -> bool:
         self.started.append(force)
         return self.can_start
+
+    def restart_if_recreated(self) -> bool:
+        self.due_starts += 1
+        return False
 
     def set_refresh_mode(self, mode: str) -> None:
         self.modes.append(mode)
@@ -190,3 +195,11 @@ def test_more_threads_than_the_computer_allows_is_422(client: TestClient, sync: 
     response = client.put(f"{BASE}/screener/threads", json={"threads": 100})
     assert response.status_code == 422
     assert response.json()["detail"] == "threads must be between 0 and 8"
+
+
+def test_the_status_asks_the_sync_to_restart_a_recreated_cache(
+    client: TestClient, sync: FakeSync
+) -> None:
+    assert client.get(f"{BASE}/screener/status").status_code == 200
+
+    assert sync.due_starts == 1

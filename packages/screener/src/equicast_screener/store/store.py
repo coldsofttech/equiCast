@@ -38,25 +38,52 @@ class ScreenerStore:
         self._path = path
         self._database: ScreenerDatabase | None = None
         self._lock = threading.Lock()
+        self._recreated = False
+        self._generation = 0
 
     @contextmanager
     def _connect(self) -> Generator[Session]:
         from sqlalchemy.exc import SQLAlchemyError
 
-        from equicast_screener.db import ScreenerDatabase
         from equicast_screener.errors import ScreenerDatabaseError
         from equicast_screener.logs import logger
 
         with self._lock:
-            if self._database is None:
-                self._database = ScreenerDatabase(self._path)
-        with self._database.session() as session:
+            database = self._open()
+        with database.session() as session:
             try:
                 yield session
                 session.commit()
             except SQLAlchemyError as exc:
                 logger.exception("cache.db operation failed (%s)", self._path)
                 raise ScreenerDatabaseError(f"the Screener's data failed: {exc}") from exc
+
+    def _open(self) -> ScreenerDatabase:
+        """Return the database, made afresh if its file was deleted (the lock is held)."""
+        from equicast_screener.db import ScreenerDatabase
+
+        if self._database is None:
+            self._database = ScreenerDatabase(self._path)
+        elif self._database.ensure():
+            self._recreated = True
+            self._generation += 1
+        return self._database
+
+    @property
+    def generation(self) -> int:
+        """How many times the file has been found deleted and made afresh."""
+        return self._generation
+
+    def ensure(self) -> None:
+        """Make the file afresh now if it was deleted, so ``generation`` is up to date."""
+        with self._lock:
+            self._open()
+
+    def take_recreated(self) -> bool:
+        """Return whether the file was found deleted and made afresh since this was last asked."""
+        with self._lock:
+            recreated, self._recreated = self._recreated, False
+        return recreated
 
     def sync_listings(self, listings: Iterable[Listing]) -> int:
         """Make the stored securities match the listings; return how many there are."""
@@ -252,6 +279,32 @@ class ScreenerStore:
 
         with self._connect() as db:
             clear(db)
+        # The rows are gone once committed; now the file can shrink.
+        self._reclaim()
+
+    def checkpoint(self) -> None:
+        """Empty the write-ahead log into the database file; nothing happens if it is not open.
+
+        Called when a refresh ends and when the app closes. A failure is only logged: it does not
+        lose data, the log is just left to SQLite.
+        """
+        self._maintain("checkpoint")
+
+    def _reclaim(self) -> None:
+        self._maintain("reclaim")
+
+    def _maintain(self, action: str) -> None:
+        from sqlalchemy.exc import SQLAlchemyError
+
+        from equicast_screener.logs import logger
+
+        database = self._database
+        if database is None or not self._path.exists():
+            return  # never opened, or deleted: do not make an empty file just to tidy it
+        try:
+            getattr(database, action)()
+        except SQLAlchemyError:
+            logger.warning("cache.db %s failed (%s)", action, self._path, exc_info=True)
 
     def get_meta(self, key: str) -> str | None:
         """Return a stored setting or timestamp, or ``None`` if it was never set."""

@@ -13,6 +13,7 @@ class FakeSync:
         self.due = due
         self.started = 0
         self.stops: list[float | None] = []
+        self.checkpoints = 0
 
     def start_if_due(self) -> bool:
         self.started += 1
@@ -20,6 +21,9 @@ class FakeSync:
 
     def stop(self, *, wait: float | None = None) -> None:
         self.stops.append(wait)
+
+    def checkpoint(self) -> None:
+        self.checkpoints += 1
 
 
 def _register(*names: str) -> list[str]:
@@ -57,6 +61,23 @@ def test_shutdown_stops_every_sync_then_waits_for_each(monkeypatch: pytest.Monke
     lifecycle.shutdown_screener()
     assert first.stops == [None, SHUTDOWN_WAIT_SECONDS]
     assert second.stops == [None, SHUTDOWN_WAIT_SECONDS]
+
+
+def test_shutdown_empties_every_write_ahead_log_after_the_syncs_stopped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    order: list[str] = []
+
+    class Sync(FakeSync):
+        def stop(self, *, wait: float | None = None) -> None:
+            order.append("stop" if wait else "ask")
+
+        def checkpoint(self) -> None:
+            order.append("checkpoint")
+
+    monkeypatch.setitem(common._SYNCS, "a", Sync())
+    lifecycle.shutdown_screener()
+    assert order == ["ask", "stop", "checkpoint"]
 
 
 def test_shutdown_stops_the_live_prices(monkeypatch: pytest.MonkeyPatch) -> None:

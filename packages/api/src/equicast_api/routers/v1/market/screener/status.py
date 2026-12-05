@@ -14,6 +14,9 @@ def get_screener_status(sync: Sync, store: Store, scope: CurrentScope) -> Screen
     from datetime import UTC, datetime
 
     current = sync.status()
+    if sync.restart_if_recreated():
+        # The cache file was deleted while the app ran and made afresh: download it again.
+        current = sync.status()
     in_scope = store.scope_symbols(scope, ready_only=True)
     return ScreenerStatusResponse(
         state=current.state,  # type: ignore[arg-type]

@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The Screener and market data now take up much less space on disk, and Reset cache gives the space back.
 - The Screener now lists only the securities in your scope; tick "Show all" above the results to list the rest too, and your choice is remembered.
 - The `EXAMPLE_API_LOG_LEVEL` setting is gone; the log level is now chosen in App settings.
 - Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
@@ -14,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- The Screener now recovers by itself if its saved data is deleted while the app is open or before it starts, and downloads it again.
 - Signing back in after logging out now opens the home screen instead of the page you were last on.
 - The Screener now pauses and carries on by itself when Yahoo Finance limits requests, instead of stopping the download, and says so while it waits; the second step (websites, growth and charts) keeps going until it is done.
 

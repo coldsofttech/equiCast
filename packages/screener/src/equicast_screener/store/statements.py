@@ -38,7 +38,7 @@ def __getattr__(name: str) -> Any:
             Instrument.dividend_yield,
             Instrument.cagr,
             Instrument.website,
-            Instrument.trend,
+            Instrument.chart,
         ),
         "SORTS": {
             "market_cap": Instrument.market_cap_usd,
@@ -55,6 +55,7 @@ def __getattr__(name: str) -> Any:
 
 def to_row(record: Any) -> ScreenerRow:
     from equicast_screener.models import ScreenerRow
+    from equicast_screener.store.chart import decode_chart
 
     return ScreenerRow(
         symbol=record.symbol,
@@ -70,7 +71,7 @@ def to_row(record: Any) -> ScreenerRow:
         dividend_yield=record.dividend_yield,
         cagr=record.cagr,
         website=record.website,
-        trend=tuple(float(value) for value in (record.trend or "").split(",") if value),
+        trend=decode_chart(record.chart),
     )
 
 

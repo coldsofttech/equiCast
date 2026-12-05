@@ -94,10 +94,17 @@ export function DataStatus({ status, error, hidingSome = false, onRefresh }) {
   const when = status.last_completed ? new Date(status.last_completed).toLocaleString() : null;
   return (
     <p className="muted screener-data" role="status">
-      {hidingSome
-        ? `${(status.in_scope ?? status.ready).toLocaleString()} securities in your scope`
-        : `${status.ready.toLocaleString()} securities`}
-      {when ? ` · updated ${when}` : ''}
+      {(hidingSome ? (status.in_scope ?? status.ready) : status.ready).toLocaleString()}
+      <span className="screener-data-long">
+        {hidingSome ? ' securities in your scope' : ' securities'}
+      </span>
+      {when && (
+        <>
+          {' · '}
+          <span className="screener-data-long">updated </span>
+          {when}
+        </>
+      )}
     </p>
   );
 }
