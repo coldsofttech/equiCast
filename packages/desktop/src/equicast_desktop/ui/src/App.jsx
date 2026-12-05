@@ -107,13 +107,11 @@ export function App() {
                 <Profile
                   user={user}
                   onSaved={(updated) => setUser((current) => current && { ...current, ...updated })}
+                  onDeleted={() => setUser(null)}
                 />
               }
             />
-            <Route
-              path="/settings"
-              element={<Settings user={user} onSaved={setUser} onDeleted={() => setUser(null)} />}
-            />
+            <Route path="/settings" element={<Settings user={user} onSaved={setUser} />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         )}

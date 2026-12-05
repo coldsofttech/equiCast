@@ -89,6 +89,26 @@ def running_syncs() -> list[ScreenerSync]:
         return list(_SYNCS.values())
 
 
+def forget_user(guid: str) -> None:
+    """Stop a deleted user's refresh and live quotes, then delete their market and Screener data."""
+    import logging
+    import shutil
+
+    from equicast_api.config import SHUTDOWN_WAIT_SECONDS
+
+    with _SYNCS_LOCK:
+        sync = _SYNCS.pop(guid, None)
+    if sync is not None:
+        sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
+    get_live_quotes().forget(f"{guid}|")
+    try:
+        shutil.rmtree(user_cache_dir(guid))
+    except FileNotFoundError:
+        pass
+    except OSError:
+        logging.getLogger(__name__).warning("could not delete the user's cache", exc_info=True)
+
+
 def get_screener_store(guid: Guid) -> ScreenerStore:
     """Return the signed-in user's Screener data."""
     return _screener_store(guid)

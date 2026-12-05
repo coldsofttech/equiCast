@@ -2,7 +2,7 @@ import './Settings.css';
 import { useEffect, useState } from 'react';
 import config from '../../../../config/config.json';
 import { settingsOptions } from '../../../../api/settings/index.js';
-import { deleteAccount, updateSettings } from '../../../../api/users/index.js';
+import { updateSettings } from '../../../../api/users/index.js';
 
 // JSON arrays are typed string[][], so the pairs are asserted here.
 const PROVIDERS = /** @type {Option[]} */ (config.settings.providers);
@@ -37,10 +37,10 @@ function Select({ label, value, options, onChange, disabled = false }) {
 }
 
 /**
- * Default currency, cost method and tax details, plus deleting the account.
- * @param {{ user: User, onSaved: (user: User) => void, onDeleted: () => void }} props
+ * Default currency, cost method and tax details, and market data choices.
+ * @param {{ user: User, onSaved: (user: User) => void }} props
  */
-export function Settings({ user, onSaved, onDeleted }) {
+export function Settings({ user, onSaved }) {
   const [currency, setCurrency] = useState(user.currency);
   const [transactionType, setTransactionType] = useState(user.transaction_type);
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
@@ -60,9 +60,6 @@ export function Settings({ user, onSaved, onDeleted }) {
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [password, setPassword] = useState('');
-  const [deleteError, setDeleteError] = useState('');
   useEffect(() => {
     settingsOptions()
       .then((options) => {
@@ -129,20 +126,6 @@ export function Settings({ user, onSaved, onDeleted }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusy(false);
-    }
-  }
-
-  /** @param {import('react').FormEvent} event */
-  async function remove(event) {
-    event.preventDefault();
-    setDeleteError('');
-    setBusy(true);
-    try {
-      await deleteAccount(user.id, password);
-      onDeleted();
-    } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : String(err));
       setBusy(false);
     }
   }
@@ -243,54 +226,6 @@ export function Settings({ user, onSaved, onDeleted }) {
               </p>
             )}
           </div>
-        </form>
-
-        <form className="profile-card settings-danger" onSubmit={remove}>
-          <h3 className="settings-danger-title">Delete account</h3>
-          <p className="muted">This permanently removes your account and cannot be undone.</p>
-          {confirming ? (
-            <>
-              <label>
-                Enter your password to confirm
-                <span className="login-field">
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                </span>
-              </label>
-              {deleteError && (
-                <p className="login-error" role="alert">
-                  {deleteError}
-                </p>
-              )}
-              <div className="profile-actions">
-                <button type="submit" className="settings-delete" disabled={busy}>
-                  Delete my account
-                </button>
-                <button
-                  type="button"
-                  className="profile-link"
-                  onClick={() => {
-                    setConfirming(false);
-                    setPassword('');
-                    setDeleteError('');
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="profile-actions">
-              <button type="button" className="settings-delete" onClick={() => setConfirming(true)}>
-                Delete account
-              </button>
-            </div>
-          )}
         </form>
       </div>
     </section>

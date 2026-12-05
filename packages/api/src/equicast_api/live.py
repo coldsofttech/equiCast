@@ -54,6 +54,12 @@ class LiveQuotes:
             self._start()
             return watch.quote, watch.updated
 
+    def forget(self, prefix: str) -> None:
+        """Stop watching every symbol whose provider key starts with ``prefix``."""
+        with self._lock:
+            for key in [k for k in self._watches if k[0].startswith(prefix)]:
+                del self._watches[key]
+
     def stop(self) -> None:
         """Stop the background thread."""
         self._stop.set()

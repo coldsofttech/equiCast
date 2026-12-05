@@ -3,6 +3,7 @@ import config from '../../../../config/config.json';
 import { useEffect, useState } from 'react';
 import {
   changePassword,
+  deleteAccount,
   getRecovery,
   setRecovery,
   updateProfile,
@@ -48,10 +49,10 @@ async function resizePicture(file) {
 }
 
 /**
- * Edit first name, last name, username and profile picture.
- * @param {{ user: ProfileUser, onSaved: (user: ProfileUser) => void }} props
+ * Edit first name, last name, username and profile picture, and delete the account.
+ * @param {{ user: ProfileUser, onSaved: (user: ProfileUser) => void, onDeleted: () => void }} props
  */
-export function Profile({ user, onSaved }) {
+export function Profile({ user, onSaved, onDeleted }) {
   const [username, setUsername] = useState(user.username);
   const [firstName, setFirstName] = useState(user.first_name || '');
   const [lastName, setLastName] = useState(user.last_name || '');
@@ -192,8 +193,88 @@ export function Profile({ user, onSaved }) {
         </form>
         <PasswordCard userId={user.id} />
         <RecoveryCard userId={user.id} />
+        <DeleteCard userId={user.id} onDeleted={onDeleted} />
       </div>
     </section>
+  );
+}
+
+/**
+ * Permanently remove the account after confirming the password.
+ * @param {{ userId: number, onDeleted: () => void }} props
+ */
+function DeleteCard({ userId, onDeleted }) {
+  const [confirming, setConfirming] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  /** @param {FormEvent} event */
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await deleteAccount(userId, password);
+      onDeleted();
+    } catch (err) {
+      setError(messageOf(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      className="profile-card profile-card-wide"
+      aria-labelledby="delete-account-title"
+      onSubmit={submit}
+    >
+      <h2 id="delete-account-title" className="profile-card-title">
+        Delete account
+      </h2>
+      <p className="muted">This permanently removes your account and cannot be undone.</p>
+      {confirming ? (
+        <>
+          <label htmlFor="profile-delete-password">
+            Enter your password to confirm
+            <PasswordInput
+              id="profile-delete-password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+          {error && (
+            <p className="login-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="profile-actions">
+            <button type="submit" className="settings-delete" disabled={busy}>
+              Delete my account
+            </button>
+            <button
+              type="button"
+              className="profile-link"
+              onClick={() => {
+                setConfirming(false);
+                setPassword('');
+                setError('');
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="profile-actions">
+          <button type="button" className="settings-delete" onClick={() => setConfirming(true)}>
+            Delete account
+          </button>
+        </div>
+      )}
+    </form>
   );
 }
 

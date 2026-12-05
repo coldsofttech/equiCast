@@ -224,9 +224,14 @@ def delete_account(user_id: UserId, body: AccountDelete, users: Users) -> None:
     """Permanently remove an account once its password is confirmed."""
     from equicast import InvalidCredentialsError, UnknownUserError
 
+    from equicast_api.routers.v1.market.common import forget_user
+
+    guid = users.guid(user_id)
     try:
         users.delete_account(user_id, body.password)
     except UnknownUserError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except InvalidCredentialsError as exc:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    if guid is not None:
+        forget_user(guid)
