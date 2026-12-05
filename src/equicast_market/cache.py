@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 from equicast_market.config import CacheTtls
@@ -29,6 +30,55 @@ if TYPE_CHECKING:
 # Raise this when the cached values change shape, so entries from older versions are not reused.
 CACHE_VERSION = 13
 
+# A stored value is compressed from this many bytes (once pickled); smaller ones are not worth it.
+COMPRESS_FROM = 1024
+COMPRESSION_LEVEL = 6
+# The ``mode`` diskcache keeps beside each value (0 none, 1 raw, 2 binary, 3 text, 4 pickle). A
+# compressed pickle has a mode of its own, so a plain value can never be mistaken for one.
+MODE_ZLIB = 5
+
+
+@cache
+def compressed_disk() -> type:
+    """Return the ``diskcache`` ``Disk`` that compresses large values with ``zlib``.
+
+    Values stored before compression existed are plain pickles with the usual mode, so they are
+    still read as they were.
+    """
+    import pickle
+    import zlib
+
+    from diskcache import UNKNOWN, Disk  # type: ignore[import-untyped]
+    from diskcache.core import MODE_BINARY  # type: ignore[import-untyped]
+
+    class CompressedDisk(Disk):  # type: ignore[misc]
+        """Compress what gets pickled when that is at least ``COMPRESS_FROM`` bytes long."""
+
+        def store(self, value: Any, read: bool, key: Any = UNKNOWN) -> Any:
+            if read or type(value) in (bytes, str, int, float):
+                return super().store(value, read, key)
+            data = pickle.dumps(value, protocol=self.pickle_protocol)
+            if len(data) < COMPRESS_FROM:
+                return super().store(value, read, key)
+            squeezed = zlib.compress(data, COMPRESSION_LEVEL)
+            if len(squeezed) >= len(data):
+                return super().store(value, read, key)
+            size, _, filename, db_value = super().store(squeezed, False, key)
+            return size, MODE_ZLIB, filename, db_value
+
+        def fetch(self, mode: int, filename: Any, value: Any, read: bool) -> Any:
+            if mode != MODE_ZLIB:
+                return super().fetch(mode, filename, value, read)
+            # Small bytes sit in the database; larger ones are a file of their own.
+            data = (
+                bytes(value)
+                if filename is None
+                else super().fetch(MODE_BINARY, filename, None, False)
+            )
+            return pickle.loads(zlib.decompress(data))  # noqa: S301 - our own cache folder
+
+    return CompressedDisk
+
 
 class DiskStore:
     """A ``diskcache`` folder that keeps no connection open between calls.
@@ -46,9 +96,9 @@ class DiskStore:
 
     @contextmanager
     def _open(self) -> Iterator[Any]:
-        from diskcache import Cache  # type: ignore[import-untyped]
+        from diskcache import Cache
 
-        cache = Cache(self.directory)
+        cache = Cache(self.directory, disk=compressed_disk())
         try:
             yield cache
         finally:
