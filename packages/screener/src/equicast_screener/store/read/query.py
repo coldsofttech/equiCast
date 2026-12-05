@@ -68,6 +68,8 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.cagr >= criteria.cagr_min)
     if criteria.expense_ratio_max is not None:
         where.append(Instrument.expense_ratio <= criteria.expense_ratio_max)
+    if criteria.beta_max is not None:
+        where.append(Instrument.beta <= criteria.beta_max)
     if criteria.fund_family:
         where.append(Instrument.fund_family == criteria.fund_family)
     if criteria.fund_category:

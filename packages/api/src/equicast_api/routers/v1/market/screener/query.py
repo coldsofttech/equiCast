@@ -72,6 +72,10 @@ def screen_instruments(
     expense_ratio_max: Annotated[
         float | None, Query(ge=0, description="Yearly cost of an ETF or fund, in percent.")
     ] = None,
+    beta_max: Annotated[
+        float | None,
+        Query(description="Beta at most; 5-year for a stock, 3-year for an ETF or fund."),
+    ] = None,
     fund_family: Annotated[
         str | None, Query(max_length=100, description="Only this fund family's.")
     ] = None,
@@ -119,6 +123,7 @@ def screen_instruments(
                 dividend_yield_min=dividend_yield_min,
                 cagr_min=cagr_min,
                 expense_ratio_max=expense_ratio_max,
+                beta_max=beta_max,
                 fund_family=fund_family or None,
                 fund_category=fund_category or None,
                 fund_age_min=fund_age_min,

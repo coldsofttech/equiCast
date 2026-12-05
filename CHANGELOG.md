@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The Screener's ETFs tab can filter by category; listings without one (such as many Ireland-listed funds) are left out when a category is chosen.
 - The Screener's ETFs tab has **Top Growers**, **Steady Growers**, **Large funds**, **High dividend** and **Low P/E** chips.
 - The Screener's Funds tab now shows a price chart and growth, can filter by dividend yield, growth, fund family, category, fund age and expense ratio, and has **Top Growers**, **Steady Growers**, **Large funds**, **High dividend** and **Low cost** chips.
+- The Screener's Stocks, ETFs and Funds tabs can filter by beta (5-year for stocks, 3-year for ETFs and funds) and have a **Low volatility** chip. Existing securities fill in over the next refresh.
 - The Screener gear panel has a **Reset cache** button (click twice to confirm) that clears your Screener data and downloads it again for your scope.
 - The Screener has a **Top Growers** chip for Stocks that lists the fastest growing securities first.
 - The Screener has a **Steady Growers** chip for Stocks: securities growing over your chosen Growth (years) and up on the day, best growth first.

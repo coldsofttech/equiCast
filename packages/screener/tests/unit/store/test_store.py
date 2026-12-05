@@ -134,12 +134,15 @@ def test_mark_primary_returns_how_many_copies_there_are(stocked: ScreenerStore) 
 
 def test_lookups_are_due_until_done(stocked: ScreenerStore) -> None:
     assert stocked.has_pending_lookups() is True
-    assert Lookup("MSFT", website=True, growth=True, sized=True) in stocked.lookups_due(50.0, 50.0)
+    due = stocked.lookups_due(50.0, 50.0)
+    assert Lookup("MSFT", website=True, growth=True, sized=True, fund=True) in due
 
     for symbol in ("AAPL", "MSFT", "SPY"):
         stocked.set_website(symbol, f"https://{symbol}.example", 150.0)
         stocked.set_cagr(symbol, 10.0, 150.0, trend=[1.0, 2.0])
     stocked.set_fund_facts("SPY", "State Street", "Large Blend", 0.09, 7.0e8, 150.0)
+    stocked.set_fund_facts("AAPL", "", "", None, None, 150.0, beta=1.2)
+    stocked.set_fund_facts("MSFT", "", "", None, None, 150.0, beta=0.9)
 
     assert stocked.has_pending_lookups() is False
     assert stocked.lookups_due(100.0, 100.0) == []

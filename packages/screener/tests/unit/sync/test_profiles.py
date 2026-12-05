@@ -135,6 +135,7 @@ def test_what_an_earlier_run_did_counts_as_done(store: ScreenerStore, clock: Clo
     stock(store, "AAPL", "MSFT")
     store.set_website("AAPL", "https://a.example", clock())
     store.set_cagr("AAPL", 1.0, clock(), [1.0])
+    store.set_fund_facts("AAPL", "", "", None, None, clock())
     recorder = Recorder()
 
     _run(store, clock, recorder, website=lambda symbol: "", history=lambda symbol, years: _bars())

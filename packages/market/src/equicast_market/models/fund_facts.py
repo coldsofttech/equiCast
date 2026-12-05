@@ -11,3 +11,4 @@ class FundFacts:
     category: str = ""
     expense_ratio: float | None = None  # in percent a year, e.g. 0.03 for 0.03%
     inception: float | None = None  # when the fund launched, in Unix seconds
+    beta: float | None = None  # 3-year beta for an ETF or fund, 5-year for a stock

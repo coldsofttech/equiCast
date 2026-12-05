@@ -46,6 +46,7 @@ class InstrumentTable(Base):
     fund_category: Mapped[str] = mapped_column(server_default="")
     fund_inception: Mapped[float | None]  # Unix seconds
     fund_at: Mapped[float | None]
+    beta: Mapped[float | None]  # 5-year for a stock, 3-year for an ETF or fund
     chart: Mapped[bytes | None] = mapped_column(LargeBinary)
     updated_at: Mapped[float | None]
     failed_at: Mapped[float | None]

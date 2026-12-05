@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 
 # The kinds that say something about the fund itself: its cost, family, category and launch date.
 FUND_TYPES = ("ETF", "MUTUALFUND")
+# The kinds looked up for those facts and their beta; a stock only has a beta to give.
+FACTS_TYPES = ("EQUITY", *FUND_TYPES)
 
 
 def lookups_due(
@@ -42,7 +44,7 @@ def lookups_due(
         Instrument.cagr_years < growth_years,
     )
     fund = and_(
-        Instrument.type.in_(FUND_TYPES),
+        Instrument.type.in_(FACTS_TYPES),
         or_(Instrument.fund_at.is_(None), Instrument.fund_at < website_before),
     )
     statement = (
@@ -81,7 +83,7 @@ def has_pending_lookups(db: Session) -> bool:
                 Instrument.cagr_at.is_(None),
                 Instrument.chart.is_(None),
                 and_(Instrument.type.in_(WEBSITE_TYPES), Instrument.profiled_at.is_(None)),
-                and_(Instrument.type.in_(FUND_TYPES), Instrument.fund_at.is_(None)),
+                and_(Instrument.type.in_(FACTS_TYPES), Instrument.fund_at.is_(None)),
             ),
         )
         .limit(1)
@@ -108,6 +110,7 @@ def set_fund_facts(
     expense_ratio: float | None,
     inception: float | None,
     now: float,
+    beta: float | None = None,
 ) -> None:
     """Store what a fund says about itself; a missing figure leaves an empty one, not an old one."""
     from equicast_screener.db.models import InstrumentTable as Instrument
@@ -121,6 +124,7 @@ def set_fund_facts(
             fund_category=category,
             expense_ratio=expense_ratio,
             fund_inception=inception,
+            beta=beta,
             fund_at=now,
         )
     )

@@ -20,7 +20,11 @@ def instrument(symbol: str, **values: object) -> InstrumentTable:
         "price": 1.0,
         "is_primary": True,
     }
-    return InstrumentTable(symbol=symbol, **{**fields, **values})
+    # A stock has its facts (its beta) looked up too; most tests treat it as done.
+    merged = {**fields, **values}
+    if merged["type"] == "EQUITY":
+        merged.setdefault("fund_at", 1e12)
+    return InstrumentTable(symbol=symbol, **merged)
 
 
 @pytest.fixture

@@ -75,5 +75,12 @@
     "types": ["ETF"],
     "filters": { "marketCapMin": "100000000", "peMax": "15" },
     "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "low-volatility",
+    "label": "Low volatility",
+    "types": ["EQUITY", "ETF", "MUTUALFUND"],
+    "filters": { "marketCapMin": "100000000", "betaMax": "0.8" },
+    "sort": { "key": "market_cap", "ascending": false }
   }
 ]

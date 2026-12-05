@@ -38,6 +38,7 @@ class ScreenFilter:
     fund_family: str | None = None
     fund_category: str | None = None
     fund_age_min: float | None = None  # years since launch
+    beta_max: float | None = None
     change_min: float | None = None
     change_max: float | None = None
     sort: str = "market_cap"

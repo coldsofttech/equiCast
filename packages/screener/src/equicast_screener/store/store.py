@@ -281,12 +281,13 @@ class ScreenerStore:
         expense_ratio: float | None,
         inception: float | None,
         now: float,
+        beta: float | None = None,
     ) -> None:
-        """Store what an ETF or fund says about itself, and note that it was looked up."""
+        """Store what a security says about itself and its beta, and note that it was looked up."""
         from equicast_screener.store.write.lookups import set_fund_facts
 
         with self._connect() as db:
-            set_fund_facts(db, symbol, family, category, expense_ratio, inception, now)
+            set_fund_facts(db, symbol, family, category, expense_ratio, inception, now, beta)
 
     def set_cagr(
         self,

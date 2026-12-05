@@ -113,6 +113,7 @@ def look_up_details(
                 facts.expense_ratio,
                 facts.inception,
                 clock(),
+                facts.beta,
             )
         if item.website and website is not None:
             store.set_website(item.symbol, site, clock())

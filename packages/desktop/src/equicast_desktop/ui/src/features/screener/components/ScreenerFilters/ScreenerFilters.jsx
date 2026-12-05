@@ -9,7 +9,7 @@ const FUND_AGES = [1, 3, 5, 10];
  * The filters of the Screener; `exchanges`, `sectors` and `industries` are the choices on offer.
  * @param {{
  *   filters: Record<string, string>,
- *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, cap?: string},
+ *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, beta?: string, cap?: string},
  *   growthYears?: number,
  *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
@@ -220,6 +220,14 @@ export function ScreenerFilters({
         <NumberField
           label="Dividend yield at least (%)"
           field="yieldMin"
+          filters={filters}
+          onChange={change}
+        />
+      )}
+      {info.beta && (
+        <NumberField
+          label={`Beta at most (${info.beta})`}
+          field="betaMax"
           filters={filters}
           onChange={change}
         />

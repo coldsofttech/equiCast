@@ -8,6 +8,7 @@ from equicast_screener.store.write.lookups import (
     has_pending_lookups,
     lookups_due,
     set_cagr,
+    set_fund_facts,
     set_website,
     shorten_growth,
 )
@@ -157,8 +158,12 @@ def test_lookups_due_wants_growth_again_when_it_reaches_back_too_few_years(
 ) -> None:
     session.add_all(
         [
-            instrument("A", profiled_at=100.0, cagr_at=100.0, cagr_years=1, chart=encode_chart([1.0])),
-            instrument("B", profiled_at=100.0, cagr_at=100.0, cagr_years=3, chart=encode_chart([1.0])),
+            instrument(
+                "A", profiled_at=100.0, cagr_at=100.0, cagr_years=1, chart=encode_chart([1.0])
+            ),
+            instrument(
+                "B", profiled_at=100.0, cagr_at=100.0, cagr_years=3, chart=encode_chart([1.0])
+            ),
         ]
     )
     session.commit()
@@ -193,3 +198,17 @@ def test_shorten_growth_works_out_growth_from_the_kept_weeks(session: Session) -
     assert first.cagr == pytest.approx(10.0, abs=0.1)
     assert len(decode_chart(first.chart)) == 53
     assert (second.cagr, second.cagr_years) == (2.0, 1)
+
+
+def test_a_stock_is_due_for_its_beta_until_looked_up(session: Session) -> None:
+    session.add(
+        instrument("S", profiled_at=100.0, cagr_at=100.0, chart=encode_chart([1.0]), fund_at=None)
+    )
+    session.commit()
+
+    assert [item.fund for item in lookups_due(session, 50.0, 50.0)] == [True]
+    set_fund_facts(session, "S", "", "", None, None, 200.0, beta=1.3)
+    session.commit()
+
+    assert lookups_due(session, 50.0, 50.0) == []
+    assert _row(session, "S").beta == 1.3

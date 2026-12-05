@@ -98,6 +98,7 @@ export function activeChips(filters, growthYears = 1) {
   if (filters.peMax) add('peMax', chipLabel('peMax', filters.peMax));
   if (filters.yieldMin) add('yieldMin', chipLabel('yieldMin', filters.yieldMin));
   if (filters.cagrMin) add('cagrMin', chipLabel('cagrMin', filters.cagrMin, growthYears));
+  if (filters.betaMax) add('betaMax', chipLabel('betaMax', filters.betaMax));
   if (filters.expenseMax) add('expenseMax', chipLabel('expenseMax', filters.expenseMax));
   if (filters.fundFamily) add('fundFamily', filters.fundFamily);
   if (filters.fundCategory) add('fundCategory', filters.fundCategory);
@@ -124,6 +125,7 @@ function appliesTo(field, info) {
   if (field === 'peMax') return Boolean(info.pe);
   if (field === 'yieldMin') return Boolean(info.dividend);
   if (field === 'cagrMin') return Boolean(info.growth);
+  if (field === 'betaMax') return Boolean(info.beta);
   if (
     field === 'expenseMax' ||
     field === 'fundFamily' ||
