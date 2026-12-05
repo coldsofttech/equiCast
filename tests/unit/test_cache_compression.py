@@ -1,6 +1,7 @@
 """Tests for compressing the larger values the disk cache keeps."""
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ BIG = [f"2026-01-{day:02d}:{day * 1.5}" for day in range(1, 29)] * 40
 
 
 def _modes(directory: Path) -> list[int]:
-    with sqlite3.connect(directory / "cache.db") as connection:
+    with closing(sqlite3.connect(directory / "cache.db")) as connection:
         return [row[0] for row in connection.execute("SELECT mode FROM Cache ORDER BY rowid")]
 
 

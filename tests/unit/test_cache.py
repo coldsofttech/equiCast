@@ -14,6 +14,7 @@ from equicast_market.models import (
     Dividend,
     EarningsEvent,
     Fundamentals,
+    FundFacts,
     Instrument,
     InstrumentDetails,
     IntradaySeries,
@@ -52,8 +53,11 @@ class FakeProvider:
     def website(self, symbol: str) -> str:
         return self._call("website", symbol) or ""
 
-    def recent_history(self, symbol: str) -> list[PriceBar]:
-        return self._call("recent_history", symbol) or []
+    def recent_history(self, symbol: str, years: int = 1) -> list[PriceBar]:
+        return self._call("recent_history", symbol, years) or []
+
+    def fund_facts(self, symbol: str) -> FundFacts:
+        return self._call("fund_facts", symbol) or FundFacts()
 
     def details(self, symbol: str) -> InstrumentDetails | None:
         return self._call("details", symbol)  # type: ignore[no-any-return]
@@ -125,7 +129,7 @@ CACHED_LISTS: list[tuple[str, Any]] = [
 UNCACHED: list[tuple[str, tuple[Any, ...], Any]] = [
     ("snapshots", (["AAPL"],), [Snapshot("AAPL")]),
     ("website", ("AAPL",), "https://apple.com"),
-    ("recent_history", ("AAPL",), [BAR]),
+    ("recent_history", ("AAPL", 1), [BAR]),
     ("intraday", ("AAPL", "1h"), IntradaySeries()),
     ("quote", ("AAPL",), Quote(1.0)),
 ]

@@ -184,7 +184,7 @@ def test_fund_facts_come_from_the_fund_profile_and_statistics(yf_data: type[Fake
         )
     ]
     facts = load_fund_facts("VOO")
-    url, params = yf_data.calls[0]
+    _, params = yf_data.calls[0]
     assert params == {"modules": "fundProfile,defaultKeyStatistics"}
     assert (facts.family, facts.category) == ("Vanguard", "Large Blend")
     assert facts.expense_ratio == 0.03
@@ -196,7 +196,12 @@ def test_fund_facts_are_empty_for_a_security_that_is_not_a_fund(
 ) -> None:
     yf_data.script = [_summary(fundProfile=None, defaultKeyStatistics={})]
     facts = load_fund_facts("AAPL")
-    assert (facts.family, facts.category, facts.expense_ratio, facts.inception) == ("", "", None, None)
+    assert (facts.family, facts.category, facts.expense_ratio, facts.inception) == (
+        "",
+        "",
+        None,
+        None,
+    )
 
 
 def test_fund_facts_are_empty_when_yahoo_does_not_know_the_symbol(

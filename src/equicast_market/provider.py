@@ -8,8 +8,8 @@ if TYPE_CHECKING:
     from equicast_market.models import (
         CompanyProfile,
         Dividend,
-        FundFacts,
         Fundamentals,
+        FundFacts,
         Instrument,
         InstrumentDetails,
         IntradaySeries,
