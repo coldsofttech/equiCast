@@ -28,6 +28,17 @@ const OPTIONS = {
   ],
 };
 const IMPACT = { total: 29663, in_scope: 4200, to_download: 1150, seconds: 1200 };
+const STATUS = {
+  state: 'idle',
+  done: 0,
+  total: 0,
+  ready: 100,
+  last_completed: null,
+  refresh_mode: 'daily',
+  threads: 0,
+  max_threads: 4,
+  error: '',
+};
 
 /**
  * Answers the panel's requests; `routes` maps a path fragment to a body.
@@ -40,6 +51,7 @@ function mockApi(routes = {}) {
     '/scope/options': OPTIONS,
     '/scope/preview': IMPACT,
     '/screener/scope': SCOPE,
+    '/screener/status': STATUS,
     ...routes,
   };
   vi.stubGlobal(
@@ -164,7 +176,8 @@ describe('ScopePanel', () => {
     );
     renderPanel();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('offline');
+    const alerts = await screen.findAllByRole('alert');
+    expect(alerts[0]).toHaveTextContent('offline');
   });
 
   it('keeps the panel open and shows the error when saving fails', async () => {

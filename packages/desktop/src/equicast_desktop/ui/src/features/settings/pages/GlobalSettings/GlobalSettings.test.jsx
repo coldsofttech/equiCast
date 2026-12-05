@@ -42,7 +42,7 @@ describe('GlobalSettings', () => {
     mockApi();
     render(<GlobalSettings />);
     expect(screen.getByRole('heading', { level: 1, name: 'App settings' })).toBeInTheDocument();
-    for (const name of ['Screener data', 'Community ISIN list', 'Reset cache', 'Logs']) {
+    for (const name of ['Community ISIN list', 'Reset cache', 'Logs']) {
       expect(screen.getByRole('heading', { name })).toBeInTheDocument();
     }
     await screen.findByRole('option', { name: /Everything/ });

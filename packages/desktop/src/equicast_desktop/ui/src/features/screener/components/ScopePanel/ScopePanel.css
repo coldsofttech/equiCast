@@ -172,3 +172,21 @@
 .scope-help-body ul {
   padding-left: 1.2rem;
 }
+
+.scope-refresh {
+  display: grid;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.scope-refresh-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.scope-refresh-form {
+  display: grid;
+  gap: 1rem;
+}

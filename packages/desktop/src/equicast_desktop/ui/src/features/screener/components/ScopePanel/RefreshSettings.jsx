@@ -7,8 +7,8 @@ const MODES = config.settings.refreshModes;
 /** @typedef {'daily' | 'weekly' | 'manual'} RefreshMode */
 /** @typedef {{ mode?: RefreshMode, threads?: number }} Draft */
 
-/** When the Screener's data refreshes, whether one is running, and a way to run one now. */
-export function ScreenerDataCard() {
+/** When this user's Screener data refreshes, how many requests run at once, and a way to refresh now. */
+export function RefreshSettings() {
   const { status, error, refresh, chooseMode, chooseThreads } = useScreenerStatus();
   // What was picked but not saved yet; a pick that equals what is saved is no change.
   const [draft, setDraft] = useState(/** @type {Draft} */ ({}));
@@ -39,15 +39,14 @@ export function ScreenerDataCard() {
   }
 
   return (
-    <section className="profile-card" aria-labelledby="screener-data-title">
-      <h3 id="screener-data-title" className="settings-danger-title">
-        Screener data
+    <section className="scope-refresh" aria-labelledby="screener-data-title">
+      <h3 id="screener-data-title" className="scope-refresh-title">
+        Data refresh
       </h3>
       <p className="muted">
-        The Screener works from prices and figures kept on this computer, refreshed in the
-        background so searching stays fast.
+        How your Screener data is kept up to date in the background. These choices are yours alone.
       </p>
-      <form className="settings-main" onSubmit={save}>
+      <form className="scope-refresh-form" onSubmit={save}>
         <div className="screener-data-fields">
           <label>
             Refresh
@@ -85,12 +84,12 @@ export function ScreenerDataCard() {
           </label>
         </div>
         <div className="profile-actions">
-          <button type="submit" className="login-submit profile-save" disabled={!changed}>
-            Save changes
+          <button type="submit" className="button-primary" disabled={!changed}>
+            Apply refresh settings
           </button>
           <button
             type="button"
-            className="profile-button"
+            className="button-outline"
             disabled={!status || running}
             onClick={refresh}
           >

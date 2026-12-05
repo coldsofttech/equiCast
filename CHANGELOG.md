@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The Screener now lists only the securities in your scope; tick "Show all" above the results to list the rest too, and your choice is remembered.
 - The `EXAMPLE_API_LOG_LEVEL` setting is gone; the log level is now chosen in App settings.
 - Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
+- The Screener's refresh schedule and threads moved from App settings to the Screener's gear panel, and are now set per user.
 - Each user on a computer now has their own market and Screener data, and Reset cache clears only the signed-in user's. Only one Screener download runs at a time.
 - Closing the app now stops the Screener download and leaves nothing running in the background; it carries on at the next start.
 

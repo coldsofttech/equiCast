@@ -2,6 +2,7 @@ import './ScopePanel.css';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { useScope } from '../../hooks/useScope.js';
 import { DEFAULT_LIMIT, SCOPE_FIELDS, saveLabel, summarize } from '../../helpers/scope.js';
+import { RefreshSettings } from './RefreshSettings.jsx';
 import { ScopeHelp } from './ScopeHelp.jsx';
 import { ScopeRuleCard } from './ScopeRuleCard.jsx';
 
@@ -26,6 +27,7 @@ export function ScopePanel({ onClose, onSaved }) {
 
   return (
     <Drawer open title="Screener scope" onClose={onClose}>
+      <RefreshSettings />
       {!draft ? (
         error ? (
           <p className="login-error" role="alert">

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ScreenerDataCard } from './ScreenerDataCard.jsx';
+import { RefreshSettings } from './RefreshSettings.jsx';
 
 const IDLE = {
   state: 'idle',
@@ -37,12 +37,12 @@ function mockStatus(initial) {
   return calls;
 }
 
-describe('ScreenerDataCard', () => {
+describe('RefreshSettings', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('shows the refresh mode and when the data was last refreshed', async () => {
     mockStatus(IDLE);
-    const { container } = render(<ScreenerDataCard />);
+    const { container } = render(<RefreshSettings />);
 
     expect(await screen.findByText(/Last refreshed/)).toBeInTheDocument();
     expect(screen.getByLabelText('Refresh')).toHaveValue('daily');
@@ -51,12 +51,12 @@ describe('ScreenerDataCard', () => {
 
   it('saves a new refresh mode when Save changes is pressed', async () => {
     const calls = mockStatus(IDLE);
-    render(<ScreenerDataCard />);
+    render(<RefreshSettings />);
     await screen.findByText(/Last refreshed/);
 
     await userEvent.selectOptions(screen.getByLabelText('Refresh'), 'manual');
     expect(calls.some((call) => call.method === 'PUT')).toBe(false);
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Apply refresh settings' }));
 
     await waitFor(() => expect(screen.getByLabelText('Refresh')).toHaveValue('manual'));
     const put = calls.find((call) => call.method === 'PUT');
@@ -65,7 +65,7 @@ describe('ScreenerDataCard', () => {
 
   it('starts a refresh and shows its progress', async () => {
     mockStatus(IDLE);
-    render(<ScreenerDataCard />);
+    render(<RefreshSettings />);
 
     await userEvent.click(await screen.findByRole('button', { name: 'Refresh now' }));
 
@@ -75,7 +75,7 @@ describe('ScreenerDataCard', () => {
 
   it('says so when it has never refreshed, and why the last refresh stopped', async () => {
     mockStatus({ ...IDLE, last_completed: null, state: 'failed', error: 'offline' });
-    render(<ScreenerDataCard />);
+    render(<RefreshSettings />);
 
     expect(await screen.findByText('Not refreshed yet')).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('offline');

@@ -2,9 +2,8 @@ import '../Settings/Settings.css';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
 import { LoggingCard } from '../../components/LoggingCard/LoggingCard.jsx';
 import { ResetCacheCard } from '../../components/ResetCacheCard/ResetCacheCard.jsx';
-import { ScreenerDataCard } from '../../components/ScreenerDataCard/ScreenerDataCard.jsx';
 
-/** What belongs to this computer rather than to an account: the Screener's data, the community ISIN list, the cache and the logs. */
+/** What belongs to this computer rather than to an account: the community ISIN list, the cache and the logs. */
 /** @param {{ onBack?: () => void }} props */
 export function GlobalSettings({ onBack }) {
   return (
@@ -22,7 +21,6 @@ export function GlobalSettings({ onBack }) {
       </div>
       <p className="muted">These apply to everyone who uses equiCast on this computer.</p>
       <div className="settings-layout">
-        <ScreenerDataCard />
         <div className="settings-pair settings-pair-even">
           <CommunityIsinCard />
           <ResetCacheCard />
