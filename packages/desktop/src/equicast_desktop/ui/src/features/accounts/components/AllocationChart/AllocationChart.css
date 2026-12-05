@@ -1,0 +1,17 @@
+.allocation-chart {
+  width: 100%;
+  max-width: 14rem;
+  height: auto;
+}
+
+.allocation-chart-rest {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 5;
+}
+
+.allocation-chart-total {
+  fill: var(--text);
+  font-size: 5px;
+  font-weight: 700;
+}

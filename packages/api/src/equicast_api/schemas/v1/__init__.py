@@ -70,7 +70,15 @@ if TYPE_CHECKING:
     )
     from equicast_api.schemas.v1.users.accounts.accounts import AccountCreate, AccountResponse
     from equicast_api.schemas.v1.users.accounts.holdings import HoldingCreate, HoldingResponse
-    from equicast_api.schemas.v1.users.accounts.pies import PieCreate, PieResponse
+    from equicast_api.schemas.v1.users.accounts.pies import (
+        PieAllocation,
+        PieAllocationsReplace,
+        PieCreate,
+        PieHoldingResponse,
+        PieMove,
+        PieResponse,
+        PieUpdate,
+    )
     from equicast_api.schemas.v1.users.password import PasswordChange
     from equicast_api.schemas.v1.users.recovery import RecoveryStatusResponse, RecoveryUpdate
     from equicast_api.schemas.v1.users.settings import SettingsUpdate
@@ -160,8 +168,13 @@ _EXPORTS = {
         "HoldingResponse",
     ),
     "equicast_api.schemas.v1.users.accounts.pies": (
+        "PieAllocation",
+        "PieAllocationsReplace",
         "PieCreate",
+        "PieHoldingResponse",
+        "PieMove",
         "PieResponse",
+        "PieUpdate",
     ),
     "equicast_api.schemas.v1.whoami": ("WhoAmIResponse",),
 }
@@ -210,8 +223,13 @@ __all__ = [
     "OfficerResponse",
     "PasswordChange",
     "PasswordReset",
+    "PieAllocation",
+    "PieAllocationsReplace",
     "PieCreate",
+    "PieHoldingResponse",
+    "PieMove",
     "PieResponse",
+    "PieUpdate",
     "PressureResponse",
     "ProfileResponse",
     "ProfileTile",

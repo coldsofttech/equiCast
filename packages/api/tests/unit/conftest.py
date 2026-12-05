@@ -67,6 +67,9 @@ class FakeMarket:
     def search(self, q: str, limit: int = 10) -> Any:
         return self._call("search", q, limit) or []
 
+    def quote(self, symbol: str) -> Any:
+        return self._call("quote", symbol)
+
     def details(self, symbol: str) -> Any:
         return self._call("details", symbol)
 

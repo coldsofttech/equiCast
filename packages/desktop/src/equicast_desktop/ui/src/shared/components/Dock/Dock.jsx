@@ -1,5 +1,6 @@
 import './Dock.css';
 import { useCallback, useRef, useState } from 'react';
+import { BsArrowLeft } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   EyeIcon,
@@ -35,6 +36,32 @@ const isScreenerShortcut = (event) =>
   !event.altKey &&
   event.key.toLowerCase() === shortcutKey;
 
+/**
+ * Arrow icon: returns to the page the holding or pie was opened from. Only on a holding or pie
+ * page, and not when it was opened from the search, which has no page to go back to.
+ */
+function BackTool() {
+  const navigate = useNavigate();
+  const { pathname, state } = useLocation();
+  const onPie = /^\/accounts\/[^/]+\/pies\/[^/]+/.test(pathname);
+  if (!(pathname.startsWith(`${routes.holdings}/`) || onPie) || state?.fromSearch) return null;
+
+  return (
+    <>
+      <button
+        type="button"
+        className="dock-button"
+        aria-label="Go back"
+        title="Go back"
+        onClick={() => navigate(-1)}
+      >
+        <BsArrowLeft aria-hidden="true" />
+      </button>
+      <span className="dock-divider" aria-hidden="true" />
+    </>
+  );
+}
+
 function SearchTool() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -62,7 +89,9 @@ function SearchTool() {
         <HoldingSearch
           onSelect={(item) => {
             close();
-            navigate(`${routes.holdings}/${encodeURIComponent(item.symbol)}`);
+            navigate(`${routes.holdings}/${encodeURIComponent(item.symbol)}`, {
+              state: { fromSearch: true },
+            });
           }}
         />
       </Spotlight>
@@ -247,6 +276,7 @@ export function Dock({
         <LogoMark size={logoSize} />
       </a>
       <span className="dock-divider" aria-hidden="true" />
+      <BackTool />
       <SearchTool />
       <ScreenerTool />
       <AppSettingsTool />

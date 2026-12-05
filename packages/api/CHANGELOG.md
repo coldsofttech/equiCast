@@ -10,6 +10,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - Sign-in, profile, password change and a forgotten password reset with security questions.
 - Settings for currency, transaction type, tax details, the market data vendor and the log level, and a way to delete your account along with its market and Screener data.
 - Investment accounts, holdings found by ticker search, pies and ISIN overrides, and a search across them.
+- Pies you can fill with holdings, each with a target percentage that always totals 100%, plus renaming, deleting and moving holdings between a pie and its account.
 - Market data for each holding and instrument: price chart with key events, growth, rating, statistics, about, news and dividends converted to your currency, with pages suited to funds, indexes and futures.
 - The Screener: filters, sorting and paging for every security type, ready-made chips, refresh progress and a way to reset its data.
 - Each user's own Screener data and scope, including which securities get websites, growth and charts and how many years of growth and chart are downloaded.

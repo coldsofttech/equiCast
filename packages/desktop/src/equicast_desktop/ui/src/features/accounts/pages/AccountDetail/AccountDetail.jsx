@@ -1,6 +1,6 @@
 import './AccountDetail.css';
 import { useCallback, useEffect, useState } from 'react';
-import { BsPencil, BsTrash } from 'react-icons/bs';
+import { BsPencil, BsPlusLg, BsTrash } from 'react-icons/bs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   createHolding,
@@ -16,10 +16,7 @@ import { Icon } from '../../../../icons/Icon.jsx';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
-import {
-  InstrumentIcon,
-  TypeBadge,
-} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 
@@ -127,14 +124,14 @@ export function AccountDetail({ user, balancesHidden = false }) {
     <section className="profile" aria-labelledby="account-title">
       <div className="page-heading">
         <div className="account-card-summary">
-          <Icon name={account.icon} />
+          <Icon name={account.icon} size={72} />
           <div>
             <h2 className="eyebrow">Account</h2>
             <h1 id="account-title" className="page-title">
               {account.name}
             </h1>
             <span className="chip">{account.account_type}</span>
-            {account.vendor && <span className="muted"> {account.vendor}</span>}
+            {account.vendor && <span className="chip">{account.vendor}</span>}
             {account.description && <p className="muted">{account.description}</p>}
           </div>
         </div>
@@ -183,8 +180,14 @@ export function AccountDetail({ user, balancesHidden = false }) {
             <h2 id="pies-title" className="account-section-title">
               Pies
             </h2>
-            <button type="button" className="button-outline" onClick={() => setAddingPie(true)}>
-              Add Pie
+            <button
+              type="button"
+              className="button-outline account-add"
+              aria-label="Add Pie"
+              title="Add Pie"
+              onClick={() => setAddingPie(true)}
+            >
+              <BsPlusLg aria-hidden="true" />
             </button>
           </div>
           {pies.length === 0 ? (
@@ -205,7 +208,9 @@ export function AccountDetail({ user, balancesHidden = false }) {
                   <span className="holding-main">
                     <span className="instrument-name">
                       <Icon name={pie.icon} />
-                      <strong>{pie.name}</strong>
+                      <Link className="holding-link" to={`/accounts/${account.id}/pies/${pie.id}`}>
+                        <strong>{pie.name}</strong>
+                      </Link>
                     </span>
                     {/* Pies cannot hold tickers yet, so every pie is empty and worth nothing. */}
                     <span className="muted">0 holdings</span>
@@ -226,8 +231,14 @@ export function AccountDetail({ user, balancesHidden = false }) {
             <h2 id="holdings-title" className="account-section-title">
               Holdings
             </h2>
-            <button type="button" className="button-outline" onClick={() => setAddingHolding(true)}>
-              Add Holding
+            <button
+              type="button"
+              className="button-outline account-add"
+              aria-label="Add Holding"
+              title="Add Holding"
+              onClick={() => setAddingHolding(true)}
+            >
+              <BsPlusLg aria-hidden="true" />
             </button>
           </div>
           {holdings.length === 0 ? (
@@ -243,29 +254,19 @@ export function AccountDetail({ user, balancesHidden = false }) {
                 // There are no live prices yet, so a holding is valued at what it cost.
                 const value = holding.quantity * holding.average_price;
                 return (
-                  <li key={holding.id} className="profile-card holding-item holding-position">
-                    <span className="holding-main">
-                      <span className="instrument-name">
-                        <InstrumentIcon
-                          url={holding.icon_url}
-                          symbol={holding.ticker}
-                          type={holding.instrument_type}
-                        />
-                        <strong>{holding.ticker}</strong>
-                        {holding.name && <span className="muted">{holding.name}</span>}
-                        <TypeBadge type={holding.instrument_type} />
-                      </span>
-                      <span className="muted">
-                        {holding.quantity} {holding.quantity === 1 ? 'share' : 'shares'}
-                      </span>
+                  <HoldingCard
+                    key={holding.id}
+                    ticker={holding.ticker}
+                    name={holding.name}
+                    instrumentType={holding.instrument_type}
+                    iconUrl={holding.icon_url}
+                    quantity={holding.quantity}
+                    value={balancesHidden ? hidden : money(value)}
+                  >
+                    <span className="muted">
+                      {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
                     </span>
-                    <span className="holding-figures">
-                      <strong>{balancesHidden ? hidden : money(value)}</strong>
-                      <span className="muted">
-                        {balancesHidden ? '••••' : `+${money(0)} (+0.0%)`}
-                      </span>
-                    </span>
-                  </li>
+                  </HoldingCard>
                 );
               })}
             </ul>

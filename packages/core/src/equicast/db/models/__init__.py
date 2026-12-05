@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from equicast.db.models.isin_override import IsinOverrideTable
     from equicast.db.models.password_history import PasswordHistoryTable
     from equicast.db.models.pie import PieTable
+    from equicast.db.models.pie_holding import PieHoldingTable
     from equicast.db.models.recovery_answer import RecoveryAnswerTable
     from equicast.db.models.scope_rule import ScopeRuleTable
     from equicast.db.models.user import UserTable
@@ -24,6 +25,7 @@ __all__ = [
     "HoldingTable",
     "IsinOverrideTable",
     "PasswordHistoryTable",
+    "PieHoldingTable",
     "PieTable",
     "RecoveryAnswerTable",
     "ScopeRuleTable",
@@ -40,6 +42,7 @@ _EXPORTS = {
     "equicast.db.models.isin_override": ("IsinOverrideTable",),
     "equicast.db.models.password_history": ("PasswordHistoryTable",),
     "equicast.db.models.pie": ("PieTable",),
+    "equicast.db.models.pie_holding": ("PieHoldingTable",),
     "equicast.db.models.recovery_answer": ("RecoveryAnswerTable",),
     "equicast.db.models.scope_rule": ("ScopeRuleTable",),
     "equicast.db.models.user": ("UserTable",),

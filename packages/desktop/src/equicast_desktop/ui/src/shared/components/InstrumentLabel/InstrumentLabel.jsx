@@ -2,7 +2,7 @@ import './InstrumentLabel.css';
 import { useState } from 'react';
 import config from '../../../config/config.json';
 
-const TYPE_LABELS = new Map([['Equity', 'Stock']]);
+const TYPE_LABELS = new Map([['equity', 'Stock']]);
 const ICON_SIZE = config.glyphs.size;
 
 const CHART = ['M3 3v18h18', 'M7 15l4-4 3 3 5-6'];
@@ -96,7 +96,7 @@ export function TypeBadge({ type }) {
   if (!type) return null;
   return (
     <span className={`type-badge type-badge-${type.toLowerCase()}`}>
-      {TYPE_LABELS.get(type) ?? type}
+      {TYPE_LABELS.get(type.toLowerCase()) ?? type}
     </span>
   );
 }

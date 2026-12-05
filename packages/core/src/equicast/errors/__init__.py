@@ -15,8 +15,13 @@ if TYPE_CHECKING:
         NotFoundError,
         ValidationError,
     )
-    from equicast.errors.holdings import HoldingExistsError
-    from equicast.errors.pies import PieExistsError
+    from equicast.errors.holdings import HoldingExistsError, UnknownHoldingError
+    from equicast.errors.pies import (
+        PieExistsError,
+        PieHoldingInUseError,
+        PieNotEmptyError,
+        UnknownPieError,
+    )
     from equicast.errors.users import (
         InvalidCredentialsError,
         RecoveryNotSetError,
@@ -35,9 +40,13 @@ __all__ = [
     "InvalidCredentialsError",
     "NotFoundError",
     "PieExistsError",
+    "PieHoldingInUseError",
+    "PieNotEmptyError",
     "RecoveryNotSetError",
     "TooManyAttemptsError",
     "UnknownAccountError",
+    "UnknownHoldingError",
+    "UnknownPieError",
     "UnknownUserError",
     "UserExistsError",
     "ValidationError",
@@ -54,8 +63,13 @@ _EXPORTS = {
         "NotFoundError",
         "ValidationError",
     ),
-    "equicast.errors.holdings": ("HoldingExistsError",),
-    "equicast.errors.pies": ("PieExistsError",),
+    "equicast.errors.holdings": ("HoldingExistsError", "UnknownHoldingError"),
+    "equicast.errors.pies": (
+        "PieExistsError",
+        "PieHoldingInUseError",
+        "PieNotEmptyError",
+        "UnknownPieError",
+    ),
     "equicast.errors.users": (
         "InvalidCredentialsError",
         "RecoveryNotSetError",

@@ -13,6 +13,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - Settings for currency, transaction type and tax details, and a way to delete your account.
 - Investment accounts with their own detail page, and holdings found by searching Yahoo Finance for a ticker.
 - Pies to group holdings within an account, and ISIN overrides for securities with a wrong or missing ISIN.
+- Pie holdings with target allocations that always total 100%, actual weight and drift, and moving quantity between an account and its pies.
 - A search across your accounts, pies and holdings.
 - For each holding, a price chart with key events, growth, rating, statistics, about and news, and dividends converted to your currency.
 - A market data vendor you choose for yourself, with the lifetime of cached answers set in the settings.

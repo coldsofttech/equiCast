@@ -123,6 +123,7 @@ def test_the_package_exports_exactly_the_models() -> None:
         "InstrumentStats",
         "MarketSettings",
         "Pie",
+        "PieHolding",
         "PriceRange",
         "User",
     ]

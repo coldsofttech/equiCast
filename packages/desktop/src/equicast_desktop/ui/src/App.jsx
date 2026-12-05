@@ -4,6 +4,7 @@ import { getRecovery } from './api/users/index.js';
 import config from './config/config.json';
 import { Dock } from './shared/components/Dock/Dock.jsx';
 import { AccountDetail } from './features/accounts/pages/AccountDetail/AccountDetail.jsx';
+import { PieDetail } from './features/accounts/pages/PieDetail/PieDetail.jsx';
 import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
 import { GlobalSettings } from './features/settings/pages/GlobalSettings/GlobalSettings.jsx';
 import { Dashboard } from './features/dashboard/pages/Dashboard/Dashboard.jsx';
@@ -97,6 +98,10 @@ export function App() {
             <Route
               path="/accounts/:accountId"
               element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
+            />
+            <Route
+              path="/accounts/:accountId/pies/:pieId"
+              element={<PieDetail user={user} balancesHidden={balancesHidden} />}
             />
             <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
             <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />

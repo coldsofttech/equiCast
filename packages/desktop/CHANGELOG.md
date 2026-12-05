@@ -9,6 +9,10 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - The equiCast desktop app: a native Windows window for the tool, with a `--no-window` mode that only serves the app so a browser can be used.
 - Sign-in with profile tiles when there are one or two accounts, a floating chip cloud on the brand panel, and a forgotten password reset with security questions.
 - A Dashboard with a greeting by name, an Accounts page with account cards, and account pages with holdings and pies.
+- Pie pages now show Value, Profit / loss and Income / dividends cards like accounts, use icons for Import, Export and Edit allocations, and go back through the dock arrow.
+- Clicking a holding card on an account or pie page opens that holding's page.
+- A back button on the holding page returns to the page you came from.
+- A page for each pie where you set target allocations, rebalance them automatically, and import or export holdings between the pie and its account.
 - Profile and Settings pages for name, username, picture, password, currency, transaction type, tax details and the market data vendor, with Delete account on the Profile page.
 - Ticker search, also opened with Ctrl+K and moved through with the arrow keys, that leaves out option contracts, and a spotlight search across your accounts.
 - A page for each holding with a price chart and key events, growth, rating, statistics, about, news and dividends in your currency, with layouts suited to stocks, funds, ETFs, indexes, futures, currencies and crypto, and icons for instruments without one.

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from equicast.models.holding import Holding
     from equicast.models.instrument_stats import InstrumentStats, PriceRange
     from equicast.models.pie import Pie
+    from equicast.models.pie_holding import PieHolding
     from equicast.models.settings import GeneralSettings, MarketSettings
     from equicast.models.user import User
 
@@ -22,6 +23,7 @@ __all__ = [
     "InstrumentStats",
     "MarketSettings",
     "Pie",
+    "PieHolding",
     "PriceRange",
     "User",
 ]
@@ -33,6 +35,7 @@ _EXPORTS = {
     "equicast.models.holding": ("Holding",),
     "equicast.models.instrument_stats": ("InstrumentStats", "PriceRange"),
     "equicast.models.pie": ("Pie",),
+    "equicast.models.pie_holding": ("PieHolding",),
     "equicast.models.settings": ("GeneralSettings", "MarketSettings"),
     "equicast.models.user": ("User",),
 }

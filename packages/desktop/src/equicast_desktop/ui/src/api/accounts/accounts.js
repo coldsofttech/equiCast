@@ -66,6 +66,54 @@ export const listPies = (userId, accountId) =>
 /**
  * @param {number} userId
  * @param {number} accountId
+ * @param {number} pieId
+ */
+export const listPieHoldings = (userId, accountId, pieId) =>
+  request(`/users/${userId}/accounts/${accountId}/pies/${pieId}/holdings`);
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {number} pieId
+ * @param {{symbol: string, target_pct: number}[]} allocations
+ */
+export const replacePieHoldings = (userId, accountId, pieId, allocations) =>
+  request(`/users/${userId}/accounts/${accountId}/pies/${pieId}/holdings`, {
+    method: 'PUT',
+    body: JSON.stringify({ allocations }),
+  });
+
+/**
+ * Move part of an account holding into a pie.
+ *
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {number} pieId
+ * @param {{symbol: string, percent: number}} move
+ */
+export const importIntoPie = (userId, accountId, pieId, move) =>
+  request(`/users/${userId}/accounts/${accountId}/pies/${pieId}/import`, {
+    method: 'POST',
+    body: JSON.stringify(move),
+  });
+
+/**
+ * Move part of a pie holding into the account.
+ *
+ * @param {number} userId
+ * @param {number} accountId
+ * @param {number} pieId
+ * @param {{symbol: string, percent: number}} move
+ */
+export const exportFromPie = (userId, accountId, pieId, move) =>
+  request(`/users/${userId}/accounts/${accountId}/pies/${pieId}/export`, {
+    method: 'POST',
+    body: JSON.stringify(move),
+  });
+
+/**
+ * @param {number} userId
+ * @param {number} accountId
  * @param {{name: string, description: string, icon: string | null}} pie
  */
 export const createPie = (userId, accountId, pie) =>
