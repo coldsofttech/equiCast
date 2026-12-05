@@ -37,6 +37,7 @@ def __getattr__(name: str) -> Any:
             Instrument.pe_ratio,
             Instrument.dividend_yield,
             Instrument.cagr,
+            Instrument.avg_volume,
             Instrument.website,
             Instrument.chart,
         ),
@@ -45,6 +46,7 @@ def __getattr__(name: str) -> Any:
             "price": Instrument.price,
             "change": Instrument.change_percent,
             "cagr": Instrument.cagr,
+            "volume": Instrument.avg_volume,
             "symbol": Instrument.symbol,
             "name": Instrument.name,
         },
@@ -70,6 +72,7 @@ def to_row(record: Any) -> ScreenerRow:
         pe_ratio=record.pe_ratio,
         dividend_yield=record.dividend_yield,
         cagr=record.cagr,
+        avg_volume=record.avg_volume,
         website=record.website,
         trend=decode_chart(record.chart),
     )

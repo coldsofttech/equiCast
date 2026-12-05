@@ -32,6 +32,9 @@ class ScreenerRowResponse(BaseModel):
     cagr: float | None = Field(
         default=None, description="Growth per year over the last year, in percent.", examples=[12.4]
     )
+    avg_volume: float | None = Field(
+        default=None, description="Average daily volume, in units traded.", examples=[48200000]
+    )
     in_scope: bool = Field(
         default=True,
         description=(

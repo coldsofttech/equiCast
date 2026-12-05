@@ -28,6 +28,15 @@
     "sort": { "key": "cagr", "ascending": false }
   },
   {
+    "id": "broad-markets",
+    "label": "Broad markets",
+    "types": ["INDEX"],
+    "filters": {
+      "symbols": "^GSPC,^DJI,^IXIC,^RUT,^FTSE,^GDAXI,^FCHI,^STOXX50E,^N225,^HSI,^AXJO,^GSPTSE,^BSESN,^NSEI"
+    },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
     "id": "large",
     "label": "Large caps",
     "types": ["EQUITY"],
@@ -81,6 +90,71 @@
     "label": "Low volatility",
     "types": ["EQUITY", "ETF", "MUTUALFUND"],
     "filters": { "marketCapMin": "100000000", "betaMax": "0.8" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "majors",
+    "label": "Majors",
+    "types": ["CURRENCY"],
+    "filters": {
+      "symbols": "EURUSD=X,USDJPY=X,GBPUSD=X,USDCHF=X,AUDUSD=X,USDCAD=X,EURJPY=X,EURGBP=X,EURCHF=X,GBPJPY=X,AUDJPY=X,CADJPY=X,CHFJPY=X,EURAUD=X,EURCAD=X"
+    },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "usd-pairs",
+    "label": "USD pairs",
+    "types": ["CURRENCY"],
+    "filters": { "text": "USD" },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "strengthening-usd",
+    "label": "Strengthening vs USD",
+    "types": ["CURRENCY"],
+    "filters": { "quoteCurrency": "USD", "cagrMin": "0" },
+    "sort": { "key": "cagr", "ascending": false }
+  },
+  {
+    "id": "most-active",
+    "label": "Most active",
+    "types": ["FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "volume", "ascending": false }
+  },
+  {
+    "id": "crypto-large",
+    "label": "Large caps",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMin": "10000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "crypto-small",
+    "label": "Small caps",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMax": "1000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "low-volatility-index",
+    "label": "Low volatility",
+    "types": ["INDEX"],
+    "filters": { "volatilityMax": "15" },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "low-volatility-currency",
+    "label": "Low volatility",
+    "types": ["CURRENCY"],
+    "filters": { "volatilityMax": "6" },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "low-volatility-crypto",
+    "label": "Low volatility",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMin": "1000000000", "volatilityMax": "50" },
     "sort": { "key": "market_cap", "ascending": false }
   }
 ]

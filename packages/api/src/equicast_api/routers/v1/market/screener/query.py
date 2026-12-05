@@ -21,6 +21,12 @@ _DEFAULT_TYPE = InstrumentType("EQUITY")
 _DEFAULT_SORT = ScreenerSort("market_cap")
 
 
+def _symbol_list(value: str | None) -> tuple[str, ...] | None:
+    """The comma-separated symbols as a tuple, or ``None`` when none were given."""
+    found = tuple(part.strip() for part in (value or "").split(",") if part.strip())
+    return found or None
+
+
 def _row_response(row: ScreenerRow, in_scope: set[str] | None) -> ScreenerRowResponse:
     from equicast_api.routers.v1.market.common import icon_url
     from equicast_api.schemas.v1 import ScreenerRowResponse
@@ -57,6 +63,14 @@ def screen_instruments(
         str | None, Query(max_length=100, description="Industry.", examples=["Software"])
     ] = None,
     q: Annotated[str | None, Query(max_length=50, description="Part of a symbol or name.")] = None,
+    symbols: Annotated[
+        str | None,
+        Query(
+            max_length=500,
+            description="Only these symbols, separated by commas.",
+            examples=["^GSPC,^FTSE"],
+        ),
+    ] = None,
     include_duplicates: Annotated[
         bool, Query(description="Also list a company on every exchange it is listed on.")
     ] = False,
@@ -75,6 +89,29 @@ def screen_instruments(
     beta_max: Annotated[
         float | None,
         Query(description="Beta at most; 5-year for a stock, 3-year for an ETF or fund."),
+    ] = None,
+    volatility_max: Annotated[
+        float | None,
+        Query(ge=0, description="Volatility at most, in percent a year over the last year."),
+    ] = None,
+    base_currency: Annotated[
+        str | None,
+        Query(
+            pattern=r"^[A-Za-z]{3}$",
+            description="A currency pair's first currency.",
+            examples=["EUR"],
+        ),
+    ] = None,
+    quote_currency: Annotated[
+        str | None,
+        Query(
+            pattern=r"^[A-Za-z]{3}$",
+            description="A currency pair's second currency.",
+            examples=["USD"],
+        ),
+    ] = None,
+    volume_min: Annotated[
+        float | None, Query(ge=0, description="Average daily volume at least.")
     ] = None,
     fund_family: Annotated[
         str | None, Query(max_length=100, description="Only this fund family's.")
@@ -114,6 +151,7 @@ def screen_instruments(
                 sector=sector or None,
                 industry=industry or None,
                 text=q.strip() if q and q.strip() else None,
+                symbols=_symbol_list(symbols),
                 include_duplicates=include_duplicates,
                 market_cap_min=market_cap_min,
                 market_cap_max=market_cap_max,
@@ -124,6 +162,10 @@ def screen_instruments(
                 cagr_min=cagr_min,
                 expense_ratio_max=expense_ratio_max,
                 beta_max=beta_max,
+                volatility_max=volatility_max,
+                base_currency=base_currency.upper() if base_currency else None,
+                quote_currency=quote_currency.upper() if quote_currency else None,
+                volume_min=volume_min,
                 fund_family=fund_family or None,
                 fund_category=fund_category or None,
                 fund_age_min=fund_age_min,

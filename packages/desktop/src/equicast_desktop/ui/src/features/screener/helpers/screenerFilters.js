@@ -37,6 +37,9 @@ export function exchangeLabel(code) {
   return name ? `${name} (${code})` : code;
 }
 
+/** The currencies a pair can be filtered by. */
+export const CURRENCIES = config.screener.currencies;
+
 /** Sizes in US dollars; funds and companies are both measured this way. */
 export const MARKET_CAPS = marketCaps;
 
@@ -81,6 +84,7 @@ export function activeChips(filters, growthYears = 1) {
    */
   const add = (field, label) => chips.push({ field, label });
   if (filters.text) add('text', chipLabel('text', filters.text));
+  if (filters.symbols) add('symbols', chipLabel('symbols'));
   if (filters.region) add('region', REGIONS[filters.region] ?? filters.region);
   if (filters.exchange) add('exchange', exchangeLabel(filters.exchange));
   if (filters.sector) add('sector', filters.sector);
@@ -93,12 +97,23 @@ export function activeChips(filters, growthYears = 1) {
       size ? size.label : chipLabel('marketCapMin', formatSize(Number(filters.marketCapMin))),
     );
   }
+  if (filters.marketCapMax) {
+    add('marketCapMax', chipLabel('marketCapMax', formatSize(Number(filters.marketCapMax))));
+  }
+  if (filters.baseCurrency) add('baseCurrency', chipLabel('baseCurrency', filters.baseCurrency));
+  if (filters.quoteCurrency) {
+    add('quoteCurrency', chipLabel('quoteCurrency', filters.quoteCurrency));
+  }
+  if (filters.volumeMin) add('volumeMin', chipLabel('volumeMin', filters.volumeMin));
   if (filters.priceMin) add('priceMin', chipLabel('priceMin', filters.priceMin));
   if (filters.priceMax) add('priceMax', chipLabel('priceMax', filters.priceMax));
   if (filters.peMax) add('peMax', chipLabel('peMax', filters.peMax));
   if (filters.yieldMin) add('yieldMin', chipLabel('yieldMin', filters.yieldMin));
   if (filters.cagrMin) add('cagrMin', chipLabel('cagrMin', filters.cagrMin, growthYears));
   if (filters.betaMax) add('betaMax', chipLabel('betaMax', filters.betaMax));
+  if (filters.volatilityMax) {
+    add('volatilityMax', chipLabel('volatilityMax', filters.volatilityMax));
+  }
   if (filters.expenseMax) add('expenseMax', chipLabel('expenseMax', filters.expenseMax));
   if (filters.fundFamily) add('fundFamily', filters.fundFamily);
   if (filters.fundCategory) add('fundCategory', filters.fundCategory);
@@ -121,11 +136,15 @@ function appliesTo(field, info) {
   if (field === 'duplicates' || field === 'sector' || field === 'industry') {
     return Boolean(info.valuation);
   }
-  if (field === 'marketCapMin') return Boolean(info.cap);
+  if (field === 'priceMin' || field === 'priceMax') return !info.noPrice;
+  if (field === 'marketCapMin' || field === 'marketCapMax') return Boolean(info.cap);
+  if (field === 'baseCurrency' || field === 'quoteCurrency') return Boolean(info.pair);
+  if (field === 'volumeMin') return Boolean(info.volume);
   if (field === 'peMax') return Boolean(info.pe);
   if (field === 'yieldMin') return Boolean(info.dividend);
   if (field === 'cagrMin') return Boolean(info.growth);
   if (field === 'betaMax') return Boolean(info.beta);
+  if (field === 'volatilityMax') return Boolean(info.volatility);
   if (
     field === 'expenseMax' ||
     field === 'fundFamily' ||

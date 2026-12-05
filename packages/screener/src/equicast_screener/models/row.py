@@ -19,6 +19,7 @@ class ScreenerRow:
     pe_ratio: float | None
     dividend_yield: float | None
     cagr: float | None = None
+    avg_volume: float | None = None
     website: str = ""
     trend: tuple[float, ...] = ()  # weekly closes over the last year, oldest first
 

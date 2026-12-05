@@ -1,5 +1,5 @@
 import './ScreenerFilters.css';
-import { MARKET_CAPS, REGIONS, exchangeLabel } from '../../helpers/screenerFilters.js';
+import { CURRENCIES, MARKET_CAPS, REGIONS, exchangeLabel } from '../../helpers/screenerFilters.js';
 import { NumberField } from './NumberField.jsx';
 
 /** How long ago a fund launched, in years, to choose from. */
@@ -9,7 +9,7 @@ const FUND_AGES = [1, 3, 5, 10];
  * The filters of the Screener; `exchanges`, `sectors` and `industries` are the choices on offer.
  * @param {{
  *   filters: Record<string, string>,
- *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, beta?: string, cap?: string},
+ *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, fund?: boolean, pe?: boolean, dividend?: boolean, growth?: boolean, noPrice?: boolean, volatility?: boolean, pair?: boolean, volume?: boolean, beta?: string, cap?: string},
  *   growthYears?: number,
  *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
@@ -143,10 +143,45 @@ export function ScreenerFilters({
         </label>
       )}
 
-      <div className="screener-pair">
-        <NumberField label="Price from" field="priceMin" filters={filters} onChange={change} />
-        <NumberField label="Price to" field="priceMax" filters={filters} onChange={change} />
-      </div>
+      {info.pair && (
+        <div className="screener-pair">
+          <label className="screener-field">
+            <span>Base currency</span>
+            <select
+              value={filters.baseCurrency}
+              onChange={(event) => change('baseCurrency', event.target.value)}
+            >
+              <option value="">Any</option>
+              {CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="screener-field">
+            <span>Quote currency</span>
+            <select
+              value={filters.quoteCurrency}
+              onChange={(event) => change('quoteCurrency', event.target.value)}
+            >
+              <option value="">Any</option>
+              {CURRENCIES.map((code) => (
+                <option key={code} value={code}>
+                  {code}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+
+      {!info.noPrice && (
+        <div className="screener-pair">
+          <NumberField label="Price from" field="priceMin" filters={filters} onChange={change} />
+          <NumberField label="Price to" field="priceMax" filters={filters} onChange={change} />
+        </div>
+      )}
       <div className="screener-pair">
         <NumberField
           label="Change from (%)"
@@ -228,6 +263,22 @@ export function ScreenerFilters({
         <NumberField
           label={`Beta at most (${info.beta})`}
           field="betaMax"
+          filters={filters}
+          onChange={change}
+        />
+      )}
+      {info.volume && (
+        <NumberField
+          label="Average volume at least"
+          field="volumeMin"
+          filters={filters}
+          onChange={change}
+        />
+      )}
+      {info.volatility && (
+        <NumberField
+          label="Volatility at most (% a year)"
+          field="volatilityMax"
           filters={filters}
           onChange={change}
         />

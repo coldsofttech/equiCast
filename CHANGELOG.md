@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The Screener's Currencies tab lists 17 more pairs, including each major currency against the US dollar (such as EUR/USD and GBP/USD).
+- The Screener's Currencies tab can filter by base and quote currency and has **Majors**, **USD pairs** and **Strengthening vs USD** chips.
+- The Screener's Futures and Crypto tabs show average volume, can filter by it, and have a **Most active** chip. Futures can also filter by exchange.
+- The Screener's Crypto tab has **Large caps** and **Small caps** chips.
+- The Screener's Indexes, Currencies and Crypto tabs can filter by volatility (how much the price moved over the last year) and have a **Low volatility** chip. Existing instruments fill in over the next refresh.
+- The Screener's Indexes tab has a **Broad markets** chip (S&P 500, FTSE 100, Nikkei and other major indexes) and no longer offers a price filter, since index levels can't be compared.
 - The Screener's Indexes, Currencies, Futures and Crypto tabs now show a price chart and growth, can filter by growth, and have **Top Growers** and **Steady Growers** chips.
 - The Screener's ETFs tab now shows a price chart and growth for each ETF, and can filter by P/E, dividend yield and growth.
 - The Screener's ETFs tab can filter by fund family, fund age (how long ago it launched) and expense ratio, and has a **Low cost** chip. Existing ETFs fill in over the next refresh.

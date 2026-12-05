@@ -49,7 +49,7 @@ def look_up_details(
     from contextlib import closing
 
     from equicast_market import MarketDataError
-    from equicast_metrics import CAGR
+    from equicast_metrics import CAGR, AnnualizedVolatility
 
     from equicast_screener.logs import logger
     from equicast_screener.sync.fetching import fetch_each
@@ -80,7 +80,7 @@ def look_up_details(
 
     def look_up(
         item: Lookup,
-    ) -> tuple[str, float | None, list[float], FundFacts | None] | MarketDataError:
+    ) -> tuple[str, float | None, float | None, list[float], FundFacts | None] | MarketDataError:
         try:
             site = ""
             facts = None
@@ -91,19 +91,26 @@ def look_up_details(
                 find_site = website
                 site = pause.retrying(lambda: find_site(item.symbol), patient=True)
             rate = None
+            volatility = None
             trend: list[float] = []
             if history is not None and item.growth:
                 find_bars = history
                 bars = pause.retrying(lambda: find_bars(item.symbol, years), patient=True)
                 rate = CAGR(years).calculate(bars)
+                volatility = AnnualizedVolatility().calculate(bars)
                 trend = weekly_closes(bars, years)
         except MarketDataError as exc:
             logger.warning("skipped %s in phase profiles: %s", item.symbol, exc)
             return exc
-        return site, rate, trend, facts
+        return site, rate, volatility, trend, facts
 
     def save(
-        item: Lookup, site: str, rate: float | None, trend: list[float], facts: FundFacts | None
+        item: Lookup,
+        site: str,
+        rate: float | None,
+        volatility: float | None,
+        trend: list[float],
+        facts: FundFacts | None,
     ) -> None:
         if facts is not None:
             store.set_fund_facts(
@@ -119,7 +126,12 @@ def look_up_details(
             store.set_website(item.symbol, site, clock())
         if item.growth and history is not None:
             store.set_cagr(
-                item.symbol, None if rate is None else rate * 100, clock(), trend, years
+                item.symbol,
+                None if rate is None else rate * 100,
+                clock(),
+                trend,
+                years,
+                None if volatility is None else volatility * 100,
             )
 
     failures = 0

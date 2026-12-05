@@ -26,6 +26,10 @@ class ScreenFilter:
     sector: str | None = None
     industry: str | None = None
     text: str | None = None
+    symbols: tuple[str, ...] | None = None  # only these symbols
+    base_currency: str | None = None  # a currency pair's first code, such as EUR in EURUSD=X
+    quote_currency: str | None = None  # a currency pair's second code, such as USD
+    volume_min: float | None = None  # average daily volume
     include_duplicates: bool = False
     market_cap_min: float | None = None
     market_cap_max: float | None = None
@@ -39,6 +43,7 @@ class ScreenFilter:
     fund_category: str | None = None
     fund_age_min: float | None = None  # years since launch
     beta_max: float | None = None
+    volatility_max: float | None = None  # percent a year, over the last year
     change_min: float | None = None
     change_max: float | None = None
     sort: str = "market_cap"

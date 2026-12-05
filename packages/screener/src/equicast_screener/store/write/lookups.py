@@ -137,11 +137,13 @@ def set_cagr(
     now: float,
     trend: Sequence[float] = (),
     years: int = 1,
+    volatility: float | None = None,
 ) -> None:
     """Store a security's growth in percent a year over ``years`` (empty if its history is short).
 
     The trend is the closes the growth is drawn from, oldest first; none is stored as empty,
-    so a security without history is not looked up again just for its trend.
+    so a security without history is not looked up again just for its trend. ``volatility`` is
+    the percent a year over the last year.
     """
     from equicast_screener.db.models import InstrumentTable as Instrument
     from equicast_screener.store.chart import encode_chart
@@ -150,7 +152,13 @@ def set_cagr(
     db.execute(
         update_instruments()
         .where(Instrument.symbol == symbol)
-        .values(cagr=cagr, cagr_at=now, cagr_years=years, chart=encode_chart(trend))
+        .values(
+            cagr=cagr,
+            cagr_at=now,
+            cagr_years=years,
+            volatility=volatility,
+            chart=encode_chart(trend),
+        )
     )
 
 

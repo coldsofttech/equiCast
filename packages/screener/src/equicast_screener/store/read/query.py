@@ -44,6 +44,15 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.sector == criteria.sector)
     if criteria.industry:
         where.append(Instrument.industry == criteria.industry)
+    if criteria.symbols:
+        where.append(Instrument.symbol.in_(criteria.symbols))
+    # Currency codes are three letters, so they need no escaping in a pattern.
+    if criteria.base_currency:
+        where.append(Instrument.symbol.like(f"{criteria.base_currency}___=X"))
+    if criteria.quote_currency:
+        where.append(Instrument.symbol.like(f"___{criteria.quote_currency}=X"))
+    if criteria.volume_min is not None:
+        where.append(Instrument.avg_volume >= criteria.volume_min)
     if criteria.text:
         pattern = like_pattern(criteria.text)
         where.append(
@@ -70,6 +79,8 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.expense_ratio <= criteria.expense_ratio_max)
     if criteria.beta_max is not None:
         where.append(Instrument.beta <= criteria.beta_max)
+    if criteria.volatility_max is not None:
+        where.append(Instrument.volatility <= criteria.volatility_max)
     if criteria.fund_family:
         where.append(Instrument.fund_family == criteria.fund_family)
     if criteria.fund_category:

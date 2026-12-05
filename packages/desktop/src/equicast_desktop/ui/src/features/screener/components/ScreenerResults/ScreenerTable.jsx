@@ -8,6 +8,10 @@ import { SORTS } from '../../helpers/screenerFilters.js';
 import { SortHeader } from './SortHeader.jsx';
 
 const PERCENT_DECIMALS = config.format.percentDecimals;
+const VOLUME_FORMAT = new Intl.NumberFormat(undefined, {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
 
 /**
  * The matching instruments, sorted by the chosen column; `info` says which columns the type has.
@@ -24,10 +28,11 @@ const PERCENT_DECIMALS = config.format.percentDecimals;
  *     trend?: number[],
  *     in_scope?: boolean,
  *     market_cap_usd?: number,
+ *     avg_volume?: number | null,
  *   }[],
  *   busy?: boolean,
  *   sort: {key: string, ascending: boolean},
- *   info: {growth?: boolean, cap?: string},
+ *   info: {growth?: boolean, cap?: string, volume?: boolean},
  *   growthYears?: number,
  *   onSort: (key: string) => void,
  * }} props
@@ -62,6 +67,11 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                 className="screener-cagr"
               >
                 {growthYears}-year growth
+              </SortHeader>
+            )}
+            {info.volume && (
+              <SortHeader id="volume" sort={sort} onSort={changeSort} align="num">
+                Avg volume
               </SortHeader>
             )}
             {info.cap && (
@@ -131,6 +141,11 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                   ) : (
                     `${row.cagr >= 0 ? '+' : ''}${row.cagr.toFixed(PERCENT_DECIMALS)}%`
                   )}
+                </td>
+              )}
+              {info.volume && (
+                <td className="num">
+                  {row.avg_volume == null ? '—' : VOLUME_FORMAT.format(row.avg_volume)}
                 </td>
               )}
               {info.cap && <td className="num">{formatSize(row.market_cap_usd)}</td>}

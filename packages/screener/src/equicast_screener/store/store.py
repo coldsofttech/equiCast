@@ -296,12 +296,16 @@ class ScreenerStore:
         now: float,
         trend: Sequence[float] = (),
         years: int = 1,
+        volatility: float | None = None,
     ) -> None:
-        """Store a security's yearly growth in percent over ``years`` and the closes it is from."""
+        """Store a security's yearly growth in percent over ``years`` and the closes it is from.
+
+        ``volatility`` is the percent a year over the last year.
+        """
         from equicast_screener.store.write.lookups import set_cagr
 
         with self._connect() as db:
-            set_cagr(db, symbol, cagr, now, trend, years)
+            set_cagr(db, symbol, cagr, now, trend, years, volatility)
 
     def shorten_growth(self, years: int) -> None:
         """Cut the growth and chart of securities that reach back further than ``years`` years."""
