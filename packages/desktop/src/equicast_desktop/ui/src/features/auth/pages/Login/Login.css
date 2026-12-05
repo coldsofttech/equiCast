@@ -9,6 +9,49 @@
     linear-gradient(145deg, #4c5bd4 0%, #6d4fd6 55%, #2a1f6b 100%);
 }
 
+.login-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.75rem 0.6rem;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.login-chip {
+  padding: 0.4rem 0.95rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(6px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: login-chip-float 6s ease-in-out infinite;
+}
+
+.login-chip--1 {
+  background: rgb(30 27 90 / 35%);
+  animation-delay: -2s;
+}
+
+.login-chip--2 {
+  background: rgb(255 255 255 / 20%);
+  animation-delay: -4s;
+}
+
+@keyframes login-chip-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-chip {
+    animation: none;
+  }
+}
+
 .login-brand h2 {
   margin: 0 0 0.75rem;
   font-size: 2.2rem;
