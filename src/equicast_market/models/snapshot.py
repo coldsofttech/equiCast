@@ -21,5 +21,9 @@ class Snapshot:
     pe_ratio: float | None = None
     dividend_yield: float | None = None
     average_volume: float | None = None
+    volume_24h: float | None = None  # a cryptocurrency's volume over the last day
+    circulating_supply: float | None = None  # a cryptocurrency's coins in circulation
+    expiry: float | None = None  # a future's contract expiry, in Unix seconds
+    open_interest: float | None = None  # a future's open contracts
     sector: str = ""
     industry: str = ""
