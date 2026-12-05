@@ -52,6 +52,15 @@ if TYPE_CHECKING:
         ThreadsRequest,
         TickerRequestResponse,
     )
+    from equicast_api.schemas.v1.market.scope import (
+        ScopeFieldResponse,
+        ScopeImpactResponse,
+        ScopeOptionsResponse,
+        ScopeRequest,
+        ScopeResponse,
+        ScopeRuleModel,
+        ScopeValueResponse,
+    )
     from equicast_api.schemas.v1.settings import (
         ChoiceResponse,
         CurrencyResponse,
@@ -121,6 +130,15 @@ _EXPORTS = {
         "ScreenerStatusResponse",
         "ThreadsRequest",
         "TickerRequestResponse",
+    ),
+    "equicast_api.schemas.v1.market.scope": (
+        "ScopeFieldResponse",
+        "ScopeImpactResponse",
+        "ScopeOptionsResponse",
+        "ScopeRequest",
+        "ScopeResponse",
+        "ScopeRuleModel",
+        "ScopeValueResponse",
     ),
     "equicast_api.schemas.v1.settings": (
         "ChoiceResponse",
@@ -208,6 +226,13 @@ __all__ = [
     "RecoveryUpdate",
     "RefreshModeRequest",
     "Registration",
+    "ScopeFieldResponse",
+    "ScopeImpactResponse",
+    "ScopeOptionsResponse",
+    "ScopeRequest",
+    "ScopeResponse",
+    "ScopeRuleModel",
+    "ScopeValueResponse",
     "ScreenerResponse",
     "ScreenerRowResponse",
     "ScreenerStatusResponse",

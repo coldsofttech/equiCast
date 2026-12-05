@@ -30,3 +30,14 @@ min_turnover = 1e-9
 
 [screener.profile]
 website_types = ["EQUITY", "ETF", "MUTUALFUND"]
+
+[screener.scope]
+# The first scope of a user who has not chosen one: their country's largest securities.
+fields = ["type", "region", "exchange", "sector", "industry", "tickers"]
+default_limit = 3000
+fallback_region = "us"
+# Used to estimate a download until the speed of a real one has been measured.
+lookups_per_second = 4.0
+# Fewer lookups than this are too few to measure a speed from.
+min_measured = 20
+

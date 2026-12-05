@@ -35,3 +35,7 @@ class UserTable(Base):
         default="yahoo_finance", server_default="yahoo_finance"
     )
     guid: Mapped[str] = mapped_column(String, unique=True, default=lambda: str(uuid.uuid4()))
+    scope_saved: Mapped[bool] = mapped_column(default=False, server_default="0")
+    scope_everything: Mapped[bool] = mapped_column(default=False, server_default="0")
+    scope_limit: Mapped[int | None]
+    screener_show_all: Mapped[bool] = mapped_column(default=False, server_default="0")

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from equicast_screener.models.scope import Scope
+
 
 @dataclass(frozen=True)
 class ScreenFilter:
@@ -11,6 +13,11 @@ class ScreenFilter:
     for an ETF or fund), the day change, the dividend yield and the one-year growth (``cagr_min``)
     are in percent, and ``text`` matches part of a symbol or name. A company listed on several
     exchanges is shown once, on its main exchange, unless ``include_duplicates`` is set.
+
+    ``scope`` lists only the securities in that scope, so counts, paging, the growth filter and
+    the sorts all see just those. It is not applied when no security with figures is in the scope
+    (the first step has not finished, or the scope matches nothing), so the list is never empty
+    for that reason alone.
     """
 
     instrument_type: str = "EQUITY"
@@ -33,3 +40,4 @@ class ScreenFilter:
     ascending: bool = False
     offset: int = 0
     size: int = 25
+    scope: Scope | None = None

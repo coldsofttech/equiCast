@@ -7,7 +7,7 @@ import { NumberField } from './NumberField.jsx';
  * @param {{
  *   filters: Record<string, string>,
  *   info: {region?: boolean, exchange?: boolean, valuation?: boolean, cap?: string},
- *   exchanges: {code: string, count: number}[],
+ *   exchanges: {code: string}[],
  *   sectors: {name: string}[],
  *   industries: {name: string}[],
  *   onChange: (field: string, value: string) => void,
@@ -67,7 +67,7 @@ export function ScreenerFilters({
             <option value="">All exchanges</option>
             {exchanges.map((item) => (
               <option key={item.code} value={item.code}>
-                {exchangeLabel(item.code)} · {item.count.toLocaleString()}
+                {exchangeLabel(item.code)}
               </option>
             ))}
           </select>

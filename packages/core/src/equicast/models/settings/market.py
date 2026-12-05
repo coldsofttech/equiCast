@@ -13,9 +13,14 @@ class NewsWindow:
 
 @dataclass(frozen=True)
 class MarketSettings:
-    """Provider, news window, default price series and live refresh rate."""
+    """Provider, news window, default price series, live refresh rate and Screener list.
+
+    ``screener_show_all`` is whether the Screener also lists securities outside the scope; ``None``
+    leaves the stored choice as it is.
+    """
 
     market_provider: str = "yahoo_finance"
     news_days: int = 30
     default_period: str = "MAX"
     live_refresh_minutes: int = 5
+    screener_show_all: bool | None = None

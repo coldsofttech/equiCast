@@ -75,6 +75,14 @@ class SettingsUpdate(BaseModel):
         json_schema_extra=_enum(PRICE_PERIOD_CODES),
     )
 
+    screener_show_all: bool | None = Field(
+        default=None,
+        description=(
+            "Whether the Screener also lists securities outside the scope, which have a price "
+            "only. Left out, the stored choice is kept."
+        ),
+    )
+
     @field_validator(*_CHOICES)
     @classmethod
     def _one_of_the_choices(cls, value: Any, info: Any) -> Any:

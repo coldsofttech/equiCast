@@ -17,7 +17,16 @@ if TYPE_CHECKING:
     from sqlalchemy.orm import Session
 
     from equicast_screener.db import ScreenerDatabase
-    from equicast_screener.models import Listing, Lookup, ScreenerPage, ScreenerRow, ScreenFilter
+    from equicast_screener.models import (
+        Listing,
+        Lookup,
+        Scope,
+        ScopeImpact,
+        ScopeOptions,
+        ScreenerPage,
+        ScreenerRow,
+        ScreenFilter,
+    )
 
 
 class ScreenerStore:
@@ -152,6 +161,53 @@ class ScreenerStore:
 
         with self._connect() as db:
             return industries(db, instrument_type, sector)
+
+    def scope_symbols(self, scope: Scope, *, ready_only: bool = False) -> set[str] | None:
+        """Return the symbols a scope covers, or ``None`` when it covers every security.
+
+        Raises:
+            InvalidScopeError: If a rule has a field the Screener does not offer or no values.
+        """
+        from equicast_screener.store.read.scope import scope_symbols
+        from equicast_screener.store.rules.validation import validate_scope
+
+        validate_scope(scope)
+        with self._connect() as db:
+            return scope_symbols(db, scope, ready_only=ready_only)
+
+    def scope_impact(self, scope: Scope) -> ScopeImpact:
+        """Return how many securities a scope covers and how many of those are still to look up.
+
+        Raises:
+            InvalidScopeError: If a rule has a field the Screener does not offer or no values.
+        """
+        from equicast_screener.store.read.scope import impact
+        from equicast_screener.store.rules.validation import validate_scope
+
+        validate_scope(scope)
+        with self._connect() as db:
+            return impact(db, scope)
+
+    def scope_options(self) -> ScopeOptions:
+        """Return what each scope rule can be set to, with how many securities have it."""
+        from equicast_screener.store.read.scope import options
+
+        with self._connect() as db:
+            return options(db)
+
+    def regions(self) -> set[str]:
+        """Return the regions the stored securities are in."""
+        from equicast_screener.store.read.scope import regions
+
+        with self._connect() as db:
+            return regions(db)
+
+    def growth_count(self) -> int:
+        """Return how many securities have their one-year growth."""
+        from equicast_screener.store.read.scope import growth_count
+
+        with self._connect() as db:
+            return growth_count(db)
 
     def lookups_due(self, website_before: float, growth_before: float) -> list[Lookup]:
         """Return the securities with figures that need their website, growth, or both looked up."""

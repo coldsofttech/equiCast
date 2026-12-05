@@ -73,12 +73,10 @@ describe('ScreenerFilters', () => {
     expect(screen.getByLabelText('Fund size')).toBeInTheDocument();
   });
 
-  it('lists the exchanges with their counts', () => {
+  it('lists the exchanges without their counts', () => {
     setup();
-    expect(
-      screen.getByRole('option', { name: /Nasdaq Global Select \(NMS\) · 4,321/ }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: /NYSE \(NYQ\) · 2,100/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Nasdaq Global Select (NMS)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'NYSE (NYQ)' })).toBeInTheDocument();
   });
 
   it('shows the current filter values', () => {

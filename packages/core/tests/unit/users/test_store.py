@@ -243,6 +243,7 @@ def test_user_from_row_copies_every_field(store: UserStore, user: User) -> None:
     assert converted.currency == row.currency
     assert converted.news_days == row.news_days
     assert converted.default_period == row.default_period
+    assert converted.screener_show_all is False
 
 
 # --- recovery questions -------------------------------------------------------------------------
@@ -701,3 +702,43 @@ def test_deleting_removes_the_recovery_answers(store: UserStore, user: User) -> 
     store.delete_account(user.id, PASSWORD)
     with pytest.raises(UnknownUserError):
         store.recovery_choices(user.id)
+
+
+def test_a_new_user_has_no_saved_scope(tmp_path: Path) -> None:
+    store = UserStore(tmp_path / "t.db")
+    user = store.register("alice", PASSWORD)
+
+    assert store.scope(user.id) is None
+    assert store.scope_of_guid(store.guids()[0]) is None
+    assert store.scope_of_guid("nobody") is None
+
+
+def test_a_saved_scope_is_read_back_by_id_and_by_guid(tmp_path: Path) -> None:
+    from equicast_screener import Scope, ScopeRule
+
+    store = UserStore(tmp_path / "t.db")
+    user = store.register("alice", PASSWORD)
+    scope = Scope(rules=(ScopeRule("region", ("gb",)), ScopeRule("tickers", ("AAPL",))), limit=5)
+
+    store.set_scope(user.id, scope)
+
+    assert store.scope(user.id) == scope
+    assert store.scope_of_guid(store.guids()[0]) == scope
+
+
+def test_the_everything_switch_is_kept(tmp_path: Path) -> None:
+    from equicast_screener import Scope
+
+    store = UserStore(tmp_path / "t.db")
+    user = store.register("alice", PASSWORD)
+
+    store.set_scope(user.id, Scope(everything=True))
+
+    assert store.scope(user.id) == Scope(everything=True)
+
+
+def test_a_scope_cannot_be_saved_for_an_unknown_user(tmp_path: Path) -> None:
+    from equicast_screener import Scope
+
+    with pytest.raises(UnknownUserError):
+        UserStore(tmp_path / "t.db").set_scope(999, Scope())

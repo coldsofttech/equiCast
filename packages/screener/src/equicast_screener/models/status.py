@@ -21,3 +21,4 @@ class SyncStatus:
     phase: str = "prices"
     threads: int = 0  # requests to the vendor at once; 0 is one after another
     max_threads: int = 1  # the most ``threads`` can be
+    growth: int = 0  # securities that have their one-year growth looked up

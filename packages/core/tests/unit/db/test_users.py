@@ -33,6 +33,7 @@ def test_a_row_is_a_named_tuple_with_these_fields() -> None:
         "live_refresh_minutes",
         "default_period",
         "guid",
+        "screener_show_all",
     )
 
 
@@ -324,6 +325,7 @@ def test_user_row_copies_a_table_object() -> None:
         live_refresh_minutes=15,
         default_period="1Y",
         guid="g-7",
+        screener_show_all=True,
     )
     assert user_row(table) == UserRow(
         7,
@@ -343,5 +345,15 @@ def test_user_row_copies_a_table_object() -> None:
         15,
         "1Y",
         "g-7",
+        True,
     )
     assert module.user_row is user_row
+
+
+def test_the_id_of_a_guid_is_found_or_none(repo: UserRepository) -> None:
+    user_id = repo.add("alice", SALT, HASH)
+    guid = repo.guid_of(user_id)
+
+    assert guid is not None
+    assert repo.id_of_guid(guid) == user_id
+    assert repo.id_of_guid("nobody") is None

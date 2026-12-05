@@ -99,7 +99,7 @@ export function App() {
               element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
             />
             <Route path="/holdings/:symbol" element={<HoldingDetail user={user} />} />
-            <Route path="/screener" element={<Screener />} />
+            <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
             <Route path="/app-settings" element={<GlobalSettings />} />
             <Route
               path="/profile"

@@ -22,6 +22,7 @@ const PERCENT_DECIMALS = config.format.percentDecimals;
  *     change_percent?: number | null,
  *     cagr?: number | null,
  *     trend?: number[],
+ *     in_scope?: boolean,
  *     market_cap_usd?: number,
  *   }[],
  *   busy?: boolean,
@@ -95,7 +96,18 @@ export function ScreenerTable({ rows, busy, sort, info, onSort: changeSort }) {
                 <td
                   className={`screener-cagr ${row.cagr == null ? '' : row.cagr >= 0 ? 'screener-up' : 'screener-down'}`}
                 >
-                  <Sparkline values={row.trend} label={`${row.symbol} price over the last year`} />
+                  {row.in_scope === false ? (
+                    <span
+                      className="screener-outside"
+                      role="img"
+                      aria-label={`${row.symbol} is outside your scope, so it has no chart`}
+                    />
+                  ) : (
+                    <Sparkline
+                      values={row.trend}
+                      label={`${row.symbol} price over the last year`}
+                    />
+                  )}
                 </td>
               )}
               {info.valuation && (

@@ -24,6 +24,7 @@ def test_field_names_in_order() -> None:
         "news_days",
         "default_period",
         "live_refresh_minutes",
+        "screener_show_all",
     ]
 
 
@@ -33,6 +34,7 @@ def test_the_market_defaults() -> None:
     assert settings.news_days == 30
     assert settings.default_period == "MAX"
     assert settings.live_refresh_minutes == 5
+    assert settings.screener_show_all is None
 
 
 def test_the_market_settings_can_be_set_positionally() -> None:

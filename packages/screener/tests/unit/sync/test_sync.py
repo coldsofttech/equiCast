@@ -8,7 +8,7 @@ from equicast_market import MarketDataError, RateLimitError, Snapshot
 
 from equicast_screener import ScreenerStore, ScreenerSync, ScreenFilter
 from equicast_screener.errors import InvalidRefreshModeError, InvalidThreadsError
-from equicast_screener.models import Listing, SyncStatus
+from equicast_screener.models import Listing, Scope, ScopeRule, SyncStatus
 from equicast_screener.sync import settings
 from equicast_screener.sync.helpers import all_listings, max_threads
 
@@ -276,3 +276,58 @@ def test_a_pause_shows_as_waiting(store: ScreenerStore, clock: Clock) -> None:
 
     assert status.phase == "waiting"
     assert status.resume_in > 0
+
+
+def test_only_the_securities_in_scope_are_looked_up(store: ScreenerStore, clock: Clock) -> None:
+    looked_up: list[str] = []
+
+    def website(symbol: str) -> str:
+        looked_up.append(symbol)
+        return "https://x.example"
+
+    sync = _sync(
+        store,
+        clock,
+        website=website,
+        scope=lambda: Scope(rules=(ScopeRule("tickers", ("MSFT",)),)),
+    )
+
+    assert sync.run() is True
+
+    assert looked_up == ["MSFT"]
+    assert sync.status().total == 1
+
+
+def test_the_status_counts_the_securities_with_growth(store: ScreenerStore, clock: Clock) -> None:
+    sync = _sync(store, clock)
+    sync.run()
+    store.set_cagr("AAPL", 5.0, clock(), [1.0])
+
+    assert sync.status().growth == 1
+
+
+def test_the_lookup_speed_is_unknown_until_enough_has_been_looked_up(
+    store: ScreenerStore, clock: Clock
+) -> None:
+    sync = _sync(store, clock)
+
+    assert sync.lookup_speed() is None
+    sync._begin_profiles(100, 0)
+    clock.now += 10
+    for _ in range(settings.MIN_MEASURED_LOOKUPS - 1):
+        sync._advance()
+    assert sync.lookup_speed() is None
+
+
+def test_the_lookup_speed_is_measured_and_kept_when_the_refresh_ends(
+    store: ScreenerStore, clock: Clock
+) -> None:
+    sync = _sync(store, clock)
+    sync._begin_profiles(100, 0)
+    clock.now += 10
+    for _ in range(40):
+        sync._advance()
+
+    assert sync.lookup_speed() == 4.0
+    sync._remember_speed()
+    assert _sync(store, clock).lookup_speed() == 4.0

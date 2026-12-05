@@ -47,7 +47,7 @@ export const deleteAccount = (id, password) =>
 
 /**
  * @param {number} id
- * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number, market_provider: string, live_refresh_minutes?: number, default_period?: string}} settings
+ * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number, market_provider: string, live_refresh_minutes?: number, default_period?: string, screener_show_all?: boolean}} settings
  */
 export const updateSettings = (id, settings) =>
   request(`/users/${id}/settings`, {

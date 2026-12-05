@@ -5,9 +5,8 @@ import { PAGE_SIZE } from '../../helpers/screenerFilters.js';
 import { ScreenerTable } from './ScreenerTable.jsx';
 
 /**
- * The chips of the filters in use, what matched, a way to ask for a missing ticker, and the pages.
+ * What matched, a way to ask for a missing ticker, and the pages.
  * @param {{
- *   chips: {field: string, label: string}[],
  *   rows: object[],
  *   total: number,
  *   error?: string | null,
@@ -17,14 +16,12 @@ import { ScreenerTable } from './ScreenerTable.jsx';
  *   sort: {key: string, ascending: boolean},
  *   info: {valuation?: boolean, cap?: string},
  *   page: number,
- *   onChange: (field: string, value: string) => void,
  *   onReset: () => void,
  *   onSort: (key: string) => void,
  *   onPage: (page: number) => void,
  * }} props
  */
 export function ScreenerResults({
-  chips,
   rows,
   total,
   error,
@@ -34,7 +31,6 @@ export function ScreenerResults({
   sort,
   info,
   page,
-  onChange,
   onReset,
   onSort,
   onPage,
@@ -44,28 +40,6 @@ export function ScreenerResults({
 
   return (
     <div className="screener-results">
-      {chips.length > 0 && (
-        <ul className="screener-chips" aria-label="Active filters">
-          {chips.map((chip) => (
-            <li key={chip.field}>
-              <button
-                type="button"
-                className="screener-chip"
-                aria-label={`Remove filter ${chip.label}`}
-                onClick={() => onChange(chip.field, '')}
-              >
-                {chip.label} <span aria-hidden="true">✕</span>
-              </button>
-            </li>
-          ))}
-          <li>
-            <button type="button" className="screener-clear" onClick={onReset}>
-              Clear all
-            </button>
-          </li>
-        </ul>
-      )}
-
       {error && (
         <p className="login-error" role="alert">
           {error}

@@ -17,6 +17,10 @@ class UserResponse(BaseModel):
     market_provider: str = "yahoo_finance"
     live_refresh_minutes: int = 5
     default_period: str = "MAX"
+    screener_show_all: bool = Field(
+        default=False,
+        description="Whether the Screener also lists securities outside the scope.",
+    )
 
 
 class ProfileUpdate(BaseModel):

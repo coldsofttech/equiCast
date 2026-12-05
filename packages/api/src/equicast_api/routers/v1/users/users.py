@@ -73,6 +73,7 @@ def user_response(user: User) -> UserResponse:
         market_provider=user.market_provider,
         live_refresh_minutes=user.live_refresh_minutes,
         default_period=user.default_period,
+        screener_show_all=user.screener_show_all,
     )
 
 
@@ -140,6 +141,7 @@ def update_settings(user_id: UserId, body: SettingsUpdate, settings: Settings) -
                 body.news_days,
                 body.default_period,
                 body.live_refresh_minutes,
+                body.screener_show_all,
             ),
         )
     except UnknownUserError as exc:

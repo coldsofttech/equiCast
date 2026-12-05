@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from equicast_market import PriceBar
 
-    from equicast_screener.models import Lookup
+    from equicast_screener.models import Lookup, Scope
     from equicast_screener.store import ScreenerStore
     from equicast_screener.sync.pause import RateLimitPause
 
@@ -26,6 +26,7 @@ def look_up_details(
     workers: int,
     begin: Callable[[int, int], None],
     advance: Callable[[], None],
+    scope: Scope | None = None,
     force: bool = False,
 ) -> bool:
     """Look up the website and the one-year growth of every security that needs them.
@@ -34,8 +35,9 @@ def look_up_details(
     The figures are already saved, so a vendor that stops answering only ends this step; the
     securities left are tried at the next refresh. A few failures in a row are skipped.
 
-    ``begin(total, done)`` is called once the work is known, and ``advance()`` after each
-    security. Return whether the step finished.
+    Only the securities in ``scope`` are looked up (all of them without one); the others keep
+    the figures of the first step. ``begin(total, done)`` is called once the work is known, and
+    ``advance()`` after each security. Return whether the step finished.
     """
     from contextlib import closing
 
@@ -57,10 +59,14 @@ def look_up_details(
     now = clock()
     website_before = now + 1 if force else now - PROFILE_FRESH_DAYS * DAY
     growth_before = now + 1 if force else now - CAGR_FRESH_DAYS * DAY
-    due = outside_in(store.lookups_due(website_before, growth_before))
-    # The count covers every security with figures, so what an earlier run already looked up
-    # counts as done and the bar does not start again from zero.
-    _, ready = store.counts()
+    wanted = None if scope is None else store.scope_symbols(scope, ready_only=True)
+    found = store.lookups_due(website_before, growth_before)
+    if wanted is not None:
+        found = [item for item in found if item.symbol in wanted]
+    due = outside_in(found)
+    # The count covers every security in scope with figures, so what an earlier run already
+    # looked up counts as done and the bar does not start again from zero.
+    ready = store.counts()[1] if wanted is None else len(wanted)
     total = max(ready, len(due))
     begin(total, total - len(due))
 

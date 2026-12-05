@@ -6,7 +6,7 @@ import pytest
 from equicast_market import MarketDataError, PriceBar
 
 from equicast_screener import ScreenerStore, ScreenFilter
-from equicast_screener.models import ScreenerRow
+from equicast_screener.models import Scope, ScopeRule, ScreenerRow
 from equicast_screener.sync.pause import RateLimitPause
 from equicast_screener.sync.profiles import look_up_details
 from equicast_screener.sync.settings import MAX_LOOKUP_FAILURES
@@ -44,6 +44,7 @@ def _run(
     website: Callable[[str], str] | None = None,
     history: Callable[[str], list[PriceBar]] | None = None,
     stop: threading.Event | None = None,
+    scope: Scope | None = None,
     force: bool = False,
 ) -> bool:
     stop = stop or threading.Event()
@@ -57,6 +58,7 @@ def _run(
         workers=0,
         begin=recorder.begin,
         advance=recorder.advance,
+        scope=scope,
         force=force,
     )
 
@@ -112,6 +114,43 @@ def test_what_an_earlier_run_did_counts_as_done(store: ScreenerStore, clock: Clo
     _run(store, clock, recorder, website=lambda symbol: "", history=lambda symbol: _bars())
 
     assert (recorder.total, recorder.done) == (2, 1)
+
+
+def test_only_the_securities_in_scope_are_looked_up(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL", "MSFT", "NVDA")
+    recorder = Recorder()
+
+    _run(
+        store,
+        clock,
+        recorder,
+        history=lambda symbol: _bars(),
+        scope=Scope(rules=(ScopeRule("tickers", ("MSFT", "NVDA")),)),
+    )
+
+    assert _row(store, "AAPL").cagr is None
+    assert _row(store, "MSFT").cagr is not None
+    assert (recorder.total, recorder.done, recorder.advanced) == (2, 0, 2)
+
+
+def test_what_is_out_of_scope_keeps_the_figures_of_the_first_step(
+    store: ScreenerStore, clock: Clock
+) -> None:
+    stock(store, "AAPL", "MSFT")
+
+    _run(store, clock, Recorder(), history=lambda symbol: _bars(), scope=Scope())
+
+    assert _row(store, "AAPL").price == 10.0
+    assert _row(store, "AAPL").cagr is None
+
+
+def test_everything_in_scope_looks_up_every_security(store: ScreenerStore, clock: Clock) -> None:
+    stock(store, "AAPL", "MSFT")
+
+    _run(store, clock, Recorder(), history=lambda symbol: _bars(), scope=Scope(everything=True))
+
+    assert _row(store, "AAPL").cagr is not None
+    assert _row(store, "MSFT").cagr is not None
 
 
 def test_only_what_the_source_gives_is_saved(store: ScreenerStore, clock: Clock) -> None:

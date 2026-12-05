@@ -12,6 +12,7 @@ from equicast.db.models import (
     PasswordHistoryTable,
     PieTable,
     RecoveryAnswerTable,
+    ScopeRuleTable,
     UserTable,
 )
 
@@ -23,6 +24,7 @@ TABLES = {
     "password_history": PasswordHistoryTable,
     "pies": PieTable,
     "recovery_answers": RecoveryAnswerTable,
+    "scope_rules": ScopeRuleTable,
     "users": UserTable,
 }
 
@@ -78,6 +80,7 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
             RecoveryAnswerTable,
             ["id", "user_id", "question_set", "question", "salt", "answer_hash"],
         ),
+        (ScopeRuleTable, ["id", "user_id", "field", "values"]),
         (
             UserTable,
             [
@@ -98,6 +101,10 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "default_period",
                 "market_provider",
                 "guid",
+                "scope_saved",
+                "scope_everything",
+                "scope_limit",
+                "screener_show_all",
             ],
         ),
     ],
@@ -111,12 +118,13 @@ def test_the_columns(table: type[Base], expected: list[str]) -> None:
     [
         (AccountTable, {"icon"}),
         (PieTable, {"icon"}),
-        (UserTable, {"picture", "picture_type"}),
+        (UserTable, {"picture", "picture_type", "scope_limit"}),
         (AppSettingTable, set()),
         (HoldingTable, set()),
         (IsinOverrideTable, set()),
         (PasswordHistoryTable, set()),
         (RecoveryAnswerTable, set()),
+        (ScopeRuleTable, set()),
     ],
 )
 def test_only_these_columns_may_be_null(table: type[Base], nullable: set[str]) -> None:
@@ -133,6 +141,7 @@ def test_only_these_columns_may_be_null(table: type[Base], nullable: set[str]) -
         PasswordHistoryTable,
         PieTable,
         RecoveryAnswerTable,
+        ScopeRuleTable,
         UserTable,
     ],
 )

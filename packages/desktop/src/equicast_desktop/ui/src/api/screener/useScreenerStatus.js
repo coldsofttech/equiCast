@@ -91,5 +91,5 @@ export function useScreenerStatus() {
     [load],
   );
 
-  return { status, error, refresh, chooseMode, chooseThreads };
+  return { status, error, refresh, reload: load, chooseMode, chooseThreads };
 }

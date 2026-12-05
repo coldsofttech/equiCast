@@ -15,6 +15,16 @@ def test_every_market_column_is_copied() -> None:
     assert (user.default_period, user.live_refresh_minutes) == ("1Y", 15)
 
 
+def test_the_screener_choice_is_copied_only_when_given() -> None:
+    user = _user()
+    apply_market(user, MarketSettings(screener_show_all=True))
+    assert user.screener_show_all is True
+    apply_market(user, MarketSettings())
+    assert user.screener_show_all is True
+    apply_market(user, MarketSettings(screener_show_all=False))
+    assert user.screener_show_all is False
+
+
 def test_nothing_else_is_touched() -> None:
     user = _user()
     user.currency = "USD"

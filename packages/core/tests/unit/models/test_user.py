@@ -41,6 +41,7 @@ def test_the_preference_defaults() -> None:
     assert user.news_days == 30
     assert user.live_refresh_minutes == 5
     assert user.default_period == "MAX"
+    assert user.screener_show_all is False
     assert user.market_provider == "yahoo_finance"
 
 
@@ -71,6 +72,7 @@ def test_the_field_names() -> None:
         "live_refresh_minutes",
         "default_period",
         "market_provider",
+        "screener_show_all",
     ]
 
 

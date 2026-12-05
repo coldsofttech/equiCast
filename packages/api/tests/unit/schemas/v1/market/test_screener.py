@@ -40,6 +40,7 @@ def test_a_row_needs_a_symbol_and_a_type() -> None:
         "dividend_yield": None,
         "icon_url": None,
         "cagr": None,
+        "in_scope": True,
         "trend": [],
     }
 
@@ -130,6 +131,8 @@ def test_a_status_has_defaults_for_its_optional_parts() -> None:
         "phase": "prices",
         "threads": 0,
         "max_threads": 1,
+        "growth": 0,
+        "in_scope": 0,
     }
 
 

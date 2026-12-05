@@ -4,8 +4,12 @@ import pytest
 from equicast_market import Snapshot
 from sqlalchemy import text
 
-from equicast_screener.errors import ScreenerDatabaseError, ScreenerInputError
-from equicast_screener.models import Listing, Lookup, ScreenFilter
+from equicast_screener.errors import (
+    InvalidScopeError,
+    ScreenerDatabaseError,
+    ScreenerInputError,
+)
+from equicast_screener.models import Listing, Lookup, Scope, ScopeRule, ScreenFilter
 from equicast_screener.store import ScreenerStore
 
 
@@ -158,3 +162,23 @@ def test_meta_round_trip(store: ScreenerStore) -> None:
     store.set_meta("mode", "daily")
 
     assert store.get_meta("mode") == "daily"
+
+
+def test_a_scope_is_checked_before_it_is_used(stocked: ScreenerStore) -> None:
+    bad = Scope(rules=(ScopeRule("colour", ("red",)),))
+
+    with pytest.raises(InvalidScopeError):
+        stocked.scope_symbols(bad)
+    with pytest.raises(InvalidScopeError):
+        stocked.scope_impact(bad)
+
+
+def test_the_store_reports_what_a_scope_covers(stocked: ScreenerStore) -> None:
+    scope = Scope(rules=(ScopeRule("type", ("ETF",)),))
+
+    assert stocked.scope_symbols(scope) == {"SPY"}
+    assert stocked.scope_symbols(Scope(everything=True)) is None
+    assert stocked.scope_impact(scope).in_scope == 1
+    assert stocked.scope_options().fields["type"] == (("EQUITY", 2), ("ETF", 1))
+    assert stocked.regions() == {"US"}
+    assert stocked.growth_count() == 0

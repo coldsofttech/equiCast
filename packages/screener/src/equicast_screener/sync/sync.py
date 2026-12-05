@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
     from equicast_market import PriceBar, Snapshot
 
-    from equicast_screener.models import Listing, SyncStatus
+    from equicast_screener.models import Listing, Scope, SyncStatus
     from equicast_screener.store import ScreenerStore
 
 
@@ -30,6 +30,7 @@ class ScreenerSync:
         clock: Callable[[], float] | None = None,
         website: Callable[[str], str] | None = None,
         history: Callable[[str], list[PriceBar]] | None = None,
+        scope: Callable[[], Scope] | None = None,
     ) -> None:
         import threading
         import time
@@ -43,6 +44,7 @@ class ScreenerSync:
         self._snapshots = snapshots
         self._website = website
         self._history = history
+        self._scope = scope
         self._listings = listings or all_listings
         self._clock = clock
         self._lock = threading.Lock()
@@ -58,6 +60,7 @@ class ScreenerSync:
         self._error = ""
         self._limited = False
         self._phase = "prices"
+        self._lookups_began: tuple[float, int] | None = None
 
     @property
     def refresh_mode(self) -> str:
@@ -116,7 +119,20 @@ class ScreenerSync:
                 phase="waiting" if resume_in else self._phase,
                 threads=self.threads,
                 max_threads=max_threads(),
+                growth=self._store.growth_count(),
             )
+
+    def lookup_speed(self) -> float | None:
+        """Return how many securities per second the second step looks up, as last measured.
+
+        This is the speed of the running step once it has done enough to tell, else the one
+        the last step ended with; ``None`` if neither is known.
+        """
+        measured = self._measured_speed()
+        if measured is not None:
+            return measured
+        stored = self._store.get_meta("lookup_speed")
+        return float(stored) if stored else None
 
     def start(self, *, force: bool = False) -> bool:
         """Refresh in a background thread; return ``False`` if one is already running."""
@@ -181,7 +197,10 @@ class ScreenerSync:
         from equicast_screener.logs import logger
 
         try:
-            finished = self._refresh(force)
+            try:
+                finished = self._refresh(force)
+            finally:
+                self._remember_speed()
         except RateLimitError:
             logger.warning(
                 "refresh stopped in phase %s: Yahoo Finance is limiting requests", self._phase
@@ -198,6 +217,27 @@ class ScreenerSync:
             raise
         self._finish("idle", "")
         return finished
+
+    def _remember_speed(self) -> None:
+        speed = self._measured_speed()
+        if speed is not None:
+            self._store.set_meta("lookup_speed", f"{speed:.4f}")
+        with self._lock:
+            self._lookups_began = None
+
+    def _measured_speed(self) -> float | None:
+        from equicast_screener.sync.settings import MIN_MEASURED_LOOKUPS
+
+        with self._lock:
+            began = self._lookups_began
+            done = self._done
+        if began is None:
+            return None
+        started, base = began
+        looked_up, elapsed = done - base, self._clock() - started
+        if looked_up < MIN_MEASURED_LOOKUPS or elapsed <= 0:
+            return None
+        return looked_up / elapsed
 
     def _finish(self, state: str, error: str, *, limited: bool = False) -> None:
         with self._lock:
@@ -257,6 +297,7 @@ class ScreenerSync:
             pause=self._pause,
             workers=self.threads,
             begin=self._begin_profiles,
+            scope=self._scope() if self._scope else None,
             advance=self._advance,
             force=force,
         )
@@ -266,6 +307,7 @@ class ScreenerSync:
             self._phase = "profiles"
             self._total = total
             self._done = done
+            self._lookups_began = (self._clock(), done)
 
     def _advance(self) -> None:
         with self._lock:

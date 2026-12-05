@@ -77,7 +77,7 @@ describe('DataStatus', () => {
 
   it('summarises the stored data, with the update time when known', async () => {
     const { container, rerender } = render(<DataStatus status={IDLE} onRefresh={vi.fn()} />);
-    expect(screen.getByRole('status')).toHaveTextContent(/^29,576 instruments$/);
+    expect(screen.getByRole('status')).toHaveTextContent(/^29,576 securities$/);
     expect(await axe(container)).toHaveNoViolations();
 
     rerender(
@@ -86,6 +86,9 @@ describe('DataStatus', () => {
         onRefresh={vi.fn()}
       />,
     );
-    expect(screen.getByRole('status')).toHaveTextContent(/^29,576 instruments · updated /);
+    expect(screen.getByRole('status')).toHaveTextContent(/^29,576 securities · updated /);
+
+    rerender(<DataStatus status={{ ...IDLE, in_scope: 2596 }} hidingSome onRefresh={vi.fn()} />);
+    expect(screen.getByRole('status')).toHaveTextContent(/^2,596 securities in your scope$/);
   });
 });

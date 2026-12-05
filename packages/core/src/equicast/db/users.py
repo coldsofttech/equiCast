@@ -33,6 +33,7 @@ class UserRow(NamedTuple):
     live_refresh_minutes: int = 5
     default_period: str = "MAX"
     guid: str = ""
+    screener_show_all: bool = False
 
 
 def user_row(user: UserTable) -> UserRow:
@@ -54,6 +55,7 @@ def user_row(user: UserTable) -> UserRow:
         user.live_refresh_minutes,
         user.default_period,
         user.guid,
+        user.screener_show_all,
     )
 
 
@@ -143,6 +145,15 @@ class UserRepository:
         with self._database.session() as session:
             return session.scalar(select(UserTable.guid).where(UserTable.id == user_id))
 
+    def id_of_guid(self, guid: str) -> int | None:
+        """Return the id of the user whose cache GUID this is, or ``None`` if there is none."""
+        from sqlalchemy import select
+
+        from equicast.db.models import UserTable
+
+        with self._database.session() as session:
+            return session.scalar(select(UserTable.id).where(UserTable.guid == guid))
+
     def find_by_id(self, user_id: int) -> UserRow | None:
         """Return the user with this id, or ``None``."""
         from equicast.db.models import UserTable
@@ -159,6 +170,7 @@ class UserRepository:
             AccountTable,
             PasswordHistoryTable,
             RecoveryAnswerTable,
+            ScopeRuleTable,
             UserTable,
         )
 
@@ -170,6 +182,7 @@ class UserRepository:
             session.execute(
                 delete(RecoveryAnswerTable).where(RecoveryAnswerTable.user_id == user_id)
             )
+            session.execute(delete(ScopeRuleTable).where(ScopeRuleTable.user_id == user_id))
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
             session.commit()
             return int(getattr(result, "rowcount", 0)) > 0

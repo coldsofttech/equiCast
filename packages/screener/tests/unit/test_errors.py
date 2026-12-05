@@ -6,6 +6,7 @@ from equicast_screener.errors import (
     InvalidPageError,
     InvalidRangeError,
     InvalidRefreshModeError,
+    InvalidScopeError,
     InvalidSortError,
     InvalidThreadsError,
     InvalidTypeError,
@@ -20,6 +21,7 @@ INPUT_ERRORS = [
     InvalidPageError,
     InvalidRangeError,
     InvalidRefreshModeError,
+    InvalidScopeError,
     InvalidThreadsError,
 ]
 
@@ -57,7 +59,7 @@ def test_every_error_has_a_description() -> None:
         if isinstance(getattr(errors, name), type) and name.startswith(("Screener", "Invalid"))
     ]
 
-    assert len(classes) == 9
+    assert len(classes) == 10
     assert all(cls.__doc__ for cls in classes)
 
 

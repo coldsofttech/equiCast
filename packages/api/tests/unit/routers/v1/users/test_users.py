@@ -62,6 +62,7 @@ def test_user_response_copies_every_field() -> None:
         "market_provider": "yahoo_finance",
         "live_refresh_minutes": 15,
         "default_period": "1Y",
+        "screener_show_all": False,
     }
 
 
@@ -203,6 +204,18 @@ def test_settings_have_defaults_for_the_market_part(
         5,
         "MAX",
     )
+
+
+def test_the_screener_choice_is_kept_unless_it_is_sent(
+    client: TestClient, make_user: Callable[..., Any]
+) -> None:
+    user = make_user()
+    shown = client.put(url(user.id, "/settings"), json={**SETTINGS, "screener_show_all": True})
+    assert shown.json()["screener_show_all"] is True
+    kept = client.put(url(user.id, "/settings"), json=SETTINGS)
+    assert kept.json()["screener_show_all"] is True
+    hidden = client.put(url(user.id, "/settings"), json={**SETTINGS, "screener_show_all": False})
+    assert hidden.json()["screener_show_all"] is False
 
 
 def test_settings_are_stored(

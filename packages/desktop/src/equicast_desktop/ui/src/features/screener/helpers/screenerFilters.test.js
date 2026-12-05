@@ -12,6 +12,11 @@ import {
 const SORT = { key: 'market_cap', ascending: false };
 
 describe('toParams', () => {
+  it('asks for only the securities in scope when told to', () => {
+    expect(toParams(EMPTY_FILTERS, SORT, 0).has('in_scope')).toBe(false);
+    expect(toParams(EMPTY_FILTERS, SORT, 0, true).get('in_scope')).toBe('true');
+  });
+
   it('sends only the filters that are set', () => {
     const params = toParams({ ...EMPTY_FILTERS, region: 'us', peMax: '15' }, SORT, 2);
     expect(params.get('type')).toBe('EQUITY');

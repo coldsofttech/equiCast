@@ -32,6 +32,13 @@ class ScreenerRowResponse(BaseModel):
     cagr: float | None = Field(
         default=None, description="Growth per year over the last year, in percent.", examples=[12.4]
     )
+    in_scope: bool = Field(
+        default=True,
+        description=(
+            "Whether the user's scope covers it. One that is not keeps its price and day change "
+            "but has no website, growth or chart."
+        ),
+    )
     trend: list[float] = Field(
         default_factory=list,
         max_length=60,
@@ -102,6 +109,19 @@ class ScreenerStatusResponse(BaseModel):
         description="How many requests to the data vendor run at once; 0 is one after another.",
     )
     max_threads: int = Field(default=1, description="The most that `threads` can be.")
+    growth: int = Field(
+        default=0,
+        description="Instruments that have their one-year growth, which only the scope gets.",
+        examples=[3000],
+    )
+    in_scope: int = Field(
+        default=0,
+        description=(
+            "Instruments with figures that are in the user's scope; all of them when the scope "
+            "is everything."
+        ),
+        examples=[3000],
+    )
 
 
 class ThreadsRequest(BaseModel):

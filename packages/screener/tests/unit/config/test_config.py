@@ -6,7 +6,7 @@ import pytest
 from equicast_screener import config
 from equicast_screener.config import config as config_module
 
-GROUPS = {"refresh", "download", "freshness", "lookup", "query", "market_cap", "profile"}
+GROUPS = {"refresh", "download", "freshness", "lookup", "query", "market_cap", "profile", "scope"}
 
 
 @pytest.fixture(autouse=True)

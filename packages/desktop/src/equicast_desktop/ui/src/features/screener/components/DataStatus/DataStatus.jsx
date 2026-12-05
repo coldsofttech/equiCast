@@ -19,16 +19,18 @@ const PHASE_LABELS = {
  *     done: number,
  *     total: number,
  *     ready: number,
+ *     in_scope?: number,
  *     resume_in?: number,
  *     rate_limited?: boolean,
  *     error?: string,
  *     last_completed?: string | null,
  *   } | null,
  *   error?: string | null,
+ *   hidingSome?: boolean,
  *   onRefresh: () => void,
  * }} props
  */
-export function DataStatus({ status, error, onRefresh }) {
+export function DataStatus({ status, error, hidingSome = false, onRefresh }) {
   const pauseLeft = useCountdown(status?.resume_in ?? 0);
   if (error && !status) {
     return (
@@ -92,7 +94,10 @@ export function DataStatus({ status, error, onRefresh }) {
   const when = status.last_completed ? new Date(status.last_completed).toLocaleString() : null;
   return (
     <p className="muted screener-data" role="status">
-      {status.ready.toLocaleString()} instruments{when ? ` · updated ${when}` : ''}
+      {hidingSome
+        ? `${(status.in_scope ?? status.ready).toLocaleString()} securities in your scope`
+        : `${status.ready.toLocaleString()} securities`}
+      {when ? ` · updated ${when}` : ''}
     </p>
   );
 }

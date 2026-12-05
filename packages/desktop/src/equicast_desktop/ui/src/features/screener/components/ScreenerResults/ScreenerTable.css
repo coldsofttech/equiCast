@@ -49,6 +49,14 @@
   max-width: 0;
 }
 
+/* Holds the place of a chart for a security outside the user's scope. */
+.screener-outside {
+  display: block;
+  width: 5rem;
+  height: 0;
+  border-top: 2px dotted var(--border);
+}
+
 .screener-sort {
   padding: 0;
   background: none;

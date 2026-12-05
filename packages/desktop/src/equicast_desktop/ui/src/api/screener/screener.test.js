@@ -3,9 +3,13 @@ import { request } from '../core/api.js';
 import {
   getScreenerExchanges,
   getScreenerIndustries,
+  getScreenerScope,
+  getScreenerScopeOptions,
   getScreenerSectors,
   getScreenerStatus,
+  previewScreenerScope,
   refreshScreener,
+  saveScreenerScope,
   screenMarket,
   setScreenerRefreshMode,
   setScreenerThreads,
@@ -48,6 +52,24 @@ const cases = [
     () => setScreenerThreads(4),
     `/market/screener/threads`,
     { method: 'PUT', body: JSON.stringify({ threads: 4 }) },
+  ],
+  ['reads the scope', () => getScreenerScope(), `/market/screener/scope`],
+  [
+    'saves the scope',
+    () => saveScreenerScope({ everything: true, rules: [], limit: null }),
+    `/market/screener/scope`,
+    { method: 'PUT', body: JSON.stringify({ everything: true, rules: [], limit: null }) },
+  ],
+  [
+    'reads what the scope can be set to',
+    () => getScreenerScopeOptions(),
+    `/market/screener/scope/options`,
+  ],
+  [
+    'previews a scope',
+    () => previewScreenerScope({ everything: false, rules: [], limit: 5 }),
+    `/market/screener/scope/preview`,
+    { method: 'POST', body: JSON.stringify({ everything: false, rules: [], limit: 5 }) },
   ],
   ['starts a refresh', () => refreshScreener(), `/market/screener/refresh`, { method: 'POST' }],
   [

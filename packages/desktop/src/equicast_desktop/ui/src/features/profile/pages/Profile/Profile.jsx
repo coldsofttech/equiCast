@@ -15,7 +15,7 @@ import {
 } from '../../../../shared/components/RecoveryQuestions/RecoveryQuestions.jsx';
 import { useRecoveryQuestions } from '../../../../hooks/useRecoveryQuestions.js';
 
-/** @typedef {{ id: number, username: string, currency?: string, first_name?: string, last_name?: string, picture?: string | null }} ProfileUser */
+/** @typedef {{ id: number, username: string, currency?: string, first_name?: string, last_name?: string, picture?: string | null, screener_show_all?: boolean }} ProfileUser */
 /** @typedef {import('react').ChangeEvent<HTMLInputElement>} InputEvent */
 /** @typedef {import('react').SyntheticEvent<HTMLFormElement>} FormEvent */
 

@@ -30,7 +30,7 @@ filtering data kept on the user's computer, so it answers at once and works with
    as they were. The name, exchange, currency, sector and industry come in the same request and are
    taken from the vendor the same way, every `profile_fresh_days` (30), and from then on the shipped listing no longer overrides them.
 4. Convert any market cap that was missing a rate, then record when the refresh finished.
-5. Look up the website of every stock, ETF and fund that has none or one older than
+5. Look up (for the securities in the user's scope, see `screener-scope.md`) the website of every stock, ETF and fund that has none or one older than
    `profile_fresh_days` (30) and the one-year growth (CAGR, from about a year of prices, with
    `equicast-metrics`) of every security (all seven kinds) with none or older than `cagr_fresh_days`
    (7), the largest first. Each is one light request, not held to the vendor's one-a-second pace, so
@@ -62,6 +62,7 @@ All under `/api/v1/market`:
 | `GET /screener/status` | `state` (`idle`, `running`, `failed`), progress, when it last finished and the refresh mode. |
 | `POST /screener/refresh` | Start a refresh now (`409` if one is running). |
 | `PUT /screener/refresh-mode` | Choose `daily`, `weekly` or `manual`. |
+| `GET/PUT /screener/scope`, `GET /screener/scope/options`, `POST /screener/scope/preview` | Which securities get their second-step lookups; see `screener-scope.md`. These are served under `/users/{user_id}/market`. |
 | `GET /ticker-request?q=` | A prefilled GitHub issue for a missing ticker (optional `type`). |
 
 ## Search

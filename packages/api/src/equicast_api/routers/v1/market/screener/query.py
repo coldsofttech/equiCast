@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Annotated
 from fastapi import APIRouter, HTTPException, Query, status
 
 from equicast_api.config import InstrumentType, ScreenerSort
-from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Store
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, CurrentScope, Store
 from equicast_api.schemas.v1 import ExchangeResponse, GroupResponse, ScreenerResponse
 
 if TYPE_CHECKING:
@@ -21,12 +21,16 @@ _DEFAULT_TYPE = InstrumentType("EQUITY")
 _DEFAULT_SORT = ScreenerSort("market_cap")
 
 
-def _row_response(row: ScreenerRow) -> ScreenerRowResponse:
+def _row_response(row: ScreenerRow, in_scope: set[str] | None) -> ScreenerRowResponse:
     from equicast_api.routers.v1.market.common import icon_url
     from equicast_api.schemas.v1 import ScreenerRowResponse
 
     fields = {key: value for key, value in vars(row).items() if key != "website"}
-    return ScreenerRowResponse(**fields, icon_url=icon_url(row.website))
+    return ScreenerRowResponse(
+        **fields,
+        icon_url=icon_url(row.website),
+        in_scope=in_scope is None or row.symbol in in_scope,
+    )
 
 
 @router.get(
@@ -36,6 +40,7 @@ def _row_response(row: ScreenerRow) -> ScreenerRowResponse:
 )
 def screen_instruments(
     store: Store,
+    scope: CurrentScope,
     instrument_type: Annotated[
         InstrumentType, Query(alias="type", description="What to screen.")
     ] = _DEFAULT_TYPE,
@@ -66,6 +71,16 @@ def screen_instruments(
     cagr_min: Annotated[float | None, Query(description="One-year growth, in percent.")] = None,
     change_min: Annotated[float | None, Query(description="Day change, in percent.")] = None,
     change_max: Annotated[float | None, Query(description="Day change, in percent.")] = None,
+    in_scope: Annotated[
+        bool,
+        Query(
+            description=(
+                "List only the securities in the user's scope, so the total, the paging, the "
+                "growth filter and the sorts all see just those. Ignored when the scope is "
+                "everything, and when no security with figures is in it yet."
+            )
+        ),
+    ] = False,
     sort: Annotated[ScreenerSort, Query()] = _DEFAULT_SORT,
     ascending: Annotated[bool, Query()] = False,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
@@ -97,11 +112,15 @@ def screen_instruments(
                 ascending=ascending,
                 offset=offset,
                 size=size,
+                scope=scope if in_scope else None,
             )
         )
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return ScreenerResponse(rows=[_row_response(row) for row in page.rows], total=page.total)
+    symbols = store.scope_symbols(scope, ready_only=True)
+    return ScreenerResponse(
+        rows=[_row_response(row, symbols) for row in page.rows], total=page.total
+    )
 
 
 @router.get("/screener/exchanges", summary="List the exchanges of a type")

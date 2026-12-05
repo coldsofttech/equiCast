@@ -51,10 +51,11 @@ function mockApi(routes) {
   return urls;
 }
 
-function renderPage() {
+/** @param {Record<string, unknown>} [props] */
+function renderPage(props = {}) {
   return render(
     <MemoryRouter>
-      <Screener />
+      <Screener {...props} />
     </MemoryRouter>,
   );
 }
@@ -90,9 +91,143 @@ describe('Screener', () => {
 
     expect(await screen.findByRole('link', { name: /AAPL/ })).toBeInTheDocument();
     expect(screen.getByText('1 match')).toBeInTheDocument();
-    expect(await screen.findByText(/29,576 instruments · updated/)).toBeInTheDocument();
+    expect(await screen.findByText(/29,576 securities · updated/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Screener' })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('tells how many securities have growth and a chart', async () => {
+    mockApi({
+      '/screener/status': { ...IDLE, ready: 29576, growth: 3000 },
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+    });
+    renderPage();
+
+    expect(await screen.findByText(/3,000 of 29,576 securities have growth/)).toBeInTheDocument();
+  });
+
+  it('says nothing about growth once every security has it', async () => {
+    mockApi({
+      '/screener/status': { ...IDLE, ready: 100, growth: 100 },
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+    });
+    renderPage();
+
+    await screen.findByText(/100 securities/);
+    expect(screen.queryByText(/have growth/)).toBeNull();
+  });
+
+  describe('securities outside the scope', () => {
+    const USER = {
+      id: 1,
+      currency: 'GBP',
+      transaction_type: 'average_cost',
+      tax_residency: 'UK',
+      income_tax_band: 'basic',
+      screener_show_all: false,
+    };
+    const SCOPED = { ...IDLE, ready: 29663, growth: 4200, in_scope: 4200 };
+
+    /** @param {{path: string}[]} urls */
+    const lastScreen = (urls) => urls.filter((call) => call.path.includes('/screener?')).at(-1);
+
+    it('lists only the securities in scope until the user asks for all', async () => {
+      const urls = mockApi({
+        '/screener/status': SCOPED,
+        '/screener/exchanges': [],
+        '/users/1/settings': { ...USER, screener_show_all: true },
+        '/screener?': { rows: [ROW], total: 1 },
+      });
+      const onSaved = vi.fn();
+      renderPage({ user: USER, onSaved });
+      await screen.findByRole('link', { name: /AAPL/ });
+      expect(lastScreen(urls)?.path).toContain('in_scope=true');
+
+      await userEvent.click(screen.getByRole('checkbox', { name: 'Show all 29,663 (price only)' }));
+
+      await waitFor(() => expect(lastScreen(urls)?.path).not.toContain('in_scope'));
+      const saved = urls.find((call) => call.path.endsWith('/users/1/settings'));
+      expect(saved?.method).toBe('PUT');
+      await waitFor(() =>
+        expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ screener_show_all: true })),
+      );
+    });
+
+    it('starts with every security when the user chose to show them', async () => {
+      const urls = mockApi({
+        '/screener/status': SCOPED,
+        '/screener/exchanges': [],
+        '/screener?': { rows: [ROW], total: 1 },
+      });
+      renderPage({ user: { ...USER, screener_show_all: true } });
+      await screen.findByRole('link', { name: /AAPL/ });
+
+      expect(lastScreen(urls)?.path).not.toContain('in_scope');
+      expect(screen.getByRole('checkbox', { name: /Show all/ })).toBeChecked();
+      expect(screen.getByText(/4,200 of 29,663 securities have growth/)).toBeInTheDocument();
+    });
+
+    it('goes back to the list as it was when saving the choice fails', async () => {
+      mockApi({
+        '/screener/status': SCOPED,
+        '/screener/exchanges': [],
+        '/screener?': { rows: [ROW], total: 1 },
+      });
+      renderPage({ user: USER });
+
+      await userEvent.click(await screen.findByRole('checkbox', { name: /Show all/ }));
+
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: /Show all/ })).not.toBeChecked();
+    });
+
+    it('has no switch when the scope is everything', async () => {
+      mockApi({
+        '/screener/status': { ...IDLE, ready: 100, growth: 100, in_scope: 100 },
+        '/screener/exchanges': [],
+        '/screener?': { rows: [ROW], total: 1 },
+      });
+      renderPage({ user: USER });
+      await screen.findByRole('link', { name: /AAPL/ });
+
+      expect(screen.queryByRole('checkbox', { name: /Show all/ })).toBeNull();
+    });
+
+    it('counts the securities in scope while the rest are hidden, and all of them once shown', async () => {
+      mockApi({
+        '/screener/status': SCOPED,
+        '/screener/exchanges': [],
+        '/screener?': { rows: [ROW], total: 1 },
+      });
+      const { unmount } = renderPage({ user: USER });
+      expect(
+        await screen.findByText(/4,200 securities in your scope · updated/),
+      ).toBeInTheDocument();
+      unmount();
+
+      renderPage({ user: { ...USER, screener_show_all: true } });
+      expect(await screen.findByText(/29,663 securities · updated/)).toBeInTheDocument();
+    });
+  });
+
+  it('opens the scope panel from the gear and closes it again', async () => {
+    mockApi({
+      '/screener/status': IDLE,
+      '/screener/exchanges': [],
+      '/screener?': { rows: [], total: 0 },
+      '/scope/options': { total: 0, details_ready: false, fields: [] },
+      '/scope/preview': { total: 0, in_scope: 0, to_download: 0, seconds: 0 },
+      '/screener/scope': { everything: true, rules: [], limit: null, saved: true },
+    });
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Screener scope' }));
+    expect(await screen.findByRole('dialog', { name: 'Screener scope' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('shows a pie and the progress while the data downloads', async () => {
@@ -212,14 +347,14 @@ describe('Screener', () => {
       '/screener?': { rows: [ROW], total: 1 },
     });
     const { container } = renderPage();
-    await screen.findByText(/29,576 instruments · updated/);
+    await screen.findByText(/29,576 securities · updated/);
     expect(container.querySelector('.screener-compact')).toBeNull();
 
     act(() => notify(false));
 
     const bar = container.querySelector('.screener-compact');
     expect(bar).toHaveTextContent('Screener');
-    expect(bar).toHaveTextContent('29,576 instruments');
+    expect(bar).toHaveTextContent('29,576 securities');
 
     act(() => notify(true));
 

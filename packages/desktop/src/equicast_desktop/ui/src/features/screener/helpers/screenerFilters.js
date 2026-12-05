@@ -126,8 +126,9 @@ function appliesTo(field, info) {
  * @param {Record<string, string>} filters
  * @param {{ key: string, ascending: boolean }} sort
  * @param {number} page
+ * @param {boolean} [inScopeOnly] List only the securities in the user's scope.
  */
-export function toParams(filters, sort, page) {
+export function toParams(filters, sort, page, inScopeOnly = false) {
   const info = typeInfo(filters.type);
   const params = new URLSearchParams({
     type: filters.type,
@@ -136,6 +137,7 @@ export function toParams(filters, sort, page) {
     offset: String(page * PAGE_SIZE),
     size: String(PAGE_SIZE),
   });
+  if (inScopeOnly) params.set('in_scope', 'true');
   for (const [field, value] of Object.entries(filters)) {
     const name = PARAMS.get(field);
     if (!name || value === '' || !appliesTo(field, info)) continue;

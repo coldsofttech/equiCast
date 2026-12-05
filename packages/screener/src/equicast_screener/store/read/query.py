@@ -21,6 +21,7 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
 
     from equicast_screener.db.models import InstrumentTable as Instrument
     from equicast_screener.models import ScreenerPage
+    from equicast_screener.store.read.scope import scope_condition
     from equicast_screener.store.rules.validation import validate
     from equicast_screener.store.statements import COLUMNS, SORTS, like_pattern, to_row
 
@@ -65,6 +66,12 @@ def query(db: Session, criteria: ScreenFilter) -> ScreenerPage:
         where.append(Instrument.change_percent >= criteria.change_min)
     if criteria.change_max is not None:
         where.append(Instrument.change_percent <= criteria.change_max)
+    if criteria.scope is not None:
+        in_scope = scope_condition(criteria.scope, ready_only=True)
+        if in_scope is not None and db.scalar(
+            select(Instrument.symbol).where(Instrument.price.is_not(None), in_scope).limit(1)
+        ):
+            where.append(in_scope)
     column = SORTS[criteria.sort]
     total = db.scalar(select(func.count()).select_from(Instrument).where(*where))
     records = db.execute(

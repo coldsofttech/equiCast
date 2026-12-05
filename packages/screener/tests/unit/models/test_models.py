@@ -6,6 +6,8 @@ from equicast_screener import models
 from equicast_screener.models import (
     Listing,
     Lookup,
+    Scope,
+    ScopeRule,
     ScreenerPage,
     ScreenerRow,
     ScreenFilter,
@@ -46,6 +48,10 @@ def test_package_exports_every_model() -> None:
     assert models.__all__ == [
         "Listing",
         "Lookup",
+        "Scope",
+        "ScopeImpact",
+        "ScopeOptions",
+        "ScopeRule",
         "ScreenFilter",
         "ScreenerPage",
         "ScreenerRow",
@@ -153,3 +159,8 @@ def test_dataclasses_replace_returns_a_changed_copy() -> None:
 
     assert (running.state, running.done) == ("running", 3)
     assert status.state == "idle"
+
+
+def test_a_scope_covers_the_selected_rules_unless_everything_is_chosen() -> None:
+    assert Scope() == Scope(everything=False, rules=(), limit=None)
+    assert Scope(rules=(ScopeRule("region", ("us",)),)).rules[0].values == ("us",)

@@ -106,6 +106,16 @@ describe('useScreenerStatus', () => {
     expect(getScreenerStatus).toHaveBeenCalledTimes(1);
   });
 
+  it('reads the status again on request', async () => {
+    const { result } = renderHook(() => useScreenerStatus());
+    await settle();
+    vi.mocked(getScreenerStatus).mockResolvedValue(running);
+
+    await act(() => result.current.reload());
+
+    expect(result.current.status).toEqual(running);
+  });
+
   it('starts a refresh and reads the status again', async () => {
     const { result } = renderHook(() => useScreenerStatus());
     await settle();

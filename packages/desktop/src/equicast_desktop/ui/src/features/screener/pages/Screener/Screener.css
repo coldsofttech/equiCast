@@ -18,6 +18,18 @@
   margin-bottom: 1.25rem;
 }
 
+/* Where the data stands, and the gear that opens the scope. */
+.screener-head-side {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.screener-growth {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.85rem;
+}
+
 /* Stays at the top while the title row has scrolled out of view, as on a holding's page. */
 .screener-compact {
   position: fixed;
@@ -93,6 +105,15 @@
   background: var(--chip-bg);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.screener-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .screener-count {

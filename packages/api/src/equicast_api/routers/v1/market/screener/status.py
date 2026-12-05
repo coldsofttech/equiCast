@@ -2,18 +2,19 @@
 
 from fastapi import APIRouter, HTTPException, Response, status
 
-from equicast_api.routers.v1.market.common import SEARCH_ERRORS, Sync
+from equicast_api.routers.v1.market.common import SEARCH_ERRORS, CurrentScope, Store, Sync
 from equicast_api.schemas.v1 import RefreshModeRequest, ScreenerStatusResponse, ThreadsRequest
 
 router = APIRouter()
 
 
 @router.get("/screener/status", summary="Get the Screener's refresh status")
-def get_screener_status(sync: Sync) -> ScreenerStatusResponse:
+def get_screener_status(sync: Sync, store: Store, scope: CurrentScope) -> ScreenerStatusResponse:
     """Return whether the Screener's data is being refreshed, and when it last was."""
     from datetime import UTC, datetime
 
     current = sync.status()
+    in_scope = store.scope_symbols(scope, ready_only=True)
     return ScreenerStatusResponse(
         state=current.state,  # type: ignore[arg-type]
         done=current.done,
@@ -29,6 +30,8 @@ def get_screener_status(sync: Sync) -> ScreenerStatusResponse:
         phase=current.phase,  # type: ignore[arg-type]
         threads=current.threads,
         max_threads=current.max_threads,
+        growth=current.growth,
+        in_scope=current.ready if in_scope is None else len(in_scope),
     )
 
 

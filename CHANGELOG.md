@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The Screener now lists only the securities in your scope; tick "Show all" above the results to list the rest too, and your choice is remembered.
 - The `EXAMPLE_API_LOG_LEVEL` setting is gone; the log level is now chosen in App settings.
 - Reset cache in the app settings now also clears the Screener's data, which is downloaded again on the next refresh.
 - Each user on a computer now has their own market and Screener data, and Reset cache clears only the signed-in user's. Only one Screener download runs at a time.
@@ -18,6 +19,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- A gear on the Screener chooses which securities get their website, growth and chart, by type, region, exchange, sector, industry or ticker, or everything; new users start with the largest securities of their country, so the first download is much shorter.
 - equiCast now keeps log files of problems in its app data folder, and App settings can set how much detail is written or delete them.
 - The Screener shows a small green or red line chart of the last year's prices beside each security's growth on large screens; it fills in as the growth lookup runs.
 - The Screener shows each security's growth over the last year (CAGR) on large screens, and can filter and sort by it; it fills in after the first download.

@@ -21,6 +21,11 @@ if TYPE_CHECKING:
     MAX_PAGE_SIZE: int
     MAX_OFFSET: int
     DOWNLOAD_POLL_SECONDS: float
+    SCOPE_FIELDS: tuple[str, ...]
+    DEFAULT_SCOPE_LIMIT: int
+    FALLBACK_REGION: str
+    LOOKUPS_PER_SECOND: float
+    MIN_MEASURED_LOOKUPS: int
 
 # Seconds to wait before each new try while the vendor is limiting requests.
 RATE_LIMIT_WAITS = (10, 30, 60, 120, 300)
@@ -53,6 +58,11 @@ def __getattr__(name: str) -> Any:
         "MAX_PAGE_SIZE": values["query"]["max_page_size"],
         "MAX_OFFSET": values["query"]["max_offset"],
         "DOWNLOAD_POLL_SECONDS": values["download"]["poll_seconds"],
+        "SCOPE_FIELDS": tuple(values["scope"]["fields"]),
+        "DEFAULT_SCOPE_LIMIT": values["scope"]["default_limit"],
+        "FALLBACK_REGION": values["scope"]["fallback_region"],
+        "LOOKUPS_PER_SECOND": values["scope"]["lookups_per_second"],
+        "MIN_MEASURED_LOOKUPS": values["scope"]["min_measured"],
     }
     if name not in loaded:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

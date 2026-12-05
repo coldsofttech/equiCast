@@ -9,6 +9,8 @@ from equicast.users.mapping import user_from_row
 from equicast.users.recovery import RecoveryMixin
 
 if TYPE_CHECKING:
+    from equicast_screener import Scope
+
     from equicast.db import UserRow
     from equicast.models import User
 
@@ -19,10 +21,11 @@ class UserStore(RecoveryMixin):
     """Register and verify users, creating the database on first use."""
 
     def __init__(self, path: Path | None = None) -> None:
-        from equicast.db import Database, UserRepository
+        from equicast.db import Database, ScopeRepository, UserRepository
 
         self._database = Database(path)
         self._users = UserRepository(self._database)
+        self._scopes = ScopeRepository(self._database)
         self._resets: dict[int, tuple[int, float]] = {}
 
     @property
@@ -37,6 +40,38 @@ class UserStore(RecoveryMixin):
     def guid(self, user_id: int) -> str | None:
         """Return the GUID that names this user's cache folders, or ``None`` if there is no user."""
         return self._users.guid_of(user_id)
+
+    def scope(self, user_id: int) -> Scope | None:
+        """Return the Screener scope the user saved, or ``None`` if they never chose one."""
+        from equicast_screener import Scope, ScopeRule
+
+        row = self._scopes.get(user_id)
+        if row is None:
+            return None
+        rules = tuple(ScopeRule(field, values) for field, values in row.rules)
+        return Scope(everything=row.everything, rules=rules, limit=row.limit)
+
+    def scope_of_guid(self, guid: str) -> Scope | None:
+        """Return the saved Screener scope of the user with this cache GUID, if there is one."""
+        user_id = self._users.id_of_guid(guid)
+        return None if user_id is None else self.scope(user_id)
+
+    def set_scope(self, user_id: int, scope: Scope) -> None:
+        """Save the Screener scope of a user, replacing any earlier one.
+
+        Raises:
+            UnknownUserError: If no account has this id.
+        """
+        from equicast.db import ScopeRow
+        from equicast.errors import UnknownUserError
+
+        row = ScopeRow(
+            scope.everything,
+            scope.limit,
+            tuple((rule.field, tuple(rule.values)) for rule in scope.rules),
+        )
+        if not self._scopes.set(user_id, row):
+            raise UnknownUserError("user not found")
 
     def has_users(self) -> bool:
         """Return whether any account exists."""

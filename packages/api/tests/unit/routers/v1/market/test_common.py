@@ -205,3 +205,41 @@ def test_the_live_refresher_refuses_an_unknown_provider() -> None:
     live = get_live_quotes()
     with pytest.raises(ValueError, match="is not a valid Provider"):
         live._fetch(f"{GUID}|bloomberg", "aapl")
+
+
+# --- the scope ----------------------------------------------------------------------------------
+
+
+def test_a_saved_scope_is_the_current_one() -> None:
+    from equicast_screener import Scope
+
+    saved = Scope(everything=True)
+
+    assert common.current_scope(saved, ScreenerStore(Path("unused.db"))) is saved
+
+
+def test_a_user_with_no_saved_scope_gets_the_default(tmp_path: Path) -> None:
+    from equicast_screener import Scope
+
+    scope = common.current_scope(None, ScreenerStore(tmp_path / "screener.db"))
+
+    assert isinstance(scope, Scope)
+    assert scope.everything is False
+    assert [rule.field for rule in scope.rules] == ["region"]
+    assert scope.limit is not None
+
+
+def test_a_refresh_looks_up_the_scope_the_user_saved(tmp_path: Path) -> None:
+    from equicast import UserStore
+    from equicast_screener import Scope
+
+    users = UserStore()
+    user = users.register("alice", "correct horse")
+    guid = users.guid(user.id)
+    assert guid is not None
+    users.set_scope(user.id, Scope(everything=True))
+
+    sync = common.screener_sync_for(guid)
+
+    assert sync._scope is not None
+    assert sync._scope() == Scope(everything=True)

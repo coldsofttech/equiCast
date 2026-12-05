@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast import MarketSearch
 from equicast_market.providers import Provider
-from equicast_screener import ScreenerStore, ScreenerSync
+from equicast_screener import Scope, ScreenerStore, ScreenerSync
 from fastapi import Depends, Header, HTTPException, status
 
 from equicast_api.live import LiveQuotes
 from equicast_api.routers.v1.ids import UserId
-from equicast_api.routers.v1.users.users import Users
+from equicast_api.routers.v1.users.users import Users, get_user_store
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -74,13 +74,22 @@ def screener_sync_for(guid: str) -> ScreenerSync:
     with _SYNCS_LOCK:
         if guid not in _SYNCS:
             market = _market_search(guid, Provider.YAHOO_FINANCE)
+            store = _screener_store(guid)
             _SYNCS[guid] = ScreenerSync(
-                _screener_store(guid),
+                store,
                 market.snapshots,
                 website=market.lookup_website,
                 history=market.lookup_history,
+                scope=lambda: current_scope(get_user_store().scope_of_guid(guid), store),
             )
         return _SYNCS[guid]
+
+
+def current_scope(saved: Scope | None, store: ScreenerStore) -> Scope:
+    """Return the scope a user has: the one they saved, else the one they start with."""
+    from equicast_screener.scope import default_scope
+
+    return saved if saved is not None else default_scope(store.regions())
 
 
 def running_syncs() -> list[ScreenerSync]:
@@ -165,6 +174,14 @@ def get_live_quotes() -> LiveQuotes:
 Live = Annotated[LiveQuotes, Depends(get_live_quotes)]
 Store = Annotated[ScreenerStore, Depends(get_screener_store)]
 Sync = Annotated[ScreenerSync, Depends(get_screener_sync)]
+
+
+def get_scope(user_id: UserId, users: Users, store: Store) -> Scope:
+    """Return the Screener scope of the user in the path."""
+    return current_scope(users.scope(user_id), store)
+
+
+CurrentScope = Annotated[Scope, Depends(get_scope)]
 
 
 def icon_url(website: str) -> str | None:

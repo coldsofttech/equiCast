@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from equicast_screener.models import ScreenFilter
+    from equicast_screener.models import Scope, ScreenFilter
 
 
 def validate(criteria: ScreenFilter) -> None:
@@ -34,3 +34,18 @@ def validate(criteria: ScreenFilter) -> None:
     ):
         if low is not None and high is not None and low > high:
             raise InvalidRangeError(f"{name} minimum must not exceed its maximum")
+    if criteria.scope is not None:
+        validate_scope(criteria.scope)
+
+
+def validate_scope(scope: Scope) -> None:
+    from equicast_screener.errors import InvalidScopeError
+    from equicast_screener.sync.settings import SCOPE_FIELDS
+
+    for rule in scope.rules:
+        if rule.field not in SCOPE_FIELDS:
+            raise InvalidScopeError(f"a rule's field must be one of: {', '.join(SCOPE_FIELDS)}")
+        if not rule.values:
+            raise InvalidScopeError("a rule needs at least one value")
+    if scope.limit is not None and scope.limit < 1:
+        raise InvalidScopeError("the limit must be at least 1")

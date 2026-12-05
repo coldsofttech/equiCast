@@ -7,7 +7,7 @@ from equicast_screener import ScreenerInputError
 from equicast_screener.models import SyncStatus
 from fastapi.testclient import TestClient
 
-from equicast_api.routers.v1.market.common import get_screener_sync
+from equicast_api.routers.v1.market.common import get_screener_store, get_screener_sync
 
 BASE = "/api/v1/users/1/market"
 
@@ -37,8 +37,26 @@ class FakeSync:
         self.threads.append(count)
 
 
+class FakeStore:
+    def __init__(self) -> None:
+        self.in_scope: set[str] | None = None
+
+    def scope_symbols(self, scope: Any, ready_only: bool = False) -> set[str] | None:
+        return self.in_scope
+
+    def regions(self) -> set[str]:
+        return {"us"}
+
+
 @pytest.fixture
-def sync(client: TestClient) -> FakeSync:
+def store(client: TestClient) -> FakeStore:
+    fake = FakeStore()
+    client.app.dependency_overrides[get_screener_store] = lambda: fake  # type: ignore[attr-defined]
+    return fake
+
+
+@pytest.fixture
+def sync(client: TestClient, store: FakeStore) -> FakeSync:
     fake = FakeSync()
     client.app.dependency_overrides[get_screener_sync] = lambda: fake  # type: ignore[attr-defined]
     return fake
@@ -58,7 +76,18 @@ def test_the_status_of_an_idle_screener(client: TestClient, sync: FakeSync) -> N
         "phase": "prices",
         "threads": 0,
         "max_threads": 1,
+        "growth": 0,
+        "in_scope": 0,
     }
+
+
+def test_the_status_counts_the_securities_in_scope(
+    client: TestClient, sync: FakeSync, store: FakeStore
+) -> None:
+    sync.current = SyncStatus("idle", 0, 0, None, "daily", 500)
+    assert client.get(f"{BASE}/screener/status").json()["in_scope"] == 500
+    store.in_scope = {"AAPL", "MSFT"}
+    assert client.get(f"{BASE}/screener/status").json()["in_scope"] == 2
 
 
 def test_the_status_of_a_running_refresh(client: TestClient, sync: FakeSync) -> None:

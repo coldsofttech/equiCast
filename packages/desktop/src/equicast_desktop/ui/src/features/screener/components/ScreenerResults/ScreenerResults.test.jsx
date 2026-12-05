@@ -34,7 +34,6 @@ const ROWS = [
 /** @param {Record<string, any>} [props] */
 function setup(props = {}) {
   const handlers = {
-    onChange: vi.fn(),
     onReset: vi.fn(),
     onSort: vi.fn(),
     onPage: vi.fn(),
@@ -42,7 +41,6 @@ function setup(props = {}) {
   const view = render(
     <MemoryRouter>
       <ScreenerResults
-        chips={[]}
         rows={ROWS}
         total={ROWS.length}
         error={null}
@@ -66,23 +64,6 @@ describe('ScreenerResults', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /AAPL/ })).toHaveAttribute('href', '/holdings/AAPL');
     expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it('shows no filter chips when none are in use', () => {
-    setup();
-    expect(screen.queryByRole('list', { name: 'Active filters' })).not.toBeInTheDocument();
-  });
-
-  it('removes one filter from its chip and clears them all', async () => {
-    const chips = [
-      { field: 'region', label: 'Region: Canada' },
-      { field: 'priceMin', label: 'Price from 5' },
-    ];
-    const { onChange, onReset } = setup({ chips });
-    await userEvent.click(screen.getByRole('button', { name: 'Remove filter Price from 5' }));
-    expect(onChange).toHaveBeenCalledWith('priceMin', '');
-    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
-    expect(onReset).toHaveBeenCalledTimes(1);
   });
 
   it('shows an error', () => {
@@ -141,13 +122,11 @@ describe('ScreenerResults', () => {
     rerender(
       <MemoryRouter>
         <ScreenerResults
-          chips={[]}
           rows={ROWS}
           total={total}
           sort={{ key: 'symbol', ascending: true }}
           info={typeInfo('EQUITY')}
           page={2}
-          onChange={vi.fn()}
           onReset={vi.fn()}
           onSort={vi.fn()}
           onPage={onPage}

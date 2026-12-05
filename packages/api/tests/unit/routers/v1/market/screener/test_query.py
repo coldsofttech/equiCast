@@ -20,12 +20,19 @@ class FakeStore:
         self.lists: dict[str, Any] = {}
         self.calls: list[tuple[str, tuple[Any, ...]]] = []
         self.error: Exception | None = None
+        self.in_scope: set[str] | None = None
 
     def query(self, screen: ScreenFilter) -> ScreenerPage:
         self.filters.append(screen)
         if self.error:
             raise self.error
         return self.page
+
+    def scope_symbols(self, scope: Any, ready_only: bool = False) -> set[str] | None:
+        return self.in_scope
+
+    def regions(self) -> set[str]:
+        return {"us"}
 
     def exchanges(self, instrument_type: str, region: str | None) -> list[tuple[str, int]]:
         self.calls.append(("exchanges", (instrument_type, region)))
@@ -67,7 +74,7 @@ def row(**fields: Any) -> ScreenerRow:
 
 def test_a_row_carries_every_figure_and_an_icon_link() -> None:
     response = module._row_response(
-        row(cagr=12.4, website="https://www.apple.com", trend=(1.0, 2.0, 3.0))
+        row(cagr=12.4, website="https://www.apple.com", trend=(1.0, 2.0, 3.0)), None
     )
     assert response.model_dump() == {
         "symbol": "AAPL",
@@ -83,19 +90,26 @@ def test_a_row_carries_every_figure_and_an_icon_link() -> None:
         "dividend_yield": 0.5,
         "icon_url": "/api/v1/market/icon?website=https%3A%2F%2Fwww.apple.com",
         "cagr": 12.4,
+        "in_scope": True,
         "trend": [1.0, 2.0, 3.0],
     }
 
 
 def test_a_row_without_a_website_has_no_icon_link_and_no_trend() -> None:
-    response = module._row_response(row())
+    response = module._row_response(row(), None)
     assert response.icon_url is None
     assert response.trend == []
     assert response.cagr is None
 
 
+def test_a_row_is_in_scope_when_its_symbol_is_in_the_set_or_there_is_none() -> None:
+    assert module._row_response(row(), {"AAPL"}).in_scope is True
+    assert module._row_response(row(), {"MSFT"}).in_scope is False
+    assert module._row_response(row(), None).in_scope is True
+
+
 def test_the_website_itself_is_not_exposed() -> None:
-    assert "website" not in module._row_response(row(website="https://x.example")).model_dump()
+    assert "website" not in module._row_response(row(website="https://x.example"), None).model_dump()
 
 
 def test_a_screen_returns_the_page(client: TestClient, store: FakeStore) -> None:
@@ -103,6 +117,23 @@ def test_a_screen_returns_the_page(client: TestClient, store: FakeStore) -> None
     body = client.get(f"{BASE}/screener").json()
     assert body["total"] == 1284
     assert [r["symbol"] for r in body["rows"]] == ["AAPL", "MSFT"]
+
+
+def test_rows_outside_the_scope_are_marked(client: TestClient, store: FakeStore) -> None:
+    store.page = ScreenerPage((row(), row(symbol="MSFT")), 2)
+    store.in_scope = {"AAPL"}
+
+    body = client.get(f"{BASE}/screener").json()
+
+    assert [r["in_scope"] for r in body["rows"]] == [True, False]
+
+
+def test_only_the_scope_is_screened_when_asked(client: TestClient, store: FakeStore) -> None:
+    client.get(f"{BASE}/screener")
+    client.get(f"{BASE}/screener?in_scope=true")
+    plain, scoped = store.filters
+    assert plain.scope is None
+    assert scoped.scope is not None
 
 
 def test_the_defaults(client: TestClient, store: FakeStore) -> None:

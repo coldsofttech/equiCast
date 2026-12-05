@@ -19,8 +19,9 @@ const DEBOUNCE_MS = config.screener.debounceMs;
  * @param {{ key: string, ascending: boolean }} args.sort
  * @param {number} args.page
  * @param {{ state?: string, done?: number, last_completed?: string | null } | null} [args.status]
+ * @param {boolean} [args.inScopeOnly] List only the securities in the user's scope.
  */
-export function useScreenerData({ filters, sort, page, status }) {
+export function useScreenerData({ filters, sort, page, status, inScopeOnly = false }) {
   // The exchanges of what is being screened, with the type and region they were fetched for.
   const [exchanges, setExchanges] = useState({ key: '', list: [] });
   // The sectors of stocks, and the industries of the chosen sector (all of them if none is).
@@ -37,7 +38,7 @@ export function useScreenerData({ filters, sort, page, status }) {
   );
   const info = typeInfo(filters.type);
   const exchangeKey = `${filters.type}|${filters.region}`;
-  const params = toParams(filters, sort, page).toString();
+  const params = toParams(filters, sort, page, inScopeOnly).toString();
   // New figures arrive while a refresh runs and when it ends, so the page is asked for again.
   const dataVersion = status?.state === 'running' ? status.done : (status?.last_completed ?? '');
 

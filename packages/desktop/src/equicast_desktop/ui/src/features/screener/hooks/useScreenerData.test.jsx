@@ -59,6 +59,12 @@ describe('useScreenerData', () => {
     expect(query.get('offset')).toBe('0');
   });
 
+  it('asks for only the securities in scope when told to', async () => {
+    const { result } = renderHook(() => useScreenerData({ ...props(), inScopeOnly: true }));
+    await waitFor(() => expect(result.current.busy).toBe(false), SETTLE);
+    expect(vi.mocked(screenMarket).mock.calls[0][0].get('in_scope')).toBe('true');
+  });
+
   it('reports a failed request', async () => {
     vi.mocked(screenMarket).mockRejectedValue(new Error('offline'));
     const { result } = renderHook(() => useScreenerData(props()));

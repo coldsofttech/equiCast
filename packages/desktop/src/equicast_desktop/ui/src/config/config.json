@@ -41,6 +41,18 @@
   "screener": {
     "debounceMs": 400,
     "pageSize": 25,
+    "scope": {
+      "debounceMs": 400,
+      "defaultLimit": 3000,
+      "fields": [
+        { "field": "type", "label": "Type" },
+        { "field": "region", "label": "Region" },
+        { "field": "exchange", "label": "Exchange" },
+        { "field": "sector", "label": "Sector", "needsDetails": true },
+        { "field": "industry", "label": "Industry", "needsDetails": true },
+        { "field": "tickers", "label": "Custom tickers" }
+      ]
+    },
     "types": [
       {
         "code": "EQUITY",

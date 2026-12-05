@@ -29,6 +29,10 @@ class InvalidRefreshModeError(ScreenerInputError):
     """Raised when the refresh mode is not one of those the Screener offers."""
 
 
+class InvalidScopeError(ScreenerInputError):
+    """Raised when a scope rule names a field the Screener does not offer, or has no values."""
+
+
 class InvalidThreadsError(ScreenerInputError):
     """Raised when the number of threads is below 0 or above the number of processors."""
 

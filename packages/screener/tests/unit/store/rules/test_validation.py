@@ -5,12 +5,13 @@ import pytest
 from equicast_screener.errors import (
     InvalidPageError,
     InvalidRangeError,
+    InvalidScopeError,
     InvalidSortError,
     InvalidTypeError,
 )
 from equicast_screener.listings.catalog import INSTRUMENT_TYPES
-from equicast_screener.models import ScreenFilter
-from equicast_screener.store.rules.validation import validate
+from equicast_screener.models import Scope, ScopeRule, ScreenFilter
+from equicast_screener.store.rules.validation import validate, validate_scope
 from equicast_screener.store.statements import SORTS
 from equicast_screener.sync.settings import MAX_OFFSET, MAX_PAGE_SIZE
 
@@ -78,3 +79,24 @@ def test_equal_or_half_open_ranges_are_valid() -> None:
     validate(ScreenFilter(price_min=1.0, price_max=1.0))
     validate(ScreenFilter(price_min=5.0))
     validate(ScreenFilter(change_max=-3.0))
+
+
+def test_a_scope_of_known_fields_is_valid() -> None:
+    rules = (ScopeRule("region", ("us",)), ScopeRule("tickers", ("AAPL",)))
+
+    validate_scope(Scope(rules=rules, limit=5))
+
+
+def test_a_rule_with_an_unknown_field_is_refused() -> None:
+    with pytest.raises(InvalidScopeError, match="field"):
+        validate_scope(Scope(rules=(ScopeRule("colour", ("red",)),)))
+
+
+def test_a_rule_without_values_is_refused() -> None:
+    with pytest.raises(InvalidScopeError, match="value"):
+        validate_scope(Scope(rules=(ScopeRule("region", ()),)))
+
+
+def test_a_limit_below_one_is_refused() -> None:
+    with pytest.raises(InvalidScopeError, match="limit"):
+        validate_scope(Scope(limit=0))

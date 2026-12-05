@@ -7,7 +7,7 @@ from equicast_screener.errors import (
     InvalidSortError,
     InvalidTypeError,
 )
-from equicast_screener.models import ScreenFilter
+from equicast_screener.models import Scope, ScopeRule, ScreenFilter
 from equicast_screener.store.read.query import query, search
 
 
@@ -83,6 +83,32 @@ def test_paging_reports_the_total_of_all_matches(market: Session) -> None:
 
     assert [row.symbol for row in page.rows] == ["AAPL", "SAP"]
     assert page.total == 4
+
+
+def test_a_scope_lists_only_its_securities_and_counts_them(market: Session) -> None:
+    scope = Scope(rules=(ScopeRule("sector", ("Tech",)),), limit=2)
+
+    page = query(market, ScreenFilter(scope=scope, size=1))
+
+    assert [row.symbol for row in page.rows] == ["MSFT"]
+    assert page.total == 2
+
+
+def test_everything_is_the_same_as_no_scope(market: Session) -> None:
+    assert _symbols(market, scope=Scope(everything=True)) == _symbols(market)
+
+
+def test_a_scope_with_nothing_ready_in_it_is_not_applied(market: Session) -> None:
+    nothing = Scope(rules=(ScopeRule("region", ("zz",)),))
+
+    assert _symbols(market, scope=nothing) == _symbols(market)
+
+
+def test_an_invalid_scope_is_rejected(market: Session) -> None:
+    from equicast_screener.errors import InvalidScopeError
+
+    with pytest.raises(InvalidScopeError):
+        query(market, ScreenFilter(scope=Scope(rules=(ScopeRule("colour", ("red",)),))))
 
 
 def test_empty_result(market: Session) -> None:

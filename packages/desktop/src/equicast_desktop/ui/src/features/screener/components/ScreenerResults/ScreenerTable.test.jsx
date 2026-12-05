@@ -66,6 +66,17 @@ function cells(symbol) {
 }
 
 describe('ScreenerTable', () => {
+  it('holds the place of the chart for a security outside the scope', async () => {
+    const { container } = setup({ rows: [{ ...MISSING, in_scope: false }] });
+
+    expect(
+      screen.getByRole('img', { name: 'NEW is outside your scope, so it has no chart' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /price over the last year/ })).toBeNull();
+    expect(cells('NEW')[1]).toHaveTextContent('$10.00');
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = setup();
     expect(await axe(container)).toHaveNoViolations();

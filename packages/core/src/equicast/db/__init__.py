@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from equicast.db.holdings import HoldingRepository, HoldingRow
     from equicast.db.paths import default_db_path, default_log_dir
     from equicast.db.pies import PieRepository, PieRow
+    from equicast.db.scope import ScopeRepository, ScopeRow
     from equicast.db.settings import SettingsRepository
     from equicast.db.users import UserRepository, UserRow
 
@@ -24,6 +25,8 @@ __all__ = [
     "HoldingRow",
     "PieRepository",
     "PieRow",
+    "ScopeRepository",
+    "ScopeRow",
     "SettingsRepository",
     "UserRepository",
     "UserRow",
@@ -39,6 +42,7 @@ _EXPORTS = {
     "equicast.db.holdings": ("HoldingRepository", "HoldingRow"),
     "equicast.db.paths": ("default_db_path", "default_log_dir"),
     "equicast.db.pies": ("PieRepository", "PieRow"),
+    "equicast.db.scope": ("ScopeRepository", "ScopeRow"),
     "equicast.db.settings": ("SettingsRepository",),
     "equicast.db.users": ("UserRepository", "UserRow"),
 }

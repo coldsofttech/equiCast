@@ -30,6 +30,11 @@ def test_settings_have_defaults_for_the_market_part() -> None:
     )
 
 
+def test_the_screener_choice_is_optional() -> None:
+    assert SettingsUpdate(**SETTINGS).screener_show_all is None  # type: ignore[arg-type]
+    assert SettingsUpdate(**SETTINGS, screener_show_all=True).screener_show_all is True  # type: ignore[arg-type]
+
+
 @pytest.mark.parametrize("field", list(SETTINGS))
 def test_the_general_settings_are_required(field: str) -> None:
     data = {k: v for k, v in SETTINGS.items() if k != field}
