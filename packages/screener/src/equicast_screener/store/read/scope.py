@@ -11,6 +11,10 @@ if TYPE_CHECKING:
     from equicast_screener.models import Scope, ScopeImpact, ScopeOptions
 
 
+LIMITED_TYPES = ("EQUITY", "ETF", "MUTUALFUND")
+"""The types a scope's limit trims; the rest have no market cap to rank by, so they are all kept."""
+
+
 def _columns() -> dict[str, Any]:
     from equicast_screener.db.models import InstrumentTable as Instrument
 
@@ -27,8 +31,9 @@ def _columns() -> dict[str, Any]:
 def scope_condition(scope: Scope, *, ready_only: bool = False) -> ColumnElement[bool] | None:
     """Return a condition that is true for the securities in scope, or ``None`` for every one.
 
-    The rules match with OR. With a limit, only that many of what they match are kept, the
-    largest by market cap; the symbols a ``tickers`` rule names are added whatever their size.
+    The rules match with OR. With a limit, only that many stocks, ETFs and funds are kept, the
+    largest by market cap; indexes, currencies, futures and crypto are never trimmed by it. The
+    symbols a ``tickers`` rule names are added whatever their size.
     ``ready_only`` leaves out securities that have no figures yet.
     """
     from sqlalchemy import false, or_, select
@@ -45,19 +50,24 @@ def scope_condition(scope: Scope, *, ready_only: bool = False) -> ColumnElement[
         for rule in scope.rules
         if rule.field != "tickers" and rule.values
     ]
-    if sized:
-        statement = (
+    if sized and scope.limit is None:
+        parts.append(Instrument.symbol.in_(select(Instrument.symbol).where(*ready, or_(*sized))))
+    elif sized:
+        largest = (
             select(Instrument.symbol)
-            .where(*ready, or_(*sized))
+            .where(*ready, or_(*sized), Instrument.type.in_(LIMITED_TYPES))
             .order_by(
                 Instrument.market_cap_usd.is_(None),
                 Instrument.market_cap_usd.desc(),
                 Instrument.symbol,
             )
+            .limit(scope.limit)
         )
-        if scope.limit is not None:
-            statement = statement.limit(scope.limit)
-        parts.append(Instrument.symbol.in_(statement))
+        unsized = select(Instrument.symbol).where(
+            *ready, or_(*sized), Instrument.type.not_in(LIMITED_TYPES)
+        )
+        parts.append(Instrument.symbol.in_(largest))
+        parts.append(Instrument.symbol.in_(unsized))
     named = [
         symbol.upper() for rule in scope.rules if rule.field == "tickers" for symbol in rule.values
     ]

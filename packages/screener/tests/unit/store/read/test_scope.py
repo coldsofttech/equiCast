@@ -1,3 +1,4 @@
+import pytest
 from sqlalchemy.orm import Session
 
 from equicast_screener.models import Scope, ScopeRule
@@ -39,6 +40,23 @@ def test_a_security_matching_any_rule_is_in_scope(market: Session) -> None:
 
 def test_the_limit_keeps_the_largest_by_market_cap(market: Session) -> None:
     assert scope_symbols(market, _scope(("sector", "Tech"), limit=2)) == {"MSFT", "AAPL"}
+
+
+@pytest.mark.parametrize("kind", ["INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"])
+def test_the_limit_never_trims_types_without_a_market_cap(session: Session, kind: str) -> None:
+    session.add_all(
+        [
+            instrument("BIG", region="US", market_cap_usd=3e12),
+            instrument("SMALL", region="US", market_cap_usd=1e9),
+            instrument("OTHER1", type=kind, region="UK"),
+            instrument("OTHER2", type=kind, region="DE"),
+        ]
+    )
+    session.commit()
+
+    found = scope_symbols(session, _scope(("region", "US"), ("type", kind), limit=1))
+
+    assert found == {"BIG", "OTHER1", "OTHER2"}
 
 
 def test_named_tickers_are_kept_beyond_the_limit(market: Session) -> None:
