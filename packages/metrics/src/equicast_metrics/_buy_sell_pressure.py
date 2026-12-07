@@ -5,14 +5,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from equicast_metrics.models import Metric
+from equicast_metrics._models import Metric
 
 if TYPE_CHECKING:
     from equicast_market import PriceBar
 
 
 def _pressure_years() -> int:
-    from equicast_metrics.config import PRESSURE_YEARS
+    from equicast_metrics._config import PRESSURE_YEARS
 
     return PRESSURE_YEARS
 
@@ -25,22 +25,26 @@ class BuySellPressure(Metric[list["PriceBar"], tuple[float, float] | None]):
     day's multiplier is where the close sits in that day's range, from +1 at the high to -1 at
     the low, times its volume. Positive flow counts as buying, negative as selling, and each
     side's share of the total is returned as fractions that sum to 1. A day with no range adds
-    nothing. Gives ``None`` if there are no bars, no flow either way, or fewer than half of the
-    days in the window report any volume (as with some indices).
+    nothing. Gives ``None`` if there are no bars, no flow either way, or too few of the days in
+    the window report any volume (as with some indices).
     """
 
     years: int = field(default_factory=_pressure_years)
 
     def __post_init__(self) -> None:
-        from equicast_metrics.helpers.windows import require_years
+        from equicast_metrics._helpers._windows import _require_years
 
-        require_years(self.years)
+        _require_years(self.years)
 
     def calculate(self, data: list[PriceBar]) -> tuple[float, float] | None:
-        from equicast_metrics.helpers.windows import trailing_bars
+        from equicast_metrics._config._settings import _MIN_VOLUME_SHARE
+        from equicast_metrics._helpers._windows import _trailing_bars
 
-        window = trailing_bars(data, self.years)
-        if not window or sum(1 for bar in window if bar.volume > 0) < len(window) / 2:
+        window = _trailing_bars(data, self.years)
+        if (
+            not window
+            or sum(1 for bar in window if bar.volume > 0) < len(window) * _MIN_VOLUME_SHARE
+        ):
             return None
         buying = selling = 0.0
         for bar in window:

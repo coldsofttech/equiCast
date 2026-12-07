@@ -243,7 +243,7 @@ def run(code: str) -> str:
 def test_importing_the_package_does_not_load_the_market_package_or_the_figures() -> None:
     out = run(
         "import sys, equicast_metrics\n"
-        "print('equicast_market' in sys.modules, 'equicast_metrics.cagr' in sys.modules)"
+        "print('equicast_market' in sys.modules, 'equicast_metrics._cagr' in sys.modules)"
     )
 
     assert out.split() == ["False", "False"]
@@ -253,8 +253,8 @@ def test_a_figure_is_loaded_when_it_is_first_used() -> None:
     out = run(
         "import sys, equicast_metrics\n"
         "equicast_metrics.CAGR\n"
-        "print('equicast_metrics.cagr' in sys.modules,"
-        " 'equicast_metrics.sharpe_ratio' in sys.modules)"
+        "print('equicast_metrics._cagr' in sys.modules,"
+        " 'equicast_metrics._sharpe_ratio' in sys.modules)"
     )
 
     assert out.split() == ["True", "False"]

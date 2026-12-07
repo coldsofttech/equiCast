@@ -7,7 +7,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import TRADING_DAYS_PER_YEAR, AnnualizedVolatility, Metric
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 
 def daily(start: date, closes: list[float]) -> list[PriceBar]:

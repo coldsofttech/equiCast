@@ -30,9 +30,9 @@ def main() -> int:
         print(f"FAIL: metadata says {installed}, the package says {equicast_metrics.__version__}")
         return 1
 
-    instrument = equicast_metrics.Instrument("AAPL")
-    if instrument.symbol != "AAPL":
-        print(f"FAIL: expected AAPL, got {instrument!r}")
+    frequency = equicast_metrics.DividendFrequency().calculate(4)
+    if frequency != "Quarterly":
+        print(f"FAIL: expected Quarterly, got {frequency!r}")
         return 1
 
     print("ok")

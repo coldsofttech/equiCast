@@ -4,7 +4,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import PRESSURE_YEARS, BuySellPressure, Metric
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 DAY = date(2026, 6, 15)
 

@@ -1,7 +1,7 @@
 import pytest
 
-from equicast_metrics.models import Metric
-from equicast_metrics.models.base import Metric as BaseMetric
+from equicast_metrics._models import Metric
+from equicast_metrics._models._base import Metric as BaseMetric
 
 
 class Double(Metric[int, int]):

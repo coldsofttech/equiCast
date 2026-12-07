@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from equicast_metrics.models import Metric
+from equicast_metrics._models import Metric
 
 if TYPE_CHECKING:
     from equicast_market import PriceBar
@@ -22,25 +22,25 @@ class CAGR(Metric[list["PriceBar"], float | None]):
     years: int
 
     def __post_init__(self) -> None:
-        from equicast_metrics.helpers.windows import require_years
+        from equicast_metrics._helpers._windows import _require_years
 
-        require_years(self.years)
+        _require_years(self.years)
 
     def calculate(self, data: list[PriceBar]) -> float | None:
         from bisect import bisect_right
 
-        from equicast_metrics.helpers.windows import years_before
-        from equicast_metrics.logs import logger
+        from equicast_metrics._helpers._windows import _years_before
+        from equicast_metrics._logs import _logger
 
         if not data:
             return None
-        cutoff = years_before(data[-1].day, self.years)
+        cutoff = _years_before(data[-1].day, self.years)
         index = bisect_right([bar.day for bar in data], cutoff)
         if index == 0:
             return None
         start = data[index - 1].close
         if start <= 0:
-            logger.warning(
+            _logger.warning(
                 "cagr skipped: non-positive start price %s on %s", start, data[index - 1].day
             )
             return None

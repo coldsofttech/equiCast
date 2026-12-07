@@ -21,7 +21,7 @@ The metrics are part of the equiCast workspace. From the repository root, `uv sy
 with the rest. To use them from another project in the workspace, add them with
 `uv add equicast-metrics`.
 
-It needs Python 3.15 or newer.
+It needs Python 3.11.5 or newer.
 
 ## Use it
 
@@ -41,6 +41,7 @@ latest bar.
 
 ## More
 
+- [Python guide](docs/guides/python.md)
 - [Changelog](CHANGELOG.md)
 
 Licensed under Apache-2.0.

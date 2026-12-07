@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from equicast_metrics.models import Metric
+from equicast_metrics._models import Metric
 
 
 @dataclass(frozen=True)
@@ -11,12 +11,14 @@ class DividendFrequency(Metric[int, str | None]):
 
     def calculate(self, data: int) -> str | None:
         if data < 0:
-            from equicast_metrics.errors import MetricsInputError
+            from equicast_metrics._errors import MetricsInputError
 
             raise MetricsInputError(f"payments must be 0 or more, got {data}")
-        if data >= 10:
+        from equicast_metrics._config._settings import _MONTHLY_PAYMENTS, _QUARTERLY_PAYMENTS
+
+        if data >= _MONTHLY_PAYMENTS:
             return "Monthly"
-        if data >= 3:
+        if data >= _QUARTERLY_PAYMENTS:
             return "Quarterly"
         if data == 2:
             return "Semi-annual"

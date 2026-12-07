@@ -1,6 +1,6 @@
 name: CI
 
-# The market package (lint, tests, integration tests, builds) and the rest of the repository
+# The market and metrics packages (lint, tests, integration tests, builds) and the rest of the repository
 # (pre-commit); `ci` at the end is the single required check for the branch ruleset.
 on:
   pull_request:
@@ -110,6 +110,99 @@ jobs:
           package-dir: packages/market
           output-dir: dist
 
+  # --- packages/metrics -----------------------------------------------------------------------
+
+  metrics-lint:
+    name: metrics lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Lint
+        uses: ./.github/actions/lint-python
+        with:
+          path: packages/metrics
+
+  metrics-test:
+    name: metrics test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: windows-latest
+            python-version: "3.11"
+          - os: macos-latest # Apple silicon
+            python-version: "3.11"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: metrics
+          python-version: ${{ matrix.python-version }}
+
+  metrics-int-test:
+    name: metrics int-test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: windows-latest
+            python-version: "3.11"
+          - os: macos-latest # Apple silicon
+            python-version: "3.11"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run integration tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: metrics
+          python-version: ${{ matrix.python-version }}
+          integration: "true"
+
+  metrics-build:
+    name: metrics build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Build the package
+        run: uv build --package equicast-metrics
+      - name: Check the package metadata
+        run: uvx twine check --strict dist/*
+
+  # The compiled (.pyd/.so) wheel, smoke tested as configured in packages/metrics/pyproject.toml.
+  metrics-build-compiled:
+    name: metrics build (compiled)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the compiled wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        with:
+          package-dir: packages/metrics
+          output-dir: dist
+
   # --- everything outside packages/: docs, workflows and the root files ----------------------
 
   repo-lint:
@@ -123,13 +216,13 @@ jobs:
         uses: ./.github/actions/setup-uv
       - name: Run pre-commit hooks
         env:
-          SKIP: pytest-market # covered by the test jobs across all Python versions
+          SKIP: pytest-market,pytest-metrics # covered by the test jobs across all Python versions
         run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
 
   # Single required status check for the branch ruleset.
   ci:
     if: always()
-    needs: [market-lint, market-test, market-int-test, market-build, market-build-compiled, repo-lint]
+    needs: [market-lint, market-test, market-int-test, market-build, market-build-compiled, metrics-lint, metrics-test, metrics-int-test, metrics-build, metrics-build-compiled, repo-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

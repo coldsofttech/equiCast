@@ -7,35 +7,35 @@ __version__ = "0.1.0"
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
-from equicast_metrics import logs as _logs  # noqa: F401  (attaches the NullHandler)
+from equicast_metrics import _logs as _logs  # attaches the NullHandler
 
 if TYPE_CHECKING:
-    from equicast_metrics.annualized_volatility import AnnualizedVolatility
-    from equicast_metrics.buy_sell_pressure import BuySellPressure
-    from equicast_metrics.cagr import CAGR
-    from equicast_metrics.config import CAGR_YEARS, PRESSURE_YEARS, TRADING_DAYS_PER_YEAR
-    from equicast_metrics.dividend_frequency import DividendFrequency
-    from equicast_metrics.errors import MetricsError, MetricsInputError
-    from equicast_metrics.max_drawdown import MaxDrawdown
-    from equicast_metrics.models import Metric
-    from equicast_metrics.sharpe_ratio import SharpeRatio
-    from equicast_metrics.trailing_range import TrailingRange
+    from equicast_metrics._annualized_volatility import AnnualizedVolatility
+    from equicast_metrics._buy_sell_pressure import BuySellPressure
+    from equicast_metrics._cagr import CAGR
+    from equicast_metrics._config import CAGR_YEARS, PRESSURE_YEARS, TRADING_DAYS_PER_YEAR
+    from equicast_metrics._dividend_frequency import DividendFrequency
+    from equicast_metrics._errors import MetricsError, MetricsInputError
+    from equicast_metrics._max_drawdown import MaxDrawdown
+    from equicast_metrics._models import Metric
+    from equicast_metrics._sharpe_ratio import SharpeRatio
+    from equicast_metrics._trailing_range import TrailingRange
 
 # Each public name and the module it lives in, imported on first use.
 _EXPORTS = {
-    "CAGR": "cagr",
-    "CAGR_YEARS": "config",
-    "PRESSURE_YEARS": "config",
-    "TRADING_DAYS_PER_YEAR": "config",
-    "AnnualizedVolatility": "annualized_volatility",
-    "BuySellPressure": "buy_sell_pressure",
-    "DividendFrequency": "dividend_frequency",
-    "MaxDrawdown": "max_drawdown",
-    "Metric": "models",
-    "MetricsError": "errors",
-    "MetricsInputError": "errors",
-    "SharpeRatio": "sharpe_ratio",
-    "TrailingRange": "trailing_range",
+    "CAGR": "_cagr",
+    "CAGR_YEARS": "_config",
+    "PRESSURE_YEARS": "_config",
+    "TRADING_DAYS_PER_YEAR": "_config",
+    "AnnualizedVolatility": "_annualized_volatility",
+    "BuySellPressure": "_buy_sell_pressure",
+    "DividendFrequency": "_dividend_frequency",
+    "MaxDrawdown": "_max_drawdown",
+    "Metric": "_models",
+    "MetricsError": "_errors",
+    "MetricsInputError": "_errors",
+    "SharpeRatio": "_sharpe_ratio",
+    "TrailingRange": "_trailing_range",
 }
 
 __all__ = [

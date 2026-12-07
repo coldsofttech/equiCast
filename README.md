@@ -6,20 +6,33 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![License](https://img.shields.io/github/license/coldsofttech/equiCast)](LICENSE)
 
-Market data and forecasting tools for equities. The first package, [equicast-market](packages/market/README.md), provides quotes, price history, dividends, news and company profiles.
+Market data and forecasting tools for equities.
+
+| Package | What it gives you |
+| --- | --- |
+| [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and company profiles. |
+| [equicast-metrics](packages/metrics/README.md) | Compound annual growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure and dividend frequency. |
 
 ## Installation
 
 Requires Python 3.11.5 or newer.
 
+Market data:
+
 ```bash
 pip install "equicast-market[yfinance,cache] @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/market"
 ```
 
+Metrics (install market data first):
+
+```bash
+pip install "equicast-metrics @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/metrics"
+```
+
 ## Learn more
 
-- [Python guide](packages/market/docs/guides/python.md): getting market data from your code.
-- [Changelog](packages/market/CHANGELOG.md): what changed in the market package.
+- Market data: [Python guide](packages/market/docs/guides/python.md) and [changelog](packages/market/CHANGELOG.md).
+- Metrics: [Python guide](packages/metrics/docs/guides/python.md) and [changelog](packages/metrics/CHANGELOG.md).
 - [Support](SUPPORT.md): where to get help.
 
 ## Development

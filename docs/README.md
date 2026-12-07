@@ -4,3 +4,10 @@ Technical documentation for this project lives in this folder. The top-level [RE
 
 - [Development](development.md): layout, tooling, CI and releasing.
 - [Architecture](architecture.md): packages and workflows.
+
+## Packages
+
+| Package | Documents |
+| --- | --- |
+| `equicast-market` | [Architecture](../packages/market/docs/architecture.md), [development](../packages/market/docs/development.md), [Python guide](../packages/market/docs/guides/python.md) |
+| `equicast-metrics` | [Architecture](../packages/metrics/docs/architecture.md), [development](../packages/metrics/docs/development.md), [Python guide](../packages/metrics/docs/guides/python.md) |

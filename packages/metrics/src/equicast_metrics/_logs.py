@@ -2,5 +2,5 @@
 
 import logging
 
-logger = logging.getLogger("equicast.metrics")
-logger.addHandler(logging.NullHandler())
+_logger = logging.getLogger("equicast.metrics")
+_logger.addHandler(logging.NullHandler())

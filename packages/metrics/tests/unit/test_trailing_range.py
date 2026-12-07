@@ -4,7 +4,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import Metric, TrailingRange
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 
 def bar(day: date, low: float, high: float) -> PriceBar:

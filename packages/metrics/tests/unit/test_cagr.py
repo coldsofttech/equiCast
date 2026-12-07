@@ -5,7 +5,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import CAGR, Metric
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 
 def bar(day: date, close: float) -> PriceBar:

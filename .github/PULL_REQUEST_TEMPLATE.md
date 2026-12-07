@@ -5,6 +5,7 @@
 ## Which part is affected?
 
 - [ ] Market package (`packages/market`)
+- [ ] Metrics package (`packages/metrics`)
 - [ ] Repository, workflows or docs (everything outside `packages/`)
 
 ## Related issues
@@ -16,6 +17,7 @@
 - [ ] The change is focused on one thing
 - [ ] The `[Unreleased]` section of `CHANGELOG.md` has a short entry
 - [ ] Market package changes: `packages/market/CHANGELOG.md` is updated too
+- [ ] Metrics package changes: `packages/metrics/CHANGELOG.md` is updated too
 - [ ] README or docs are updated if behavior changed
 - [ ] No secrets or personal data are included
 - [ ] Workflow changes: `actionlint` passes

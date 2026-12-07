@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from equicast_metrics.models import Metric
+from equicast_metrics._helpers._windows import _default_years
+from equicast_metrics._models import Metric
 
 if TYPE_CHECKING:
     from equicast_market import PriceBar
@@ -15,17 +16,17 @@ if TYPE_CHECKING:
 class MaxDrawdown(Metric[list["PriceBar"], float | None]):
     """The largest peak-to-trough fall over the trailing ``years``, as a negative fraction."""
 
-    years: int = 1
+    years: int = field(default_factory=_default_years)
 
     def __post_init__(self) -> None:
-        from equicast_metrics.helpers.windows import require_years
+        from equicast_metrics._helpers._windows import _require_years
 
-        require_years(self.years)
+        _require_years(self.years)
 
     def calculate(self, data: list[PriceBar]) -> float | None:
-        from equicast_metrics.helpers.windows import trailing_bars
+        from equicast_metrics._helpers._windows import _trailing_bars
 
-        window = trailing_bars(data, self.years)
+        window = _trailing_bars(data, self.years)
         if not window:
             return None
         peak = 0.0

@@ -1,8 +1,8 @@
 import pytest
 
 import equicast_metrics
-from equicast_metrics import errors
-from equicast_metrics.errors import MetricsError, MetricsInputError
+from equicast_metrics import _errors as errors
+from equicast_metrics._errors import MetricsError, MetricsInputError
 
 
 def test_the_base_error_is_an_exception() -> None:

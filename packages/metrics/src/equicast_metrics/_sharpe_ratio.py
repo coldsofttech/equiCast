@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from equicast_metrics.models import Metric
+from equicast_metrics._helpers._windows import _default_years
+from equicast_metrics._models import Metric
 
 if TYPE_CHECKING:
     from equicast_market import PriceBar
@@ -18,21 +19,21 @@ class SharpeRatio(Metric[list["PriceBar"], float | None]):
     ``risk_free_rate`` is annual. Gives ``None`` with fewer than two returns or no variation.
     """
 
-    years: int = 1
+    years: int = field(default_factory=_default_years)
     risk_free_rate: float = 0.0
 
     def __post_init__(self) -> None:
-        from equicast_metrics.helpers.windows import require_years
+        from equicast_metrics._helpers._windows import _require_years
 
-        require_years(self.years)
+        _require_years(self.years)
 
     def calculate(self, data: list[PriceBar]) -> float | None:
         import math
 
-        from equicast_metrics.config import TRADING_DAYS_PER_YEAR
-        from equicast_metrics.helpers.windows import daily_returns
+        from equicast_metrics._config import TRADING_DAYS_PER_YEAR
+        from equicast_metrics._helpers._windows import _daily_returns
 
-        returns = daily_returns(data, self.years)
+        returns = _daily_returns(data, self.years)
         if len(returns) < 2:
             return None
         mean = sum(returns) / len(returns)

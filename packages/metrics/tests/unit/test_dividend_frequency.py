@@ -1,7 +1,7 @@
 import pytest
 
 from equicast_metrics import DividendFrequency, Metric
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 
 def test_it_is_a_metric() -> None:

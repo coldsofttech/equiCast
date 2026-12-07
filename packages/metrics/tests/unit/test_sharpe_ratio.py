@@ -7,7 +7,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import TRADING_DAYS_PER_YEAR, Metric, SharpeRatio
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 CLOSES: list[float] = [100, 102, 99, 103, 101, 105]
 

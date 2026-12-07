@@ -11,4 +11,4 @@ All notable changes to `equicast-metrics` are documented here. The format follow
 - Settings for each figure, such as the number of years, can be given when you create it.
 - A figure that cannot be measured, such as one over a history that is too short, gives `None` instead of a made-up number.
 - Invalid inputs, such as a number of years below 1 or a negative payment count, raise a clear error.
-- Problems are written to the equiCast log files, and nothing is printed on its own.
+- Problems are logged for your application to collect, and nothing is printed on its own.

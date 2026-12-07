@@ -4,18 +4,26 @@ from pathlib import Path
 
 import pytest
 
-from equicast_metrics import config
-from equicast_metrics.config import settings
+from equicast_metrics import _config as config
+from equicast_metrics._config import _settings as settings
 
 TOML = """
+[defaults]
+years = 2
+
 [growth]
 cagr_years = [1, 4]
 
 [pressure]
 years = 3
+min_volume_share = 0.25
 
 [risk]
 trading_days_per_year = 365
+
+[dividend]
+monthly_payments = 11
+quarterly_payments = 4
 """
 
 
@@ -38,6 +46,10 @@ def test_values_come_from_each_group(reload_with: Callable[[str], None]) -> None
     assert settings.CAGR_YEARS == (1, 4)
     assert settings.PRESSURE_YEARS == 3
     assert settings.TRADING_DAYS_PER_YEAR == 365
+    assert settings._DEFAULT_YEARS == 2
+    assert settings._MIN_VOLUME_SHARE == 0.25
+    assert settings._MONTHLY_PAYMENTS == 11
+    assert settings._QUARTERLY_PAYMENTS == 4
 
 
 def test_cagr_years_is_a_tuple(reload_with: Callable[[str], None]) -> None:
@@ -46,7 +58,7 @@ def test_cagr_years_is_a_tuple(reload_with: Callable[[str], None]) -> None:
     assert isinstance(settings.CAGR_YEARS, tuple)
 
 
-@pytest.mark.parametrize("group", ["growth", "pressure", "risk"])
+@pytest.mark.parametrize("group", ["defaults", "growth", "pressure", "risk", "dividend"])
 def test_a_missing_group_is_an_error(group: str, reload_with: Callable[[str], None]) -> None:
     text = TOML.replace(f"[{group}]", f"[other_{group}]")
 

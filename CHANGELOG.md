@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `equicast-metrics`: growth and risk figures calculated from a price history.
+
 ### Changed
 
 - The project is now licensed under the Apache License 2.0 (was MIT).

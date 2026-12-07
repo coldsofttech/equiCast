@@ -42,6 +42,15 @@ repos:
         name: ruff format (market)
         files: ^packages/market/
       - id: ruff-check
+        alias: ruff-check-metrics
+        name: ruff check (metrics)
+        args: [--fix]
+        files: ^packages/metrics/
+      - id: ruff-format
+        alias: ruff-format-metrics
+        name: ruff format (metrics)
+        files: ^packages/metrics/
+      - id: ruff-check
         alias: ruff-check-repo
         name: ruff check (repo)
         args: [--fix]
@@ -67,4 +76,16 @@ repos:
         entry: uv run pytest -c packages/market/pyproject.toml packages/market/tests -n auto
         language: system
         files: ^packages/market/.*\.py$
+        pass_filenames: false
+      - id: mypy-metrics
+        name: mypy (metrics)
+        entry: uv run mypy
+        language: system
+        files: ^packages/metrics/.*\.py$
+        pass_filenames: false
+      - id: pytest-metrics
+        name: pytest (metrics)
+        entry: uv run pytest -c packages/metrics/pyproject.toml packages/metrics/tests -n auto
+        language: system
+        files: ^packages/metrics/.*\.py$
         pass_filenames: false

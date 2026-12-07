@@ -1,7 +1,7 @@
 name: Release
 
-# Checks a published GitHub release: the tag must be vX.Y.Z matching the package version, and the
-# package must build. Nothing is published; equicast-market is not released to PyPI.
+# Checks a published GitHub release: the tag must be vX.Y.Z matching the package versions, and the
+# packages must build. Nothing is published; the packages are not released to PyPI.
 on:
   release:
     types: [published]
@@ -28,3 +28,18 @@ jobs:
           prefix: v
       - name: Build the package
         run: uv build --package equicast-market
+
+  metrics-check:
+    name: metrics check release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Check the tag
+        uses: ./.github/actions/check-release-tag
+        with:
+          package: equicast-metrics
+          prefix: v
+      - name: Build the package
+        run: uv build --package equicast-metrics

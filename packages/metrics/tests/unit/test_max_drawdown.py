@@ -4,7 +4,7 @@ import pytest
 from equicast_market import PriceBar
 
 from equicast_metrics import MaxDrawdown, Metric
-from equicast_metrics.errors import MetricsInputError
+from equicast_metrics._errors import MetricsInputError
 
 
 def daily(start: date, closes: list[float]) -> list[PriceBar]:

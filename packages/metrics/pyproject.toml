@@ -5,13 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "equicast-metrics"
 dynamic = ["version"]
-description = "Growth and risk figures calculated from a price history, for equiCast."
+description = "Metrics for equiCast: compound annual growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure and dividend frequency, calculated from price history with no network access."
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.11.5"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "coldsofttech" }]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
@@ -23,9 +28,6 @@ dependencies = [
 Homepage = "https://github.com/coldsofttech/equiCast"
 Issues = "https://github.com/coldsofttech/equiCast/issues"
 Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
-
-[tool.uv.sources]
-equicast-market = { workspace = true }
 
 [tool.setuptools.dynamic]
 version = { attr = "equicast_metrics.__version__" }
@@ -55,7 +57,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
-target-version = "py315"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
@@ -67,10 +69,10 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "src"
+mypy_path = "src:../market/src"
 files = ["src", "tests"]
 
-# Running pytest from this folder tests and measures only the metrics. The root pyproject.toml
+# Running pytest from this folder tests and measures only the metrics package. The root pyproject.toml
 # does the same for the whole workspace.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
