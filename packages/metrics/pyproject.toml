@@ -42,6 +42,9 @@ where = ["src"]
 [tool.cibuildwheel]
 build = "cp315-*"
 environment = { PYD_BUILD = "1" }
+# equicast-market is not on PyPI, so the test environment installs it, uncompiled, from the workspace.
+test-environment = { PYD_BUILD = "0" }
+before-test = "pip install {project}/packages/market"
 # The unit tests run on the source in every pull request, so each wheel only gets a smoke test.
 test-command = "python {package}/scripts/wheel_smoke.py --compiled"
 

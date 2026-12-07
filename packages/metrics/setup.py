@@ -55,6 +55,13 @@ class build_ext(_build_ext):
         shutil.copytree(STUBS / NAME, target.parent / NAME, dirs_exist_ok=True)
         (target.parent / NAME / "py.typed").touch()
 
+        # The compiled package still reads its settings from the .toml files beside it.
+        source = Path("src") / NAME
+        for settings in source.rglob("*.toml"):
+            copy = target.parent / NAME / settings.relative_to(source)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(settings, copy)
+
 
 if COMPILE:
     setup(
