@@ -1,0 +1,31 @@
+"""The trailing price range."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from equicast_metrics.models import Metric
+
+if TYPE_CHECKING:
+    from equicast_market import PriceBar
+
+
+@dataclass(frozen=True)
+class TrailingRange(Metric[list["PriceBar"], tuple[float, float] | None]):
+    """The ``(low, high)`` over the trailing ``years``, or ``None`` without bars."""
+
+    years: int = 1
+
+    def __post_init__(self) -> None:
+        from equicast_metrics.helpers.windows import require_years
+
+        require_years(self.years)
+
+    def calculate(self, data: list[PriceBar]) -> tuple[float, float] | None:
+        from equicast_metrics.helpers.windows import trailing_bars
+
+        recent = trailing_bars(data, self.years)
+        if not recent:
+            return None
+        return min(bar.low for bar in recent), max(bar.high for bar in recent)
