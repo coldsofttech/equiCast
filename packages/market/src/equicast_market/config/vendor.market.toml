@@ -1,0 +1,47 @@
+[http]
+timeout_seconds = 5
+
+[hosts]
+company_dir = "ColdSoft Technologies"
+app_dir = "equiCast"
+config_dir = "config"
+file = "news.json"
+defaults = ["media.zenfs.com", "s.yimg.com"]
+
+[icons]
+favicon_url = "https://www.google.com/s2/favicons?domain={domain}&sz=64"
+max_bytes = 200_000
+
+[images]
+max_news_bytes = 3_000_000
+
+[yfinance]
+quote_path = "/v7/finance/quote"
+unsupported_types = ["OPTION", "MONEY_MARKET"]
+news_count = 100
+summary_path = "/v10/finance/quoteSummary/"
+chart_path = "/v8/finance/chart/"
+history_days = 400
+bulk_retries = 2
+bulk_retry_seconds = 1.0
+min_interval_seconds = 1.0
+max_retries = 3
+base_delay_seconds = 1.0
+max_delay_seconds = 15.0
+isin_length = 12
+earnings_limit = 100
+mutual_fund = "MUTUALFUND"
+fund_types = ["ETF", "MUTUALFUND"]
+intraday_periods = { "1h" = "6mo", "5m" = "60d" }
+
+[cache_ttl_seconds]
+search = 86_400
+details = 86_400
+profile = 86_400
+fundamentals = 86_400
+history = 86_400
+news = 900
+events = 86_400
+dividends = 86_400
+market_open = 60
+icon = 86_400
