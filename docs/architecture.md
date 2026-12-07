@@ -9,6 +9,7 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 | Package | What it does |
 | --- | --- |
 | `packages/market` | Market data. See its [architecture](../packages/market/docs/architecture.md). |
+| `packages/metrics` | Growth and risk figures calculated from a price history. Depends on `market`. See its [architecture](../packages/metrics/docs/architecture.md). |
 
 ## Workflows
 
@@ -18,6 +19,6 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 | `security.yml` | Pull request, push to `main`, weekly, manual | Semgrep scan. |
 | `dependency-review.yml` | Pull request | Blocks newly added vulnerable dependencies. |
 | `audit.yml` | Weekly, manual, `uv.lock` changes | Audits the locked dependencies. |
-| `release.yml` | GitHub release published | Checks the tag and that the package builds. Nothing is published. |
+| `release.yml` | GitHub release published | Checks the tag and that the packages build. Nothing is published. |
 
 Shared steps are composite actions under `.github/actions/`.

@@ -19,11 +19,13 @@ resolution-markers = [
 [manifest]
 members = [
     "equicast-market",
+    "equicast-metrics",
 ]
 
 [manifest.dependency-groups]
 dev = [
     { name = "equicast-market", extras = ["cache", "yfinance"], editable = "packages/market" },
+    { name = "equicast-metrics", editable = "packages/metrics" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pandas-stubs" },
     { name = "pre-commit", specifier = ">=4.0" },
@@ -603,6 +605,34 @@ dev = [
     { name = "equicast-market", extras = ["cache", "yfinance"], editable = "packages/market" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pandas-stubs" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.17.4" },
+]
+
+[[package]]
+name = "equicast-metrics"
+source = { editable = "packages/metrics" }
+dependencies = [
+    { name = "equicast-market" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "equicast-market", editable = "packages/market" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "pytest-xdist", specifier = ">=3.6" },
