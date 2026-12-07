@@ -47,7 +47,7 @@ it with the rest. To use it from another project in the workspace, add it with
 - `equicast-market[yfinance]` for Yahoo Finance.
 - `equicast-market[cache]` for the disk cache.
 
-It needs Python 3.11 or newer, and works on 3.11, 3.12, 3.13, 3.14 and 3.15.
+It needs Python 3.11.5 or newer, and works on 3.11 (from 3.11.5), 3.12, 3.13, 3.14 and 3.15.
 
 If you create a provider without its extra installed, you get an `ImportError` naming what is
 missing.

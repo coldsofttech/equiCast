@@ -30,7 +30,7 @@ for bar in provider.history("MSFT")[-5:]:
 
 ## Installation
 
-`equicast-market` needs Python 3.11 or newer. Inside the equiCast workspace, `uv sync` from the
+`equicast-market` needs Python 3.11.5 or newer. Inside the equiCast workspace, `uv sync` from the
 repository root installs it. From another project in the workspace:
 
 ```bash

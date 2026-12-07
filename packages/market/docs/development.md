@@ -27,7 +27,7 @@ The package is a member of the equiCast workspace, so the root `uv.lock` locks i
 | Tests and coverage | pytest with pytest-cov (80% minimum) and pytest-xdist |
 
 Python 3.11 is the oldest supported version (the repository's `.python-version`), so don't use newer syntax. The
-package supports 3.11 to 3.15.
+package supports 3.11.5 to 3.15.
 
 ## Set up and run
 

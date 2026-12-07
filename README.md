@@ -10,7 +10,7 @@ Market data and forecasting tools for equities. The first package, [equicast-mar
 
 ## Installation
 
-Requires Python 3.11 or newer.
+Requires Python 3.11.5 or newer.
 
 ```bash
 pip install "equicast-market[yfinance,cache] @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/market"

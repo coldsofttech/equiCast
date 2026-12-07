@@ -135,7 +135,7 @@ stays quiet until the application chooses where records go.
 
 ## Python versions
 
-The package supports Python 3.11 to 3.15 and avoids syntax newer than 3.11.
+The package supports Python 3.11.5 to 3.15 and avoids syntax newer than 3.11.
 
 ## Tests
 

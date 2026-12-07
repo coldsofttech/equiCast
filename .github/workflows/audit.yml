@@ -26,4 +26,6 @@ jobs:
       - name: Export locked dependencies
         run: uv export --locked --all-packages --all-groups --no-emit-workspace --no-hashes --format requirements-txt -o requirements-audit.txt
       - name: Audit
-        run: uvx pip-audit --requirement requirements-audit.txt --no-deps --disable-pip
+        # PYSEC-2026-2447 (diskcache unpickles whatever is in its cache folder) has no fixed
+        # release. Remove the ignore once diskcache ships one.
+        run: uvx pip-audit --requirement requirements-audit.txt --no-deps --disable-pip --ignore-vuln PYSEC-2026-2447

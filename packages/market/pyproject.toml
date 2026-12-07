@@ -7,7 +7,7 @@ name = "equicast-market"
 dynamic = ["version"]
 description = "Market data for equiCast: quotes, price history, dividends, news and company profiles from Yahoo Finance, with paced and retried requests, an optional disk cache and clear errors when data can't be fetched."
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "coldsofttech" }]

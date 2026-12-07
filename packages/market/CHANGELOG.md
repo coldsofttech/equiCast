@@ -22,6 +22,7 @@ All notable changes to `equicast-market` are documented here. The format follows
 
 ### Changed
 
+- Python 3.11.5 or newer is now required; upgrade if you are on 3.11.0 to 3.11.4.
 - The package is now developed as part of the equiCast workspace, with one shared set of locked dependencies.
 - Guides now cover clearing the cache, news images, your own fund and index websites, and installing from GitHub.
 - Tests are organised to match the package's folders, with more coverage of the cache and Screener lookups.
