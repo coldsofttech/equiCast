@@ -5,11 +5,11 @@ __version__ = "0.1.0"
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
-from equicast_market import logs as _logs  # noqa: F401  (attaches the NullHandler)
+from equicast_market import _logs as _logs  # attaches the NullHandler
 
 if TYPE_CHECKING:
-    from equicast_market.errors import MarketDataError, RateLimitError
-    from equicast_market.models import (
+    from equicast_market._errors import MarketDataError, RateLimitError
+    from equicast_market._models import (
         CompanyProfile,
         Dividend,
         EarningsEvent,
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
         Snapshot,
         SplitEvent,
     )
-    from equicast_market.provider import MarketDataProvider
+    from equicast_market._provider import MarketDataProvider
 
 __all__ = [
     "CompanyProfile",
@@ -55,13 +55,13 @@ __all__ = [
 ]
 
 _MODULES = {
-    "MarketDataError": "equicast_market.errors",
-    "RateLimitError": "equicast_market.errors",
-    "MarketDataProvider": "equicast_market.provider",
+    "MarketDataError": "equicast_market._errors",
+    "RateLimitError": "equicast_market._errors",
+    "MarketDataProvider": "equicast_market._provider",
 }
 
 
 def __getattr__(name: str) -> Any:
     if name in __all__ and name != "__version__":
-        return getattr(import_module(_MODULES.get(name, "equicast_market.models")), name)
+        return getattr(import_module(_MODULES.get(name, "equicast_market._models")), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

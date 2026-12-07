@@ -2,24 +2,24 @@ import logging
 
 import pytest
 
-from equicast_market.logs import logger
+from equicast_market._logs import _logger
 
 
 def test_logger_name() -> None:
-    assert logger.name == "equicast.market"
+    assert _logger.name == "equicast.market"
 
 
 def test_logger_is_the_named_logger() -> None:
-    assert logging.getLogger("equicast.market") is logger
+    assert logging.getLogger("equicast.market") is _logger
 
 
 def test_logger_is_a_child_of_the_equicast_logger() -> None:
-    assert logger.parent is not None
+    assert _logger.parent is not None
     assert logging.getLogger("equicast.market").name.startswith("equicast.")
 
 
 def test_logger_has_a_null_handler() -> None:
-    assert any(isinstance(handler, logging.NullHandler) for handler in logger.handlers)
+    assert any(isinstance(handler, logging.NullHandler) for handler in _logger.handlers)
 
 
 def test_importing_the_package_does_not_add_more_handlers() -> None:
@@ -27,23 +27,23 @@ def test_importing_the_package_does_not_add_more_handlers() -> None:
 
     import equicast_market
 
-    before = len(logger.handlers)
+    before = len(_logger.handlers)
     importlib.reload(equicast_market)
-    assert len(logger.handlers) == before
+    assert len(_logger.handlers) == before
 
 
 def test_package_attaches_the_logger() -> None:
     import equicast_market
 
-    assert equicast_market._logs.logger is logger
+    assert equicast_market._logs._logger is _logger
 
 
 def test_logging_without_configuration_does_not_raise() -> None:
-    logger.warning("nothing is configured to listen to this")
+    _logger.warning("nothing is configured to listen to this")
 
 
 def test_records_reach_the_application(caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.WARNING, logger="equicast.market"):
-        logger.warning("hello %s", "world")
+        _logger.warning("hello %s", "world")
     assert [record.getMessage() for record in caplog.records] == ["hello world"]
     assert caplog.records[0].name == "equicast.market"

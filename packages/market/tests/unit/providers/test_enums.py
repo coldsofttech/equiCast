@@ -3,7 +3,7 @@ from enum import StrEnum
 import pytest
 
 from equicast_market.providers import Provider
-from equicast_market.providers.enums import Provider as DirectProvider
+from equicast_market.providers._enums import Provider as DirectProvider
 
 
 def test_provider_is_a_string_enum() -> None:

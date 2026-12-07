@@ -1,5 +1,7 @@
 name: CI
 
+# The market package (lint, tests, integration tests, builds) and the rest of the repository
+# (pre-commit); `ci` at the end is the single required check for the branch ruleset.
 on:
   pull_request:
   push:
@@ -13,19 +15,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
+  # --- packages/market -----------------------------------------------------------------------
+
+  market-lint:
+    name: market lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked
-      - uses: pre-commit/action@v3.0.1
-        env:
-          SKIP: pytest # covered by the test job across all Python versions
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Lint
+        uses: ./.github/actions/lint-python
+        with:
+          path: packages/market
+      - name: Check dependency licenses
+        run: uv run --with pip-licenses pip-licenses --from=mixed --partial-match --fail-on="GPL" --format=plain
 
-  test:
-    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+  market-test:
+    name: market test (${{ matrix.os }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -36,18 +45,19 @@ jobs:
         include:
           - os: windows-latest
             python-version: "3.11"
-          - os: macos-latest
+          - os: macos-latest # Apple silicon
             python-version: "3.11"
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run tests
+        uses: ./.github/actions/run-pytest
         with:
+          package: market
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked
-      - run: uv run pytest
 
-  integration:
-    name: integration (${{ matrix.os }}, ${{ matrix.python-version }})
+  market-int-test:
+    name: market int-test (${{ matrix.os }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -58,39 +68,74 @@ jobs:
         include:
           - os: windows-latest
             python-version: "3.11"
-          - os: macos-latest
+          - os: macos-latest # Apple silicon
             python-version: "3.11"
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run integration tests
+        uses: ./.github/actions/run-pytest
         with:
+          package: market
           python-version: ${{ matrix.python-version }}
-      - run: uv sync --locked
-      - run: uv run pytest -m integration --no-cov
+          integration: "true"
 
-  build:
+  market-build:
+    name: market build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv build
-      - run: uvx twine check --strict dist/*
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Build the package
+        run: uv build --package equicast-market
+      - name: Check the package metadata
+        run: uvx twine check --strict dist/*
+
+  # The compiled (.pyd/.so) wheel, smoke tested as configured in packages/market/pyproject.toml.
+  market-build-compiled:
+    name: market build (compiled)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the compiled wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        with:
+          package-dir: packages/market
+          output-dir: dist
+
+  # --- everything outside packages/: docs, workflows and the root files ----------------------
+
+  repo-lint:
+    name: repo lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Run pre-commit hooks
+        env:
+          SKIP: pytest-market # covered by the test jobs across all Python versions
+        run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
 
   # Single required status check for the branch ruleset.
   ci:
     if: always()
-    needs: [lint, test, integration, build]
+    needs: [market-lint, market-test, market-int-test, market-build, market-build-compiled, repo-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
         run: |
-          echo "lint:        ${{ needs.lint.result }}"
-          echo "test:        ${{ needs.test.result }}"
-          echo "integration: ${{ needs.integration.result }}"
-          echo "build:       ${{ needs.build.result }}"
-          [ "${{ needs.lint.result }}" = success ] &&
-          [ "${{ needs.test.result }}" = success ] &&
-          [ "${{ needs.integration.result }}" = success ] &&
-          [ "${{ needs.build.result }}" = success ]
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null

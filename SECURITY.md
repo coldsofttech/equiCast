@@ -4,6 +4,10 @@
 
 Only the latest release receives security fixes.
 
+## What is covered
+
+Anything this repository ships: the `equicast-market` library. Problems in its dependencies go to their own projects.
+
 ## Reporting a vulnerability
 
 Please do **not** report vulnerabilities in public issues.

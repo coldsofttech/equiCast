@@ -3,7 +3,7 @@
 import threading
 from typing import Any
 
-from .conftest import World
+from .world import World
 
 
 def _run(workers: list[Any]) -> list[Exception]:

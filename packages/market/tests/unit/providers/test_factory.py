@@ -7,10 +7,10 @@ from typing import Any
 import pytest
 
 from equicast_market.cache import CachedProvider
-from equicast_market.config import CacheTtls
+from equicast_market.config._settings import CacheTtls
 from equicast_market.providers import create_provider
-from equicast_market.providers.enums import Provider
-from equicast_market.providers.factory import create_provider as direct_create_provider
+from equicast_market.providers._enums import Provider
+from equicast_market.providers._factory import create_provider as direct_create_provider
 
 YAHOO_MODULE = "equicast_market.providers.yfinance"
 
@@ -27,7 +27,7 @@ class FakeYahooProvider:
 @pytest.fixture(autouse=True)
 def _fake_yahoo(monkeypatch: pytest.MonkeyPatch) -> None:
     module = types.ModuleType(YAHOO_MODULE)
-    module.YahooProvider = FakeYahooProvider  # type: ignore[attr-defined]
+    module._YahooProvider = FakeYahooProvider  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, YAHOO_MODULE, module)
     FakeYahooProvider.created = 0
 
@@ -45,7 +45,7 @@ def _close_caches(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setattr(CachedProvider, "__init__", recording_init)
     yield
     for provider in opened:
-        provider._cache.close()
+        provider._cache._close()
 
 
 @pytest.fixture
@@ -118,7 +118,7 @@ def test_a_missing_extra_creates_no_cache_folder(
 
 
 def test_the_vendor_is_only_imported_when_needed() -> None:
-    import equicast_market.providers.factory as factory
+    import equicast_market.providers._factory as factory
 
     source = Path(factory.__file__).read_text(encoding="utf-8")
     top_level = [line for line in source.splitlines() if line.startswith(("import", "from"))]

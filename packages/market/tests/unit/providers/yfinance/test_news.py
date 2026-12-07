@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 
 from equicast_market import MarketDataError, NewsArticle
-from equicast_market.hosts import allowed_hosts
-from equicast_market.providers.yfinance.news import _article, load_news
+from equicast_market._hosts import _allowed_hosts
+from equicast_market.providers.yfinance._news import _article, _load_news
 
 from .conftest import FakeTickerObject
 
@@ -140,7 +140,7 @@ def test_only_https_images_are_kept(image: str) -> None:
     assert article.image == ""
 
 
-# --- load_news ----------------------------------------------------------------------------------
+# --- _load_news ----------------------------------------------------------------------------------
 
 
 def test_news_is_listed_in_the_vendors_order(ticker: FakeTickerObject) -> None:
@@ -148,11 +148,11 @@ def test_news_is_listed_in_the_vendors_order(ticker: FakeTickerObject) -> None:
         _item(title="First"),
         _item(title="Second", canonicalUrl={"url": "https://news.example.com/b"}),
     ]
-    assert [a.title for a in load_news("AAPL")] == ["First", "Second"]
+    assert [a.title for a in _load_news("AAPL")] == ["First", "Second"]
 
 
 def test_a_hundred_articles_are_requested(ticker: FakeTickerObject) -> None:
-    load_news("SAP.DE")
+    _load_news("SAP.DE")
     assert ticker.symbol == "SAP.DE"
     assert ticker.calls == [("get_news", {"count": 100})]
 
@@ -160,32 +160,32 @@ def test_a_hundred_articles_are_requested(ticker: FakeTickerObject) -> None:
 @pytest.mark.parametrize("answer", [None, []])
 def test_no_news_gives_an_empty_list(ticker: FakeTickerObject, answer: Any) -> None:
     ticker.results["get_news"] = answer
-    assert load_news("X") == []
+    assert _load_news("X") == []
 
 
 def test_unusable_items_are_dropped(ticker: FakeTickerObject) -> None:
     ticker.results["get_news"] = ["text", None, 5, _item(title=""), _item(title="Good")]
-    assert [a.title for a in load_news("X")] == ["Good"]
+    assert [a.title for a in _load_news("X")] == ["Good"]
 
 
 def test_image_hosts_are_remembered(ticker: FakeTickerObject) -> None:
     ticker.results["get_news"] = [
         _item(thumbnail={"originalUrl": "https://thumbs.example.com/a.jpg"})
     ]
-    assert "thumbs.example.com" not in allowed_hosts()
-    load_news("X")
-    assert "thumbs.example.com" in allowed_hosts()
+    assert "thumbs.example.com" not in _allowed_hosts()
+    _load_news("X")
+    assert "thumbs.example.com" in _allowed_hosts()
 
 
 def test_articles_without_images_remember_nothing(ticker: FakeTickerObject) -> None:
     ticker.results["get_news"] = [_item()]
-    load_news("X")
-    assert allowed_hosts() == frozenset({"media.zenfs.com", "s.yimg.com"})
+    _load_news("X")
+    assert _allowed_hosts() == frozenset({"media.zenfs.com", "s.yimg.com"})
 
 
 def test_a_vendor_failure_raises(ticker: FakeTickerObject) -> None:
     error = OSError("down")
     ticker.fail["get_news"] = error
     with pytest.raises(MarketDataError, match="could not load the news") as caught:
-        load_news("X")
+        _load_news("X")
     assert caught.value.__cause__ is error

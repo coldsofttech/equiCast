@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-BUNDLED_FILE = Path(__file__).parent / "data" / "index.toml"
+_BUNDLED_FILE = Path(__file__).parent / "data" / "index.toml"
 _INDEX = "INDEX"
 
 _lock = allocate_lock()
@@ -53,6 +53,6 @@ def _providers() -> tuple[tuple[str, str], ...]:
     global _merged
     with _lock:
         if _merged is None:
-            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["providers"]
+            shipped = tomllib.loads(_BUNDLED_FILE.read_text(encoding="utf-8"))["providers"]
             _merged = _extra + tuple((item["keyword"], item["website"]) for item in shipped)
         return _merged

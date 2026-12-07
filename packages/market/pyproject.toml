@@ -5,13 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "equicast-market"
 dynamic = ["version"]
-description = "Vendor-neutral market data interface for equiCast."
+description = "Market data for equiCast: quotes, price history, dividends, news and company profiles from Yahoo Finance, with paced and retried requests, an optional disk cache and clear errors when data can't be fetched."
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.11"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "coldsofttech" }]
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
@@ -57,7 +62,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
-target-version = "py315"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]

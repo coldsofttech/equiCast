@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from equicast_market.values import number, text
+from equicast_market._values import _number, _text
 
 
 @pytest.mark.parametrize(
@@ -21,28 +21,28 @@ from equicast_market.values import number, text
     ],
 )
 def test_number_returns_a_float(value: Any, expected: float) -> None:
-    result = number(value)
+    result = _number(value)
     assert result == expected
     assert isinstance(result, float)
 
 
 def test_number_turns_an_int_into_a_float() -> None:
-    assert type(number(3)) is float
+    assert type(_number(3)) is float
 
 
 def test_number_keeps_infinity() -> None:
-    assert number(math.inf) == math.inf
-    assert number(-math.inf) == -math.inf
+    assert _number(math.inf) == math.inf
+    assert _number(-math.inf) == -math.inf
 
 
 def test_number_refuses_nan() -> None:
-    assert number(math.nan) is None
-    assert number(float("nan")) is None
+    assert _number(math.nan) is None
+    assert _number(float("nan")) is None
 
 
 @pytest.mark.parametrize("value", [True, False])
 def test_number_refuses_booleans(value: bool) -> None:
-    assert number(value) is None
+    assert _number(value) is None
 
 
 @pytest.mark.parametrize(
@@ -50,12 +50,12 @@ def test_number_refuses_booleans(value: bool) -> None:
     [None, "1.5", "", "abc", b"1", [1], (1,), {"a": 1}, object(), Decimal("1.5"), 1 + 2j],
 )
 def test_number_refuses_other_types(value: Any) -> None:
-    assert number(value) is None
+    assert _number(value) is None
 
 
 def test_number_keeps_zero_distinct_from_missing() -> None:
-    assert number(0) == 0.0
-    assert number(0) is not None
+    assert _number(0) == 0.0
+    assert _number(0) is not None
 
 
 @pytest.mark.parametrize(
@@ -72,18 +72,18 @@ def test_number_keeps_zero_distinct_from_missing() -> None:
     ],
 )
 def test_text_returns_stripped_text(value: str, expected: str) -> None:
-    assert text(value) == expected
+    assert _text(value) == expected
 
 
 @pytest.mark.parametrize(
     "value", [None, 1, 1.5, True, b"bytes", ["a"], ("a",), {"a": "b"}, object()]
 )
 def test_text_gives_empty_string_for_other_types(value: Any) -> None:
-    assert text(value) == ""
+    assert _text(value) == ""
 
 
 def test_text_subclass_of_str_is_text() -> None:
     class Name(str):
         __slots__ = ()
 
-    assert text(Name("  x ")) == "x"
+    assert _text(Name("  x ")) == "x"

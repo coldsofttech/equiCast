@@ -6,9 +6,8 @@ import pytest
 
 import equicast_market
 from equicast_market import MarketDataProvider
-from equicast_market import provider as provider_module
-from equicast_market.cache import CachedProvider
-from equicast_market.models import (
+from equicast_market import _provider as provider_module
+from equicast_market._models import (
     CompanyProfile,
     Dividend,
     Fundamentals,
@@ -21,6 +20,7 @@ from equicast_market.models import (
     Quote,
     Snapshot,
 )
+from equicast_market.cache import CachedProvider
 
 # The protocol's annotations are strings, so they are resolved against the package's names.
 NAMES = {name: getattr(equicast_market, name) for name in equicast_market.__all__}
@@ -53,7 +53,7 @@ def test_protocol_is_exported_from_the_package() -> None:
 
 
 def test_class_is_a_protocol() -> None:
-    assert typing.is_protocol(MarketDataProvider)
+    assert getattr(MarketDataProvider, "_is_protocol", False)
 
 
 def test_protocol_declares_exactly_the_expected_methods() -> None:

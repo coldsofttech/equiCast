@@ -6,7 +6,7 @@ import pytest
 
 from equicast_market import MarketDataError, PriceBar, Snapshot
 
-from .conftest import World
+from .world import World
 
 
 def test_snapshots_for_many_symbols_in_one_request(market: Any, world: World) -> None:

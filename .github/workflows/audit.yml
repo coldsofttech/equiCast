@@ -17,9 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
       - name: Export locked dependencies
-        run: uv export --locked --no-emit-project --no-hashes --format requirements-txt -o requirements-audit.txt
+        run: uv export --locked --all-packages --all-groups --no-emit-workspace --no-hashes --format requirements-txt -o requirements-audit.txt
       - name: Audit
         run: uvx pip-audit --requirement requirements-audit.txt --no-deps --disable-pip

@@ -24,21 +24,21 @@ def fetch_news_image(url: str) -> tuple[bytes, str] | None:
     """
     from urllib.request import Request, urlopen
 
-    from equicast_market.config import MAX_NEWS_IMAGE_BYTES, TIMEOUT_SECONDS
-    from equicast_market.errors import MarketDataError
-    from equicast_market.hosts import allowed_hosts, host_of
-    from equicast_market.logs import logger
+    from equicast_market._errors import MarketDataError
+    from equicast_market._hosts import _allowed_hosts, _host_of
+    from equicast_market._logs import _logger
+    from equicast_market.config._settings import _MAX_NEWS_IMAGE_BYTES, _TIMEOUT_SECONDS
 
-    host = host_of(url)
-    if host is None or host not in allowed_hosts() or not _resolves_publicly(host):
+    host = _host_of(url)
+    if host is None or host not in _allowed_hosts() or not _resolves_publicly(host):
         return None
     try:
         # The scheme and host are checked against the learned list above.
         request = Request(url, headers={"User-Agent": "Mozilla/5.0"})  # noqa: S310
-        with urlopen(request, timeout=TIMEOUT_SECONDS) as reply:  # noqa: S310
+        with urlopen(request, timeout=_TIMEOUT_SECONDS) as reply:  # noqa: S310
             kind = reply.headers.get_content_type()
-            body = bytes(reply.read(MAX_NEWS_IMAGE_BYTES))
+            body = bytes(reply.read(_MAX_NEWS_IMAGE_BYTES))
     except OSError as exc:
-        logger.warning("could not fetch the news image from %s: %s", host, exc)
+        _logger.warning("could not fetch the news image from %s: %s", host, exc)
         raise MarketDataError("could not fetch the news image") from exc
     return (body, kind) if body and kind.startswith("image/") else None

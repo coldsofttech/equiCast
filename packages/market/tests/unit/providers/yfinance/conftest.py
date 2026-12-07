@@ -1,9 +1,15 @@
+import random
 import sys
+import time
 import types
 from collections.abc import Callable
 from typing import Any, ClassVar
 
 import pytest
+
+from equicast_market.providers.yfinance import _pacing as module
+
+from .clock import Clock
 
 QUERY1 = "https://query1.finance.yahoo.com"
 
@@ -103,3 +109,13 @@ def ticker(monkeypatch: pytest.MonkeyPatch) -> FakeTickerObject:
     module.Ticker = make  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "yfinance", module)
     return instance
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    fake = Clock()
+    monkeypatch.setattr(time, "monotonic", fake.monotonic)
+    monkeypatch.setattr(time, "sleep", fake.sleep)
+    monkeypatch.setattr(random, "uniform", lambda low, high: 1.0)
+    monkeypatch.setattr(module, "_last_call", None)
+    return fake

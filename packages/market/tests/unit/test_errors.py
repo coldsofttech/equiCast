@@ -1,7 +1,7 @@
 import pytest
 
 import equicast_market
-from equicast_market.errors import MarketDataError, RateLimitError
+from equicast_market._errors import MarketDataError, RateLimitError
 
 
 def test_market_data_error_is_an_exception() -> None:

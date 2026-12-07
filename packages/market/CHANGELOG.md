@@ -16,5 +16,16 @@ All notable changes to `equicast-market` are documented here. The format follows
 - Screener figures for each security: volume, volatility, beta, fund age, expense ratio and category, a currency's base and quote, a cryptocurrency's 24-hour volume and circulating supply, and a future's expiry and open interest.
 - A disk cache for answers, with a configurable lifetime for each kind of answer, kept compact on disk.
 - Each user can choose their own market data vendor and have their own cached data.
-- Settings such as timeouts, retries and cache lifetimes are kept in one configuration file.
+- Settings such as timeouts, retries, cache lifetimes and cache compression are kept in configuration files, with the Yahoo Finance ones in their own file.
 - Problems are written to the equiCast log files, and nothing is printed on its own.
+- A small public interface: only what applications need is public, and internal names start with an underscore.
+
+### Changed
+
+- The package is now developed as part of the equiCast workspace, with one shared set of locked dependencies.
+- Guides now cover clearing the cache, news images, your own fund and index websites, and installing from GitHub.
+- Tests are organised to match the package's folders, with more coverage of the cache and Screener lookups.
+
+### Fixed
+
+- Company profiles load on Windows when trading data starts before 1970.

@@ -7,31 +7,6 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from equicast_market import Snapshot
 
-# Yahoo's batch quote gives only the fields asked for once ``fields`` is set, so every field a
-# snapshot uses is listed, with the sector and industry that are not in the default answer.
-QUOTE_FIELDS = ",".join(
-    (
-        "symbol",
-        "longName",
-        "shortName",
-        "exchange",
-        "currency",
-        "regularMarketPrice",
-        "regularMarketChangePercent",
-        "marketCap",
-        "netAssets",
-        "trailingPE",
-        "dividendYield",
-        "averageDailyVolume3Month",
-        "volume24Hr",
-        "circulatingSupply",
-        "expireDate",
-        "openInterest",
-        "sector",
-        "industry",
-    )
-)
-
 
 def _number(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, int | float) or value != value:
@@ -64,7 +39,7 @@ def snapshot_from_quote(quote: dict[str, Any]) -> Snapshot:
     )
 
 
-def load_snapshots(symbols: list[str]) -> list[Snapshot]:
+def _load_snapshots(symbols: list[str]) -> list[Snapshot]:
     """Return a snapshot for each symbol Yahoo Finance knows; the others are left out.
 
     Raises:
@@ -74,20 +49,20 @@ def load_snapshots(symbols: list[str]) -> list[Snapshot]:
     from yfinance.data import YfData  # type: ignore[import-untyped]
 
     from equicast_market import MarketDataError, RateLimitError
-    from equicast_market.config import QUOTE_PATH
-    from equicast_market.logs import logger
-    from equicast_market.providers.yfinance.limits import rate_limited
+    from equicast_market._logs import _logger
+    from equicast_market.config._settings import _QUOTE_FIELDS, _QUOTE_PATH
+    from equicast_market.providers.yfinance._limits import _rate_limited
 
     try:
         body = YfData().get_raw_json(
-            f"{_QUERY1_URL_}{QUOTE_PATH}",
-            params={"symbols": ",".join(symbols), "fields": QUOTE_FIELDS},
+            f"{_QUERY1_URL_}{_QUOTE_PATH}",
+            params={"symbols": ",".join(symbols), "fields": _QUOTE_FIELDS},
         )
         quotes: list[dict[str, Any]] = body["quoteResponse"]["result"] or []
     except Exception as exc:
-        if rate_limited(exc):
-            logger.warning("Yahoo Finance is limiting requests (quotes)")
+        if _rate_limited(exc):
+            _logger.warning("Yahoo Finance is limiting requests (quotes)")
             raise RateLimitError("Yahoo Finance is limiting requests") from exc
-        logger.exception("could not load quotes for %d symbols", len(symbols))
+        _logger.exception("could not load quotes for %d symbols", len(symbols))
         raise MarketDataError("could not load quotes from Yahoo Finance") from exc
     return [snapshot_from_quote(quote) for quote in quotes if quote.get("symbol")]

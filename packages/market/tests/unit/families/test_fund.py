@@ -17,8 +17,8 @@ def _clean_state() -> Iterator[None]:
 
 
 def test_bundled_file_exists() -> None:
-    assert fund.BUNDLED_FILE.is_file()
-    assert fund.BUNDLED_FILE.name == "fund.toml"
+    assert fund._BUNDLED_FILE.is_file()
+    assert fund._BUNDLED_FILE.name == "fund.toml"
 
 
 @pytest.mark.parametrize(
@@ -166,7 +166,7 @@ def test_uses_a_replaced_bundled_file(tmp_path: Path, monkeypatch: pytest.Monkey
     custom.write_text(
         'families = [{ keyword = "solo", website = "https://solo.example" }]\n', encoding="utf-8"
     )
-    monkeypatch.setattr(fund, "BUNDLED_FILE", custom)
+    monkeypatch.setattr(fund, "_BUNDLED_FILE", custom)
     set_extra([])  # drop the cache so the new file is read
     assert fund_family_website("Solo Capital") == "https://solo.example"
     assert fund_family_website("Vanguard") == ""

@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 from equicast_market import Instrument, MarketDataError
-from equicast_market.providers.yfinance.search import _website, search_instruments
+from equicast_market.providers.yfinance._search import _search_instruments, _website
 
 
 class FakeYahoo:
@@ -98,11 +98,11 @@ def test_website_is_empty_without_info(yahoo: FakeYahoo) -> None:
     assert _website("X") == ""
 
 
-# --- search_instruments -------------------------------------------------------------------------
+# --- _search_instruments -------------------------------------------------------------------------
 
 
 def test_search_asks_for_matches_without_news(yahoo: FakeYahoo) -> None:
-    search_instruments("apple", 7)
+    _search_instruments("apple", 7)
     assert yahoo.search_calls == [("apple", {"max_results": 7, "news_count": 0})]
 
 
@@ -118,31 +118,31 @@ def test_instruments_are_built_from_the_quotes(yahoo: FakeYahoo) -> None:
         )
     ]
     yahoo.infos["AAPL"] = {"website": "https://www.apple.com"}
-    assert search_instruments("apple", 10) == [
+    assert _search_instruments("apple", 10) == [
         Instrument("AAPL", "Apple Inc.", "NASDAQ", "Equity", "https://www.apple.com")
     ]
 
 
 def test_fallback_names_and_types_are_used(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [_quote("AAPL", shortname="Apple", exchange="NMS")]
-    [found] = search_instruments("apple", 10)
+    [found] = _search_instruments("apple", 10)
     assert (found.name, found.exchange, found.instrument_type) == ("Apple", "NMS", "EQUITY")
 
 
 def test_missing_fields_are_empty(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [{"symbol": "X"}]
-    assert search_instruments("x", 10) == [Instrument("X")]
+    assert _search_instruments("x", 10) == [Instrument("X")]
 
 
 def test_matches_keep_the_vendors_order(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [_quote("B"), _quote("A"), _quote("C")]
-    assert [i.symbol for i in search_instruments("x", 10)] == ["B", "A", "C"]
+    assert [i.symbol for i in _search_instruments("x", 10)] == ["B", "A", "C"]
 
 
 def test_each_match_gets_its_own_website(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [_quote("A"), _quote("B"), _quote("C")]
     yahoo.infos = {"A": {"website": "https://a.example"}, "C": {"website": "https://c.example"}}
-    assert [i.website for i in search_instruments("x", 10)] == [
+    assert [i.website for i in _search_instruments("x", 10)] == [
         "https://a.example",
         "",
         "https://c.example",
@@ -153,41 +153,41 @@ def test_each_match_gets_its_own_website(yahoo: FakeYahoo) -> None:
 def test_a_failing_website_lookup_keeps_the_match(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [_quote("A"), _quote("B")]
     yahoo.info_errors["A"] = OSError("down")
-    assert [i.symbol for i in search_instruments("x", 10)] == ["A", "B"]
+    assert [i.symbol for i in _search_instruments("x", 10)] == ["A", "B"]
 
 
 @pytest.mark.parametrize("kind", ["OPTION", "MONEY_MARKET", "option", "Money_Market"])
 def test_unsupported_types_are_left_out(yahoo: FakeYahoo, kind: str) -> None:
     yahoo.quotes = [_quote("A", quoteType=kind), _quote("B")]
-    assert [i.symbol for i in search_instruments("x", 10)] == ["B"]
+    assert [i.symbol for i in _search_instruments("x", 10)] == ["B"]
 
 
 @pytest.mark.parametrize("kind", ["ETF", "INDEX", "MUTUALFUND", "CRYPTOCURRENCY", None, ""])
 def test_other_types_are_kept(yahoo: FakeYahoo, kind: str | None) -> None:
     yahoo.quotes = [_quote("A", quoteType=kind)]
-    assert len(search_instruments("x", 10)) == 1
+    assert len(_search_instruments("x", 10)) == 1
 
 
 @pytest.mark.parametrize("symbol", [None, ""])
 def test_quotes_without_a_symbol_are_left_out(yahoo: FakeYahoo, symbol: str | None) -> None:
     yahoo.quotes = [{"symbol": symbol, "quoteType": "EQUITY"}, _quote("B")]
-    assert [i.symbol for i in search_instruments("x", 10)] == ["B"]
+    assert [i.symbol for i in _search_instruments("x", 10)] == ["B"]
 
 
 def test_no_matches_gives_an_empty_list(yahoo: FakeYahoo) -> None:
     yahoo.quotes = []
-    assert search_instruments("nothing", 10) == []
+    assert _search_instruments("nothing", 10) == []
     assert yahoo.info_calls == []
 
 
 def test_only_unsupported_matches_give_an_empty_list(yahoo: FakeYahoo) -> None:
     yahoo.quotes = [_quote("A", quoteType="OPTION")]
-    assert search_instruments("x", 10) == []
+    assert _search_instruments("x", 10) == []
 
 
 def test_a_failed_search_raises(yahoo: FakeYahoo) -> None:
     error = OSError("down")
     yahoo.search_error = error
     with pytest.raises(MarketDataError, match="could not search Yahoo Finance") as caught:
-        search_instruments("x", 10)
+        _search_instruments("x", 10)
     assert caught.value.__cause__ is error

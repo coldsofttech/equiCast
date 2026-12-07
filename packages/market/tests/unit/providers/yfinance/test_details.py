@@ -5,7 +5,7 @@ from typing import Any, ClassVar
 import pytest
 
 from equicast_market import InstrumentDetails, MarketDataError
-from equicast_market.providers.yfinance.details import load_details
+from equicast_market.providers.yfinance._details import _load_details
 
 
 class FakeTicker:
@@ -58,7 +58,7 @@ def test_details_are_built_from_the_vendor_info(ticker: type[FakeTicker]) -> Non
         "website": "https://www.apple.com",
     }
     ticker.isin = "US0378331005"
-    assert load_details("AAPL") == InstrumentDetails(
+    assert _load_details("AAPL") == InstrumentDetails(
         symbol="AAPL",
         name="Apple Inc.",
         exchange="NMS",
@@ -70,13 +70,13 @@ def test_details_are_built_from_the_vendor_info(ticker: type[FakeTicker]) -> Non
 
 
 def test_the_symbol_is_passed_to_the_vendor(ticker: type[FakeTicker]) -> None:
-    load_details("SAP.DE")
+    _load_details("SAP.DE")
     assert ticker.created_with == ["SAP.DE"]
 
 
 def test_the_symbol_is_kept_as_given(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "EQUITY"}
-    details = load_details("sap.de")
+    details = _load_details("sap.de")
     assert details is not None
     assert details.symbol == "sap.de"
 
@@ -84,19 +84,19 @@ def test_the_symbol_is_kept_as_given(ticker: type[FakeTicker]) -> None:
 @pytest.mark.parametrize("info", [{}, None, {"quoteType": ""}, {"quoteType": None}, {"a": 1}])
 def test_nothing_on_record_gives_none(ticker: type[FakeTicker], info: Any) -> None:
     ticker.info = info
-    assert load_details("NOPE") is None
+    assert _load_details("NOPE") is None
 
 
 def test_the_short_name_is_used_without_a_long_name(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "EQUITY", "shortName": "Apple"}
-    details = load_details("AAPL")
+    details = _load_details("AAPL")
     assert details is not None
     assert details.name == "Apple"
 
 
 def test_missing_fields_are_empty_strings(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "EQUITY"}
-    assert load_details("X") == InstrumentDetails(symbol="X", quote_type="EQUITY")
+    assert _load_details("X") == InstrumentDetails(symbol="X", quote_type="EQUITY")
 
 
 @pytest.mark.parametrize(
@@ -116,7 +116,7 @@ def test_missing_fields_are_empty_strings(ticker: type[FakeTicker]) -> None:
 def test_only_a_well_formed_isin_is_kept(ticker: type[FakeTicker], isin: Any, kept: bool) -> None:
     ticker.info = {"quoteType": "EQUITY"}
     ticker.isin = isin
-    details = load_details("X")
+    details = _load_details("X")
     assert details is not None
     assert details.isin == (isin if kept else "")
     assert details.tax_domicile == (isin[:2] if kept else "")
@@ -125,7 +125,7 @@ def test_only_a_well_formed_isin_is_kept(ticker: type[FakeTicker], isin: Any, ke
 def test_a_failing_isin_lookup_is_ignored(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "EQUITY", "longName": "Apple Inc."}
     ticker.isin_error = RuntimeError("no isin")
-    details = load_details("AAPL")
+    details = _load_details("AAPL")
     assert details is not None
     assert (details.isin, details.tax_domicile) == ("", "")
     assert details.name == "Apple Inc."
@@ -133,14 +133,14 @@ def test_a_failing_isin_lookup_is_ignored(ticker: type[FakeTicker]) -> None:
 
 def test_fund_website_comes_from_the_fund_family(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "ETF", "fundFamily": "Vanguard", "longName": "Total Market"}
-    details = load_details("VTI")
+    details = _load_details("VTI")
     assert details is not None
     assert details.website == "https://www.vanguard.com"
 
 
 def test_fund_website_falls_back_to_the_name(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "ETF", "longName": "iShares Core S&P 500"}
-    details = load_details("IVV")
+    details = _load_details("IVV")
     assert details is not None
     assert details.website == "https://www.ishares.com"
 
@@ -151,21 +151,21 @@ def test_own_website_beats_the_fund_family(ticker: type[FakeTicker]) -> None:
         "website": "https://own.example",
         "fundFamily": "Vanguard",
     }
-    details = load_details("X")
+    details = _load_details("X")
     assert details is not None
     assert details.website == "https://own.example"
 
 
 def test_index_website_comes_from_the_provider(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "INDEX", "longName": "FTSE 100"}
-    details = load_details("^FTSE")
+    details = _load_details("^FTSE")
     assert details is not None
     assert details.website == "https://www.lseg.com"
 
 
 def test_a_non_index_name_does_not_get_an_index_website(ticker: type[FakeTicker]) -> None:
     ticker.info = {"quoteType": "EQUITY", "longName": "FTSE Holdings"}
-    details = load_details("X")
+    details = _load_details("X")
     assert details is not None
     assert details.website == ""
 
@@ -174,11 +174,11 @@ def test_an_unreachable_vendor_raises(ticker: type[FakeTicker]) -> None:
     error = OSError("down")
     ticker.info_error = error
     with pytest.raises(MarketDataError, match="could not load the instrument") as caught:
-        load_details("AAPL")
+        _load_details("AAPL")
     assert caught.value.__cause__ is error
 
 
 def test_a_failing_constructor_raises(ticker: type[FakeTicker]) -> None:
     ticker.construct_error = RuntimeError("bad symbol")
     with pytest.raises(MarketDataError):
-        load_details("AAPL")
+        _load_details("AAPL")

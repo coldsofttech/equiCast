@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-BUNDLED_FILE = Path(__file__).parent / "data" / "fund.toml"
+_BUNDLED_FILE = Path(__file__).parent / "data" / "fund.toml"
 
 _lock = allocate_lock()
 _extra: tuple[tuple[str, str], ...] = ()
@@ -50,6 +50,6 @@ def _families() -> tuple[tuple[str, str], ...]:
     global _merged
     with _lock:
         if _merged is None:
-            shipped = tomllib.loads(BUNDLED_FILE.read_text(encoding="utf-8"))["families"]
+            shipped = tomllib.loads(_BUNDLED_FILE.read_text(encoding="utf-8"))["families"]
             _merged = _extra + tuple((item["keyword"], item["website"]) for item in shipped)
         return _merged

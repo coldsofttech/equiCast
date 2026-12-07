@@ -1,5 +1,7 @@
 """News images and company icons: what the provider learns, and what may then be fetched."""
 
+from __future__ import annotations
+
 import socket
 from email.message import Message
 from typing import Any
@@ -8,10 +10,10 @@ from urllib.request import Request
 import pytest
 
 from equicast_market import MarketDataError
-from equicast_market.hosts import allowed_hosts, hosts_path
+from equicast_market._hosts import _allowed_hosts, _hosts_path
 from equicast_market.images import fetch_news_image
 
-from .conftest import World
+from .world import World
 
 PNG = b"\x89PNG\r\n\x1a\n-pixels"
 
@@ -69,10 +71,10 @@ def test_an_unseen_host_is_refused_until_the_news_is_read(
 
 
 def test_the_learned_host_is_stored_for_later_runs(market: Any, world: World) -> None:
-    assert "img.newsfeed.example" not in allowed_hosts()
+    assert "img.newsfeed.example" not in _allowed_hosts()
     market.news("AAPL")
-    assert "img.newsfeed.example" in allowed_hosts()
-    assert hosts_path().is_file()
+    assert "img.newsfeed.example" in _allowed_hosts()
+    assert _hosts_path().is_file()
 
 
 def test_the_default_yahoo_hosts_work_before_any_news(network: list[str]) -> None:
@@ -116,7 +118,7 @@ def test_news_without_https_images_teaches_nothing(market: Any, world: World) ->
         "originalUrl": "http://plain.example/a.jpg"
     }
     market.news("AAPL")
-    assert "plain.example" not in allowed_hosts()
+    assert "plain.example" not in _allowed_hosts()
 
 
 # --- icons --------------------------------------------------------------------------------------

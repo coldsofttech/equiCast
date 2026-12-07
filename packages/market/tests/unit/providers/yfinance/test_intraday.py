@@ -4,8 +4,8 @@ from typing import Any
 import pytest
 
 from equicast_market import IntradayBar, IntradaySeries, MarketDataError
-from equicast_market.config import INTRADAY_PERIODS
-from equicast_market.providers.yfinance.intraday import load_intraday
+from equicast_market.config._settings import _INTRADAY_PERIODS
+from equicast_market.providers.yfinance._intraday import _load_intraday
 
 from .conftest import FakeTickerObject
 
@@ -43,12 +43,12 @@ ROWS = [
 
 
 def test_periods() -> None:
-    assert INTRADAY_PERIODS == {"1h": "6mo", "5m": "60d"}
+    assert _INTRADAY_PERIODS == {"1h": "6mo", "5m": "60d"}
 
 
 def test_bars_are_built_from_the_frame(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
-    bars = load_intraday("AAPL").bars
+    bars = _load_intraday("AAPL").bars
     assert [(b.open, b.high, b.low, b.close, b.volume) for b in bars] == [
         (1.0, 2.0, 0.5, 1.5, 10.0),
         (1.5, 2.5, 1.0, 2.0, 20.0),
@@ -62,14 +62,14 @@ def test_bars_are_built_from_the_frame(ticker: FakeTickerObject) -> None:
 
 def test_bar_times_are_timezone_aware_datetimes(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
-    for bar in load_intraday("AAPL").bars:
+    for bar in _load_intraday("AAPL").bars:
         assert type(bar.time) is datetime
         assert bar.time.tzinfo is not None
 
 
 def test_values_are_floats(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame([("2026-03-02 09:00", 1, 3, 1, 2, 100)])
-    [bar] = load_intraday("X").bars
+    [bar] = _load_intraday("X").bars
     for value in (bar.open, bar.high, bar.low, bar.close, bar.volume):
         assert type(value) is float
 
@@ -79,7 +79,7 @@ def test_request_uses_the_period_for_the_interval(
     ticker: FakeTickerObject, interval: str, period: str
 ) -> None:
     ticker.results["history"] = _frame(ROWS)
-    load_intraday("SAP.DE", interval)
+    _load_intraday("SAP.DE", interval)
     assert ticker.symbol == "SAP.DE"
     assert ticker.calls == [
         (
@@ -91,7 +91,7 @@ def test_request_uses_the_period_for_the_interval(
 
 def test_the_default_interval_is_hourly(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
-    load_intraday("X")
+    _load_intraday("X")
     assert ticker.calls[0][1]["interval"] == "1h"
 
 
@@ -100,7 +100,7 @@ def test_an_unsupported_interval_raises_without_a_request(
     ticker: FakeTickerObject, interval: str
 ) -> None:
     with pytest.raises(MarketDataError, match="unsupported intraday interval"):
-        load_intraday("X", interval)
+        _load_intraday("X", interval)
     assert ticker.calls == []
 
 
@@ -108,13 +108,13 @@ def test_bars_without_a_close_are_dropped(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(
         [("2026-03-02 09:00", 1, 1, 1, NAN, 0), ("2026-03-02 10:00", 2, 2, 2, 2, 5)]
     )
-    assert len(load_intraday("X").bars) == 1
+    assert len(_load_intraday("X").bars) == 1
 
 
 def test_the_latest_regular_session_is_attached(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = _session("2026-03-02 09:30", "2026-03-02 16:00")
-    series = load_intraday("X")
+    series = _load_intraday("X")
     assert series.session_start == pd.Timestamp("2026-03-02 09:30", tz=ZONE).to_pydatetime()
     assert series.session_end == pd.Timestamp("2026-03-02 16:00", tz=ZONE).to_pydatetime()
     assert type(series.session_start) is datetime
@@ -123,20 +123,20 @@ def test_the_latest_regular_session_is_attached(ticker: FakeTickerObject) -> Non
 def test_a_session_of_a_later_day_is_not_attached(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = _session("2026-03-03 09:30", "2026-03-03 16:00")
-    series = load_intraday("X")
+    series = _load_intraday("X")
     assert (series.session_start, series.session_end) == (None, None)
 
 
 def test_a_session_ending_at_the_last_bar_is_not_attached(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = _session("2026-03-02 08:00", "2026-03-02 10:00")
-    assert load_intraday("X").session_start is None
+    assert _load_intraday("X").session_start is None
 
 
 def test_a_session_starting_at_the_last_bar_is_attached(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = _session("2026-03-02 10:00", "2026-03-02 16:00")
-    assert load_intraday("X").session_start is not None
+    assert _load_intraday("X").session_start is not None
 
 
 @pytest.mark.parametrize(
@@ -155,7 +155,7 @@ def test_no_session_leaves_the_series_without_one(
 ) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = metadata
-    series = load_intraday("X")
+    series = _load_intraday("X")
     assert len(series.bars) == 2
     assert (series.session_start, series.session_end) == (None, None)
 
@@ -163,14 +163,14 @@ def test_no_session_leaves_the_series_without_one(
 def test_a_session_without_bars_is_not_attached(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame([])
     ticker.history_metadata = _session("2026-03-02 09:30", "2026-03-02 16:00")
-    assert load_intraday("X") == IntradaySeries()
+    assert _load_intraday("X") == IntradaySeries()
 
 
 def test_a_vendor_failure_raises(ticker: FakeTickerObject) -> None:
     error = OSError("down")
     ticker.fail["history"] = error
     with pytest.raises(MarketDataError, match="could not load the intraday prices") as caught:
-        load_intraday("X")
+        _load_intraday("X")
     assert caught.value.__cause__ is error
 
 
@@ -178,10 +178,10 @@ def test_a_failing_metadata_lookup_raises(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = _frame(ROWS)
     ticker.history_metadata = None
     with pytest.raises(MarketDataError):
-        load_intraday("X")
+        _load_intraday("X")
 
 
 def test_a_frame_missing_columns_raises(ticker: FakeTickerObject) -> None:
     ticker.results["history"] = pd.DataFrame({"Open": [1.0]})
     with pytest.raises(MarketDataError):
-        load_intraday("X")
+        _load_intraday("X")
