@@ -15,5 +15,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5
+        with:
+          # diskcache unpickles whatever is in its cache folder, and has no fixed release. The
+          # same advisory is PYSEC-2026-2447 in audit.yml; remove both once a fix ships.
+          allow-ghsas: GHSA-w8v5-vhqr-4h9v

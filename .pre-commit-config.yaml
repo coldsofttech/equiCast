@@ -11,6 +11,7 @@ repos:
       - id: check-added-large-files
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: \.(ps1|bat)$
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2
     hooks:
@@ -32,23 +33,38 @@ repos:
     rev: v0.17.2
     hooks:
       - id: ruff-check
+        alias: ruff-check-market
+        name: ruff check (market)
         args: [--fix]
+        files: ^packages/market/
       - id: ruff-format
+        alias: ruff-format-market
+        name: ruff format (market)
+        files: ^packages/market/
+      - id: ruff-check
+        alias: ruff-check-repo
+        name: ruff check (repo)
+        args: [--fix]
+        files: ^(?!packages/)
+      - id: ruff-format
+        alias: ruff-format-repo
+        name: ruff format (repo)
+        files: ^(?!packages/)
   - repo: https://github.com/astral-sh/uv-pre-commit
     rev: 0.13.5
     hooks:
       - id: uv-lock
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy
+      - id: mypy-market
+        name: mypy (market)
         entry: uv run mypy
         language: system
-        types: [python]
+        files: ^packages/market/.*\.py$
         pass_filenames: false
-      - id: pytest
-        name: pytest
-        entry: uv run pytest -n auto
+      - id: pytest-market
+        name: pytest (market)
+        entry: uv run pytest -c packages/market/pyproject.toml packages/market/tests -n auto
         language: system
-        types: [python]
+        files: ^packages/market/.*\.py$
         pass_filenames: false

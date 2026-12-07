@@ -2,6 +2,11 @@
 
 <!-- Briefly describe the change and why it is needed. -->
 
+## Which part is affected?
+
+- [ ] Market package (`packages/market`)
+- [ ] Repository, workflows or docs (everything outside `packages/`)
+
 ## Related issues
 
 <!-- e.g. Closes #123 -->
@@ -9,6 +14,8 @@
 ## Checklist
 
 - [ ] The change is focused on one thing
-- [ ] `CHANGELOG.md` has a short `[Unreleased]` entry
+- [ ] The `[Unreleased]` section of `CHANGELOG.md` has a short entry
+- [ ] Market package changes: `packages/market/CHANGELOG.md` is updated too
 - [ ] README or docs are updated if behavior changed
 - [ ] No secrets or personal data are included
+- [ ] Workflow changes: `actionlint` passes

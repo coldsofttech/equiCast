@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes to PyPI when a GitHub release is published, using trusted publishing (no stored tokens).
+# Checks a published GitHub release: the tag must be vX.Y.Z matching the package version, and the
+# package must build. Nothing is published; equicast-market is not released to PyPI.
 on:
   release:
     types: [published]
@@ -8,35 +9,22 @@ on:
 permissions:
   contents: read
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - name: Check tag matches package version
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          version="$(uv version --short)"
-          [ "$TAG" = "v$version" ] || { echo "Tag $TAG does not match version $version"; exit 1; }
-      - run: uv build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
-  publish:
-    needs: build
+jobs:
+  market-check:
+    name: market check release
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: pypi
-    permissions:
-      id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Check the tag
+        uses: ./.github/actions/check-release-tag
         with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+          package: equicast-market
+          prefix: v
+      - name: Build the package
+        run: uv build --package equicast-market

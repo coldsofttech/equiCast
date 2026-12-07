@@ -2,6 +2,15 @@ name: Bug report
 description: Report something that is not working as expected
 labels: [bug]
 body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which part is affected?
+      options:
+        - Market package (equicast-market)
+        - Not sure
+    validations:
+      required: true
   - type: textarea
     id: what-happened
     attributes:
@@ -23,6 +32,13 @@ body:
     attributes:
       label: Version
       description: Release or commit you are using.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and version, Python version, and how you installed it.
+      placeholder: |
+        Windows 11, Python 3.13, installed with pip
   - type: textarea
     id: logs
     attributes:

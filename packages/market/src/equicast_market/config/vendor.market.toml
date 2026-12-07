@@ -1,0 +1,33 @@
+[http]
+timeout_seconds = 5
+
+[hosts]
+company_dir = "ColdSoft Technologies"
+app_dir = "equiCast"
+config_dir = "config"
+file = "news.json"
+defaults = ["media.zenfs.com", "s.yimg.com"]
+
+[icons]
+favicon_url = "https://www.google.com/s2/favicons?domain={domain}&sz=64"
+max_bytes = 200_000
+
+[images]
+max_news_bytes = 3_000_000
+
+[cache]
+# A stored value is compressed from this many bytes (once pickled); smaller ones are not worth it.
+compress_from = 1024
+compression_level = 6
+
+[cache_ttl_seconds]
+search = 86_400
+details = 86_400
+profile = 86_400
+fundamentals = 86_400
+history = 86_400
+news = 900
+events = 86_400
+dividends = 86_400
+market_open = 60
+icon = 86_400

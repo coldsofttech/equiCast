@@ -1,66 +1,26 @@
 # equiCast
 
 [![CI](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/equiCast)](https://pypi.org/project/equiCast/)
-[![Python versions](https://img.shields.io/pypi/pyversions/equiCast)](https://pypi.org/project/equiCast/)
+[![Typed](https://img.shields.io/badge/typing-strict-blue)](https://mypy-lang.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![License](https://img.shields.io/github/license/coldsofttech/equiCast)](LICENSE)
 
-A ready-to-use starting point for public Python projects on GitHub. It includes a typed package layout, automated testing on Python 3.11 to 3.15, linting, one-step releases to PyPI, and the community and security files a public repository needs.
-
-## What you get
-
-- A typed `src` package with tests and a coverage minimum
-- Fast, reproducible setup with [uv](https://docs.astral.sh/uv/)
-- Linting, formatting and type checking before every commit and in CI
-- Automated tests on Python 3.11 to 3.15 (Ubuntu) and 3.11 (Windows and macOS)
-- Publishing to PyPI when you create a GitHub release, with no stored tokens
-- Contribution, conduct, support and security-reporting guidelines
-- Issue forms, a pull request template and automated dependency updates
-
-## Getting started
-
-1. Click **Use this template** on GitHub and create your new repository.
-2. Run the **Init** workflow from the Actions tab and merge the pull request it opens. This fills in your owner and repository name.
-3. Rename the example package and set your project description. See the [development guide](docs/development.md).
-4. Add your contact details in `CODE_OF_CONDUCT.md`, delete `.github/workflows/init.yml`, and replace this description.
-5. Apply the repository protections by following the [setup guide](docs/repo-setup.md).
-6. Install dependencies and commit checks:
-
-   ```bash
-   uv sync
-   uv run pre-commit install --hook-type pre-commit --hook-type post-commit
-   ```
+Market data and forecasting tools for equities. The first package, [equicast-market](packages/market/README.md), provides quotes, price history, dividends, news and company profiles.
 
 ## Installation
 
-Requires Python 3.11 or newer.
+Requires Python 3.11.5 or newer.
 
 ```bash
-pip install equiCast
+pip install "equicast-market[yfinance,cache] @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/market"
 ```
 
-Or with [uv](https://docs.astral.sh/uv/):
+## Learn more
 
-```bash
-uv add equiCast
-```
-
-To install the latest development version from source:
-
-```bash
-pip install git+https://github.com/coldsofttech/equiCast.git
-```
-
-## Usage
-
-```python
-import example_package
-
-print(example_package.__version__)
-```
-
-> After renaming the example package, update the import above. Once you have written your project's real API, replace this example with a short walkthrough of it.
+- [Python guide](packages/market/docs/guides/python.md): getting market data from your code.
+- [Changelog](packages/market/CHANGELOG.md): what changed in the market package.
+- [Support](SUPPORT.md): where to get help.
 
 ## Development
 
@@ -68,6 +28,7 @@ print(example_package.__version__)
 git clone https://github.com/coldsofttech/equiCast.git
 cd equiCast
 uv sync
+uv run pre-commit install --hook-type pre-commit --hook-type post-commit
 uv run pytest
 ```
 
@@ -79,4 +40,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately 
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [Apache License 2.0](LICENSE).

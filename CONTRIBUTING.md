@@ -6,14 +6,33 @@ Thanks for taking the time to contribute! By participating you agree to follow t
 
 Open an issue using one of the provided forms. Search existing issues first. For security problems, do **not** open an issue; follow [SECURITY.md](SECURITY.md).
 
+## Repository layout
+
+One uv workspace holds the packages under `packages/`, each with its own `src/`, `tests/`, `docs/` and `CHANGELOG.md`:
+
+| Package | What it is |
+| --- | --- |
+| `market` | The `equicast-market` library |
+
+Repository docs are in `docs/`.
+
 ## Submitting changes
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change, keeping it focused on one thing.
 3. Set up with [uv](https://docs.astral.sh/uv/): `uv sync`, then `uv run pre-commit install --hook-type pre-commit --hook-type post-commit`.
-4. Run `uv run pytest`, `uv run ruff check .` and `uv run mypy` before you push.
-5. Add an entry under `[Unreleased]` in `CHANGELOG.md` (one or two lines, written from a reader's point of view).
+4. Run the checks for what you changed (below) before you push.
+5. Add an entry under `[Unreleased]` in `CHANGELOG.md` (one or two lines, written from a reader's point of view). Market package changes go in `packages/market/CHANGELOG.md` too.
 6. Open a pull request and fill in the template.
+
+## Checks by area
+
+Run these from the repository root, only for what you changed.
+
+| You changed | Run |
+| --- | --- |
+| The market package (`packages/market`) | `uv run ruff check packages/market`, `uv run ruff format --check packages/market`, `uv run mypy` and `uv run pytest packages/market/tests`; see its [development guide](packages/market/docs/development.md) |
+| Docs or the repository files | `uv run pre-commit run --files <files>` |
 
 ## Pull request rules
 

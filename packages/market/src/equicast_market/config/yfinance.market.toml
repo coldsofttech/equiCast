@@ -1,0 +1,40 @@
+[yfinance]
+quote_path = "/v7/finance/quote"
+unsupported_types = ["OPTION", "MONEY_MARKET"]
+news_count = 100
+summary_path = "/v10/finance/quoteSummary/"
+chart_path = "/v8/finance/chart/"
+history_days = 400
+bulk_retries = 2
+bulk_retry_seconds = 1.0
+min_interval_seconds = 1.0
+max_retries = 3
+base_delay_seconds = 1.0
+max_delay_seconds = 15.0
+isin_length = 12
+earnings_limit = 100
+mutual_fund = "MUTUALFUND"
+fund_types = ["ETF", "MUTUALFUND"]
+intraday_periods = { "1h" = "6mo", "5m" = "60d" }
+# Yahoo's batch quote gives only the fields asked for once ``fields`` is set, so every field a
+# snapshot uses is listed, with the sector and industry that are not in the default answer.
+quote_fields = [
+    "symbol",
+    "longName",
+    "shortName",
+    "exchange",
+    "currency",
+    "regularMarketPrice",
+    "regularMarketChangePercent",
+    "marketCap",
+    "netAssets",
+    "trailingPE",
+    "dividendYield",
+    "averageDailyVolume3Month",
+    "volume24Hr",
+    "circulatingSupply",
+    "expireDate",
+    "openInterest",
+    "sector",
+    "industry",
+]

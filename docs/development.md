@@ -2,24 +2,22 @@
 
 ## Layout
 
+The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): one lock file and virtual environment for every package.
+
 ```text
-src/example_package/   package source (src layout, typed)
-tests/                 pytest tests
-pyproject.toml         metadata, dependencies and tool configuration
-uv.lock                locked dependencies (commit this file)
+packages/market/   the equicast-market package (src, tests, scripts, docs)
+pyproject.toml     workspace members, dev dependencies and tool configuration
+uv.lock            locked dependencies (commit this file)
+.python-version    Python version used for development
 ```
 
-The package is named `example_package`. After creating a repo from this template:
-
-1. Rename `src/example_package/` to your import name.
-2. Update `[tool.hatch.version]`, `[tool.hatch.build.targets.wheel]` and `--cov=` in `pyproject.toml`, and the import in `tests/`.
-3. Set the description in `pyproject.toml`, then run `uv lock`.
+`packages/market/pyproject.toml` holds the package's metadata and its own tool settings, so tools also work when run from that folder. To add a package, list it under `[tool.uv.workspace]` and extend the ruff, mypy and pytest paths in the root `pyproject.toml`.
 
 ## Tooling
 
 | Purpose | Tool |
 | --- | --- |
-| Environment, dependencies, build | [uv](https://docs.astral.sh/uv/) with Hatchling |
+| Environment, dependencies, build | [uv](https://docs.astral.sh/uv/) with setuptools |
 | Lint and format | Ruff |
 | Type checking | mypy (strict) |
 | Tests and coverage | pytest with pytest-cov (80% minimum) |
@@ -31,22 +29,16 @@ uv run pytest -m integration --no-cov   # integration tests only
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run mypy                # type check
-uv build                   # build sdist and wheel
+uv build --package equicast-market   # build sdist and wheel
 ```
 
-## Integration tests
+Integration tests live under a package's `tests/integration/`. They are left out of the default run and the pre-commit hook, and run in CI.
 
-Tests under `tests/integration/` are marked `integration` automatically by that folder's `conftest.py`. They are excluded from the default `pytest` run, and therefore from the pre-commit hook, and run as their own job in CI. Put slower or end-to-end tests there.
+## Releasing
 
-## Continuous integration
+`equicast-market` is not published to PyPI.
 
-The `ci` workflow runs four jobs: `lint` (pre-commit, including Ruff and mypy), `test` (unit tests), `integration` (tests marked `integration`) and `build` (build and `twine check`). The `test` and `integration` jobs run on Python 3.11 to 3.15 on Ubuntu, and on 3.11 on Windows and macOS. A final `ci` job gates on all four and is the single required check in the branch ruleset.
+1. Bump `__version__` in `packages/market/src/equicast_market/__init__.py` and update the changelogs.
+2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag and version differ.
 
-## Releasing to PyPI
-
-Publishing uses [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no API token is stored.
-
-1. On PyPI, add a trusted publisher for this repository: workflow `release.yml`, environment `pypi`.
-2. Create an environment named `pypi`. The settings script does this and restricts it to `v*` tags.
-3. Bump `__version__` in `src/<package>/__init__.py` and update `CHANGELOG.md`.
-4. Publish a GitHub release tagged `v<version>`. The workflow fails if the tag and version differ.
+For the package itself, see its [development guide](../packages/market/docs/development.md).

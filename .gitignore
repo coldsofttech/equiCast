@@ -24,12 +24,14 @@ desktop.ini
 
 # Claude Code local settings
 .claude/settings.local.json
+CLAUDE.local.md
 
 
 # Python
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 build/
 dist/
 *.egg-info/
@@ -40,3 +42,5 @@ dist/
 .coverage.*
 htmlcov/
 coverage.xml
+
+.temp/
