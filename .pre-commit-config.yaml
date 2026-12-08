@@ -33,6 +33,15 @@ repos:
     rev: v0.17.2
     hooks:
       - id: ruff-check
+        alias: ruff-check-integrations
+        name: ruff check (integrations)
+        args: [--fix]
+        files: ^packages/integrations/
+      - id: ruff-format
+        alias: ruff-format-integrations
+        name: ruff format (integrations)
+        files: ^packages/integrations/
+      - id: ruff-check
         alias: ruff-check-market
         name: ruff check (market)
         args: [--fix]
@@ -74,6 +83,18 @@ repos:
       - id: uv-lock
   - repo: local
     hooks:
+      - id: mypy-integrations
+        name: mypy (integrations)
+        entry: uv run mypy
+        language: system
+        files: ^packages/integrations/.*\.py$
+        pass_filenames: false
+      - id: pytest-integrations
+        name: pytest (integrations)
+        entry: uv run pytest -c packages/integrations/pyproject.toml packages/integrations/tests -n auto
+        language: system
+        files: ^packages/integrations/.*\.py$
+        pass_filenames: false
       - id: mypy-market
         name: mypy (market)
         entry: uv run mypy

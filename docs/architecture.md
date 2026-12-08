@@ -8,6 +8,7 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 | Package | What it does |
 | --- | --- |
+| `packages/integrations` | Readers for broker and spreadsheet exports. Depends on no other package. See its [architecture](../packages/integrations/docs/architecture.md). |
 | `packages/market` | Market data. See its [architecture](../packages/market/docs/architecture.md). |
 | `packages/metrics` | Growth and risk figures calculated from a price history. Depends on `market`. See its [architecture](../packages/metrics/docs/architecture.md). |
 | `packages/screener` | A local, searchable copy of market figures. Depends on `market` and `metrics`. See its [architecture](../packages/screener/docs/architecture.md). |

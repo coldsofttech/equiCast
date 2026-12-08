@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - `equicast-metrics`: growth and risk figures calculated from a price history.
+- `equicast-integrations`: read positions and trades from a generic CSV or a Trading 212 export.
 - `equicast-screener`: a local, searchable copy of market figures that you can filter and sort.
 
 ### Changed
