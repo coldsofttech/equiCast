@@ -5,6 +5,7 @@
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): one lock file and virtual environment for every package.
 
 ```text
+packages/integrations/ the equicast-integrations package (src, tests, scripts, docs)
 packages/market/   the equicast-market package (src, tests, scripts, docs)
 packages/metrics/  the equicast-metrics package (src, tests, scripts, docs)
 packages/screener/ the equicast-screener package (src, tests, scripts, tools, docs)
@@ -13,7 +14,7 @@ uv.lock            locked dependencies (commit this file)
 .python-version    Python version used for development
 ```
 
-Each package's `pyproject.toml` holds its metadata and its own tool settings, so tools also work when run from that folder. To add a package, list it under `[tool.uv.workspace]` and extend the ruff, mypy and pytest paths in the root `pyproject.toml`.
+Each package's `pyproject.toml` holds its metadata and its own tool settings, so tools also work when run from that folder. To add a package, list it under `[tool.uv.workspace]` and extend the ruff, mypy and pytest paths in the root `pyproject.toml`. Then add it to CI (see below).
 
 ## Tooling
 
@@ -31,10 +32,16 @@ uv run pytest -m integration --no-cov   # integration tests only
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run mypy                # type check
-uv build --package equicast-market   # build sdist and wheel (or equicast-metrics, equicast-screener)
+uv build --package equicast-market   # build sdist and wheel (or equicast-integrations, equicast-metrics, equicast-screener)
 ```
 
 Integration tests live under a package's `tests/integration/`. They are left out of the default run and the pre-commit hook, and run in CI.
+
+## CI
+
+[ci.yml](../.github/workflows/ci.yml) runs lint, tests, integration tests, a build and a compiled build once per package, using a `package` matrix. Tests run on every supported Python version on Linux, and on the oldest one on Windows and macOS. The `repo lint` job checks everything outside `packages/`, and `ci` is the single required check.
+
+To add a package to CI, add it to each `package` matrix and add its `pytest-<name>` hook to the `SKIP` list of `repo lint`.
 
 ## Releasing
 
@@ -43,4 +50,4 @@ The packages are not published to PyPI.
 1. Bump `__version__` in each package's `__init__.py` and update the changelogs. The packages share one release tag, so their versions must match.
 2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag differs from any package's version.
 
-For each package, see its development guide: [market](../packages/market/docs/development.md), [metrics](../packages/metrics/docs/development.md) and [screener](../packages/screener/docs/development.md).
+For each package, see its development guide: [integrations](../packages/integrations/docs/development.md), [market](../packages/market/docs/development.md), [metrics](../packages/metrics/docs/development.md) and [screener](../packages/screener/docs/development.md).

@@ -1,14 +1,16 @@
 # Workspace root: not a package itself. Each package lives under packages/.
 [tool.uv.workspace]
-members = ["packages/market", "packages/metrics", "packages/screener"]
+members = ["packages/integrations", "packages/market", "packages/metrics", "packages/screener"]
 
 [tool.uv.sources]
+equicast-integrations = { workspace = true }
 equicast-market = { workspace = true }
 equicast-metrics = { workspace = true }
 equicast-screener = { workspace = true }
 
 [dependency-groups]
 dev = [
+  "equicast-integrations",
   "equicast-market[cache,yfinance]",
   "equicast-metrics",
   "equicast-screener",
@@ -24,6 +26,8 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = [
+  "packages/integrations/src",
+  "packages/integrations/tests",
   "packages/market/src",
   "packages/market/tests",
   "packages/metrics/src",
@@ -43,8 +47,10 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/market/src:packages/metrics/src:packages/screener/src"
+mypy_path = "packages/integrations/src:packages/market/src:packages/metrics/src:packages/screener/src"
 files = [
+  "packages/integrations/src",
+  "packages/integrations/tests",
   "packages/market/src",
   "packages/market/tests",
   "packages/metrics/src",
@@ -54,8 +60,8 @@ files = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["packages/market/tests", "packages/metrics/tests", "packages/screener/tests"]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_market --cov=equicast_metrics --cov=equicast_screener --cov-report=term-missing --cov-fail-under=80"
+testpaths = ["packages/integrations/tests", "packages/market/tests", "packages/metrics/tests", "packages/screener/tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_integrations --cov=equicast_market --cov=equicast_metrics --cov=equicast_screener --cov-report=term-missing --cov-fail-under=80"
 markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
 
 [tool.coverage.run]

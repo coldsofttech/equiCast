@@ -20,6 +20,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  integrations-semgrep:
+    name: integrations semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Semgrep
+        uses: ./.github/actions/semgrep
+        with:
+          path: packages/integrations
+          configs: p/python p/owasp-top-ten
+          category: semgrep-integrations
+
   market-semgrep:
     name: market semgrep
     runs-on: ubuntu-latest

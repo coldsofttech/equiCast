@@ -4,6 +4,7 @@
 
 ## Which part is affected?
 
+- [ ] Integrations package (`packages/integrations`)
 - [ ] Market package (`packages/market`)
 - [ ] Metrics package (`packages/metrics`)
 - [ ] Screener package (`packages/screener`)
@@ -17,6 +18,7 @@
 
 - [ ] The change is focused on one thing
 - [ ] The `[Unreleased]` section of `CHANGELOG.md` has a short entry
+- [ ] Integrations package changes: `packages/integrations/CHANGELOG.md` is updated too
 - [ ] Market package changes: `packages/market/CHANGELOG.md` is updated too
 - [ ] Metrics package changes: `packages/metrics/CHANGELOG.md` is updated too
 - [ ] Screener package changes: `packages/screener/CHANGELOG.md` is updated too

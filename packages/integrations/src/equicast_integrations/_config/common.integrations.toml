@@ -1,0 +1,5 @@
+# Settings every reader shares.
+
+# Broker spellings of a currency, written the way the market provider spells it.
+[currency_aliases]
+GBX = "GBp"

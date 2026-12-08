@@ -1,7 +1,8 @@
 name: CI
 
-# The market, metrics and screener packages (lint, tests, integration tests, builds) and the rest of the repository
-# (pre-commit); `ci` at the end is the single required check for the branch ruleset.
+# Every package under packages/ (lint, tests, integration tests, builds) and the rest of the
+# repository (pre-commit); `ci` at the end is the single required check for the branch ruleset.
+# A new package goes in each `package` matrix below and in the SKIP list of `repo-lint`.
 on:
   pull_request:
   push:
@@ -15,12 +16,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # --- packages/market -----------------------------------------------------------------------
-
-  market-lint:
-    name: market lint
+  lint:
+    name: ${{ matrix.package }} lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -29,61 +32,77 @@ jobs:
       - name: Lint
         uses: ./.github/actions/lint-python
         with:
-          path: packages/market
+          path: packages/${{ matrix.package }}
       - name: Check dependency licenses
+        if: matrix.package == 'market'
         run: uv run --with pip-licenses pip-licenses --from=mixed --partial-match --fail-on="GPL" --format=plain
 
-  market-test:
-    name: market test (${{ matrix.os }}, ${{ matrix.python-version }})
+  # Every Python version on Linux; the oldest one on Windows and macOS (Apple silicon).
+  test:
+    name: ${{ matrix.package }} test (${{ matrix.os }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        package: [integrations, market, metrics, screener]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
+        exclude:
+          - { os: windows-latest, python-version: "3.12" }
+          - { os: windows-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.14" }
+          - { os: windows-latest, python-version: "3.15" }
+          - { os: macos-latest, python-version: "3.12" }
+          - { os: macos-latest, python-version: "3.13" }
+          - { os: macos-latest, python-version: "3.14" }
+          - { os: macos-latest, python-version: "3.15" }
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Run tests
         uses: ./.github/actions/run-pytest
         with:
-          package: market
+          package: ${{ matrix.package }}
           python-version: ${{ matrix.python-version }}
 
-  market-int-test:
-    name: market int-test (${{ matrix.os }}, ${{ matrix.python-version }})
+  int-test:
+    name: ${{ matrix.package }} int-test (${{ matrix.os }}, ${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
+        package: [integrations, market, metrics, screener]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
+        exclude:
+          - { os: windows-latest, python-version: "3.12" }
+          - { os: windows-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.14" }
+          - { os: windows-latest, python-version: "3.15" }
+          - { os: macos-latest, python-version: "3.12" }
+          - { os: macos-latest, python-version: "3.13" }
+          - { os: macos-latest, python-version: "3.14" }
+          - { os: macos-latest, python-version: "3.15" }
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Run integration tests
         uses: ./.github/actions/run-pytest
         with:
-          package: market
+          package: ${{ matrix.package }}
           python-version: ${{ matrix.python-version }}
           integration: "true"
 
-  market-build:
-    name: market build
+  build:
+    name: ${{ matrix.package }} build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -92,212 +111,29 @@ jobs:
         with:
           sync: "false"
       - name: Build the package
-        run: uv build --package equicast-market
+        run: uv build --package equicast-${{ matrix.package }}
       - name: Check the package metadata
         run: uvx twine check --strict dist/*
 
-  # The compiled (.pyd/.so) wheel, smoke tested as configured in packages/market/pyproject.toml.
-  market-build-compiled:
-    name: market build (compiled)
+  # The compiled (.pyd/.so) wheel, smoke tested as configured in the package's pyproject.toml.
+  build-compiled:
+    name: ${{ matrix.package }} build (compiled)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Build the compiled wheel
         uses: pypa/cibuildwheel@v4.3.5
         with:
-          package-dir: packages/market
+          package-dir: packages/${{ matrix.package }}
           output-dir: dist
 
-  # --- packages/metrics -----------------------------------------------------------------------
-
-  metrics-lint:
-    name: metrics lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Set up uv
-        uses: ./.github/actions/setup-uv
-      - name: Lint
-        uses: ./.github/actions/lint-python
-        with:
-          path: packages/metrics
-
-  metrics-test:
-    name: metrics test (${{ matrix.os }}, ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Run tests
-        uses: ./.github/actions/run-pytest
-        with:
-          package: metrics
-          python-version: ${{ matrix.python-version }}
-
-  metrics-int-test:
-    name: metrics int-test (${{ matrix.os }}, ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Run integration tests
-        uses: ./.github/actions/run-pytest
-        with:
-          package: metrics
-          python-version: ${{ matrix.python-version }}
-          integration: "true"
-
-  metrics-build:
-    name: metrics build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Set up uv
-        uses: ./.github/actions/setup-uv
-        with:
-          sync: "false"
-      - name: Build the package
-        run: uv build --package equicast-metrics
-      - name: Check the package metadata
-        run: uvx twine check --strict dist/*
-
-  # The compiled (.pyd/.so) wheel, smoke tested as configured in packages/metrics/pyproject.toml.
-  metrics-build-compiled:
-    name: metrics build (compiled)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Build the compiled wheel
-        uses: pypa/cibuildwheel@v4.3.5
-        with:
-          package-dir: packages/metrics
-          output-dir: dist
-
-  # --- packages/screener ----------------------------------------------------------------------
-
-  screener-lint:
-    name: screener lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Set up uv
-        uses: ./.github/actions/setup-uv
-      - name: Lint
-        uses: ./.github/actions/lint-python
-        with:
-          path: packages/screener
-
-  screener-test:
-    name: screener test (${{ matrix.os }}, ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Run tests
-        uses: ./.github/actions/run-pytest
-        with:
-          package: screener
-          python-version: ${{ matrix.python-version }}
-
-  screener-int-test:
-    name: screener int-test (${{ matrix.os }}, ${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
-        include:
-          - os: windows-latest
-            python-version: "3.11"
-          - os: macos-latest # Apple silicon
-            python-version: "3.11"
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Run integration tests
-        uses: ./.github/actions/run-pytest
-        with:
-          package: screener
-          python-version: ${{ matrix.python-version }}
-          integration: "true"
-
-  screener-build:
-    name: screener build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Set up uv
-        uses: ./.github/actions/setup-uv
-        with:
-          sync: "false"
-      - name: Build the package
-        run: uv build --package equicast-screener
-      - name: Check the package metadata
-        run: uvx twine check --strict dist/*
-
-  # The compiled (.pyd/.so) wheel, smoke tested as configured in packages/screener/pyproject.toml.
-  screener-build-compiled:
-    name: screener build (compiled)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Build the compiled wheel
-        uses: pypa/cibuildwheel@v4.3.5
-        with:
-          package-dir: packages/screener
-          output-dir: dist
-
-  # --- everything outside packages/: docs, workflows and the root files ----------------------
-
+  # Everything outside packages/: docs, workflows and the root files.
   repo-lint:
     name: repo lint
     runs-on: ubuntu-latest
@@ -309,13 +145,13 @@ jobs:
         uses: ./.github/actions/setup-uv
       - name: Run pre-commit hooks
         env:
-          SKIP: pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
+          SKIP: pytest-integrations,pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
         run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
 
   # Single required status check for the branch ruleset.
   ci:
     if: always()
-    needs: [market-lint, market-test, market-int-test, market-build, market-build-compiled, metrics-lint, metrics-test, metrics-int-test, metrics-build, metrics-build-compiled, screener-lint, screener-test, screener-int-test, screener-build, screener-build-compiled, repo-lint]
+    needs: [lint, test, int-test, build, build-compiled, repo-lint]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
