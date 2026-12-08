@@ -145,7 +145,7 @@ class _ScreenerDatabase:
 
         from alembic import command
         from alembic.config import Config
-        from sqlalchemy import inspect, text
+        from sqlalchemy import MetaData, Table, inspect
         from sqlalchemy.exc import SQLAlchemyError
 
         from equicast_screener._errors import ScreenerDatabaseError
@@ -161,7 +161,7 @@ class _ScreenerDatabase:
                     # Everything in here can be fetched again, so a file from before Alembic
                     # is recreated rather than upgraded.
                     for table in tables & {"instruments", "meta"}:
-                        connection.execute(text(f"DROP TABLE {table}"))
+                        Table(table, MetaData()).drop(connection)
                 command.upgrade(config, "head")
         except SQLAlchemyError as exc:
             _logger.exception("cannot open or migrate the database %s", self._path)

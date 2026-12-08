@@ -54,4 +54,3 @@ min_measured = 20
 max_growth_years = 10
 # The types a size limit applies to; the others always stay in a scope.
 limited_types = ["EQUITY", "ETF", "MUTUALFUND"]
-
