@@ -6,16 +6,18 @@ The list shipped in ``fund.toml`` is the base. A caller can add entries with
 
 from __future__ import annotations
 
-from _thread import allocate_lock
-from pathlib import Path
-from typing import TYPE_CHECKING
+import typing as _typing
+from _thread import allocate_lock as _allocate_lock
+from pathlib import Path as _Path
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
     from collections.abc import Iterable
 
-_BUNDLED_FILE = Path(__file__).parent / "data" / "fund.toml"
+__all__ = ["fund_family_website", "set_extra"]
 
-_lock = allocate_lock()
+_BUNDLED_FILE = _Path(__file__).parent / "data" / "fund.toml"
+
+_lock = _allocate_lock()
 _extra: tuple[tuple[str, str], ...] = ()
 _merged: tuple[tuple[str, str], ...] | None = None
 

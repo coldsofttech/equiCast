@@ -6,6 +6,7 @@
 
 - [ ] Market package (`packages/market`)
 - [ ] Metrics package (`packages/metrics`)
+- [ ] Screener package (`packages/screener`)
 - [ ] Repository, workflows or docs (everything outside `packages/`)
 
 ## Related issues
@@ -18,6 +19,7 @@
 - [ ] The `[Unreleased]` section of `CHANGELOG.md` has a short entry
 - [ ] Market package changes: `packages/market/CHANGELOG.md` is updated too
 - [ ] Metrics package changes: `packages/metrics/CHANGELOG.md` is updated too
+- [ ] Screener package changes: `packages/screener/CHANGELOG.md` is updated too
 - [ ] README or docs are updated if behavior changed
 - [ ] No secrets or personal data are included
 - [ ] Workflow changes: `actionlint` passes

@@ -43,3 +43,18 @@ jobs:
           prefix: v
       - name: Build the package
         run: uv build --package equicast-metrics
+
+  screener-check:
+    name: screener check release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Check the tag
+        uses: ./.github/actions/check-release-tag
+        with:
+          package: equicast-screener
+          prefix: v
+      - name: Build the package
+        run: uv build --package equicast-screener

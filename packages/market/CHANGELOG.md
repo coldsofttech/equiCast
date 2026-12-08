@@ -6,6 +6,7 @@ All notable changes to `equicast-market` are documented here. The format follows
 
 ### Added
 
+- A small public interface: only what applications need is public, and internal names start with an underscore.
 - Market data in one vendor-neutral shape: quotes, price history, intraday bars, dividends, news, events, company profiles and fundamentals.
 - Yahoo Finance as the first data vendor, with requests paced and retried, and a clear error when it limits requests.
 - Search by name or ticker, leaving out option contracts and money market funds.

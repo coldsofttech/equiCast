@@ -1,15 +1,15 @@
 """The market data settings."""
 
-from importlib import import_module
-from typing import TYPE_CHECKING, Any
+import typing as _typing
+from importlib import import_module as _import_module
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
     from equicast_market.config._settings import CacheTtls
 
 __all__ = ["CacheTtls"]
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) -> _typing.Any:
     if name in __all__:
-        return getattr(import_module("equicast_market.config._settings"), name)
+        return getattr(_import_module("equicast_market.config._settings"), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

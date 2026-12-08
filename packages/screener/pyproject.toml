@@ -1,0 +1,96 @@
+[build-system]
+requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=1.13"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equicast-screener"
+dynamic = ["version"]
+description = "Screener for equiCast: filter, sort and search stocks, ETFs, funds, indexes, currencies, futures and crypto from a local copy of market figures, refreshed in the background."
+readme = "README.md"
+requires-python = ">=3.11.5"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "coldsofttech" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+dependencies = [
+  "alembic>=1.13",
+  "equicast-market",
+  "equicast-metrics",
+  "sqlalchemy>=2",
+]
+
+[project.urls]
+Homepage = "https://github.com/coldsofttech/equiCast"
+Issues = "https://github.com/coldsofttech/equiCast/issues"
+Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
+
+[tool.uv.sources]
+equicast-market = { workspace = true }
+equicast-metrics = { workspace = true }
+
+[tool.setuptools.dynamic]
+version = { attr = "equicast_screener.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed", "*.toml", "*.mako"]
+"equicast_screener._listings" = ["*/*.toml"]
+
+# Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
+[tool.cibuildwheel]
+build = "cp315-*"
+environment = { PYD_BUILD = "1" }
+# equicast-market and equicast-metrics are not on PyPI, so the test environment installs them,
+# uncompiled, from the workspace.
+test-environment = { PYD_BUILD = "0" }
+before-test = "pip install {project}/packages/market {project}/packages/metrics"
+# The unit tests run on the source in every pull request, so each wheel only gets a smoke test.
+test-command = "python {package}/scripts/wheel_smoke.py --compiled"
+
+[dependency-groups]
+dev = [
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "pytest-xdist>=3.6",
+  "ruff>=0.17.4",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
+"scripts/**" = ["T201"]  # scripts print their results
+"tools/**" = ["T201"]  # tools print their results
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+# Running pytest from this folder tests and measures only the Screener. The root pyproject.toml
+# does the same for the whole workspace.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_screener --cov-report=term-missing --cov-fail-under=80"
+markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+
+[tool.coverage.run]
+branch = true

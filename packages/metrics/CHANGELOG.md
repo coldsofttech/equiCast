@@ -12,3 +12,4 @@ All notable changes to `equicast-metrics` are documented here. The format follow
 - A figure that cannot be measured, such as one over a history that is too short, gives `None` instead of a made-up number.
 - Invalid inputs, such as a number of years below 1 or a negative payment count, raise a clear error.
 - Problems are logged for your application to collect, and nothing is printed on its own.
+- A small public interface: only what applications need is public, and internal names start with an underscore.

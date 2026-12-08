@@ -1,5 +1,7 @@
 """Fetching news thumbnails from hosts seen in a vendor's news."""
 
+__all__ = ["fetch_news_image"]
+
 
 def _resolves_publicly(host: str) -> bool:
     """Whether every address the host resolves to is a public one."""

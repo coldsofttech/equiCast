@@ -9,6 +9,7 @@ body:
       options:
         - Market package (equicast-market)
         - Metrics package (equicast-metrics)
+        - Screener package (equicast-screener)
         - Not sure
     validations:
       required: true
