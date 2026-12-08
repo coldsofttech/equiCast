@@ -56,6 +56,24 @@ jobs:
           configs: p/python p/owasp-top-ten
           category: semgrep-metrics
 
+  screener-semgrep:
+    name: screener semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Semgrep
+        uses: ./.github/actions/semgrep
+        with:
+          path: packages/screener
+          configs: p/python p/owasp-top-ten
+          category: semgrep-screener
+
   repo-semgrep:
     name: repo semgrep
     runs-on: ubuntu-latest

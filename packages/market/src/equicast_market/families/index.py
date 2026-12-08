@@ -6,17 +6,19 @@ The list shipped in ``index.toml`` is the base. A caller can add entries with
 
 from __future__ import annotations
 
-from _thread import allocate_lock
-from pathlib import Path
-from typing import TYPE_CHECKING, Any
+import typing as _typing
+from _thread import allocate_lock as _allocate_lock
+from pathlib import Path as _Path
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
     from collections.abc import Iterable
 
-_BUNDLED_FILE = Path(__file__).parent / "data" / "index.toml"
+__all__ = ["index_provider_website", "set_extra"]
+
+_BUNDLED_FILE = _Path(__file__).parent / "data" / "index.toml"
 _INDEX = "INDEX"
 
-_lock = allocate_lock()
+_lock = _allocate_lock()
 _extra: tuple[tuple[str, str], ...] = ()
 _merged: tuple[tuple[str, str], ...] | None = None
 
@@ -29,7 +31,7 @@ def set_extra(entries: Iterable[tuple[str, str]]) -> None:
         _merged = None
 
 
-def index_provider_website(info: dict[str, Any]) -> str:
+def index_provider_website(info: dict[str, _typing.Any]) -> str:
     """Return the website of the provider named in an index's name, or ``""``.
 
     Only an index (Yahoo's ``quoteType``) is looked up; anything else gives ``""``.

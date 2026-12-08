@@ -7,6 +7,7 @@ The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/w
 ```text
 packages/market/   the equicast-market package (src, tests, scripts, docs)
 packages/metrics/  the equicast-metrics package (src, tests, scripts, docs)
+packages/screener/ the equicast-screener package (src, tests, scripts, tools, docs)
 pyproject.toml     workspace members, dev dependencies and tool configuration
 uv.lock            locked dependencies (commit this file)
 .python-version    Python version used for development
@@ -30,7 +31,7 @@ uv run pytest -m integration --no-cov   # integration tests only
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run mypy                # type check
-uv build --package equicast-market   # build sdist and wheel (or equicast-metrics)
+uv build --package equicast-market   # build sdist and wheel (or equicast-metrics, equicast-screener)
 ```
 
 Integration tests live under a package's `tests/integration/`. They are left out of the default run and the pre-commit hook, and run in CI.
@@ -42,4 +43,4 @@ The packages are not published to PyPI.
 1. Bump `__version__` in each package's `__init__.py` and update the changelogs. The packages share one release tag, so their versions must match.
 2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag differs from any package's version.
 
-For each package, see its development guide: [market](../packages/market/docs/development.md) and [metrics](../packages/metrics/docs/development.md).
+For each package, see its development guide: [market](../packages/market/docs/development.md), [metrics](../packages/metrics/docs/development.md) and [screener](../packages/screener/docs/development.md).

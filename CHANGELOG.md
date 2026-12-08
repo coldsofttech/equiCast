@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - `equicast-metrics`: growth and risk figures calculated from a price history.
+- `equicast-screener`: a local, searchable copy of market figures that you can filter and sort.
 
 ### Changed
 

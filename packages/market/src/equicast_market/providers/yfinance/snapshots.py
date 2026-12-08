@@ -2,19 +2,21 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+import typing as _typing
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
     from equicast_market import Snapshot
 
+__all__ = ["snapshot_from_quote"]
 
-def _number(value: Any) -> float | None:
+
+def _number(value: _typing.Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, int | float) or value != value:
         return None
     return float(value)
 
 
-def snapshot_from_quote(quote: dict[str, Any]) -> Snapshot:
+def snapshot_from_quote(quote: dict[str, _typing.Any]) -> Snapshot:
     """Return the figures in one quote of Yahoo Finance's batch quote."""
     from equicast_market import Snapshot
 
@@ -58,7 +60,7 @@ def _load_snapshots(symbols: list[str]) -> list[Snapshot]:
             f"{_QUERY1_URL_}{_QUOTE_PATH}",
             params={"symbols": ",".join(symbols), "fields": _QUOTE_FIELDS},
         )
-        quotes: list[dict[str, Any]] = body["quoteResponse"]["result"] or []
+        quotes: list[dict[str, _typing.Any]] = body["quoteResponse"]["result"] or []
     except Exception as exc:
         if _rate_limited(exc):
             _logger.warning("Yahoo Finance is limiting requests (quotes)")

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 __version__ = "0.1.0"
 
-from importlib import import_module
-from typing import TYPE_CHECKING, Any
+import typing as _typing
+from importlib import import_module as _import_module
 
 from equicast_metrics import _logs as _logs  # attaches the NullHandler
 
-if TYPE_CHECKING:
+if _typing.TYPE_CHECKING:
     from equicast_metrics._annualized_volatility import AnnualizedVolatility
     from equicast_metrics._buy_sell_pressure import BuySellPressure
     from equicast_metrics._cagr import CAGR
@@ -55,11 +55,11 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) -> _typing.Any:
     module = _EXPORTS.get(name)
     if module is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    value = getattr(import_module(f"equicast_metrics.{module}"), name)
+    value = getattr(_import_module(f"equicast_metrics.{module}"), name)
     globals()[name] = value
     return value
 

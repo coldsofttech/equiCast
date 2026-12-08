@@ -3,7 +3,7 @@ description: Set up uv with the locked dependencies and run one package's tests.
 
 inputs:
   package:
-    description: Package folder name under packages/ (market or metrics).
+    description: Package folder name under packages/ (market, metrics or screener).
     required: true
   python-version:
     description: Python version.

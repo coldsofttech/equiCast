@@ -12,6 +12,7 @@ Market data and forecasting tools for equities.
 | --- | --- |
 | [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and company profiles. |
 | [equicast-metrics](packages/metrics/README.md) | Compound annual growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure and dividend frequency. |
+| [equicast-screener](packages/screener/README.md) | A local copy of market figures for known securities that you can filter, sort and search. |
 
 ## Installation
 
@@ -29,10 +30,17 @@ Metrics (install market data first):
 pip install "equicast-metrics @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/metrics"
 ```
 
+Screener (from a clone of this repository):
+
+```bash
+uv sync
+```
+
 ## Learn more
 
 - Market data: [Python guide](packages/market/docs/guides/python.md) and [changelog](packages/market/CHANGELOG.md).
 - Metrics: [Python guide](packages/metrics/docs/guides/python.md) and [changelog](packages/metrics/CHANGELOG.md).
+- Screener: [guide](packages/screener/README.md) and [changelog](packages/screener/CHANGELOG.md).
 - [Support](SUPPORT.md): where to get help.
 
 ## Development
