@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from equicast_screener._listings import _catalog as listings
 
 from equicast._config import _catalog as catalog
 from equicast.community import _tickers as module
@@ -16,6 +15,7 @@ from equicast.community._tickers import (
     ticker_request_url,
 )
 from equicast.errors import ValidationError
+from equicast.screener._listings import _catalog as listings
 
 from .conftest import Server, write_json
 

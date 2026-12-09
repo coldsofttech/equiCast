@@ -722,7 +722,7 @@ def test_a_new_user_has_no_saved_scope(tmp_path: Path) -> None:
 
 
 def test_a_saved_scope_is_read_back_by_id_and_by_guid(tmp_path: Path) -> None:
-    from equicast_screener import Scope, ScopeRule
+    from equicast.screener import Scope, ScopeRule
 
     store = _UserStore(tmp_path / "t.db")
     user = store.register("alice", PASSWORD)
@@ -735,7 +735,7 @@ def test_a_saved_scope_is_read_back_by_id_and_by_guid(tmp_path: Path) -> None:
 
 
 def test_the_everything_switch_is_kept(tmp_path: Path) -> None:
-    from equicast_screener import Scope
+    from equicast.screener import Scope
 
     store = _UserStore(tmp_path / "t.db")
     user = store.register("alice", PASSWORD)
@@ -746,7 +746,7 @@ def test_the_everything_switch_is_kept(tmp_path: Path) -> None:
 
 
 def test_a_scope_cannot_be_saved_for_an_unknown_user(tmp_path: Path) -> None:
-    from equicast_screener import Scope
+    from equicast.screener import Scope
 
     with pytest.raises(UnknownUserError):
         _UserStore(tmp_path / "t.db").set_scope(999, Scope())

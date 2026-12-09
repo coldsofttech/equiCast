@@ -7,7 +7,19 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast_integrations import (
+    from equicast._imports._positions_plan import cost_price, split_currency
+    from equicast._imports._types import (
+        MAX_FILE_BYTES,
+        MAX_ROWS,
+        OPENING_DATE,
+        ImportPreview,
+        ImportResult,
+        LedgerEntry,
+        PlannedPosition,
+        TradePlan,
+    )
+    from equicast._ticker_mapping import ImportInstrument
+    from equicast.integrations import (
         PROVIDERS,
         AveragePriceRow,
         CorporateAction,
@@ -21,19 +33,6 @@ if TYPE_CHECKING:
         parse_trades_csv,
         parse_trading212,
     )
-
-    from equicast._imports._positions_plan import cost_price, split_currency
-    from equicast._imports._types import (
-        MAX_FILE_BYTES,
-        MAX_ROWS,
-        OPENING_DATE,
-        ImportPreview,
-        ImportResult,
-        LedgerEntry,
-        PlannedPosition,
-        TradePlan,
-    )
-    from equicast._ticker_mapping import ImportInstrument
 
 __all__ = [
     "MAX_FILE_BYTES",
@@ -62,28 +61,28 @@ __all__ = [
 ]
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
-    "AveragePriceRow": "equicast_integrations",
-    "CorporateAction": "equicast_integrations",
+    "AveragePriceRow": "equicast.integrations",
+    "CorporateAction": "equicast.integrations",
     "ImportInstrument": "equicast._ticker_mapping",
-    "ImportParseError": "equicast_integrations",
+    "ImportParseError": "equicast.integrations",
     "ImportPreview": "equicast._imports._types",
-    "ImportProvider": "equicast_integrations",
+    "ImportProvider": "equicast.integrations",
     "ImportResult": "equicast._imports._types",
-    "InvalidRow": "equicast_integrations",
+    "InvalidRow": "equicast.integrations",
     "LedgerEntry": "equicast._imports._types",
     "MAX_FILE_BYTES": "equicast._imports._types",
     "MAX_ROWS": "equicast._imports._types",
     "OPENING_DATE": "equicast._imports._types",
-    "PROVIDERS": "equicast_integrations",
-    "ParseResult": "equicast_integrations",
+    "PROVIDERS": "equicast.integrations",
+    "ParseResult": "equicast.integrations",
     "PlannedPosition": "equicast._imports._types",
     "TradePlan": "equicast._imports._types",
-    "TradeRow": "equicast_integrations",
+    "TradeRow": "equicast.integrations",
     "cost_price": "equicast._imports._positions_plan",
-    "detect_provider": "equicast_integrations",
-    "parse_average_price_csv": "equicast_integrations",
-    "parse_trades_csv": "equicast_integrations",
-    "parse_trading212": "equicast_integrations",
+    "detect_provider": "equicast.integrations",
+    "parse_average_price_csv": "equicast.integrations",
+    "parse_trades_csv": "equicast.integrations",
+    "parse_trading212": "equicast.integrations",
     "split_currency": "equicast._imports._positions_plan",
 }
 

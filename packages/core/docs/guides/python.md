@@ -2,11 +2,8 @@
 
 Everything a user interface or command line needs is public in the `equicast` package, so you can
 build your own on it without reaching into anything that starts with an underscore. The other
-equiCast packages ([market](../../../market/docs/guides/python.md),
-[screener](../../../screener/docs/guides/python.md),
-[metrics](../../../metrics/docs/guides/python.md) and
-[integrations](../../../integrations/docs/guides/python.md)) are used through it too: `equicast`
-re-exports what an application needs from each.
+equiCast packages ([market](python/market-providers.md),
+[screener](python/screener.md)) are used through it too.
 
 Nothing here prints or exits. A problem is raised as an error from `equicast.errors`.
 
@@ -34,7 +31,7 @@ session.transactions.add(isa.id, "MSFT", "2024-03-01", "BUY", 3, 410.0)
 | [Transactions](python/transactions.md) | `session.transactions`, pages, sides and sorting |
 | [Importing files](python/imports.md) | `session.imports`, previews, remapping, committing and past runs |
 | [Valuation and allocation](python/valuation.md) | `Valuer`, `Valuation`, weights, classes, growth blending and value over time |
-| [Market data, ISINs and community lists](python/market.md) | `MarketSearch`, `IsinStore`, `TickerMapper`, the community lists and the re-exported packages |
+| [Market data, ISINs and community lists](python/market.md) | `MarketSearch`, `Workspace`, `IsinStore`, `TickerMapper`, the community lists and the re-exported packages |
 | [Choices](python/choices.md) | Every list and limit a form offers, with its values |
 | [Models](python/models.md) | Every data type and its fields |
 | [Errors and logging](python/errors.md) | The error tree, how to handle it, and `setup_logging` |
@@ -49,9 +46,10 @@ session.transactions.add(isa.id, "MSFT", "2024-03-01", "BUY", 3, 410.0)
 | `equicast.pies` | `PieHistory`, value-over-time and allocation helpers |
 | `equicast.holdings` | `Valuer`, `Valuation`, `total_of` |
 | `equicast.imports` | Preview and result types, limits and the broker file readers |
+| `equicast.workspace` | `Workspace`, a user's cache folder holding the Screener store and market search |
 | `equicast.market` | `MarketSearch`, `Provider`, quotes, history, news, events, ISINs and ticker mapping |
-| `equicast.screener` | The Screener store, sync, filters, rows and scope |
-| `equicast.metrics` | Growth and risk measures |
+| `equicast.screener` | The Screener store, sync, filters, rows, scope, and the types and sort fields a filter accepts |
+| `equicast.metrics` | Growth and risk measures: [guide](python/metrics.md) |
 | `equicast.community` | Community lists and the links for reporting a missing ticker or ISIN |
 | `equicast.choices` | The lists a form offers: currencies, account types, tax bands, periods and more |
 | `equicast.models` | Every data type the stores and the other packages return |
@@ -62,4 +60,4 @@ Names load when first used, so importing a package is cheap.
 ## Installation
 
 `equicast` needs Python 3.11.5 or newer. Inside the equiCast workspace, `uv sync` from the
-repository root installs it and its four sibling packages. The package is not published to PyPI.
+repository root installs it. The package is not published to PyPI.

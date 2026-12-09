@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from equicast_market.providers import Provider
-
 from equicast._config import _catalog as catalog
+from equicast.market.providers import Provider
 from equicast.models.settings import Choice, Currency, IncomeTaxBand, NewsWindow
 
 if TYPE_CHECKING:

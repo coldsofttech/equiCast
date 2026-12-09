@@ -33,8 +33,7 @@ pip install equicast
 ```
 
 Requires Python 3.11.5 or newer on 64-bit Windows, Linux or macOS, where a ready-to-use compiled
-build is installed for your platform. It already includes the integrations, market, metrics and
-screener packages, so nothing else needs installing.
+build is installed for your platform, so nothing else needs installing.
 
 ## Quick start
 
@@ -55,16 +54,6 @@ print(market.quote("MSFT"))  # the latest price, or None
 ```
 
 ## Packages
-
-You only ever install `equicast`. The other packages are built into it, and are also developed in
-this repository:
-
-| Package | What it gives you |
-| --- | --- |
-| [equicast-integrations](packages/integrations/README.md) | CSV and Trading 212 imports |
-| [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and profiles |
-| [equicast-metrics](packages/metrics/README.md) | Growth, risk and trading measures from price history |
-| [equicast-screener](packages/screener/README.md) | A local, searchable copy of market figures |
 
 ## Learn more
 

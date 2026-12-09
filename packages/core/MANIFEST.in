@@ -1,3 +1,0 @@
-graft build_support
-prune build_support/__pycache__
-global-exclude *.pyc

@@ -10,9 +10,8 @@ from equicast._imports._resolve import _ResolvePart
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
-    from equicast_integrations import AveragePriceRow, InvalidRow, TradeRow
-
     from equicast._imports._types import PlannedPosition, TradePlan
+    from equicast.integrations import AveragePriceRow, InvalidRow, TradeRow
 
 
 class _ConvertPart(_ResolvePart):
@@ -27,9 +26,8 @@ class _ConvertPart(_ResolvePart):
         rate: Callable[[str, str], float | None],
     ) -> list[AveragePriceRow | TradeRow]:
         """Find the rate of each currency in an average-price file; drop rows it is missing for."""
-        from equicast_integrations import AveragePriceRow, InvalidRow
-
         from equicast._imports._positions_plan import split_currency
+        from equicast.integrations import AveragePriceRow, InvalidRow
 
         user = self._users.find_by_id(user_id)
         default = (user.currency if user else "GBP").upper()
@@ -62,9 +60,8 @@ class _ConvertPart(_ResolvePart):
         rate_on: Callable[[str, str, str], float | None],
     ) -> list[AveragePriceRow | TradeRow]:
         """Give each foreign trade without a rate the rate on its trade date; drop those missing."""
-        from equicast_integrations import InvalidRow, TradeRow
-
         from equicast._imports._positions_plan import split_currency
+        from equicast.integrations import InvalidRow, TradeRow
 
         user = self._users.find_by_id(user_id)
         default = (user.currency if user else "GBP").upper()
@@ -96,9 +93,8 @@ class _ConvertPart(_ResolvePart):
         destinations: Mapping[str, int],
     ) -> dict[int, TradePlan]:
         """Plan the trades of each destination (``0`` is the account) on its own holdings."""
-        from equicast_integrations import TradeRow
-
         from equicast._imports._trades_plan import _by_destination, _plan_trades
+        from equicast.integrations import TradeRow
 
         derive = self._per_transaction(user_id)
         trades = [row for row in rows if isinstance(row, TradeRow)]
@@ -120,10 +116,9 @@ class _ConvertPart(_ResolvePart):
         destinations: Mapping[str, int],
         rates: Mapping[str, float] | None = None,
     ) -> list[PlannedPosition]:
-        from equicast_integrations import AveragePriceRow
-
         from equicast._imports._positions_plan import _plan_average_positions
         from equicast._imports._trades_plan import _by_destination
+        from equicast.integrations import AveragePriceRow
 
         positions = [row for row in rows if isinstance(row, AveragePriceRow)]
         return [

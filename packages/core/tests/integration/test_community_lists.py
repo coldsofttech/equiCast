@@ -7,9 +7,6 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from equicast_market.families import fund as market_fund
-from equicast_market.families import index as market_index
-from equicast_screener._listings import _catalog as listings
 
 from equicast import (
     CommunityFundFamilies,
@@ -21,6 +18,9 @@ from equicast import (
 from equicast._config import _catalog as catalog
 from equicast.community import CommunityIsinList
 from equicast.community.families import _fund as fund_module
+from equicast.market._families import fund as market_fund
+from equicast.market._families import index as market_index
+from equicast.screener._listings import _catalog as listings
 
 from .conftest import Server
 

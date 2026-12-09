@@ -23,3 +23,12 @@ htmlcov/
 *.onefile-build/
 *.pyd
 *.so
+
+# The Screener's local data, which is rebuilt by a refresh
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# The listing tool's package is named build; keep it tracked
+!tools/screener/build/

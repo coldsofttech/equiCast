@@ -9,10 +9,9 @@ from equicast._imports._convert import _ConvertPart
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from equicast_integrations import AveragePriceRow, TradeRow
-
     from equicast._imports._types import ImportPreview, _Pending
     from equicast._ticker_mapping import ImportInstrument, _Search
+    from equicast.integrations import AveragePriceRow, TradeRow
 
 
 class _PreviewPart(_ConvertPart):
@@ -51,8 +50,6 @@ class _PreviewPart(_ConvertPart):
         import time
         import uuid
 
-        from equicast_integrations import PROVIDERS, InvalidRow, TradeRow
-
         from equicast._holdings import _validate
         from equicast._imports._positions_plan import _detect_source
         from equicast._imports._types import (
@@ -64,6 +61,7 @@ class _PreviewPart(_ConvertPart):
         )
         from equicast.errors import DuplicateImportError, UnknownAccountError
         from equicast.errors._base import ValidationError
+        from equicast.integrations import PROVIDERS, InvalidRow, TradeRow
 
         if source == "auto":
             source = _detect_source(content)
@@ -142,10 +140,9 @@ class _PreviewPart(_ConvertPart):
         instruments: list[ImportInstrument],
         destinations: Mapping[str, int],
     ) -> ImportPreview:
-        from equicast_integrations import PROVIDERS
-
         from equicast._imports._trades_plan import _positions, _with_symbols
         from equicast._imports._types import ImportPreview
+        from equicast.integrations import PROVIDERS
 
         mapped = _with_symbols(pending.rows, instruments)
         invalid = list(pending.invalid)

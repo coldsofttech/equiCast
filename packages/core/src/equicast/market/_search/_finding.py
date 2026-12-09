@@ -10,15 +10,15 @@ from equicast.market._analytics import _AnalyticsMixin
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from equicast_market import (
+    from equicast.market import (
         FundFacts,
         Instrument,
         MarketDataProvider,
         PriceBar,
         Snapshot,
     )
-    from equicast_market.providers import Provider
-    from equicast_screener import ScreenerStore
+    from equicast.market.providers import Provider
+    from equicast.screener import ScreenerStore
 
 
 _SEARCH_LIMIT: int = catalog._section("market_defaults", catalog._MARKET)["search_results"]
@@ -42,19 +42,17 @@ class _FindingPart(_AnalyticsMixin):
         Raises:
             ImportError: If the vendor's extra is not installed.
         """
-        from equicast_market.config import CacheTtls
-        from equicast_market.providers import create_provider
-
         from equicast._config import _catalog as catalog
+        from equicast.market._settings import CacheTtls
+        from equicast.market.providers import create_provider
 
         ttls = CacheTtls(**catalog._section("market_ttl_seconds", catalog._MARKET))
         return cls(create_provider(provider, cache_directory, ttls), local)
 
     def clear_cache(self) -> None:
         """Forget the cached answers and the Screener's data, so both are downloaded again."""
-        from equicast_market.cache import CachedProvider
-
         from equicast._logs import _logger
+        from equicast.market._cache import CachedProvider
 
         _logger.info("clearing the market cache and the Screener's data")
         if isinstance(self._provider, CachedProvider):
@@ -67,12 +65,11 @@ class _FindingPart(_AnalyticsMixin):
 
         Raises:
             ValidationError: If the query is empty or too long, or the limit is out of range.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
-        from equicast_market import Instrument, MarketDataError
-
         from equicast._config import _catalog as catalog
-        from equicast.errors import ValidationError
+        from equicast.errors import MarketDataError, ValidationError
+        from equicast.market import Instrument
 
         limits = catalog._section("market_limits", catalog._MARKET)
         query = query.strip()
@@ -106,7 +103,7 @@ class _FindingPart(_AnalyticsMixin):
         """Return the latest figures for many symbols at once; unknown symbols are left out.
 
         Raises:
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         return self._provider.snapshots(symbols)
 
@@ -117,7 +114,7 @@ class _FindingPart(_AnalyticsMixin):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -130,7 +127,7 @@ class _FindingPart(_AnalyticsMixin):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -143,7 +140,7 @@ class _FindingPart(_AnalyticsMixin):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 

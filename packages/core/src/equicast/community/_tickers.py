@@ -82,7 +82,7 @@ class CommunityTickers(CommunityList[list[dict[str, str]]]):
         )
 
     def parse(self, raw: Any) -> list[dict[str, str]]:
-        from equicast_screener import valid_listing
+        from equicast.screener import valid_listing
 
         if not isinstance(raw, list):
             return []
@@ -105,7 +105,7 @@ class CommunityTickers(CommunityList[list[dict[str, str]]]):
 
     def apply(self) -> None:
         """Give the market package the stored tickers, to add to (or correct) its own."""
-        from equicast_screener import set_extra_listings, valid_listing
+        from equicast.screener import set_extra_listings, valid_listing
 
         set_extra_listings(
             item for entry in self.items() if (item := valid_listing(entry)) is not None

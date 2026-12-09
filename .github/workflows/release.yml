@@ -2,8 +2,7 @@ name: Release
 
 # Runs when a GitHub release is published with a tag vX.Y.Z. It builds the equicast library as
 # compiled wheels with cibuildwheel, one per OS, architecture and Python version, with no sdist and
-# so no .py sources. Each wheel bundles equicast-integrations, equicast-market, equicast-metrics and
-# equicast-screener as compiled modules, so only `equicast` is released. Once the `core`
+# so no .py sources. The wheel holds the whole library, so only `equicast` is released. Once the `core`
 # environment is approved (Settings > Environments), the wheels are published to PyPI with trusted
 # publishing (no stored tokens) and attached to the release.
 #
@@ -29,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [equicast, equicast-integrations, equicast-market, equicast-metrics, equicast-screener]
+        package: [equicast]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7

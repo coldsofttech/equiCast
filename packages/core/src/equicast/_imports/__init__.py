@@ -1,6 +1,6 @@
 """Importing positions from a file.
 
-The readers live in ``equicast_integrations`` and are pure: they take a file-like object and return
+The readers live in ``equicast.integrations`` and are pure: they take a file-like object and return
 a ``ParseResult``, or raise ``ImportParseError`` when the file itself is the wrong shape. A row that
 cannot be used is collected as an ``InvalidRow`` and never stops the rest of the file.
 ``plan_average_positions`` and ``plan_trades`` turn parsed rows into the positions an import would
@@ -12,19 +12,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from equicast_integrations import (
-        PROVIDERS,
-        AveragePriceRow,
-        CorporateAction,
-        ImportParseError,
-        InvalidRow,
-        ParseResult,
-        TradeRow,
-        parse_average_price_csv,
-        parse_trades_csv,
-        parse_trading212,
-    )
-
     from equicast._imports._positions_plan import (
         _combine,
         _detect_source,
@@ -66,6 +53,18 @@ if TYPE_CHECKING:
     )
     from equicast._ticker_mapping import (
         ImportInstrument,
+    )
+    from equicast.integrations import (
+        PROVIDERS,
+        AveragePriceRow,
+        CorporateAction,
+        ImportParseError,
+        InvalidRow,
+        ParseResult,
+        TradeRow,
+        parse_average_price_csv,
+        parse_trades_csv,
+        parse_trading212,
     )
 
 __all__ = [
@@ -115,16 +114,16 @@ __all__ = [
 
 # Where each name lives.
 _EXPORTS = {
-    "PROVIDERS": "equicast_integrations",
-    "AveragePriceRow": "equicast_integrations",
-    "CorporateAction": "equicast_integrations",
-    "ImportParseError": "equicast_integrations",
-    "InvalidRow": "equicast_integrations",
-    "ParseResult": "equicast_integrations",
-    "TradeRow": "equicast_integrations",
-    "parse_average_price_csv": "equicast_integrations",
-    "parse_trades_csv": "equicast_integrations",
-    "parse_trading212": "equicast_integrations",
+    "PROVIDERS": "equicast.integrations",
+    "AveragePriceRow": "equicast.integrations",
+    "CorporateAction": "equicast.integrations",
+    "ImportParseError": "equicast.integrations",
+    "InvalidRow": "equicast.integrations",
+    "ParseResult": "equicast.integrations",
+    "TradeRow": "equicast.integrations",
+    "parse_average_price_csv": "equicast.integrations",
+    "parse_trades_csv": "equicast.integrations",
+    "parse_trading212": "equicast.integrations",
     "_combine": "equicast._imports._positions_plan",
     "cost_price": "equicast._imports._positions_plan",
     "_detect_source": "equicast._imports._positions_plan",

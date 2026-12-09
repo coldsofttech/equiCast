@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from equicast_market.families import fund as market_fund
 
 from equicast._config import _catalog as catalog
 from equicast.community.families import _fund as module
@@ -14,6 +13,7 @@ from equicast.community.families._fund import (
     CommunityFundFamilies,
     _community_cache_path,
 )
+from equicast.market._families import fund as market_fund
 
 from ..conftest import Server, write_json
 

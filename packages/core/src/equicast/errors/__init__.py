@@ -7,22 +7,6 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast_integrations import ImportParseError
-    from equicast_market import MarketDataError, RateLimitError
-    from equicast_metrics import MetricsError, MetricsInputError
-    from equicast_screener import (
-        InvalidPageError,
-        InvalidRangeError,
-        InvalidRefreshModeError,
-        InvalidScopeError,
-        InvalidSortError,
-        InvalidThreadsError,
-        InvalidTypeError,
-        ScreenerDatabaseError,
-        ScreenerError,
-        ScreenerInputError,
-    )
-
     from equicast.errors._accounts import AccountExistsError, UnknownAccountError
     from equicast.errors._base import (
         AlreadyExistsError,
@@ -38,11 +22,25 @@ if TYPE_CHECKING:
         UnknownImportError,
         UnknownTickerMappingError,
     )
+    from equicast.errors._market import MarketDataError, RateLimitError
+    from equicast.errors._metrics import MetricsError, MetricsInputError
     from equicast.errors._pies import (
         PieExistsError,
         PieHoldingInUseError,
         PieNotEmptyError,
         UnknownPieError,
+    )
+    from equicast.errors._screener import (
+        InvalidPageError,
+        InvalidRangeError,
+        InvalidRefreshModeError,
+        InvalidScopeError,
+        InvalidSortError,
+        InvalidThreadsError,
+        InvalidTypeError,
+        ScreenerDatabaseError,
+        ScreenerError,
+        ScreenerInputError,
     )
     from equicast.errors._users import (
         InvalidCredentialsError,
@@ -52,6 +50,7 @@ if TYPE_CHECKING:
         UnknownUserError,
         UserExistsError,
     )
+    from equicast.integrations import ImportParseError
 
 __all__ = [
     "AccountExistsError",
@@ -102,28 +101,28 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "DuplicateImportError": "equicast.errors._imports",
     "EquiCastError": "equicast.errors._base",
     "HoldingExistsError": "equicast.errors._holdings",
-    "ImportParseError": "equicast_integrations",
+    "ImportParseError": "equicast.integrations",
     "InvalidCredentialsError": "equicast.errors._users",
     "NotLoggedInError": "equicast.errors._users",
-    "InvalidPageError": "equicast_screener",
-    "InvalidRangeError": "equicast_screener",
-    "InvalidRefreshModeError": "equicast_screener",
-    "InvalidScopeError": "equicast_screener",
-    "InvalidSortError": "equicast_screener",
-    "InvalidThreadsError": "equicast_screener",
-    "InvalidTypeError": "equicast_screener",
-    "MarketDataError": "equicast_market",
-    "MetricsError": "equicast_metrics",
-    "MetricsInputError": "equicast_metrics",
+    "InvalidPageError": "equicast.errors._screener",
+    "InvalidRangeError": "equicast.errors._screener",
+    "InvalidRefreshModeError": "equicast.errors._screener",
+    "InvalidScopeError": "equicast.errors._screener",
+    "InvalidSortError": "equicast.errors._screener",
+    "InvalidThreadsError": "equicast.errors._screener",
+    "InvalidTypeError": "equicast.errors._screener",
+    "MarketDataError": "equicast.errors._market",
+    "MetricsError": "equicast.errors._metrics",
+    "MetricsInputError": "equicast.errors._metrics",
     "NotFoundError": "equicast.errors._base",
     "PieExistsError": "equicast.errors._pies",
     "PieHoldingInUseError": "equicast.errors._pies",
     "PieNotEmptyError": "equicast.errors._pies",
-    "RateLimitError": "equicast_market",
+    "RateLimitError": "equicast.errors._market",
     "RecoveryNotSetError": "equicast.errors._users",
-    "ScreenerDatabaseError": "equicast_screener",
-    "ScreenerError": "equicast_screener",
-    "ScreenerInputError": "equicast_screener",
+    "ScreenerDatabaseError": "equicast.errors._screener",
+    "ScreenerError": "equicast.errors._screener",
+    "ScreenerInputError": "equicast.errors._screener",
     "TooManyAttemptsError": "equicast.errors._users",
     "UnknownAccountError": "equicast.errors._accounts",
     "UnknownHoldingError": "equicast.errors._holdings",

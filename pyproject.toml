@@ -1,21 +1,13 @@
 # Workspace root: not a package itself. Each package lives under packages/.
 [tool.uv.workspace]
-members = ["packages/core", "packages/integrations", "packages/market", "packages/metrics", "packages/screener"]
+members = ["packages/core"]
 
 [tool.uv.sources]
 equicast = { workspace = true }
-equicast-integrations = { workspace = true }
-equicast-market = { workspace = true }
-equicast-metrics = { workspace = true }
-equicast-screener = { workspace = true }
 
 [dependency-groups]
 dev = [
   "equicast",
-  "equicast-integrations",
-  "equicast-market[cache,yfinance]",
-  "equicast-metrics",
-  "equicast-screener",
   "mypy>=1.13",
   "pandas-stubs",
   "pre-commit>=4.0",
@@ -30,14 +22,6 @@ line-length = 100
 src = [
   "packages/core/src",
   "packages/core/tests",
-  "packages/integrations/src",
-  "packages/integrations/tests",
-  "packages/market/src",
-  "packages/market/tests",
-  "packages/metrics/src",
-  "packages/metrics/tests",
-  "packages/screener/src",
-  "packages/screener/tests",
 ]
 target-version = "py311"
 
@@ -47,27 +31,20 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.ruff.lint.per-file-ignores]
 "packages/*/tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
 "packages/*/scripts/**" = ["T201"]  # scripts print their results
+"packages/*/tools/**" = ["T201"]  # tools print their results
 
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src:packages/integrations/src:packages/market/src:packages/metrics/src:packages/screener/src"
+mypy_path = "packages/core/src"
 files = [
   "packages/core/src",
   "packages/core/tests",
-  "packages/integrations/src",
-  "packages/integrations/tests",
-  "packages/market/src",
-  "packages/market/tests",
-  "packages/metrics/src",
-  "packages/metrics/tests",
-  "packages/screener/src",
-  "packages/screener/tests",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["packages/core/tests", "packages/integrations/tests", "packages/market/tests", "packages/metrics/tests", "packages/screener/tests"]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov=equicast_integrations --cov=equicast_market --cov=equicast_metrics --cov=equicast_screener --cov-report=term-missing --cov-fail-under=80"
+testpaths = ["packages/core/tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov-report=term-missing --cov-fail-under=80"
 markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
 
 [tool.coverage.run]

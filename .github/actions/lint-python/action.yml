@@ -3,7 +3,7 @@ description: Ruff, mypy and pre-commit for one package. Run after checkout and s
 
 inputs:
   path:
-    description: Package folder, for example packages/market.
+    description: Package folder, for example packages/core.
     required: true
 
 runs:
@@ -27,6 +27,6 @@ runs:
     - name: Run pre-commit hooks
       shell: bash
       env:
-        SKIP: pytest-integrations,pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
+        SKIP: pytest-market # covered by the test jobs across all Python versions
         LINT_PATH: ${{ inputs.path }}
       run: git ls-files -z "$LINT_PATH" | xargs -0 uvx pre-commit run --files

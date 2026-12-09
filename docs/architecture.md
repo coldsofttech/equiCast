@@ -8,26 +8,20 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 | Package | What it does |
 | --- | --- |
-| `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. Re-exports what an application needs from the other packages. Depends on every other package. See its [architecture](../packages/core/docs/architecture.md). |
-| `packages/integrations` | Readers for broker and spreadsheet exports. Depends on no other package. See its [architecture](../packages/integrations/docs/architecture.md). |
-| `packages/market` | Market data. See its [architecture](../packages/market/docs/architecture.md). |
-| `packages/metrics` | Growth and risk figures calculated from a price history. Depends on `market`. See its [architecture](../packages/metrics/docs/architecture.md). |
-| `packages/screener` | A local, searchable copy of market figures. Depends on `market` and `metrics`. See its [architecture](../packages/screener/docs/architecture.md). |
+| `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. See its [architecture](../packages/core/docs/architecture.md). |
 
 ## How the packages fit together
 
-The application talks to `core`, which owns the user's own data and builds on the other packages. `market` supplies data, `metrics` turns price histories into figures, `screener` keeps a local copy to search, and `integrations` reads broker files. The vendor is only ever reached through `market`. No package depends on `core`.
+The application talks to `core`, which owns the user's own data and builds on the other packages. `equicast.market` supplies data, `core` turns price histories into growth and risk figures (`equicast.metrics`), `equicast.screener` keeps a local copy to search, and `equicast.integrations` reads broker files. The vendor is only ever reached through `equicast.market`.
 
 ```mermaid
 flowchart LR
-    V[Yahoo Finance] --> M[equicast-market]
-    F[broker files] --> I[equicast-integrations]
+    V[Yahoo Finance] --> M[equicast.market]
+    F[broker files] --> I[equicast.integrations]
     M -->|prices, history, details| C[equicast core]
     I -->|trades, positions| C
-    C -->|price history| R[equicast-metrics]
-    R -->|figure or None| C
-    M -->|provider functions, passed in by the app| S[equicast-screener]
-    R -->|growth and volatility| S
+    M -->|provider functions, passed in by the app| S[equicast.screener]
+    C -->|growth and volatility, passed in by the app| S
     S <--> D[(screener database)]
     C <--> U[(user database)]
     C -->|screens and searches| S

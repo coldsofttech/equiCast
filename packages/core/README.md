@@ -12,7 +12,13 @@ all reuse it.
 - **Investment accounts, pies and holdings**: keep each user's accounts, the pies inside them and
   the holdings in each pie, in a local SQLite database created on first use.
 - **Market search**: find instruments by ticker or name, and get quotes, price history, dividends,
-  news, company profiles, key figures and growth and risk measures through any market data vendor.
+  news, company profiles and key figures through any market data vendor, with downloaded data
+  cached so repeat lookups are fast.
+- **Screener**: keep a local copy of figures for every known security, then screen and search it by
+  your own filters.
+- **Imports**: read trades and average-price files from CSV and Trading 212 exports into your
+  pies, with a preview before anything is saved.
+- **Growth and risk**: measure how a holding, pie or account has grown and how risky it has been.
 - **Settings and logs**: per-user settings, and problems written to log files with a level you can
   choose.
 - **Plain errors**: a problem is reported as an equiCast error, such as `ValidationError` or
@@ -24,8 +30,8 @@ all reuse it.
 pip install equicast
 ```
 
-The wheels are compiled for Windows, Linux and macOS and already include the market, metrics,
-screener and integrations packages, so nothing else needs installing. To work on the code, run
+The wheels are compiled for Windows, Linux and macOS and already include everything,
+so nothing else needs installing. To work on the code, run
 `uv sync` from the repository root.
 
 It needs Python 3.11.5 or newer.
@@ -48,19 +54,36 @@ market.search("microsoft")  # instruments matching a ticker or name
 market.quote("MSFT")  # the latest price, or None
 ```
 
-Limits, choices and cache times, such as how long a picture or a name may be, are read from the
-TOML files in `config/`.
+To keep one user's downloaded data together, use `Workspace`. It decides where the Screener's data
+and the market cache go, and hands back both ready to use. `Workspace.shared()` is for what
+belongs to no user, and `delete()` removes a workspace's files:
+
+```python
+from equicast import Workspace
+
+workspace = Workspace.for_user(session.profile.guid())  # or Workspace(Path("folder"))
+workspace.screener_store()  # the Screener's data
+workspace.market_search(Provider.YAHOO_FINANCE)  # a market search that uses it
+```
+
+Limits, choices and cache times, such as how long a picture or a name may be, are built in to the package
+as settings files.
 
 ## Build your own front end
 
 Everything a user interface or command line needs is public in `equicast`, grouped by feature
-(`equicast.users`, `equicast.pies`, `equicast.imports`, `equicast.market`, `equicast.screener` and
-more), including what it needs from the market, screener, metrics and integrations packages. You
-never need to import anything that starts with an underscore.
+(`equicast.users`, `equicast.pies`, `equicast.imports`, `equicast.integrations`,
+`equicast.market`, `equicast.screener`, `equicast.metrics` and more). You never need to import
+anything that starts with an underscore.
 
 ## More
 
 - [Python guide](docs/guides/python.md)
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Testing](docs/testing.md)
+- [Security](docs/security.md)
+- [Packaging](docs/packaging.md)
 - [Changelog](CHANGELOG.md)
 
 Licensed under Apache-2.0.

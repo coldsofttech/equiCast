@@ -31,6 +31,6 @@ described in their own guides.
 
 | From | Types |
 |---|---|
-| [equicast-market](../../../../market/docs/guides/python/models.md) | `Quote`, `Instrument`, `InstrumentDetails`, `Snapshot`, `PriceBar`, `IntradayBar`, `IntradaySeries`, `Dividend`, `NewsArticle`, `MarketEvent`, `EarningsEvent`, `RatingEvent`, `SplitEvent`, `CompanyProfile`, `Officer`, `Fundamentals`, `FundFacts` |
-| [equicast-screener](../../../../screener/docs/guides/python.md) | `Listing`, `Scope`, `ScopeImpact`, `ScopeOptions`, `ScopeRule`, `ScreenFilter`, `ScreenerPage`, `ScreenerRow`, `SyncStatus` |
-| [equicast-integrations](../../../../integrations/docs/guides/python.md) | `AveragePriceRow`, `TradeRow`, `InvalidRow`, `ParseResult`, `CorporateAction` |
+| [market models](market-models.md) | `Quote`, `Instrument`, `InstrumentDetails`, `Snapshot`, `PriceBar`, `IntradayBar`, `IntradaySeries`, `Dividend`, `NewsArticle`, `MarketEvent`, `EarningsEvent`, `RatingEvent`, `SplitEvent`, `CompanyProfile`, `Officer`, `Fundamentals`, `FundFacts` |
+| [equicast.screener](screener.md) | `Listing`, `Scope`, `ScopeImpact`, `ScopeOptions`, `ScopeRule`, `ScreenFilter`, `ScreenerPage`, `ScreenerRow`, `SyncStatus` |
+| [equicast.integrations](integrations.md) | `AveragePriceRow`, `TradeRow`, `InvalidRow`, `ParseResult`, `CorporateAction` |

@@ -7,7 +7,11 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast_market import (
+    from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
+    from equicast._ticker_mapping import TickerMapper
+    from equicast.market._cache import CachedProvider
+    from equicast.market._icons import domain_of
+    from equicast.market._models import (
         CompanyProfile,
         Dividend,
         EarningsEvent,
@@ -17,7 +21,6 @@ if TYPE_CHECKING:
         InstrumentDetails,
         IntradayBar,
         IntradaySeries,
-        MarketDataProvider,
         MarketEvent,
         NewsArticle,
         Officer,
@@ -26,16 +29,16 @@ if TYPE_CHECKING:
         RatingEvent,
         Snapshot,
         SplitEvent,
-        domain_of,
     )
-    from equicast_market.images import fetch_news_image
-    from equicast_market.providers import Provider, create_provider
-
-    from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
-    from equicast._ticker_mapping import TickerMapper
+    from equicast.market._provider import MarketDataProvider
     from equicast.market._search._search import MarketSearch
+    from equicast.market._settings import CacheTtls
+    from equicast.market.images import fetch_news_image
+    from equicast.market.providers import Provider, create_provider
 
 __all__ = [
+    "CacheTtls",
+    "CachedProvider",
     "CompanyProfile",
     "Dividend",
     "EarningsEvent",
@@ -67,33 +70,35 @@ __all__ = [
 ]
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
-    "CompanyProfile": "equicast_market",
-    "Dividend": "equicast_market",
-    "EarningsEvent": "equicast_market",
-    "FundFacts": "equicast_market",
-    "Fundamentals": "equicast_market",
-    "Instrument": "equicast_market",
-    "InstrumentDetails": "equicast_market",
-    "IntradayBar": "equicast_market",
-    "IntradaySeries": "equicast_market",
+    "CacheTtls": "equicast.market._settings",
+    "CachedProvider": "equicast.market._cache",
+    "CompanyProfile": "equicast.market._models",
+    "Dividend": "equicast.market._models",
+    "EarningsEvent": "equicast.market._models",
+    "FundFacts": "equicast.market._models",
+    "Fundamentals": "equicast.market._models",
+    "Instrument": "equicast.market._models",
+    "InstrumentDetails": "equicast.market._models",
+    "IntradayBar": "equicast.market._models",
+    "IntradaySeries": "equicast.market._models",
     "IsinSource": "equicast._isin",
     "IsinStore": "equicast._isin",
-    "MarketDataProvider": "equicast_market",
-    "MarketEvent": "equicast_market",
+    "MarketDataProvider": "equicast.market._provider",
+    "MarketEvent": "equicast.market._models",
     "MarketSearch": "equicast.market._search._search",
-    "NewsArticle": "equicast_market",
-    "Officer": "equicast_market",
-    "PriceBar": "equicast_market",
-    "Provider": "equicast_market.providers",
-    "Quote": "equicast_market",
-    "RatingEvent": "equicast_market",
+    "NewsArticle": "equicast.market._models",
+    "Officer": "equicast.market._models",
+    "PriceBar": "equicast.market._models",
+    "Provider": "equicast.market.providers",
+    "Quote": "equicast.market._models",
+    "RatingEvent": "equicast.market._models",
     "ResolvedIsin": "equicast._isin",
-    "Snapshot": "equicast_market",
-    "SplitEvent": "equicast_market",
+    "Snapshot": "equicast.market._models",
+    "SplitEvent": "equicast.market._models",
     "TickerMapper": "equicast._ticker_mapping",
-    "create_provider": "equicast_market.providers",
-    "domain_of": "equicast_market",
-    "fetch_news_image": "equicast_market.images",
+    "create_provider": "equicast.market.providers",
+    "domain_of": "equicast.market._icons",
+    "fetch_news_image": "equicast.market.images",
     "report_url": "equicast._isin",
 }
 

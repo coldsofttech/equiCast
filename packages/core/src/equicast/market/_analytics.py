@@ -6,8 +6,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from datetime import date
 
-    from equicast_market import MarketDataProvider
-
+    from equicast.market import MarketDataProvider
     from equicast.models import DividendPayment, InstrumentStats, PriceRange
 
 
@@ -31,11 +30,10 @@ class _AnalyticsMixin:
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
-        from equicast_metrics import CAGR, CAGR_YEARS
-
         from equicast.market._validation import _check_symbol
+        from equicast.metrics import CAGR, CAGR_YEARS
 
         prices = self._provider.history(_check_symbol(symbol))
         return {years: CAGR(years).calculate(prices) for years in CAGR_YEARS}
@@ -49,14 +47,13 @@ class _AnalyticsMixin:
 
         Raises:
             ValidationError: If the symbol is empty or too long, or the currency is not a code.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
-        from equicast_screener import MINOR_UNITS
-
         from equicast._config import _catalog as catalog
         from equicast.errors import ValidationError
         from equicast.market._validation import _check_symbol
         from equicast.models import DividendPayment
+        from equicast.screener import MINOR_UNITS
 
         symbol = _check_symbol(symbol)
         length: int = catalog._section("market_limits", catalog._MARKET)["currency_length"]
@@ -90,9 +87,8 @@ class _AnalyticsMixin:
         """Return a lookup of the ``base`` to ``target`` rate on a day, or ``None`` without any."""
         from bisect import bisect_right
 
-        from equicast_market import MarketDataError
-
         from equicast._logs import _logger
+        from equicast.errors import MarketDataError
 
         if base == target:
             return lambda _day: 1.0
@@ -122,17 +118,16 @@ class _AnalyticsMixin:
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
-        from equicast_metrics import (
+        from equicast.market._validation import _check_symbol
+        from equicast.metrics import (
             AnnualizedVolatility,
             DividendFrequency,
             MaxDrawdown,
             SharpeRatio,
             TrailingRange,
         )
-
-        from equicast.market._validation import _check_symbol
         from equicast.models import InstrumentStats
 
         symbol = _check_symbol(symbol)
@@ -191,10 +186,9 @@ class _AnalyticsMixin:
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
-        from equicast_metrics import BuySellPressure
-
         from equicast.market._validation import _check_symbol
+        from equicast.metrics import BuySellPressure
 
         return BuySellPressure().calculate(self._provider.history(_check_symbol(symbol)))

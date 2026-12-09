@@ -15,22 +15,22 @@ from typing import Any
 from urllib.request import Request
 
 import pytest
-from equicast_market import (
+
+from equicast._security import _passwords as passwords
+from equicast.errors import MarketDataError
+from equicast.market import (
     CompanyProfile,
     Dividend,
     Fundamentals,
     Instrument,
     InstrumentDetails,
     IntradaySeries,
-    MarketDataError,
     NewsArticle,
     PriceBar,
     Quote,
     Snapshot,
     SplitEvent,
 )
-
-from equicast._security import _passwords as passwords
 
 
 @pytest.fixture(autouse=True)

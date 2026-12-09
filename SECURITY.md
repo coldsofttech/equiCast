@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Only the latest release of the `equicast` library receives security fixes. It is the only package released to PyPI: its wheel also contains the integrations, market, metrics and screener packages.
+Only the latest release of the `equicast` library receives security fixes. It is the only package released to PyPI.
 
 ## What is covered
 
-Anything this repository ships: the `equicast` library and the packages built into it (`equicast-integrations`, `equicast-market`, `equicast-metrics` and `equicast-screener`). Please report problems in the packaged software here, not in the dependencies of it; those go to their own projects.
+Anything this repository ships: the `equicast` library. Please report problems in the packaged software here, not in the dependencies of it; those go to their own projects.
 
-How the packages protect passwords, local data and the machine they run on is described in [docs/security.md](docs/security.md).
+How the packages protect passwords, local data and the machine they run on is described in [packages/core/docs/security.md](packages/core/docs/security.md).
 
 ## Reporting a vulnerability
 

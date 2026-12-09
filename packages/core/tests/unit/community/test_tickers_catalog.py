@@ -5,10 +5,10 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from equicast_screener._listings import _catalog as catalog
 
 from equicast import CommunityTickers, ValidationError
 from equicast.community._tickers import ticker_request_url
+from equicast.screener._listings import _catalog as catalog
 
 VWRL = {
     "symbol": "vwrl.l",

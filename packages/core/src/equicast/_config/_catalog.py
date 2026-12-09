@@ -25,6 +25,8 @@ _INDEX_PROVIDERS = "index-providers.core.toml"
 _LOGGING = "logging.core.toml"
 _PATHS = "paths.core.toml"
 _IMPORTS = "imports.core.toml"
+_FIGURES = "figures.core.toml"
+_SYNC = "sync.core.toml"
 
 
 @cache

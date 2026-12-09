@@ -12,11 +12,7 @@ One uv workspace holds the packages under `packages/`, each with its own `src/`,
 
 | Package | What it is |
 | --- | --- |
-| `core` | The `equicast` library. Its release wheel also bundles the four packages below |
-| `integrations` | The `equicast-integrations` library: CSV and Trading 212 imports |
-| `market` | The `equicast-market` library: market data from Yahoo Finance |
-| `metrics` | The `equicast-metrics` library: calculations from price history |
-| `screener` | The `equicast-screener` library: a local, searchable copy of market figures |
+| `core` | The `equicast` library, including market data from Yahoo Finance |
 
 Repository docs are in `docs/`, and the changelog is the root `CHANGELOG.md`.
 
@@ -36,13 +32,9 @@ Run these from the repository root, only for what you changed.
 | You changed | Run |
 | --- | --- |
 | The core package (`packages/core`) | `uv run ruff check packages/core`, `uv run ruff format --check packages/core`, `uv run mypy packages/core/src` and `uv run pytest packages/core/tests`; see its [development guide](packages/core/docs/development.md) |
-| The integrations package (`packages/integrations`) | `uv run ruff check packages/integrations`, `uv run ruff format --check packages/integrations`, `uv run mypy packages/integrations/src` and `uv run pytest packages/integrations/tests`; see its [development guide](packages/integrations/docs/development.md) |
-| The market package (`packages/market`) | `uv run ruff check packages/market`, `uv run ruff format --check packages/market`, `uv run mypy packages/market/src` and `uv run pytest packages/market/tests`; see its [development guide](packages/market/docs/development.md) |
-| The metrics package (`packages/metrics`) | `uv run ruff check packages/metrics`, `uv run ruff format --check packages/metrics`, `uv run mypy packages/metrics/src` and `uv run pytest packages/metrics/tests`; see its [development guide](packages/metrics/docs/development.md) |
-| The screener package (`packages/screener`) | `uv run ruff check packages/screener`, `uv run ruff format --check packages/screener`, `uv run mypy packages/screener/src` and `uv run pytest packages/screener/tests`; see its [development guide](packages/screener/docs/development.md) |
 | Docs or the repository files | `uv run pre-commit run --files <files>` |
 
-See [development](docs/development.md) and [testing](docs/testing.md) for the details.
+See [development](docs/development.md) and [testing](packages/core/docs/testing.md) for the details.
 
 ## Pull request rules
 

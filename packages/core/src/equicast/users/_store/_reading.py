@@ -9,9 +9,8 @@ from equicast.users._recovery import _RecoveryMixin
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from equicast_screener import Scope
-
     from equicast._db._database import Database
+    from equicast.screener import Scope
 
 
 class _ReadingPart(_RecoveryMixin):
@@ -50,7 +49,7 @@ class _ReadingPart(_RecoveryMixin):
 
     def scope(self, user_id: int) -> Scope | None:
         """Return the Screener scope the user saved, or ``None`` if they never chose one."""
-        from equicast_screener import Scope, ScopeRule
+        from equicast.screener import Scope, ScopeRule
 
         row = self._scopes.get(user_id)
         if row is None:

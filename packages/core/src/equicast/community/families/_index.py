@@ -61,7 +61,7 @@ class CommunityIndexProviders(CommunityList[list[dict[str, str]]]):
 
     def apply(self) -> None:
         """Give the market package the stored entries, to try before its own."""
-        from equicast_market.families import index
+        from equicast.market._families import index
 
         index.set_extra((item["keyword"], item["website"]) for item in self.items())
 

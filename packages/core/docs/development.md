@@ -3,11 +3,6 @@
 How to work on the `equicast` package (`packages/core`). For how it is built, see
 [architecture](architecture.md); for using it, see the [Python guide](guides/python.md).
 
-Core is built on the other workspace packages. Changes to market data, metrics, screening or
-broker parsing belong in [market](../../market/docs/development.md),
-[metrics](../../metrics/docs/development.md), [screener](../../screener/docs/development.md) or
-[integrations](../../integrations/docs/development.md), not here.
-
 ## Layout
 
 ```text
@@ -21,8 +16,7 @@ CHANGELOG.md    what changed in each release
 ```
 
 The package is a member of the equiCast workspace, so the root `uv.lock` locks its dependencies and
-the sibling packages are installed from the workspace. They are in the dev group, not in the
-runtime dependencies, because the compiled wheel bundles them.
+its dependencies are installed from the workspace lock.
 
 ## Tooling
 
@@ -94,11 +88,9 @@ Names re-exported from another package are added in that package first, then lis
 
 ## The compiled wheel
 
-`setup.py` with `PYD_BUILD=1` compiles `equicast` and the four packages it bundles
-(`equicast_integrations`, `_market`, `_metrics` and `_screener`) from `../<package>/src`, each into
-its own extension module with its stubs and the settings, templates and migrations it reads from
-disk. The steps are in `build_support/`; `modules.py` lists the packages. To bundle another package,
-add it there and add its third-party dependencies to `[project].dependencies`.
+`setup.py` with `PYD_BUILD=1` compiles `equicast` into
+one extension module with its stubs and the settings, templates and migrations it reads from
+disk. The build steps are in `setup.py`.
 
 ## Building and releasing
 

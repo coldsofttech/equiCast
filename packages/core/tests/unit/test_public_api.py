@@ -21,6 +21,7 @@ PACKAGES = [
     "pies",
     "screener",
     "users",
+    "workspace",
 ]
 
 # What a UI built on core alone imports.
@@ -51,7 +52,14 @@ FEATURES = {
     "equicast.metrics": ["CAGR", "BuySellPressure"],
     "equicast.models": ["TickerMappingRow", "User", "Scope", "Quote"],
     "equicast.pies": ["Point", "build_value_series", "day_change"],
-    "equicast.screener": ["ScreenerStore", "ScreenerSync", "default_scope", "LOOKUPS_PER_SECOND"],
+    "equicast.screener": [
+        "ScreenerStore",
+        "ScreenerSync",
+        "default_scope",
+        "LOOKUPS_PER_SECOND",
+        "INSTRUMENT_TYPES",
+        "SORT_FIELDS",
+    ],
 }
 
 
