@@ -42,6 +42,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 - Importing an average-price file in pence (`GBp`/`GBX`) or another currency saves the converted price, as the preview showed, instead of the file's original price.
 - A failed import no longer saves the ticker mappings it chose, and a saved import always keeps them.
+- Upgrading an old, unversioned database no longer builds SQL from text, which clears a code-scanning warning.
 - `AccountHistory` and `PieHistory` can be imported from `equicast` directly.
 - Changing the transaction type is refused while any of the user's accounts, or a pie in one, holds shares.
 - A file of positions is refused when the user's transaction type is per transaction, and a trades preview notes when trades are folded into an average cost.

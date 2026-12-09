@@ -75,7 +75,7 @@ class Database:
 
         from alembic import command
         from alembic.config import Config
-        from sqlalchemy import inspect, text
+        from sqlalchemy import MetaData, Table, inspect
         from sqlalchemy.exc import SQLAlchemyError
 
         from equicast._logs import _logger
@@ -88,13 +88,13 @@ class Database:
                 config.attributes["connection"] = connection
                 tables = set(inspect(connection).get_table_names())
                 if "alembic_version" not in tables and tables & {"users", "accounts"}:
-                    version = connection.execute(text("PRAGMA user_version")).scalar() or 0
+                    version = connection.exec_driver_sql("PRAGMA user_version").scalar() or 0
                     if version >= _PRE_ALEMBIC_VERSION:
                         command.stamp(config, _BASELINE)
                     else:
                         # Older, unversioned layouts were never migrated: they are recreated.
                         for table in ("users", "accounts"):
-                            connection.execute(text(f"DROP TABLE IF EXISTS {table}"))
+                            Table(table, MetaData()).drop(connection, checkfirst=True)
                 command.upgrade(config, "head")
         except SQLAlchemyError as exc:
             _logger.exception("cannot open or migrate the database %s", self._path)
