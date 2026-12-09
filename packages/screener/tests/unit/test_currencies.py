@@ -3,7 +3,7 @@ import pytest
 from equicast_screener._currencies import (
     _DOLLAR,
     _MINOR_DIVISORS,
-    _MINOR_UNITS,
+    MINOR_UNITS,
     _major_unit,
     _rate_symbol,
 )
@@ -14,7 +14,7 @@ def test_the_dollar_is_usd() -> None:
 
 
 def test_every_minor_unit_has_a_divisor_and_the_other_way_round() -> None:
-    assert set(_MINOR_UNITS) == set(_MINOR_DIVISORS)
+    assert set(MINOR_UNITS) == set(_MINOR_DIVISORS)
 
 
 def test_minor_units_are_a_hundredth_or_a_thousandth_of_the_main_one() -> None:
@@ -37,7 +37,7 @@ def test_any_other_currency_is_its_own_main_unit(currency: str) -> None:
 
 
 def test_main_currencies_are_not_mistaken_for_minor_ones() -> None:
-    assert not set(_MINOR_UNITS.values()) & set(_MINOR_UNITS)
+    assert not set(MINOR_UNITS.values()) & set(MINOR_UNITS)
 
 
 @pytest.mark.parametrize(

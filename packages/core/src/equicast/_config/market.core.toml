@@ -1,0 +1,93 @@
+[market_limits]
+query_length = 50
+symbol_length = 20
+results = 25
+website_length = 253
+currency_length = 3
+news_days = 365
+
+[instrument_type_names]
+EQUITY = "Equity"
+ETF = "ETF"
+MUTUALFUND = "Mutual Fund"
+INDEX = "Index"
+CURRENCY = "Currency"
+FUTURE = "Future"
+CRYPTOCURRENCY = "Cryptocurrency"
+
+[asset_class_names]
+EQUITY = "Stocks"
+ETF = "ETFs"
+MUTUALFUND = "Funds"
+INDEX = "Indexes"
+CURRENCY = "Currencies"
+FUTURE = "Futures"
+CRYPTOCURRENCY = "Crypto"
+
+# Market cap bands in US dollars, largest first; a cap at or above `min` is in the band.
+[market_cap_bands]
+bands = [
+    { name = "Mega cap", min = 200000000000 },
+    { name = "Large cap", min = 10000000000 },
+    { name = "Mid cap", min = 2000000000 },
+    { name = "Small cap", min = 300000000 },
+    { name = "Micro cap", min = 0 },
+]
+
+[news_days]
+types = [
+    { days = 7, name = "Last 7 days" },
+    { days = 14, name = "Last 14 days" },
+    { days = 30, name = "Last 30 days" },
+    { days = 60, name = "Last 60 days" },
+    { days = 90, name = "Last 90 days" },
+]
+
+[price_periods]
+types = [
+    { code = "1D", name = "1D" },
+    { code = "1W", name = "1W" },
+    { code = "1M", name = "1M" },
+    { code = "3M", name = "3M" },
+    { code = "6M", name = "6M" },
+    { code = "YTD", name = "YTD" },
+    { code = "1Y", name = "1Y" },
+    { code = "2Y", name = "2Y" },
+    { code = "3Y", name = "3Y" },
+    { code = "5Y", name = "5Y" },
+    { code = "10Y", name = "10Y" },
+    { code = "MAX", name = "MAX" },
+]
+
+[market_ttl_seconds]
+search = 86_400
+details = 86_400
+profile = 86_400
+fundamentals = 86_400
+history = 86_400
+news = 900
+events = 86_400
+dividends = 86_400
+market_open = 60
+icon = 86_400
+
+# Search size when the caller gives none.
+[market_defaults]
+search_results = 10
+
+# What a group is called when the market has no sector, industry, type or market cap for it.
+[fallback_names]
+sector = "Other"
+unknown = "Unknown"
+
+# Prices fetched side by side for a valuation, and the longest a request waits for the vendor.
+[valuation]
+wait_seconds = 12.0
+max_workers = 8
+
+# Currencies quoted in a hundredth of a major one, by the major currency and the divisor.
+[minor_currencies]
+GBp = { major = "GBP", divisor = 100 }
+GBX = { major = "GBP", divisor = 100 }
+ZAc = { major = "ZAR", divisor = 100 }
+ILA = { major = "ILS", divisor = 100 }

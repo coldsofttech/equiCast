@@ -5,8 +5,8 @@ The shipped list has one folder per region and one TOML file per kind. Each file
 so a change to the list is easy to review. A file that spans several countries instead has a
 ``[[group]]`` per country, with its own ``region`` and ``symbols``. A listing's name, exchange and
 currency are not kept here: they come from the market data vendor, so a ticker that moves to
-another exchange is never described wrongly. Entries a caller adds with ``set_extra`` replace
-shipped ones with the same symbol, and may carry a name, exchange and currency of their own.
+another exchange is never described wrongly. Entries a caller adds with ``set_extra_listings``
+replace shipped ones with the same symbol, and may carry a name, exchange and currency of their own.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def _lock() -> threading.Lock:
     return threading.Lock()
 
 
-def _valid_listing(entry: object) -> Listing | None:
+def valid_listing(entry: object) -> Listing | None:
     """Return the listing a ``{"symbol": ..., "type": ...}`` mapping describes.
 
     The name, exchange, region and currency are optional. ``None`` if the symbol or type is
@@ -65,7 +65,7 @@ def _valid_listing(entry: object) -> Listing | None:
     )
 
 
-def _set_extra(entries: Iterable[Listing]) -> None:
+def set_extra_listings(entries: Iterable[Listing]) -> None:
     """Add these listings to the shipped ones, replacing earlier extras."""
     global _extra, _merged
     with _lock():
@@ -88,7 +88,7 @@ def _shipped_listings() -> tuple[Listing, ...]:
         ]
         for shared, symbols in blocks:
             for symbol in symbols:
-                listing = _valid_listing({**defaults, **shared, "symbol": symbol})
+                listing = valid_listing({**defaults, **shared, "symbol": symbol})
                 if listing is not None:
                     found.append(listing)
     return tuple(found)

@@ -4,6 +4,7 @@
 
 ## Which part is affected?
 
+- [ ] Core package (`packages/core`)
 - [ ] Integrations package (`packages/integrations`)
 - [ ] Market package (`packages/market`)
 - [ ] Metrics package (`packages/metrics`)
@@ -18,6 +19,7 @@
 
 - [ ] The change is focused on one thing
 - [ ] The `[Unreleased]` section of `CHANGELOG.md` has a short entry
+- [ ] Core package changes: `packages/core/CHANGELOG.md` is updated too
 - [ ] Integrations package changes: `packages/integrations/CHANGELOG.md` is updated too
 - [ ] Market package changes: `packages/market/CHANGELOG.md` is updated too
 - [ ] Metrics package changes: `packages/metrics/CHANGELOG.md` is updated too

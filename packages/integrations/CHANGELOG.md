@@ -4,6 +4,10 @@ All notable changes to `equicast-integrations` are documented here. The format f
 
 ## [Unreleased]
 
+### Changed
+
+- Test CSV samples are now shared with the core package instead of duplicated.
+
 ### Added
 
 - Trading 212 History export: buys and sells are read, other rows are skipped and counted, and splits and other corporate actions are flagged.

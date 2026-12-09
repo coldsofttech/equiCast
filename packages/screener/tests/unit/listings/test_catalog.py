@@ -39,13 +39,13 @@ def test_a_listing_is_normalized() -> None:
         "currency": "usd",
     }
 
-    assert _catalog._valid_listing(entry) == Listing(
+    assert _catalog.valid_listing(entry) == Listing(
         "AAPL", "Apple Inc.", "EQUITY", "NMS", "us", "USD"
     )
 
 
 def test_a_listing_needs_only_a_symbol_and_a_type() -> None:
-    assert _catalog._valid_listing({"symbol": "x", "type": "etf"}) == Listing(
+    assert _catalog.valid_listing({"symbol": "x", "type": "etf"}) == Listing(
         "X", "", "ETF", "", "", ""
     )
 
@@ -66,11 +66,11 @@ def test_a_listing_needs_only_a_symbol_and_a_type() -> None:
     ],
 )
 def test_an_incomplete_or_unknown_entry_is_refused(entry: object) -> None:
-    assert _catalog._valid_listing(entry) is None
+    assert _catalog.valid_listing(entry) is None
 
 
 def test_values_that_are_not_text_are_read_as_text() -> None:
-    listing = _catalog._valid_listing({"symbol": 7203, "type": "equity", "name": 5})
+    listing = _catalog.valid_listing({"symbol": 7203, "type": "equity", "name": 5})
 
     assert listing == Listing("7203", "5", "EQUITY")
 

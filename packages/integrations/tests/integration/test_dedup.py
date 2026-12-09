@@ -5,7 +5,7 @@ import pytest
 
 from equicast_integrations import TradeRow, parse_trades_csv, parse_trading212
 
-FIXTURES = Path(__file__).parents[1] / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "imports"
 
 HEADER = (
     "Action,Time,Ticker,No. of shares,Price / share,Currency (Price / share),Exchange rate,ID\n"

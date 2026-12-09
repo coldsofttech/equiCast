@@ -5,6 +5,7 @@
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): one lock file and virtual environment for every package.
 
 ```text
+packages/core/         the equicast package (src, tests, scripts, docs)
 packages/integrations/ the equicast-integrations package (src, tests, scripts, docs)
 packages/market/   the equicast-market package (src, tests, scripts, docs)
 packages/metrics/  the equicast-metrics package (src, tests, scripts, docs)
@@ -32,7 +33,7 @@ uv run pytest -m integration --no-cov   # integration tests only
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run mypy                # type check
-uv build --package equicast-market   # build sdist and wheel (or equicast-integrations, equicast-metrics, equicast-screener)
+uv build --package equicast-market   # build sdist and wheel (or equicast, equicast-integrations, equicast-metrics, equicast-screener)
 ```
 
 Integration tests live under a package's `tests/integration/`. They are left out of the default run and the pre-commit hook, and run in CI.
@@ -45,9 +46,11 @@ To add a package to CI, add it to each `package` matrix and add its `pytest-<nam
 
 ## Releasing
 
-The packages are not published to PyPI.
+Only `equicast` is published to PyPI, as compiled wheels that bundle the other four packages. The others are not released on their own.
 
 1. Bump `__version__` in each package's `__init__.py` and update the changelogs. The packages share one release tag, so their versions must match.
-2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag differs from any package's version.
+2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag differs from any package's version, then builds the compiled `equicast` wheels (Linux x86-64 and ARM, Windows, macOS Intel and Apple silicon; Python 3.11 to 3.15), publishes them to PyPI and attaches them to the release.
 
-For each package, see its development guide: [integrations](../packages/integrations/docs/development.md), [market](../packages/market/docs/development.md), [metrics](../packages/metrics/docs/development.md) and [screener](../packages/screener/docs/development.md).
+Publishing uses PyPI trusted publishing from the `core` environment, which needs approving in the repository settings.
+
+For each package, see its development guide: [core](../packages/core/docs/development.md), [integrations](../packages/integrations/docs/development.md), [market](../packages/market/docs/development.md), [metrics](../packages/metrics/docs/development.md) and [screener](../packages/screener/docs/development.md).

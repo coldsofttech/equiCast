@@ -33,6 +33,15 @@ repos:
     rev: v0.17.2
     hooks:
       - id: ruff-check
+        alias: ruff-check-core
+        name: ruff check (core)
+        args: [--fix]
+        files: ^packages/core/
+      - id: ruff-format
+        alias: ruff-format-core
+        name: ruff format (core)
+        files: ^packages/core/
+      - id: ruff-check
         alias: ruff-check-integrations
         name: ruff check (integrations)
         args: [--fix]
@@ -83,6 +92,18 @@ repos:
       - id: uv-lock
   - repo: local
     hooks:
+      - id: mypy-core
+        name: mypy (core)
+        entry: uv run mypy
+        language: system
+        files: ^packages/core/.*\.py$
+        pass_filenames: false
+      - id: pytest-core
+        name: pytest (core)
+        entry: uv run pytest -c packages/core/pyproject.toml packages/core/tests -n auto
+        language: system
+        files: ^packages/core/.*\.py$
+        pass_filenames: false
       - id: mypy-integrations
         name: mypy (integrations)
         entry: uv run mypy

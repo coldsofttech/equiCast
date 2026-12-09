@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [integrations, market, metrics, screener]
+        package: [core, integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [integrations, market, metrics, screener]
+        package: [core, integrations, market, metrics, screener]
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [integrations, market, metrics, screener]
+        package: [core, integrations, market, metrics, screener]
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [integrations, market, metrics, screener]
+        package: [core, integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -111,11 +111,12 @@ jobs:
         with:
           sync: "false"
       - name: Build the package
-        run: uv build --package equicast-${{ matrix.package }}
+        run: uv build --package ${{ matrix.package == 'core' && 'equicast' || format('equicast-{0}', matrix.package) }}
       - name: Check the package metadata
         run: uvx twine check --strict dist/*
 
-  # The compiled (.pyd/.so) wheel, smoke tested as configured in the package's pyproject.toml.
+  # The compiled (.pyd/.so) wheel, smoke tested as configured in the package's pyproject.toml. The core
+  # wheel also bundles the other four packages, so it is checked for all of them.
   build-compiled:
     name: ${{ matrix.package }} build (compiled)
     runs-on: ubuntu-latest
@@ -123,7 +124,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [integrations, market, metrics, screener]
+        package: [core, integrations, market, metrics, screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -132,6 +133,21 @@ jobs:
         with:
           package-dir: packages/${{ matrix.package }}
           output-dir: dist
+      - name: Check the core wheel bundles every package, with stubs and no sources
+        if: matrix.package == 'core'
+        run: |
+          for wheel in dist/*.whl; do
+            echo "Checking $wheel"
+            unzip -l "$wheel" > wheel.txt
+            for name in equicast equicast_integrations equicast_market equicast_metrics equicast_screener; do
+              grep -qE " ${name}\.[^/]*\.(so|pyd)$" wheel.txt || { echo "no compiled $name"; exit 1; }
+              grep -qE " ${name}/__init__\.pyi$" wheel.txt || { echo "no stubs for $name"; exit 1; }
+            done
+            # Alembic runs migrations from files, so those are the only .py files allowed.
+            if grep -E "\.py$" wheel.txt | grep -vE "_migrations/(env|versions/[0-9]+_[^/]*)\.py$"; then
+              echo "the compiled wheel must not hold .py sources"; exit 1
+            fi
+          done
 
   # Everything outside packages/: docs, workflows and the root files.
   repo-lint:
@@ -145,7 +161,7 @@ jobs:
         uses: ./.github/actions/setup-uv
       - name: Run pre-commit hooks
         env:
-          SKIP: pytest-integrations,pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
+          SKIP: pytest-core,pytest-integrations,pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
         run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
 
   # Single required status check for the branch ruleset.

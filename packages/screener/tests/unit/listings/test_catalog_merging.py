@@ -32,7 +32,7 @@ def test_an_added_listing_is_included(tmp_path: Path, monkeypatch: pytest.Monkey
         {"us/stocks.toml": 'region = "us"\ntype = "EQUITY"\nsymbols = ["AAPL"]\n'},
     )
 
-    _catalog._set_extra([Listing("ZZZZ", "New Co", "EQUITY")])
+    _catalog.set_extra_listings([Listing("ZZZZ", "New Co", "EQUITY")])
 
     assert [item.symbol for item in _catalog._all_listings()] == ["AAPL", "ZZZZ"]
 
@@ -47,7 +47,7 @@ def test_an_added_listing_replaces_the_shipped_one_with_the_same_symbol(
     )
     fixed = Listing("AAPL", "Apple Inc.", "EQUITY", "NMS", "us", "USD")
 
-    _catalog._set_extra([fixed])
+    _catalog.set_extra_listings([fixed])
 
     assert _catalog._all_listings() == (fixed,)
 
@@ -56,9 +56,9 @@ def test_setting_extras_again_replaces_the_earlier_ones(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _bundled(tmp_path, monkeypatch, {})
-    _catalog._set_extra([Listing("ONE", "", "EQUITY")])
+    _catalog.set_extra_listings([Listing("ONE", "", "EQUITY")])
 
-    _catalog._set_extra([Listing("TWO", "", "EQUITY")])
+    _catalog.set_extra_listings([Listing("TWO", "", "EQUITY")])
 
     assert [item.symbol for item in _catalog._all_listings()] == ["TWO"]
 
@@ -71,12 +71,12 @@ def test_the_merged_list_is_built_once_until_the_extras_change(
     first = _catalog._all_listings()
 
     assert _catalog._all_listings() is first
-    _catalog._set_extra([Listing("NEW", "", "EQUITY")])
+    _catalog.set_extra_listings([Listing("NEW", "", "EQUITY")])
     assert _catalog._all_listings() is not first
 
 
 def test_any_iterable_of_extras_is_accepted() -> None:
-    _catalog._set_extra(Listing(symbol, "", "EQUITY") for symbol in ("A", "B"))
+    _catalog.set_extra_listings(Listing(symbol, "", "EQUITY") for symbol in ("A", "B"))
 
     assert {item.symbol for item in _catalog._all_listings()} >= {"A", "B"}
 

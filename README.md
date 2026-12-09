@@ -10,6 +10,7 @@ Market data and forecasting tools for equities.
 
 | Package | What it gives you |
 | --- | --- |
+| [equicast](packages/core/README.md) | Accounts, pies, holdings, transaction imports and market search, stored on your computer. |
 | [equicast-integrations](packages/integrations/README.md) | Read positions and trades from a generic CSV or a Trading 212 export. |
 | [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and company profiles. |
 | [equicast-metrics](packages/metrics/README.md) | Compound annual growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure and dividend frequency. |
@@ -18,6 +19,14 @@ Market data and forecasting tools for equities.
 ## Installation
 
 Requires Python 3.11.5 or newer.
+
+Everything in one install (compiled wheels for Windows, Linux and macOS, with the market, metrics, screener and integrations packages built in):
+
+```bash
+pip install equicast
+```
+
+Or install a single package from this repository.
 
 Market data:
 
@@ -45,6 +54,7 @@ uv sync
 
 ## Learn more
 
+- Core: [Python guide](packages/core/docs/guides/python.md) and [changelog](packages/core/CHANGELOG.md).
 - Integrations: [Python guide](packages/integrations/docs/guides/python.md) and [changelog](packages/integrations/CHANGELOG.md).
 - Market data: [Python guide](packages/market/docs/guides/python.md) and [changelog](packages/market/CHANGELOG.md).
 - Metrics: [Python guide](packages/metrics/docs/guides/python.md) and [changelog](packages/metrics/CHANGELOG.md).

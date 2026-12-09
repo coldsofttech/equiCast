@@ -1,0 +1,28 @@
+[tickers]
+community_url = "https://coldsofttech.github.io/equiCast/tickers.json"
+config_dir = "Config"
+cache_file = "tickers.json"
+max_list_bytes = 2_000_000
+fetch_timeout = 10
+issues_url = "https://github.com/coldsofttech/equiCast/issues/new"
+issue_label = "ticker-missing"
+max_request_symbol = 50
+report_template = "ticker.md.tmpl"
+
+# Mapping a broker's ticker to a market symbol.
+[ticker_mapping]
+max_candidates = 5
+symbol_length = 20
+
+# The Yahoo suffix of the home exchange for an ISIN's country, for a euro-priced listing.
+[euro_suffix]
+DE = ".DE"
+FR = ".PA"
+NL = ".AS"
+IE = ".IR"
+IT = ".MI"
+ES = ".MC"
+BE = ".BR"
+FI = ".HE"
+PT = ".LS"
+AT = ".VI"
