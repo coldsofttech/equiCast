@@ -1,6 +1,6 @@
 # Workspace root: not a package itself. Each package lives under packages/.
 [tool.uv.workspace]
-members = ["packages/core"]
+members = ["packages/api", "packages/core"]
 
 [tool.uv.sources]
 equicast = { workspace = true }

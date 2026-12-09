@@ -1,0 +1,160 @@
+"""Fixtures for the router tests: a real database, a signed-in user and a fake market."""
+
+from typing import TYPE_CHECKING, Any
+
+import pytest
+from equicast import EquiCast, UserExistsError
+from equicast.market import IntradaySeries
+from fastapi.testclient import TestClient
+
+from equicast_api._config import get_settings
+from equicast_api._main import create_app
+from equicast_api._routers._v1._market._common import (
+    _get_market_search,
+    _get_shared_market,
+    get_live_quotes,
+)
+from equicast_api._sessions import get_equicast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from pathlib import Path
+
+    from equicast import User
+
+
+@pytest.fixture(autouse=True)
+def _cheap_hashing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Cheap scrypt, so tests that sign people in stay quick."""
+    from equicast._security import _passwords as passwords
+
+    monkeypatch.setitem(passwords._SCRYPT, "n", 2**4)
+
+
+class FakeMarket:
+    """Stands in for ``MarketSearch``: answers from ``results`` and records every call.
+
+    A result that is an exception is raised instead of returned.
+    """
+
+    def __init__(self) -> None:
+        self.results: dict[str, Any] = {}
+        self.calls: list[tuple[str, tuple[Any, ...]]] = []
+
+    def _call(self, name: str, *args: Any) -> Any:
+        self.calls.append((name, args))
+        value = self.results.get(name)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    def called(self, name: str) -> list[tuple[Any, ...]]:
+        return [args for called, args in self.calls if called == name]
+
+    def search(self, q: str, limit: int = 10) -> Any:
+        return self._call("search", q, limit) or []
+
+    def quote(self, symbol: str) -> Any:
+        return self._call("quote", symbol)
+
+    def details(self, symbol: str) -> Any:
+        return self._call("details", symbol)
+
+    def market_open(self, symbol: str) -> Any:
+        return self._call("market_open", symbol)
+
+    def cagr(self, symbol: str) -> Any:
+        return self._call("cagr", symbol) or {}
+
+    def history(self, symbol: str) -> Any:
+        return self._call("history", symbol) or []
+
+    def intraday(self, symbol: str, interval: str = "1h") -> Any:
+        return self._call("intraday", symbol, interval) or IntradaySeries()
+
+    def stats(self, symbol: str) -> Any:
+        return self._call("stats", symbol)
+
+    def profile(self, symbol: str) -> Any:
+        return self._call("profile", symbol)
+
+    def pressure(self, symbol: str) -> Any:
+        return self._call("pressure", symbol)
+
+    def news(self, symbol: str, days: int = 30) -> Any:
+        return self._call("news", symbol, days) or []
+
+    def dividends(self, symbol: str, currency: str) -> Any:
+        return self._call("dividends", symbol, currency) or []
+
+    def events(self, symbol: str) -> Any:
+        return self._call("events", symbol) or []
+
+    def icon(self, website: str) -> Any:
+        return self._call("icon", website)
+
+    def clear_cache(self) -> None:
+        self._call("clear_cache")
+
+
+class FakeLive:
+    """Stands in for ``LiveQuotes``."""
+
+    def __init__(self) -> None:
+        self.answer: tuple[Any, Any] = (None, None)
+        self.calls: list[tuple[str, str, int]] = []
+
+    def watch(self, provider: str, symbol: str, minutes: int) -> tuple[Any, Any]:
+        self.calls.append((provider, symbol, minutes))
+        return self.answer
+
+
+@pytest.fixture
+def equicast(tmp_path: Path) -> EquiCast:
+    """The equiCast database, on a temporary file."""
+    return EquiCast(tmp_path / "api.db")
+
+
+@pytest.fixture
+def market() -> FakeMarket:
+    return FakeMarket()
+
+
+@pytest.fixture
+def live() -> FakeLive:
+    return FakeLive()
+
+
+@pytest.fixture
+def client(
+    equicast: EquiCast,
+    market: FakeMarket,
+    live: FakeLive,
+    monkeypatch: pytest.MonkeyPatch,
+) -> TestClient:
+    """An app on the database above, with the fake market and live prices."""
+    monkeypatch.setenv("EQUICAST_API_AUTH_MODE", "none")
+    get_settings.cache_clear()
+    app = create_app()
+    app.dependency_overrides[get_equicast] = lambda: equicast
+    app.dependency_overrides[_get_market_search] = lambda: market
+    app.dependency_overrides[_get_shared_market] = lambda: market
+    app.dependency_overrides[get_live_quotes] = lambda: live
+    return TestClient(app)
+
+
+@pytest.fixture
+def make_user(equicast: EquiCast, client: TestClient) -> Callable[..., User]:
+    """Register a user, sign them in and send their token with the client's requests."""
+
+    def build(name: str = "alice", password: str = "correct horse", recovery: bool = True) -> User:  # noqa: S107
+        answers = [(0, "Tom and Jerry"), (1, "Springfield"), (2, "Rex")] if recovery else None
+        try:
+            user = equicast.register(name, password, answers)
+        except UserExistsError:
+            user = equicast.login(name, password).user
+        token = client.post("/api/v1/auth/login", json={"username": name, "password": password})
+        client.headers["Authorization"] = f"Bearer {token.json()['token']}"
+        return user
+
+    return build

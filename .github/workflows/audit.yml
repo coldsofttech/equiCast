@@ -2,12 +2,18 @@ name: Audit
 
 # Checks locked dependencies for known vulnerabilities. Dependency review only covers
 # pull requests, so this catches advisories published against dependencies already in use.
+# Covers the locked runtime and development dependencies of the core and api packages; pull
+# requests only run it when the lock file or one of their dependency manifests changes.
 on:
   schedule:
     - cron: "0 6 * * 1"
   workflow_dispatch:
   pull_request:
-    paths: [uv.lock]
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - packages/core/pyproject.toml
+      - packages/api/pyproject.toml
 
 permissions:
   contents: read

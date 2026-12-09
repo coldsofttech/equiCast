@@ -7,15 +7,12 @@ name = "equicast"
 dynamic = ["version"]
 description = "Core library for equiCast, market data and forecasting tools for equities: user accounts, investment accounts, pies, holdings, transactions, imports, valuation and market search, stored on your computer."
 readme = "README.md"
-requires-python = ">=3.11.5"
+requires-python = ">=3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "coldsofttech" }]
 classifiers = [
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
@@ -62,7 +59,7 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = [".", "src", "tests"]
-target-version = "py311"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
