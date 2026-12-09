@@ -40,6 +40,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Fixed
 
+- The integration tests are now picked up by the CI integration run on every platform.
 - Importing an average-price file in pence (`GBp`/`GBX`) or another currency saves the converted price, as the preview showed, instead of the file's original price.
 - A failed import no longer saves the ticker mappings it chose, and a saved import always keeps them.
 - Upgrading an old, unversioned database no longer builds SQL from text, which clears a code-scanning warning.
