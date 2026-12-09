@@ -94,21 +94,41 @@ repos:
     hooks:
       - id: mypy-core
         name: mypy (core)
-        entry: uv run mypy
-        language: system
-        files: ^packages/core/.*\.py$
-        pass_filenames: false
-      - id: pytest-core
-        name: pytest (core)
-        entry: uv run pytest -c packages/core/pyproject.toml packages/core/tests -n auto
+        entry: uv run mypy packages/core/src
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
       - id: mypy-integrations
         name: mypy (integrations)
-        entry: uv run mypy
+        entry: uv run mypy packages/integrations/src
         language: system
         files: ^packages/integrations/.*\.py$
+        pass_filenames: false
+      - id: mypy-market
+        name: mypy (market)
+        entry: uv run mypy packages/market/src
+        language: system
+        files: ^packages/market/.*\.py$
+        pass_filenames: false
+      - id: mypy-metrics
+        name: mypy (metrics)
+        entry: uv run mypy packages/metrics/src
+        language: system
+        files: ^packages/metrics/.*\.py$
+        pass_filenames: false
+      - id: mypy-screener
+        name: mypy (screener)
+        entry: uv run mypy packages/screener/src
+        language: system
+        files: ^packages/screener/.*\.py$
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: pytest-core
+        name: pytest (core)
+        entry: uv run pytest -c packages/core/pyproject.toml packages/core/tests -n auto
+        language: system
+        files: ^packages/core/.*\.py$
         pass_filenames: false
       - id: pytest-integrations
         name: pytest (integrations)
@@ -116,35 +136,17 @@ repos:
         language: system
         files: ^packages/integrations/.*\.py$
         pass_filenames: false
-      - id: mypy-market
-        name: mypy (market)
-        entry: uv run mypy
-        language: system
-        files: ^packages/market/.*\.py$
-        pass_filenames: false
       - id: pytest-market
         name: pytest (market)
         entry: uv run pytest -c packages/market/pyproject.toml packages/market/tests -n auto
         language: system
         files: ^packages/market/.*\.py$
         pass_filenames: false
-      - id: mypy-metrics
-        name: mypy (metrics)
-        entry: uv run mypy
-        language: system
-        files: ^packages/metrics/.*\.py$
-        pass_filenames: false
       - id: pytest-metrics
         name: pytest (metrics)
         entry: uv run pytest -c packages/metrics/pyproject.toml packages/metrics/tests -n auto
         language: system
         files: ^packages/metrics/.*\.py$
-        pass_filenames: false
-      - id: mypy-screener
-        name: mypy (screener)
-        entry: uv run mypy
-        language: system
-        files: ^packages/screener/.*\.py$
         pass_filenames: false
       - id: pytest-screener
         name: pytest (screener)
