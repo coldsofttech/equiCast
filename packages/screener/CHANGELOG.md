@@ -6,6 +6,7 @@ All notable changes to `equicast-screener` are documented here. The format follo
 
 ### Added
 
+- The symbols a Screener scope covers can be listed, and the growth and charts kept can be cut back to fewer years, through the store.
 - Works with Python 3.11.5 and newer.
 - A Python guide, architecture and development notes, and a fuller README.
 - A local copy of market figures for stocks, ETFs, funds, indexes, currencies, futures and crypto across the Americas, Europe, the UK, Asia-Pacific, the Middle East and Africa, kept up to date in the background so you can filter, sort and search without waiting on a data vendor.

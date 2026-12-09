@@ -65,6 +65,7 @@ if TYPE_CHECKING:
     from equicast.models._pie_holding import PieHolding
     from equicast.models._transaction import Transaction, TransactionOriginal, TransactionPage
     from equicast.models._user import User
+    from equicast.models._user_profile import UserProfile
     from equicast.models.settings._general import GeneralSettings
     from equicast.models.settings._market import MarketSettings
     from equicast.pies._value_series import Point
@@ -124,6 +125,7 @@ __all__ = [
     "TransactionOriginal",
     "TransactionPage",
     "User",
+    "UserProfile",
     "Valuation",
     "Weight",
 ]
@@ -183,6 +185,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "TransactionOriginal": "equicast.models._transaction",
     "TransactionPage": "equicast.models._transaction",
     "User": "equicast.models._user",
+    "UserProfile": "equicast.models._user_profile",
     "Valuation": "equicast._valuation",
     "Weight": "equicast._allocation",
 }

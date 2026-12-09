@@ -6,6 +6,8 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
+- A user's saved Screener scope can be read and changed through their session, and read by an application from the user's GUID for background refreshes.
+- A sign-in screen can list each account's username and picture without a login, and an application can read every user's cache GUID, or the logged-in user's own.
 - `equicast` is released to PyPI as compiled wheels for Windows, Linux (x86-64 and ARM) and macOS (Intel and Apple silicon), with the market, metrics, screener and integrations packages built in, so one install is all an application needs.
 - `EquiCast(path)` opens the database once and `login()` returns a `Session` with `accounts`, `holdings`, `transactions`, `pies`, `imports` and `profile`, so no call needs a user id; a logged-out session raises `NotLoggedInError`.
 - Everything a user interface or command line needs is public in grouped packages (`equicast.users`, `.accounts`, `.pies`, `.holdings`, `.transactions`, `.settings`, `.imports`, `.market`, `.screener`, `.metrics`, `.community`, `.choices`, `.models` and `.errors`), including what it needs from the market, screener, metrics and integrations packages, with a Python guide.

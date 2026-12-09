@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
-    from equicast.models import GeneralSettings, MarketSettings, User
+    from equicast.models import GeneralSettings, MarketSettings, Scope, User
     from equicast.users._store._store import _UserStore
 
 
@@ -67,6 +67,18 @@ class Profile:
     def set_recovery(self, recovery: list[tuple[int, str]]) -> None:
         """Set the security answers used to reset a forgotten password."""
         self._users.set_recovery(self._scope.id, recovery)
+
+    def guid(self) -> str | None:
+        """Return the GUID that names this user's cache folders, or ``None`` once deleted."""
+        return self._users.guid(self._scope.id)
+
+    def screener_scope(self) -> Scope | None:
+        """Return the Screener scope the user saved, or ``None`` if they never chose one."""
+        return self._users.scope(self._scope.id)
+
+    def set_screener_scope(self, scope: Scope) -> None:
+        """Save the user's Screener scope, replacing any earlier one."""
+        self._users.set_scope(self._scope.id, scope)
 
     def currency(self) -> str:
         """Return the user's default currency."""

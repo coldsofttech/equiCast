@@ -52,7 +52,7 @@ class _Groups(_Connection):
         with self._connect() as db:
             return _categories(db, instrument_type)
 
-    def _scope_symbols(self, scope: Scope, *, ready_only: bool = False) -> set[str] | None:
+    def scope_symbols(self, scope: Scope, *, ready_only: bool = False) -> set[str] | None:
         """Return the symbols a scope covers, or ``None`` when it covers every security.
 
         Raises:

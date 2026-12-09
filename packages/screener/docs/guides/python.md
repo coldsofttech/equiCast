@@ -110,6 +110,11 @@ print(store.scope_impact(scope).in_scope)
 - `growth_years` (1 to 10) sets how far back growth and the trend reach.
 - `Scope(everything=True)` covers all securities.
 - `store.scope_options()` lists the values each field can take.
+- `store.scope_symbols(scope, ready_only=False)` returns the symbols a scope covers, or `None` when it
+  covers every security. `ready_only=True` keeps only those whose lookups are done. It raises
+  `InvalidScopeError` for a rule with an unknown field or no values.
+- `store.shorten_growth(years)` cuts the growth and chart kept for securities that reach back
+  further than `years` years. Call it when a scope's `growth_years` is lowered.
 
 Pass it to the refresh as `scope=lambda: scope`, or to a screen as `ScreenFilter(scope=scope)`.
 

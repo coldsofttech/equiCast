@@ -100,7 +100,7 @@ class _Writes(_Connection):
         with self._connect() as db:
             _set_cagr(db, symbol, cagr, now, trend, years, volatility)
 
-    def _shorten_growth(self, years: int) -> None:
+    def shorten_growth(self, years: int) -> None:
         """Cut the growth and chart of securities that reach back further than ``years`` years."""
         from equicast_screener._store._write._lookups import _shorten_growth
 
