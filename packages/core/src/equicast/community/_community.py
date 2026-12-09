@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
-
-_T = TypeVar("_T")
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,7 +19,7 @@ def _config_path(config_dir: str, file: str) -> Path:
     return Path(base) / _COMPANY_DIR / _APP_DIR / config_dir / file
 
 
-class CommunityList(Generic[_T]):
+class CommunityList[T]:
     """A JSON list under one key, downloaded from a URL and kept on disk.
 
     A copy shipped with the app is used until the first fetch succeeds, and a failed fetch
@@ -47,13 +45,13 @@ class CommunityList(Generic[_T]):
         self._max_bytes = max_bytes
         self._timeout = timeout
         self._lock = threading.Lock()
-        self._items: _T | None = None
+        self._items: T | None = None
 
-    def parse(self, raw: Any) -> _T:
+    def parse(self, raw: Any) -> T:
         """Return the well-formed part of ``raw``; an empty list if there is none."""
         raise NotImplementedError
 
-    def items(self) -> _T:
+    def items(self) -> T:
         """Return the stored list, or the shipped one before the first fetch."""
         with self._lock:
             if self._items is None:
@@ -101,7 +99,7 @@ class CommunityList(Generic[_T]):
 
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+        except OSError, ValueError:
             return None
         return data if isinstance(data, dict) else None
 

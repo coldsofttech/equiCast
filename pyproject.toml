@@ -36,7 +36,7 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src"
+mypy_path = "packages/core/src:packages/api/src"
 files = [
   "packages/core/src",
   "packages/core/tests",

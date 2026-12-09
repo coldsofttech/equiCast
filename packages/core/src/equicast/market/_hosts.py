@@ -56,7 +56,7 @@ def _stored() -> set[str]:
 
     try:
         data = json.loads(_hosts_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except OSError, ValueError:
         return set()
     hosts = data.get("hosts") if isinstance(data, dict) else None
     return {host for host in hosts if isinstance(host, str)} if isinstance(hosts, list) else set()

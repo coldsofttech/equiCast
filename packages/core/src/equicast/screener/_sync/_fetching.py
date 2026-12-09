@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
 
-_T = TypeVar("_T")
-_R = TypeVar("_R")
-
-
-def _fetch_each(
-    work: Callable[[_T], _R], items: list[_T], workers: int
-) -> Generator[tuple[_T, _R]]:
+def _fetch_each[T, R](
+    work: Callable[[T], R], items: list[T], workers: int
+) -> Generator[tuple[T, R]]:
     """Yield each item with the result of ``work`` on it, as each one finishes.
 
     With ``workers`` at 0 the items are fetched one after another, in order. Otherwise that

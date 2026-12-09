@@ -18,7 +18,7 @@ def detect_provider(content: bytes) -> str:
     """Return the name of the reader that fits a file's header, else ``"average_price"``."""
     try:
         header = content.decode("utf-8-sig").splitlines()[0]
-    except (UnicodeDecodeError, IndexError):
+    except UnicodeDecodeError, IndexError:
         return AVERAGE_PRICE.name
     columns = {name.strip().lower() for name in header.split(",")}
     for provider in _DETECTION:
