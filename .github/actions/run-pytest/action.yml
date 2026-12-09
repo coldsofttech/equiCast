@@ -24,10 +24,10 @@ runs:
       shell: bash
       env:
         PACKAGE: ${{ inputs.package }}
-      run: uv run --no-sync pytest "packages/$PACKAGE/tests"
+      run: uv run --no-sync pytest -n auto "packages/$PACKAGE/tests"
     - name: Run integration tests
       if: inputs.integration == 'true'
       shell: bash
       env:
         PACKAGE: ${{ inputs.package }}
-      run: uv run --no-sync pytest -m integration "packages/$PACKAGE/tests" --no-cov
+      run: uv run --no-sync pytest -n auto -m integration "packages/$PACKAGE/tests" --no-cov

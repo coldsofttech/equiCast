@@ -1,82 +1,79 @@
 # equiCast
 
 [![CI](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/equicast)](https://pypi.org/project/equicast/)
+[![Python versions](https://img.shields.io/pypi/pyversions/equicast)](https://pypi.org/project/equicast/)
 [![Typed](https://img.shields.io/badge/typing-strict-blue)](https://mypy-lang.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
-[![License](https://img.shields.io/github/license/coldsofttech/equiCast)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Market data and forecasting tools for equities.
+Market data and forecasting tools for equities, as a Python library: keep your investment
+accounts, pies and holdings on your own computer, import your trades, and look up prices and
+company information, all from your own code.
 
-| Package | What it gives you |
-| --- | --- |
-| [equicast](packages/core/README.md) | Accounts, pies, holdings, transaction imports and market search, stored on your computer. |
-| [equicast-integrations](packages/integrations/README.md) | Read positions and trades from a generic CSV or a Trading 212 export. |
-| [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and company profiles. |
-| [equicast-metrics](packages/metrics/README.md) | Compound annual growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure and dividend frequency. |
-| [equicast-screener](packages/screener/README.md) | A local copy of market figures for known securities that you can filter, sort and search. |
+## What you can do
 
-## Installation
+- Create user accounts with a password, and reset a forgotten one with security questions
+- Keep investment accounts, the pies inside them and the holdings in each pie, in a database on
+  your computer, with nothing sent to a server
+- Import positions and trades from a generic CSV file or a Trading 212 export, and see which rows
+  could not be used
+- Search for stocks, ETFs, funds, indexes, currencies, futures and crypto by ticker or name
+- Get quotes, price history, dividends, news and company profiles
+- Measure growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure
+  and dividend frequency from price history
+- Filter, sort and search a local copy of market figures for known securities
+- Get plain equiCast errors with a clear message, never a raw database or vendor exception
 
-Requires Python 3.11.5 or newer.
+## Install
 
-Everything in one install (compiled wheels for Windows, Linux and macOS, with the market, metrics, screener and integrations packages built in):
-
-```bash
+```sh
 pip install equicast
 ```
 
-Or install a single package from this repository.
+Requires Python 3.11.5 or newer on 64-bit Windows, Linux or macOS, where a ready-to-use compiled
+build is installed for your platform. It already includes the integrations, market, metrics and
+screener packages, so nothing else needs installing.
 
-Market data:
+## Quick start
 
-```bash
-pip install "equicast-market[yfinance,cache] @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/market"
+```python
+from pathlib import Path
+
+from equicast import EquiCast
+from equicast.market import MarketSearch, Provider
+
+ec = EquiCast(Path("equicast.db"))
+ec.register("alice", "a long password")
+session = ec.login("alice", "a long password")
+session.accounts.create("My ISA", "ISA")
+
+market = MarketSearch.for_provider(Provider.YAHOO_FINANCE, Path("cache"))
+print(market.search("microsoft"))  # instruments matching a ticker or name
+print(market.quote("MSFT"))  # the latest price, or None
 ```
 
-Metrics (install market data first):
+## Packages
 
-```bash
-pip install "equicast-metrics @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/metrics"
-```
+You only ever install `equicast`. The other packages are built into it, and are also developed in
+this repository:
 
-Integrations:
-
-```bash
-pip install "equicast-integrations @ git+https://github.com/coldsofttech/equiCast.git#subdirectory=packages/integrations"
-```
-
-Screener (from a clone of this repository):
-
-```bash
-uv sync
-```
+| Package | What it gives you |
+| --- | --- |
+| [equicast-integrations](packages/integrations/README.md) | CSV and Trading 212 imports |
+| [equicast-market](packages/market/README.md) | Quotes, price history, dividends, news and profiles |
+| [equicast-metrics](packages/metrics/README.md) | Growth, risk and trading measures from price history |
+| [equicast-screener](packages/screener/README.md) | A local, searchable copy of market figures |
 
 ## Learn more
 
-- Core: [Python guide](packages/core/docs/guides/python.md) and [changelog](packages/core/CHANGELOG.md).
-- Integrations: [Python guide](packages/integrations/docs/guides/python.md) and [changelog](packages/integrations/CHANGELOG.md).
-- Market data: [Python guide](packages/market/docs/guides/python.md) and [changelog](packages/market/CHANGELOG.md).
-- Metrics: [Python guide](packages/metrics/docs/guides/python.md) and [changelog](packages/metrics/CHANGELOG.md).
-- Screener: [guide](packages/screener/README.md) and [changelog](packages/screener/CHANGELOG.md).
-- [Support](SUPPORT.md): where to get help.
-
-## Development
-
-```bash
-git clone https://github.com/coldsofttech/equiCast.git
-cd equiCast
-uv sync
-uv run pre-commit install --hook-type pre-commit --hook-type post-commit
-uv run pytest
-```
-
-See the [development guide](docs/development.md) for linting, type checking and releasing.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md).
+- [Python guide](packages/core/docs/guides/python.md): accounts, pies, imports, market search and
+  settings
+- [Changelog](packages/core/CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
+- [Report a problem](https://github.com/coldsofttech/equiCast/issues)
 
 ## License
 
-Released under the [Apache License 2.0](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
