@@ -5,10 +5,13 @@ name: CI
 # On pull requests only the jobs for the changed paths run (the `changes` job); pushes to main run
 # everything. A package change also runs the packages that depend on it (core -> api). A new package
 # goes in the `changes` job and in the SKIP list of `repo-lint`.
+# To run everything on a pull request, add the `run-all-ci` label; a manual run also runs everything.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,10 +37,11 @@ jobs:
         id: filter
         env:
           EVENT: ${{ github.event_name }}
+          RUN_ALL: ${{ contains(github.event.pull_request.labels.*.name, 'run-all-ci') }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then
+          if [ "$EVENT" != "pull_request" ] || [ "$RUN_ALL" = true ]; then
             { echo 'packages=["core","api"]'; echo "repo=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi

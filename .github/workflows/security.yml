@@ -5,9 +5,11 @@ name: Security
 # These jobs are not part of the required `ci` check, so a new rule does not block unrelated pull
 # requests. The monthly run catches vulnerabilities published after a merge.
 # On pull requests each scan runs only when files it covers (or the scan setup) changed; pushes to
-# main, the monthly run and manual runs scan everything.
+# main, the monthly run and manual runs scan everything, and so does a pull request with the
+# `run-all-ci` label.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   schedule:
@@ -39,10 +41,11 @@ jobs:
         id: filter
         env:
           EVENT: ${{ github.event_name }}
+          RUN_ALL: ${{ contains(github.event.pull_request.labels.*.name, 'run-all-ci') }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT" != "pull_request" ]; then
+          if [ "$EVENT" != "pull_request" ] || [ "$RUN_ALL" = true ]; then
             { echo "core=true"; echo "api=true"; echo "repo=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
