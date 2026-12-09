@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, integrations, market, metrics, screener]
+        package: [core]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -34,7 +34,7 @@ jobs:
         with:
           path: packages/${{ matrix.package }}
       - name: Check dependency licenses
-        if: matrix.package == 'market'
+        if: matrix.package == 'core'
         run: uv run --with pip-licenses pip-licenses --from=mixed --partial-match --fail-on="GPL" --format=plain
 
   # Every Python version on Linux; the oldest one on Windows and macOS (Apple silicon).
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, integrations, market, metrics, screener]
+        package: [core]
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, integrations, market, metrics, screener]
+        package: [core]
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
         exclude:
@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, integrations, market, metrics, screener]
+        package: [core]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -124,7 +124,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [core, integrations, market, metrics, screener]
+        package: [core]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -139,7 +139,7 @@ jobs:
           for wheel in dist/*.whl; do
             echo "Checking $wheel"
             unzip -l "$wheel" > wheel.txt
-            for name in equicast equicast_integrations equicast_market equicast_metrics equicast_screener; do
+            for name in equicast; do
               grep -qE " ${name}\.[^/]*\.(so|pyd)$" wheel.txt || { echo "no compiled $name"; exit 1; }
               grep -qE " ${name}/__init__\.pyi$" wheel.txt || { echo "no stubs for $name"; exit 1; }
             done
@@ -161,7 +161,7 @@ jobs:
         uses: ./.github/actions/setup-uv
       - name: Run pre-commit hooks
         env:
-          SKIP: pytest-core,pytest-integrations,pytest-market,pytest-metrics,pytest-screener # covered by the test jobs across all Python versions
+          SKIP: pytest-core # covered by the test jobs across all Python versions
         run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
 
   # Single required status check for the branch ruleset.

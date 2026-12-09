@@ -6,23 +6,21 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from equicast_integrations import PROVIDERS
-
 from equicast._config import _catalog as catalog
+from equicast.integrations import PROVIDERS
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from typing import IO, Any
 
-    from equicast_integrations import (
+    from equicast._ticker_mapping import ImportInstrument
+    from equicast.integrations import (
         AveragePriceRow,
         CorporateAction,
         InvalidRow,
         ParseResult,
         TradeRow,
     )
-
-    from equicast._ticker_mapping import ImportInstrument
 
 
 #: Quantities are kept to the same 8 decimals as a quantity moved between a pie and its account.

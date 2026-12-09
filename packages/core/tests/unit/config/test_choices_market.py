@@ -3,7 +3,6 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from equicast_market.providers import Provider
 
 from equicast._config import _choices as choices
 from equicast._config._choices import (
@@ -17,6 +16,7 @@ from equicast._config._choices import (
     _validate_market,
 )
 from equicast.errors import ValidationError
+from equicast.market.providers import Provider
 from equicast.models.settings import Choice, MarketSettings, NewsWindow
 
 # --- the catalogue ------------------------------------------------------------------------------

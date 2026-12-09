@@ -4,3 +4,10 @@ app_dir = "equiCast"
 
 db_name = "equiCast.db"
 log_dir = "logs"
+
+[workspace]
+cache_dir = "cache"
+shared_dir = "shared"
+screener_dir = "screener"
+screener_db = "cache.db"
+market_dir = "market"

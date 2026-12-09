@@ -4,9 +4,12 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-import equicast_metrics
 import pytest
-from equicast_market import (
+
+import equicast.metrics
+from equicast._config import _catalog as catalog
+from equicast.errors import MarketDataError, ValidationError
+from equicast.market import (
     CompanyProfile,
     Dividend,
     Fundamentals,
@@ -14,23 +17,19 @@ from equicast_market import (
     Instrument,
     InstrumentDetails,
     IntradaySeries,
-    MarketDataError,
+    MarketSearch,
     NewsArticle,
     PriceBar,
     Quote,
     SplitEvent,
     providers,
 )
-from equicast_market.cache import CachedProvider
-from equicast_market.config import CacheTtls
-from equicast_market.providers import Provider
-from equicast_screener import Listing, ScreenerStore, ScreenerSync
-
-from equicast._config import _catalog as catalog
-from equicast.errors import ValidationError
-from equicast.market import MarketSearch
 from equicast.market._analytics import _range
+from equicast.market._cache import CachedProvider
+from equicast.market._settings import CacheTtls
+from equicast.market.providers import Provider
 from equicast.models import DividendPayment, InstrumentStats, PriceRange
+from equicast.screener import Listing, ScreenerStore, ScreenerSync
 
 _LIMITS = catalog._section("market_limits", catalog._MARKET)
 MAX_QUERY_LENGTH = _LIMITS["query_length"]
@@ -463,8 +462,8 @@ def test_cagr_calculates_every_window(
             seen.append((self.years, bars))
             return None if self.years == 10 else self.years / 100
 
-    monkeypatch.setattr(equicast_metrics, "CAGR", FakeCagr)
-    monkeypatch.setattr(equicast_metrics, "CAGR_YEARS", (1, 5, 10))
+    monkeypatch.setattr(equicast.metrics, "CAGR", FakeCagr)
+    monkeypatch.setattr(equicast.metrics, "CAGR_YEARS", (1, 5, 10))
     assert search.cagr(" AAPL ") == {1: 0.01, 5: 0.05, 10: None}
     assert [years for years, _ in seen] == [1, 5, 10]
     assert all(bars is prices for _, bars in seen)
@@ -472,7 +471,7 @@ def test_cagr_calculates_every_window(
 
 
 def test_cagr_uses_the_real_windows(search: MarketSearch, vendor: FakeProvider) -> None:
-    from equicast_metrics import CAGR_YEARS
+    from equicast.metrics import CAGR_YEARS
 
     assert set(search.cagr("AAPL")) == set(CAGR_YEARS)
 
@@ -495,7 +494,7 @@ def test_pressure_uses_the_vendor_history(
             received.append(bars)
             return (0.6, 0.4)
 
-    monkeypatch.setattr(equicast_metrics, "BuySellPressure", FakePressure)
+    monkeypatch.setattr(equicast.metrics, "BuySellPressure", FakePressure)
     assert search.pressure(" AAPL ") == (0.6, 0.4)
     assert received == [prices]
 
@@ -779,7 +778,7 @@ def metrics(monkeypatch: pytest.MonkeyPatch) -> dict[str, type[FakeMetric]]:
         "DividendFrequency": metric("quarterly"),
     }
     for name, fake in fakes.items():
-        monkeypatch.setattr(equicast_metrics, name, fake)
+        monkeypatch.setattr(equicast.metrics, name, fake)
     return fakes
 
 
@@ -891,7 +890,7 @@ def test_no_trailing_range_leaves_the_year_empty(
     monkeypatch: pytest.MonkeyPatch,
     metrics: dict[str, type[FakeMetric]],
 ) -> None:
-    monkeypatch.setattr(equicast_metrics, "TrailingRange", metric(None))
+    monkeypatch.setattr(equicast.metrics, "TrailingRange", metric(None))
     vendor.results["fundamentals"] = Fundamentals(price=100.0)
     vendor.results["history"] = [bar(DAY, 100.0)]
     stats = search.stats("AAPL")

@@ -24,7 +24,7 @@ except EquiCastError as problem:
 | `AuthenticationError` | `InvalidCredentialsError`, `TooManyAttemptsError`, `NotLoggedInError` |
 
 `equicast.errors` also re-exports the other packages' errors: `MarketDataError` and
-`RateLimitError` ([market](../../../../market/docs/guides/python/errors.md)), `MetricsError` and
+`RateLimitError`, `MetricsError` and
 `MetricsInputError`, the Screener errors, and `ImportParseError`.
 
 ## Logging

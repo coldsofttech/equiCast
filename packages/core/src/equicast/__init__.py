@@ -62,6 +62,7 @@ if TYPE_CHECKING:
         User,
     )
     from equicast.pies import PieHistory
+    from equicast.workspace import Workspace
 
 __all__ = [
     "DEFAULT_LOG_LEVEL",
@@ -114,6 +115,7 @@ __all__ = [
     "Valuation",
     "Valuer",
     "Weight",
+    "Workspace",
     "__version__",
     "asset_class",
     "by_group",

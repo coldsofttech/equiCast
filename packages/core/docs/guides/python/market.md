@@ -3,7 +3,7 @@
 ## MarketSearch
 
 Quotes, history, search and analytics over one vendor. The vendor calls themselves are described
-in the [market guide](../../../../market/docs/guides/python.md); `MarketSearch` adds search and
+in the [market guide](market-providers.md); `MarketSearch` adds search and
 analytics on top.
 
 ```python
@@ -34,6 +34,31 @@ market.cagr("MSFT")  # {years: rate or None}
 | `stats(symbol)` | `InstrumentStats` or `None` |
 | `pressure(symbol)` | `(buy, sell)` pressure or `None` |
 | `clear_cache()` | Forgets cached answers and the Screener's data |
+
+## Workspace
+
+One user's downloaded data kept together under a root folder. `Workspace` decides the folder names
+inside it, so an application never builds a path. Everything in it can be downloaded again.
+
+```python
+from equicast import Workspace
+from equicast.market import Provider
+
+workspace = Workspace.for_user(session.profile.guid())
+store = workspace.screener_store()  # ScreenerStore, same instance every call
+market = workspace.market_search(Provider.YAHOO_FINANCE)  # MarketSearch using that store
+```
+
+| Method | Returns |
+|---|---|
+| `Workspace.for_user(guid)` | The workspace of the user with that GUID, in the app's data folder; `ValidationError` if the GUID is not one plain folder name |
+| `Workspace.shared()` | The workspace for what belongs to no user, such as company icons |
+| `Workspace(root)` | A workspace under any folder; nothing is created until a method is called |
+| `screener_store()` | The Screener's `ScreenerStore`, kept in `<root>/screener/cache.db`; the same one every call |
+| `delete()` | Deletes the workspace's folder (a missing one is fine) and forgets the store and searches, so it starts empty; `OSError` if a file is in use |
+| `market_search(provider)` | A `MarketSearch` caching under `<root>/market/` and falling back on the same store; one per vendor |
+
+Both methods are safe to call from several threads. An uninstalled vendor extra raises `ImportError`.
 
 `Provider` has `YAHOO_FINANCE = "yahoo_finance"`. An uninstalled vendor extra raises
 `ImportError`; vendor problems raise `MarketDataError` or `RateLimitError`.
@@ -99,12 +124,12 @@ A failed `refresh()` never discards what was stored; it returns `False`.
 
 ## Re-exported packages
 
-`equicast.market`, `equicast.screener` and `equicast.metrics` re-export the names of their packages.
+`equicast.market` and `equicast.screener` re-export the names of their packages.
 Use them as the package guides describe, importing from `equicast.*` instead:
 
-- [equicast-market](../../../../market/docs/guides/python.md): `Quote`, `PriceBar`, `Instrument`,
+- [providers](market-providers.md), [caching](market-caching.md) and [models](market-models.md): `Quote`, `PriceBar`, `Instrument`,
   `NewsArticle`, `MarketEvent` and the other result types
-- [equicast-screener](../../../../screener/docs/guides/python.md): `ScreenerStore`, `ScreenerSync`,
-  `ScreenFilter`, `Scope` and friends
-- [equicast-metrics](../../../../metrics/docs/guides/python.md): `CAGR`, `SharpeRatio`,
-  `MaxDrawdown` and the other measures
+- [equicast.screener](screener.md): `ScreenerStore`, `ScreenerSync`,
+  `ScreenFilter`, `Scope`, and `INSTRUMENT_TYPES` and `SORT_FIELDS`, the types and sort fields a
+  filter accepts
+The growth and risk measures live in core itself: see [metrics](metrics.md)

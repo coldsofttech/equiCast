@@ -7,9 +7,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
-    from equicast_integrations import AveragePriceRow, TradeRow
-
     from equicast._imports._types import PlannedPosition
+    from equicast.integrations import AveragePriceRow, TradeRow
 
 
 def split_currency(code: str) -> tuple[str, int]:
@@ -42,7 +41,7 @@ def cost_price(trade: TradeRow) -> float:
 
 def _detect_source(content: bytes) -> str:
     """Return the name of the reader that fits the file's header."""
-    from equicast_integrations import detect_provider
+    from equicast.integrations import detect_provider
 
     return detect_provider(content)
 

@@ -5,17 +5,16 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, TypeVar
 
-from equicast_integrations import AveragePriceRow, TradeRow
+from equicast.integrations import AveragePriceRow, TradeRow
 
 _Row = TypeVar("_Row", AveragePriceRow, TradeRow)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
-    from equicast_integrations import InvalidRow
-
     from equicast._imports._types import LedgerEntry, PlannedPosition, TradePlan
     from equicast._ticker_mapping import ImportInstrument
+    from equicast.integrations import InvalidRow
 
 
 def _plan_trades(
@@ -39,8 +38,6 @@ def _plan_trades(
     """
     from decimal import Decimal
 
-    from equicast_integrations import InvalidRow
-
     from equicast._imports._positions_plan import cost_price
     from equicast._imports._types import (
         _EPSILON,
@@ -50,6 +47,7 @@ def _plan_trades(
         PlannedPosition,
         TradePlan,
     )
+    from equicast.integrations import InvalidRow
 
     seen = {(ticker.upper(), key) for ticker, key in known}
     by_ticker: dict[str, list[TradeRow]] = {}

@@ -2,7 +2,7 @@
 
 `session.imports` reads a broker or spreadsheet file, shows what importing it would do, and only
 then writes it. The readers themselves are in
-[equicast-integrations](../../../../integrations/docs/guides/python.md).
+[equicast.integrations](integrations.md).
 
 ```python
 from pathlib import Path

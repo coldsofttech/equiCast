@@ -1,6 +1,6 @@
 """Importing positions from a file.
 
-The readers live in ``equicast_integrations`` and are pure: they take a file-like object and return
+The readers live in ``equicast.integrations`` and are pure: they take a file-like object and return
 a ``ParseResult``, or raise ``ImportParseError`` when the file itself is the wrong shape. A row that
 cannot be used is collected as an ``InvalidRow`` and never stops the rest of the file.
 ``plan_average_positions`` and ``plan_trades`` turn parsed rows into the positions an import would
@@ -87,11 +87,10 @@ class _ImportStore(_PreviewPart):
                 not the account's.
             DuplicateImportError: If the file was already imported into the account.
         """
-        from equicast_integrations import PROVIDERS
-
         from equicast._imports._trades_plan import _mapping_source, _positions, _with_symbols
         from equicast._imports._types import _POSITIONS_REFUSED, ImportResult
         from equicast.errors._base import ValidationError
+        from equicast.integrations import PROVIDERS
 
         pending = self._live(user_id, import_id)
         if PROVIDERS[pending.source].kind == "positions" and self._per_transaction(user_id):

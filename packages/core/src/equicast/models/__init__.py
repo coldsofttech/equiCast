@@ -7,14 +7,26 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast_integrations import (
+    from equicast._allocation import SectorWeight, Weight
+    from equicast._db._ticker_mappings import TickerMappingRow
+    from equicast._imports._types import (
+        ImportPreview,
+        ImportResult,
+        LedgerEntry,
+        PlannedPosition,
+        TradePlan,
+    )
+    from equicast._isin import ResolvedIsin
+    from equicast._ticker_mapping import ImportInstrument
+    from equicast._valuation import Valuation
+    from equicast.integrations import (
         AveragePriceRow,
         CorporateAction,
         InvalidRow,
         ParseResult,
         TradeRow,
     )
-    from equicast_market import (
+    from equicast.market import (
         CompanyProfile,
         Dividend,
         EarningsEvent,
@@ -33,30 +45,6 @@ if TYPE_CHECKING:
         Snapshot,
         SplitEvent,
     )
-    from equicast_screener import (
-        Listing,
-        Scope,
-        ScopeImpact,
-        ScopeOptions,
-        ScopeRule,
-        ScreenerPage,
-        ScreenerRow,
-        ScreenFilter,
-        SyncStatus,
-    )
-
-    from equicast._allocation import SectorWeight, Weight
-    from equicast._db._ticker_mappings import TickerMappingRow
-    from equicast._imports._types import (
-        ImportPreview,
-        ImportResult,
-        LedgerEntry,
-        PlannedPosition,
-        TradePlan,
-    )
-    from equicast._isin import ResolvedIsin
-    from equicast._ticker_mapping import ImportInstrument
-    from equicast._valuation import Valuation
     from equicast.models._account import Account
     from equicast.models._dividend import DividendPayment
     from equicast.models._holding import Holding
@@ -69,6 +57,17 @@ if TYPE_CHECKING:
     from equicast.models.settings._general import GeneralSettings
     from equicast.models.settings._market import MarketSettings
     from equicast.pies._value_series import Point
+    from equicast.screener import (
+        Listing,
+        Scope,
+        ScopeImpact,
+        ScopeOptions,
+        ScopeRule,
+        ScreenerPage,
+        ScreenerRow,
+        ScreenFilter,
+        SyncStatus,
+    )
 
 __all__ = [
     "Account",
@@ -132,55 +131,55 @@ __all__ = [
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
     "Account": "equicast.models._account",
-    "AveragePriceRow": "equicast_integrations",
-    "CompanyProfile": "equicast_market",
-    "CorporateAction": "equicast_integrations",
-    "Dividend": "equicast_market",
+    "AveragePriceRow": "equicast.integrations",
+    "CompanyProfile": "equicast.market",
+    "CorporateAction": "equicast.integrations",
+    "Dividend": "equicast.market",
     "DividendPayment": "equicast.models._dividend",
-    "EarningsEvent": "equicast_market",
-    "FundFacts": "equicast_market",
-    "Fundamentals": "equicast_market",
+    "EarningsEvent": "equicast.market",
+    "FundFacts": "equicast.market",
+    "Fundamentals": "equicast.market",
     "GeneralSettings": "equicast.models.settings._general",
     "Holding": "equicast.models._holding",
     "ImportInstrument": "equicast._ticker_mapping",
     "ImportPreview": "equicast._imports._types",
     "ImportResult": "equicast._imports._types",
-    "Instrument": "equicast_market",
-    "InstrumentDetails": "equicast_market",
+    "Instrument": "equicast.market",
+    "InstrumentDetails": "equicast.market",
     "InstrumentStats": "equicast.models._instrument_stats",
-    "IntradayBar": "equicast_market",
-    "IntradaySeries": "equicast_market",
-    "InvalidRow": "equicast_integrations",
+    "IntradayBar": "equicast.market",
+    "IntradaySeries": "equicast.market",
+    "InvalidRow": "equicast.integrations",
     "LedgerEntry": "equicast._imports._types",
-    "Listing": "equicast_screener",
-    "MarketEvent": "equicast_market",
+    "Listing": "equicast.screener",
+    "MarketEvent": "equicast.market",
     "MarketSettings": "equicast.models.settings._market",
-    "NewsArticle": "equicast_market",
-    "Officer": "equicast_market",
-    "ParseResult": "equicast_integrations",
+    "NewsArticle": "equicast.market",
+    "Officer": "equicast.market",
+    "ParseResult": "equicast.integrations",
     "Pie": "equicast.models._pie",
     "PieHolding": "equicast.models._pie_holding",
     "PlannedPosition": "equicast._imports._types",
     "Point": "equicast.pies._value_series",
-    "PriceBar": "equicast_market",
+    "PriceBar": "equicast.market",
     "PriceRange": "equicast.models._instrument_stats",
-    "Quote": "equicast_market",
-    "RatingEvent": "equicast_market",
+    "Quote": "equicast.market",
+    "RatingEvent": "equicast.market",
     "ResolvedIsin": "equicast._isin",
-    "Scope": "equicast_screener",
-    "ScopeImpact": "equicast_screener",
-    "ScopeOptions": "equicast_screener",
-    "ScopeRule": "equicast_screener",
-    "ScreenFilter": "equicast_screener",
-    "ScreenerPage": "equicast_screener",
-    "ScreenerRow": "equicast_screener",
+    "Scope": "equicast.screener",
+    "ScopeImpact": "equicast.screener",
+    "ScopeOptions": "equicast.screener",
+    "ScopeRule": "equicast.screener",
+    "ScreenFilter": "equicast.screener",
+    "ScreenerPage": "equicast.screener",
+    "ScreenerRow": "equicast.screener",
     "SectorWeight": "equicast._allocation",
-    "Snapshot": "equicast_market",
-    "SplitEvent": "equicast_market",
-    "SyncStatus": "equicast_screener",
+    "Snapshot": "equicast.market",
+    "SplitEvent": "equicast.market",
+    "SyncStatus": "equicast.screener",
     "TickerMappingRow": "equicast._db._ticker_mappings",
     "TradePlan": "equicast._imports._types",
-    "TradeRow": "equicast_integrations",
+    "TradeRow": "equicast.integrations",
     "Transaction": "equicast.models._transaction",
     "TransactionOriginal": "equicast.models._transaction",
     "TransactionPage": "equicast.models._transaction",

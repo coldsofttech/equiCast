@@ -2,7 +2,7 @@
 
 It does not repeat the unit tests, which pull requests already run on the source. It proves what
 they cannot: the compiled binary for this platform and Python version imports, reports the version
-it was built as, loads the four bundled packages, and registers and signs in a user in a
+it was built as, and registers and signs in a user in a
 throwaway database.
 
 Usage: ``python scripts/wheel_smoke.py [--compiled]``. With ``--compiled`` it fails when the
@@ -17,14 +17,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-# The packages the wheel bundles, which must load from it and share its version.
-_BUNDLED = (
-    "equicast_integrations",
-    "equicast_market",
-    "equicast_metrics",
-    "equicast_screener",
-)
-
 
 def main() -> int:
     import equicast
@@ -36,17 +28,6 @@ def main() -> int:
     if "--compiled" in sys.argv and not compiled:
         print("FAIL: the loaded package is not the compiled build", file=sys.stderr)
         return 1
-
-    for name in _BUNDLED:
-        module = importlib.import_module(name)
-        loader = type(module.__spec__.loader).__name__
-        if "--compiled" in sys.argv and not ("nuitka" in loader.lower() or "Extension" in loader):
-            print(f"FAIL: {name} is not the compiled build", file=sys.stderr)
-            return 1
-        if module.__version__ != equicast.__version__:
-            print(f"FAIL: {name} is {module.__version__}, equicast is {equicast.__version__}")
-            return 1
-        print(f"{name} {module.__version__} bundled")
 
     installed = importlib.metadata.version("equicast")
     if installed != equicast.__version__:

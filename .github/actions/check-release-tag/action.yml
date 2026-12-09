@@ -3,7 +3,7 @@ description: Fail unless the release tag is the prefix plus the package's versio
 
 inputs:
   package:
-    description: Distribution name of the package, for example equicast-market.
+    description: Distribution name of the package, for example equicast.
     required: true
   prefix:
     description: Tag prefix before the version, for example v.

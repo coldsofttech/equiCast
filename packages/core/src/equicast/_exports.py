@@ -35,6 +35,7 @@ _EXPORTS = {
     "equicast._isin": ("IsinSource", "IsinStore", "ResolvedIsin", "report_url"),
     "equicast._logs": ("DEFAULT_LOG_LEVEL", "LOG_LEVELS", "setup_logging"),
     "equicast.market": ("MarketSearch",),
+    "equicast.workspace": ("Workspace",),
     "equicast.models": (
         "Account",
         "GeneralSettings",

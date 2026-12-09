@@ -4,13 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The market data code now lives in `equicast` as `equicast.market`; the separate `equicast-market` package is gone.
+
 ### Added
 
-- `equicast` is released to PyPI as compiled wheels for Windows, Linux and macOS, with the market, metrics, screener and integrations packages built in.
-- `equicast-metrics`: growth and risk figures calculated from a price history.
-- `equicast-integrations`: read positions and trades from a generic CSV or a Trading 212 export.
+- `equicast` is released to PyPI as compiled wheels for Windows, Linux and macOS, with the market package built in.
+- `equicast.integrations`: read positions and trades from a generic CSV or a Trading 212 export.
 - `equicast`: accounts, pies, holdings, transaction imports and market search, stored on your own computer.
-- `equicast-screener`: a local, searchable copy of market figures that you can filter and sort.
+- `equicast.screener`: a local, searchable copy of market figures that you can filter and sort.
 
 ### Changed
 

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from equicast.market._search._finding import _FindingPart
 
 if TYPE_CHECKING:
-    from equicast_market import (
+    from equicast.market import (
         CompanyProfile,
         InstrumentDetails,
         IntradaySeries,
@@ -26,7 +26,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -37,7 +37,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -48,7 +48,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -59,7 +59,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -70,7 +70,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long, or the days are out of range.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from datetime import UTC, datetime, timedelta
 
@@ -95,7 +95,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -106,7 +106,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -117,7 +117,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the symbol is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_symbol
 
@@ -128,7 +128,7 @@ class MarketSearch(_FindingPart):
 
         Raises:
             ValidationError: If the website is empty or too long.
-            equicast_market.MarketDataError: If the vendor cannot be reached.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
         """
         from equicast.market._validation import _check_website
 

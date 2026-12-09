@@ -20,9 +20,6 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
   "Typing :: Typed",
 ]
-# The compiled wheel bundles equicast-integrations, -market, -metrics and -screener, so only their
-# third-party dependencies are listed here (diskcache and yfinance are market's cache and
-# yfinance extras). The workspace packages are in the dev group below.
 dependencies = [
     "alembic>=1.13",
     "diskcache>=5.6",
@@ -35,12 +32,6 @@ Homepage = "https://github.com/coldsofttech/equiCast"
 Issues = "https://github.com/coldsofttech/equiCast/issues"
 Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
 
-[tool.uv.sources]
-equicast-integrations = { workspace = true }
-equicast-market = { workspace = true }
-equicast-metrics = { workspace = true }
-equicast-screener = { workspace = true }
-
 [tool.setuptools.dynamic]
 version = { attr = "equicast.__version__" }
 
@@ -49,8 +40,9 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed", "*.mako", "*.json", "*.toml", "*.tmpl"]
+"equicast.screener._listings" = ["*/*.toml"]
 
-# Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile equicast and the four packages it bundles with Nuitka.
+# Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile equicast with Nuitka.
 [tool.cibuildwheel]
 build = "cp315-*"
 environment = { PYD_BUILD = "1" }
@@ -59,10 +51,6 @@ test-command = "python {package}/scripts/wheel_smoke.py --compiled"
 
 [dependency-groups]
 dev = [
-  "equicast-integrations",
-  "equicast-market[cache,yfinance]",
-  "equicast-metrics",
-  "equicast-screener",
   "mypy>=1.13",
   "pandas-stubs",
   "pytest>=8.3",
@@ -82,6 +70,7 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
 "scripts/**" = ["T201"]  # scripts print their results
+"tools/**" = ["T201"]  # tools print their results
 
 [tool.mypy]
 strict = true

@@ -61,7 +61,7 @@ class CommunityFundFamilies(CommunityList[list[dict[str, str]]]):
 
     def apply(self) -> None:
         """Give the market package the stored entries, to try before its own."""
-        from equicast_market.families import fund
+        from equicast.market._families import fund
 
         fund.set_extra((item["keyword"], item["website"]) for item in self.items())
 

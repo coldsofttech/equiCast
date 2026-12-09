@@ -9,11 +9,10 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
     from pathlib import Path
 
-    from equicast_integrations import AveragePriceRow, TradeRow
-
     from equicast._db._database import Database
     from equicast._imports._types import _Pending
     from equicast._ticker_mapping import ImportInstrument, _Search
+    from equicast.integrations import AveragePriceRow, TradeRow
 
 
 class _ResolvePart:

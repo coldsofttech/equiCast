@@ -6,12 +6,13 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from equicast_market import Instrument, MarketDataError, Snapshot
-from equicast_market.cache import CachedProvider
-from equicast_screener import Listing, ScreenerStore, ScreenerSync
 
 from equicast import MarketSearch, ValidationError
+from equicast.errors import MarketDataError
+from equicast.market import Instrument, Snapshot
+from equicast.market._cache import CachedProvider
 from equicast.models import InstrumentStats
+from equicast.screener import Listing, ScreenerStore, ScreenerSync
 
 from .conftest import FakeVendor, recent
 
@@ -173,7 +174,7 @@ def test_buy_and_sell_pressure_comes_from_the_history(search: MarketSearch) -> N
 def test_dividends_are_converted_at_the_rate_of_their_own_day(
     search: MarketSearch, vendor: FakeVendor
 ) -> None:
-    from equicast_market import PriceBar
+    from equicast.market import PriceBar
 
     vendor.history_by_symbol["USDGBP=X"] = [
         PriceBar(date(2025, 12, 1), 0.8, 0.8, 0.8, 0.8, 0),

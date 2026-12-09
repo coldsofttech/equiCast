@@ -42,15 +42,6 @@ repos:
         name: ruff format (core)
         files: ^packages/core/
       - id: ruff-check
-        alias: ruff-check-integrations
-        name: ruff check (integrations)
-        args: [--fix]
-        files: ^packages/integrations/
-      - id: ruff-format
-        alias: ruff-format-integrations
-        name: ruff format (integrations)
-        files: ^packages/integrations/
-      - id: ruff-check
         alias: ruff-check-market
         name: ruff check (market)
         args: [--fix]
@@ -59,24 +50,6 @@ repos:
         alias: ruff-format-market
         name: ruff format (market)
         files: ^packages/market/
-      - id: ruff-check
-        alias: ruff-check-metrics
-        name: ruff check (metrics)
-        args: [--fix]
-        files: ^packages/metrics/
-      - id: ruff-format
-        alias: ruff-format-metrics
-        name: ruff format (metrics)
-        files: ^packages/metrics/
-      - id: ruff-check
-        alias: ruff-check-screener
-        name: ruff check (screener)
-        args: [--fix]
-        files: ^packages/screener/
-      - id: ruff-format
-        alias: ruff-format-screener
-        name: ruff format (screener)
-        files: ^packages/screener/
       - id: ruff-check
         alias: ruff-check-repo
         name: ruff check (repo)
@@ -98,29 +71,11 @@ repos:
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
-      - id: mypy-integrations
-        name: mypy (integrations)
-        entry: uv run mypy packages/integrations/src
-        language: system
-        files: ^packages/integrations/.*\.py$
-        pass_filenames: false
       - id: mypy-market
         name: mypy (market)
         entry: uv run mypy packages/market/src
         language: system
         files: ^packages/market/.*\.py$
-        pass_filenames: false
-      - id: mypy-metrics
-        name: mypy (metrics)
-        entry: uv run mypy packages/metrics/src
-        language: system
-        files: ^packages/metrics/.*\.py$
-        pass_filenames: false
-      - id: mypy-screener
-        name: mypy (screener)
-        entry: uv run mypy packages/screener/src
-        language: system
-        files: ^packages/screener/.*\.py$
         pass_filenames: false
   - repo: local
     hooks:
@@ -130,27 +85,9 @@ repos:
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
-      - id: pytest-integrations
-        name: pytest (integrations)
-        entry: uv run pytest -c packages/integrations/pyproject.toml packages/integrations/tests -n auto
-        language: system
-        files: ^packages/integrations/.*\.py$
-        pass_filenames: false
       - id: pytest-market
         name: pytest (market)
         entry: uv run pytest -c packages/market/pyproject.toml packages/market/tests -n auto
         language: system
         files: ^packages/market/.*\.py$
-        pass_filenames: false
-      - id: pytest-metrics
-        name: pytest (metrics)
-        entry: uv run pytest -c packages/metrics/pyproject.toml packages/metrics/tests -n auto
-        language: system
-        files: ^packages/metrics/.*\.py$
-        pass_filenames: false
-      - id: pytest-screener
-        name: pytest (screener)
-        entry: uv run pytest -c packages/screener/pyproject.toml packages/screener/tests -n auto
-        language: system
-        files: ^packages/screener/.*\.py$
         pass_filenames: false
