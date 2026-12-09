@@ -8,6 +8,7 @@ described in their own guides.
 | Type | Fields |
 |---|---|
 | `User` | `id`, `username`, `first_name=""`, `last_name=""`, `picture=None`, `picture_type=None`, `currency="GBP"`, `transaction_type="average_cost"`, `tax_residency="UK"`, `income_tax_band="basic"`, `news_days=30`, `live_refresh_minutes=5`, `default_period="MAX"`, `market_provider="yahoo_finance"`, `screener_show_all=False` |
+| `UserProfile` | `username`, `picture=None`, `picture_type=None`: what a sign-in screen shows before anyone is logged in |
 | `Account` | `id`, `user_id`, `name`, `account_type`, `description=""`, `vendor=""`, `icon=None` |
 | `Holding` | `id`, `account_id`, `ticker`, `name`, `exchange`, `instrument_type`, `website`, `quantity`, `average_price`, `currency` |
 | `Pie` | `id`, `account_id`, `name`, `description=""`, `icon=None` |

@@ -172,6 +172,7 @@ def test_the_package_exports_exactly_the_models() -> None:
         "TransactionOriginal",
         "TransactionPage",
         "User",
+        "UserProfile",
         "Valuation",
         "Weight",
     ]

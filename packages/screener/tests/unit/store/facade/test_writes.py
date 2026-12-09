@@ -46,3 +46,11 @@ def test_a_chart_comes_back_with_its_shape(stocked: ScreenerStore) -> None:
 
     assert rows["AAPL"].trend == pytest.approx(year, abs=1e-3)
     assert rows["MSFT"].trend == ()
+
+
+def test_shorten_growth_leaves_a_store_without_long_growth_alone(stocked: ScreenerStore) -> None:
+    before = stocked._growth_count()
+
+    stocked.shorten_growth(1)
+
+    assert stocked._growth_count() == before

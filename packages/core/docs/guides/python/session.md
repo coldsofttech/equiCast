@@ -21,6 +21,9 @@ print(ec.path)
 | `path` | `Path` | The database file |
 | `register(username, password, recovery=None)` | `User` | Does not log in. Raises `UserExistsError`, `ValidationError` |
 | `login(username, password)` | `Session` | Raises `InvalidCredentialsError` for an unknown user or wrong password |
+| `profiles()` | `list[UserProfile]` | Each account's username and picture, oldest first, for a sign-in screen. Needs no login |
+| `guids()` | `list[str]` | Every user's GUID, oldest first. A GUID names that user's cache folders |
+| `screener_scope(guid)` | `Scope \| None` | The Screener scope saved by the user with this GUID, for a background refresh that has no session |
 | `recovery_questions()` | `tuple[tuple[str, ...], ...]` | One tuple of questions per set; same as `QUESTION_SETS` |
 | `recovery_questions_for(username)` | `list[str]` | The questions this user answered |
 | `verify_recovery(username, answers)` | `None` | Raises `TooManyAttemptsError` after too many wrong answers |
@@ -79,6 +82,9 @@ deletes themselves, every call raises `NotLoggedInError`.
 | `recovery_choices()` | `list[int]` | Indexes of the questions the user answered |
 | `set_recovery(recovery)` | `None` | Same shape as in `register` |
 | `currency()` | `str` | The default currency |
+| `guid()` | `str \| None` | The GUID that names this user's cache folders; `None` once the user is deleted, so read it before `delete` |
+| `screener_scope()` | `Scope \| None` | The Screener scope the user saved, or `None` if they never chose one |
+| `set_screener_scope(scope)` | `None` | Saves the scope, replacing any earlier one; see the [Screener guide](../../../../screener/docs/guides/python.md) |
 
 ```python
 from equicast.models import GeneralSettings, MarketSettings

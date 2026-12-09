@@ -66,7 +66,7 @@ def _look_up_details(
     now = clock()
     website_before = now + 1 if force else now - PROFILE_FRESH_DAYS * _DAY
     growth_before = now + 1 if force else now - CAGR_FRESH_DAYS * _DAY
-    wanted = None if scope is None else store._scope_symbols(scope, ready_only=True)
+    wanted = None if scope is None else store.scope_symbols(scope, ready_only=True)
     years = 1 if scope is None else scope.growth_years
     found = store._lookups_due(website_before, growth_before, years)
     if wanted is not None:

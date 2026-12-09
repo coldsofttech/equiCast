@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from equicast._client._session import Session
-    from equicast.models import User
+    from equicast.models import Scope, User, UserProfile
     from equicast.settings._app import _AppSettingsStore
 
 
@@ -46,6 +46,20 @@ class EquiCast:
         from equicast._client._session import Session
 
         return Session(self._database, self._users, self._users.authenticate(username, password))
+
+    def profiles(self) -> list[UserProfile]:
+        """Return each account's username and picture, oldest first, for a sign-in screen."""
+        from equicast.models._user_profile import UserProfile
+
+        return [UserProfile(*row) for row in self._users.profiles()]
+
+    def guids(self) -> list[str]:
+        """Return every user's GUID, which names that user's cache folders, oldest first."""
+        return self._users.guids()
+
+    def screener_scope(self, guid: str) -> Scope | None:
+        """Return the saved Screener scope of the user with this GUID, if there is one."""
+        return self._users.scope_of_guid(guid)
 
     def recovery_questions(self) -> tuple[tuple[str, ...], ...]:
         """Return the security questions a user may choose from."""
