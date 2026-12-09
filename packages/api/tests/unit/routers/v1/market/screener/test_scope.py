@@ -82,6 +82,9 @@ def base(user_id: int) -> str:
 def test_a_user_who_has_not_chosen_starts_with_the_largest_of_their_country(
     client: TestClient, sync: FakeSync, user_id: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    # Windows reads its own region setting first; use the environment, as on Linux and macOS.
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.delenv("LC_ALL", raising=False)
     monkeypatch.setenv("LANG", "en_GB.UTF-8")
     monkeypatch.setattr("locale.getlocale", lambda: (None, None))
 

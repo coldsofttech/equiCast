@@ -6,6 +6,7 @@ import tempfile
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+from uuid import uuid4
 
 import httpx2 as httpx
 import pytest
@@ -60,14 +61,16 @@ def base_url() -> Iterator[str]:
         yield url
 
 
-@pytest.fixture(scope="session")
-def user_id(base_url: str) -> int:
-    """An account on the server, whose id the per-user market routes are served under."""
-    response = httpx.post(
-        f"{base_url}/api/v1/auth/register",
-        json={"username": "integration", "password": "correct horse battery"},
-    )
-    return int(response.json()["id"])
+@pytest.fixture
+def client(base_url: str) -> Iterator[httpx.Client]:
+    """A client signed in as a new user, so no test sees another's data (routes: ``/users/me``)."""
+    credentials = {"username": f"user-{uuid4().hex[:12]}", "password": "correct horse battery"}
+    httpx.post(f"{base_url}/api/v1/auth/register", json=credentials).raise_for_status()
+    login = httpx.post(f"{base_url}/api/v1/auth/login", json=credentials)
+    login.raise_for_status()
+    headers = {"Authorization": f"Bearer {login.json()['token']}"}
+    with httpx.Client(base_url=base_url, headers=headers, timeout=60) as signed_in:
+        yield signed_in
 
 
 @pytest.fixture(scope="session")
