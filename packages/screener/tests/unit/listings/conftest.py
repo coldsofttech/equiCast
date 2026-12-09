@@ -8,9 +8,9 @@ from equicast_screener._listings import _catalog
 
 @pytest.fixture(autouse=True)
 def _no_extra_listings() -> Iterator[None]:
-    _catalog._set_extra([])
+    _catalog.set_extra_listings([])
     yield
-    _catalog._set_extra([])
+    _catalog.set_extra_listings([])
 
 
 def _bundled(directory: Path, monkeypatch: pytest.MonkeyPatch, files: dict[str, str]) -> None:

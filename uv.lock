@@ -18,6 +18,7 @@ resolution-markers = [
 
 [manifest]
 members = [
+    "equicast",
     "equicast-integrations",
     "equicast-market",
     "equicast-metrics",
@@ -26,6 +27,7 @@ members = [
 
 [manifest.dependency-groups]
 dev = [
+    { name = "equicast", editable = "packages/core" },
     { name = "equicast-integrations", editable = "packages/integrations" },
     { name = "equicast-market", extras = ["cache", "yfinance"], editable = "packages/market" },
     { name = "equicast-metrics", editable = "packages/metrics" },
@@ -586,6 +588,52 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/68/bc/d36966de7304047a1001a7559fbf266c464bb5d8cc85464536ef8c9bcc32/distlib-0.4.4.tar.gz", hash = "sha256:ca4175b4ac7f71223cc30ed7248c45d2b38c2439d8ee6e498ab67ed63cf3508d", size = 621304, upload-time = "2026-10-16T13:56:34.203Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c1/2b/238f02a4927fa2e27aa995371d240a468b52e42eae44a678434aff736b38/distlib-0.4.4-py2.py3-none-any.whl", hash = "sha256:cf09d55b1e85a89576b036aeb71550bfd68320f3f21761ca329eadadad918638", size = 472099, upload-time = "2026-10-16T13:56:32.053Z" },
+]
+
+[[package]]
+name = "equicast"
+source = { editable = "packages/core" }
+dependencies = [
+    { name = "alembic" },
+    { name = "diskcache" },
+    { name = "sqlalchemy" },
+    { name = "yfinance" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "equicast-integrations" },
+    { name = "equicast-market", extra = ["cache", "yfinance"] },
+    { name = "equicast-metrics" },
+    { name = "equicast-screener" },
+    { name = "mypy" },
+    { name = "pandas-stubs" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.13" },
+    { name = "diskcache", specifier = ">=5.6" },
+    { name = "sqlalchemy", specifier = ">=2" },
+    { name = "yfinance", specifier = ">=0.2.40" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "equicast-integrations", editable = "packages/integrations" },
+    { name = "equicast-market", extras = ["cache", "yfinance"], editable = "packages/market" },
+    { name = "equicast-metrics", editable = "packages/metrics" },
+    { name = "equicast-screener", editable = "packages/screener" },
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "pandas-stubs" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.17.4" },
 ]
 
 [[package]]

@@ -35,7 +35,7 @@ def _locale_region() -> str | None:
     return None
 
 
-def _default_scope(known_regions: Collection[str] = ()) -> Scope:
+def default_scope(known_regions: Collection[str] = ()) -> Scope:
     """Return the scope of a user who has not chosen one.
 
     It is the largest securities of the user's country, from the computer's locale; the country

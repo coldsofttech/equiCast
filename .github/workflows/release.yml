@@ -1,7 +1,14 @@
 name: Release
 
-# Checks a published GitHub release: the tag must be vX.Y.Z matching the package versions, and the
-# packages must build. Nothing is published; the packages are not released to PyPI.
+# Runs when a GitHub release is published with a tag vX.Y.Z. It builds the equicast library as
+# compiled wheels with cibuildwheel, one per OS, architecture and Python version, with no sdist and
+# so no .py sources. Each wheel bundles equicast-integrations, equicast-market, equicast-metrics and
+# equicast-screener as compiled modules, so only `equicast` is released. Once the `core`
+# environment is approved (Settings > Environments), the wheels are published to PyPI with trusted
+# publishing (no stored tokens) and attached to the release.
+#
+# The tag must match the version of every package under packages/, because the wheel bundles them
+# all and its smoke test checks they share one version.
 on:
   release:
     types: [published]
@@ -14,62 +21,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  integrations-check:
-    name: integrations check release
+  check-tag:
+    name: ${{ matrix.package }} check tag
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [equicast, equicast-integrations, equicast-market, equicast-metrics, equicast-screener]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
       - name: Check the tag
         uses: ./.github/actions/check-release-tag
         with:
-          package: equicast-integrations
+          package: ${{ matrix.package }}
           prefix: v
-      - name: Build the package
-        run: uv build --package equicast-integrations
 
-  market-check:
-    name: market check release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  # One job per OS and Python version, so the wheels build in parallel.
+  core-build:
+    name: core build (${{ matrix.os }}, cp${{ matrix.python }})
+    needs: check-tag
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
+        python: ["311", "312", "313", "314", "315"]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
-      - name: Check the tag
-        uses: ./.github/actions/check-release-tag
+      - name: Build the compiled wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_BUILD: cp${{ matrix.python }}-*
         with:
-          package: equicast-market
-          prefix: v
-      - name: Build the package
-        run: uv build --package equicast-market
+          package-dir: packages/core
+          output-dir: dist
+      - name: Upload the distribution files
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.os }}-cp${{ matrix.python }}
+          path: dist/*.whl
 
-  metrics-check:
-    name: metrics check release
+  core-publish:
+    name: core publish (PyPI)
+    needs: core-build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: core
+    permissions:
+      contents: write # attach files to the release
+      id-token: write # PyPI trusted publishing
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
-      - name: Check the tag
-        uses: ./.github/actions/check-release-tag
+      - name: Download the distribution files
+        uses: actions/download-artifact@v8
         with:
-          package: equicast-metrics
-          prefix: v
-      - name: Build the package
-        run: uv build --package equicast-metrics
-
-  screener-check:
-    name: screener check release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v7
-      - name: Check the tag
-        uses: ./.github/actions/check-release-tag
-        with:
-          package: equicast-screener
-          prefix: v
-      - name: Build the package
-        run: uv build --package equicast-screener
+          pattern: dist-*
+          merge-multiple: true
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Attach the files to the release
+        uses: ./.github/actions/attach-release-files

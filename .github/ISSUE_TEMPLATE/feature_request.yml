@@ -7,6 +7,7 @@ body:
     attributes:
       label: Which part is this for?
       options:
+        - Core package (equicast)
         - Integrations package (equicast-integrations)
         - Market package (equicast-market)
         - Metrics package (equicast-metrics)

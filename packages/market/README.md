@@ -19,7 +19,7 @@ the numbers come from can change without anything else changing.
 - **Events**: earnings (including the next expected date), analyst rating changes and stock splits.
 - **Fund details**: fund family, category, expense ratio, launch date and beta for ETFs and funds.
 - **Market open or closed**: whether a symbol's market is trading right now.
-- **Company icons**: a small logo image for a company website.
+- **Company icons**: a small logo image for a company website, and `domain_of` to get the domain it comes from.
 - **Many symbols at once**: a snapshot of the latest figures for a whole list of symbols in one go,
   which is what the Screener uses to fill its table.
 

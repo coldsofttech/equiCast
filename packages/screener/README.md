@@ -80,6 +80,22 @@ For the extra detail, also pass `website=provider.website`, `fund_facts=provider
 Prices are refreshed daily, growth and figures such as market cap and P/E weekly, and names,
 sectors, industries and websites monthly.
 
+## Adding your own securities
+
+Add securities that the shipped list lacks, or correct ones it has:
+
+```python
+from equicast_screener import set_extra_listings, valid_listing
+
+entry = valid_listing({"symbol": "ABC.L", "type": "EQUITY", "name": "ABC plc"})
+if entry is not None:
+    set_extra_listings([entry])
+```
+
+`default_scope()` gives the scope a new user starts with, and `LOOKUPS_PER_SECOND` is how many securities are looked up per second before a speed has been measured.
+
+`MINOR_UNITS` maps currencies quoted in a small unit, such as `GBp` for pence, to the main one.
+
 ## Handling errors
 
 Everything the Screener raises is a `ScreenerError`:

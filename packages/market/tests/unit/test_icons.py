@@ -1,6 +1,6 @@
 import pytest
 
-from equicast_market._icons import _domain_of
+from equicast_market._icons import domain_of
 from equicast_market.config._settings import _FAVICON_URL, _MAX_ICON_BYTES
 
 
@@ -30,7 +30,7 @@ def test_max_icon_bytes_is_a_sensible_limit() -> None:
     ],
 )
 def test_domain_of_returns_the_lowercase_host(website: str, domain: str) -> None:
-    assert _domain_of(website) == domain
+    assert domain_of(website) == domain
 
 
 @pytest.mark.parametrize(
@@ -56,20 +56,20 @@ def test_domain_of_returns_the_lowercase_host(website: str, domain: str) -> None
     ],
 )
 def test_domain_of_refuses_invalid_addresses(website: str) -> None:
-    assert _domain_of(website) is None
+    assert domain_of(website) is None
 
 
 def test_domain_of_refuses_a_label_longer_than_63_characters() -> None:
-    assert _domain_of(f"https://{'a' * 63}.com") == f"{'a' * 63}.com"
-    assert _domain_of(f"https://{'a' * 64}.com") is None
+    assert domain_of(f"https://{'a' * 63}.com") == f"{'a' * 63}.com"
+    assert domain_of(f"https://{'a' * 64}.com") is None
 
 
 def test_domain_of_refuses_a_host_longer_than_253_characters() -> None:
     long_host = ".".join(["a" * 60] * 5) + ".com"
     assert len(long_host) > 253
-    assert _domain_of(f"https://{long_host}") is None
+    assert domain_of(f"https://{long_host}") is None
 
 
 def test_domain_of_refuses_a_tld_longer_than_63_characters() -> None:
-    assert _domain_of(f"https://example.{'a' * 63}") is not None
-    assert _domain_of(f"https://example.{'a' * 64}") is None
+    assert domain_of(f"https://example.{'a' * 63}") is not None
+    assert domain_of(f"https://example.{'a' * 64}") is None

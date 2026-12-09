@@ -12,6 +12,7 @@ One uv workspace holds the packages under `packages/`, each with its own `src/`,
 
 | Package | What it is |
 | --- | --- |
+| `core` | The `equicast` library |
 | `market` | The `equicast-market` library |
 
 Repository docs are in `docs/`.

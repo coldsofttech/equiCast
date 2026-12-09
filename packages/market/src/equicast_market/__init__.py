@@ -9,6 +9,7 @@ from equicast_market import _logs as _logs  # attaches the NullHandler
 
 if _typing.TYPE_CHECKING:
     from equicast_market._errors import MarketDataError, RateLimitError
+    from equicast_market._icons import domain_of
     from equicast_market._models import (
         CompanyProfile,
         Dividend,
@@ -52,12 +53,14 @@ __all__ = [
     "Snapshot",
     "SplitEvent",
     "__version__",
+    "domain_of",
 ]
 
 _MODULES = {
     "MarketDataError": "equicast_market._errors",
     "RateLimitError": "equicast_market._errors",
     "MarketDataProvider": "equicast_market._provider",
+    "domain_of": "equicast_market._icons",
 }
 
 

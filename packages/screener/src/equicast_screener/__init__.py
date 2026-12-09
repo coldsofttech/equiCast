@@ -7,6 +7,7 @@ import typing as _typing
 from equicast_screener import _logs as _logs
 
 if _typing.TYPE_CHECKING:
+    from equicast_screener._currencies import MINOR_UNITS
     from equicast_screener._errors import (
         InvalidPageError,
         InvalidRangeError,
@@ -19,6 +20,7 @@ if _typing.TYPE_CHECKING:
         ScreenerError,
         ScreenerInputError,
     )
+    from equicast_screener._listings._catalog import set_extra_listings, valid_listing
     from equicast_screener._models import (
         Listing,
         Scope,
@@ -30,10 +32,14 @@ if _typing.TYPE_CHECKING:
         ScreenFilter,
         SyncStatus,
     )
+    from equicast_screener._scope import default_scope
     from equicast_screener._store import ScreenerStore
     from equicast_screener._sync import ScreenerSync
+    from equicast_screener._sync._settings import LOOKUPS_PER_SECOND
 
 __all__ = [
+    "LOOKUPS_PER_SECOND",
+    "MINOR_UNITS",
     "InvalidPageError",
     "InvalidRangeError",
     "InvalidRefreshModeError",
@@ -55,6 +61,9 @@ __all__ = [
     "ScreenerStore",
     "ScreenerSync",
     "SyncStatus",
+    "default_scope",
+    "set_extra_listings",
+    "valid_listing",
 ]
 
 # Where each public name lives; it is imported when first asked for.
@@ -80,6 +89,11 @@ _EXPORTS = {
     "SyncStatus": "_models",
     "ScreenerStore": "_store",
     "ScreenerSync": "_sync",
+    "MINOR_UNITS": "_currencies",
+    "default_scope": "_scope",
+    "LOOKUPS_PER_SECOND": "_sync._settings",
+    "set_extra_listings": "_listings._catalog",
+    "valid_listing": "_listings._catalog",
 }
 
 

@@ -8,6 +8,7 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 | Package | What it does |
 | --- | --- |
+| `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. Re-exports what an application needs from the other packages. Depends on every other package. See its [architecture](../packages/core/docs/architecture.md). |
 | `packages/integrations` | Readers for broker and spreadsheet exports. Depends on no other package. See its [architecture](../packages/integrations/docs/architecture.md). |
 | `packages/market` | Market data. See its [architecture](../packages/market/docs/architecture.md). |
 | `packages/metrics` | Growth and risk figures calculated from a price history. Depends on `market`. See its [architecture](../packages/metrics/docs/architecture.md). |
@@ -15,18 +16,22 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 ## How the packages fit together
 
-The application asks `market` for data, `metrics` turns price histories into figures, and `screener` keeps a local copy to search. The vendor is only ever reached through `market`.
+The application talks to `core`, which owns the user's own data and builds on the other packages. `market` supplies data, `metrics` turns price histories into figures, `screener` keeps a local copy to search, and `integrations` reads broker files. The vendor is only ever reached through `market`. No package depends on `core`.
 
 ```mermaid
 flowchart LR
     V[Yahoo Finance] --> M[equicast-market]
-    M -->|prices, history, details| A[equiCast app]
-    A -->|price history| R[equicast-metrics]
-    R -->|figure or None| A
+    F[broker files] --> I[equicast-integrations]
+    M -->|prices, history, details| C[equicast core]
+    I -->|trades, positions| C
+    C -->|price history| R[equicast-metrics]
+    R -->|figure or None| C
     M -->|provider functions, passed in by the app| S[equicast-screener]
     R -->|growth and volatility| S
     S <--> D[(screener database)]
-    A -->|screens and searches| S
+    C <--> U[(user database)]
+    C -->|screens and searches| S
+    A[application] --> C
 ```
 
 ## Workflows

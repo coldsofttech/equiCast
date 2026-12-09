@@ -16,7 +16,7 @@ def _domain_pattern() -> Pattern[str]:
     return re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
 
-def _domain_of(website: str) -> str | None:
+def domain_of(website: str) -> str | None:
     """Return the host name of a website address, or ``None`` if it is not a valid one."""
     from urllib.parse import urlparse
 
@@ -41,7 +41,7 @@ def _fetch_favicon(website: str) -> bytes | None:
     from equicast_market._logs import _logger
     from equicast_market.config._settings import _FAVICON_URL, _MAX_ICON_BYTES, _TIMEOUT_SECONDS
 
-    domain = _domain_of(website)
+    domain = domain_of(website)
     if domain is None:
         return None
     url = _FAVICON_URL.format(domain=quote(domain))

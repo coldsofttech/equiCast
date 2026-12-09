@@ -3,7 +3,7 @@ import sys
 import pytest
 
 from equicast_screener._models import ScopeRule
-from equicast_screener._scope import _default_scope, _locale_region
+from equicast_screener._scope import _locale_region, default_scope
 from equicast_screener._sync._settings import DEFAULT_SCOPE_LIMIT, FALLBACK_REGION
 
 
@@ -42,7 +42,7 @@ def test_a_locale_with_no_country_has_no_region(monkeypatch: pytest.MonkeyPatch)
 def test_the_default_is_the_largest_of_the_users_region(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LANG", "en_GB.UTF-8")
 
-    scope = _default_scope({"us", "gb"})
+    scope = default_scope({"us", "gb"})
 
     assert scope.everything is False
     assert scope.rules == (ScopeRule("region", ("gb",)),)
@@ -50,10 +50,10 @@ def test_the_default_is_the_largest_of_the_users_region(monkeypatch: pytest.Monk
 
 
 def test_an_unknown_locale_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert _default_scope().rules == (ScopeRule("region", (FALLBACK_REGION,)),)
+    assert default_scope().rules == (ScopeRule("region", (FALLBACK_REGION,)),)
 
 
 def test_a_region_without_securities_falls_back(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LANG", "en_ZZ")
 
-    assert _default_scope({"us"}).rules == (ScopeRule("region", (FALLBACK_REGION,)),)
+    assert default_scope({"us"}).rules == (ScopeRule("region", (FALLBACK_REGION,)),)

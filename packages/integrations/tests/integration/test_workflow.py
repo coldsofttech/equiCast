@@ -4,7 +4,7 @@ import pytest
 
 from equicast_integrations import PROVIDERS, ParseResult, detect_provider
 
-FIXTURES = Path(__file__).parents[1] / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "imports"
 
 
 def _import(name: str) -> tuple[str, ParseResult]:

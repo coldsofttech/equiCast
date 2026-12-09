@@ -9,13 +9,13 @@ from equicast_screener._listings import _catalog
 
 @pytest.fixture(autouse=True)
 def _no_extra_listings() -> Iterator[None]:
-    _catalog._set_extra([])
+    _catalog.set_extra_listings([])
     yield
-    _catalog._set_extra([])
+    _catalog.set_extra_listings([])
 
 
 def test_a_valid_listing_is_normalized() -> None:
-    listing = _catalog._valid_listing(
+    listing = _catalog.valid_listing(
         {"symbol": " vwrl.l ", "name": "Vanguard", "type": "etf", "region": "GB", "currency": "gbp"}
     )
 
@@ -33,11 +33,11 @@ def test_a_valid_listing_is_normalized() -> None:
     ],
 )
 def test_an_invalid_listing_is_refused(entry: object) -> None:
-    assert _catalog._valid_listing(entry) is None
+    assert _catalog.valid_listing(entry) is None
 
 
 def test_a_listing_needs_only_a_symbol_and_a_type() -> None:
-    assert _catalog._valid_listing({"symbol": "x", "type": "ETF"}) == Listing("X", "", "ETF")
+    assert _catalog.valid_listing({"symbol": "x", "type": "ETF"}) == Listing("X", "", "ETF")
 
 
 def test_the_shipped_listings_are_all_valid_and_cover_every_type() -> None:
@@ -90,7 +90,7 @@ def test_an_added_listing_replaces_the_shipped_one_with_the_same_symbol() -> Non
     shipped = next(item for item in _catalog._all_listings() if item.symbol == "AAPL")
     fixed = Listing("AAPL", "Apple (corrected)", "EQUITY", "NMS", "us", "USD")
 
-    _catalog._set_extra([fixed, Listing("ZZZZ", "New Co", "EQUITY")])
+    _catalog.set_extra_listings([fixed, Listing("ZZZZ", "New Co", "EQUITY")])
 
     everything = _catalog._all_listings()
     assert [item.name for item in everything if item.symbol == "AAPL"] == ["Apple (corrected)"]

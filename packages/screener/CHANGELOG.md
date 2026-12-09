@@ -21,6 +21,7 @@ All notable changes to `equicast-screener` are documented here. The format follo
 - Refreshes can fetch on several threads at once, and wait and carry on by themselves when the vendor limits requests.
 - Each user has their own Screener data, kept compact on disk and rebuilt automatically if it is deleted.
 - A small public interface: only what applications need is public, and internal names start with an underscore.
+- Add your own securities to the shipped list, look up which currencies are quoted in pence or other small units, and read the default scope and how fast securities are looked up.
 - Starts quickly: parts of the package are loaded only when first used.
 
 ### Changed
