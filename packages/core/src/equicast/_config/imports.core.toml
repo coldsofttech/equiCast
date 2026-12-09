@@ -1,0 +1,15 @@
+# Largest file and most rows an import reads, and how long a preview can be committed for.
+[import_limits]
+max_file_bytes = 5_242_880
+max_rows = 5000
+preview_seconds = 900
+
+# Page size of the import history when the caller gives none.
+[import_paging]
+default_limit = 20
+
+[import_messages]
+# Shown with a trades file in an average-cost account, whose trades become one position.
+average_cost_note = "Your transaction type is average cost, so these trades are folded into one position per holding. They are not kept as separate entries."
+# Why a positions file is refused in a per-transaction account.
+positions_refused = "Your transaction type is per transaction, so a file of positions cannot be imported. Import a file of trades instead, or change your transaction type to average cost (possible only while no account holds shares)."

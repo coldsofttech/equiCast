@@ -1,0 +1,6 @@
+[index_providers]
+community_url = "https://coldsofttech.github.io/equiCast/index-providers.json"
+config_dir = "Config"
+cache_file = "index_providers.json"
+max_list_bytes = 200_000
+fetch_timeout = 10

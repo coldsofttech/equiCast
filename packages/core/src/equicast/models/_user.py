@@ -1,0 +1,26 @@
+"""The user account model."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class User:
+    """A stored account."""
+
+    id: int
+    username: str
+    first_name: str = ""
+    last_name: str = ""
+    picture: bytes | None = None
+    picture_type: str | None = None
+    currency: str = "GBP"
+    transaction_type: str = "average_cost"
+    tax_residency: str = "UK"
+    income_tax_band: str = "basic"
+    news_days: int = 30
+    live_refresh_minutes: int = 5
+    default_period: str = "MAX"
+    market_provider: str = "yahoo_finance"
+    screener_show_all: bool = False
