@@ -23,6 +23,7 @@ _EXPORTS = {
         "RecoveryNotSetError",
         "TooManyAttemptsError",
         "UnknownAccountError",
+        "UnknownGoalError",
         "UnknownHoldingError",
         "UnknownImportError",
         "UnknownPieError",

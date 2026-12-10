@@ -1,9 +1,11 @@
-"""The pie and watchlist tables of the initial schema."""
+"""The pie, watchlist and goal tables of the initial schema."""
 
 from __future__ import annotations
 
 import sqlalchemy as sa
 from alembic import op
+
+from equicast._db._migrations import _goal_tables
 
 
 def _create() -> None:
@@ -64,8 +66,10 @@ def _create() -> None:
         sa.UniqueConstraint("watchlist_id", "symbol"),
         sqlite_autoincrement=True,
     )
+    _goal_tables._create()
 
 
 def _drop() -> None:
+    _goal_tables._drop()
     for table in ("watchlist_items", "watchlists", "pie_holdings", "pies"):
         op.drop_table(table)

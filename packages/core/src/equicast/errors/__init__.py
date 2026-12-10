@@ -16,6 +16,7 @@ if TYPE_CHECKING:
         NotFoundError,
         ValidationError,
     )
+    from equicast.errors._goals import UnknownGoalError
     from equicast.errors._holdings import HoldingExistsError, UnknownHoldingError
     from equicast.errors._imports import (
         DuplicateImportError,
@@ -91,6 +92,7 @@ __all__ = [
     "ScreenerInputError",
     "TooManyAttemptsError",
     "UnknownAccountError",
+    "UnknownGoalError",
     "UnknownHoldingError",
     "UnknownImportError",
     "UnknownPieError",
@@ -137,6 +139,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "ScreenerInputError": "equicast.errors._screener",
     "TooManyAttemptsError": "equicast.errors._users",
     "UnknownAccountError": "equicast.errors._accounts",
+    "UnknownGoalError": "equicast.errors._goals",
     "UnknownHoldingError": "equicast.errors._holdings",
     "UnknownImportError": "equicast.errors._imports",
     "UnknownPieError": "equicast.errors._pies",

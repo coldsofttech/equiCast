@@ -5,6 +5,8 @@ from __future__ import annotations
 from equicast._db.models import (
     AccountTable,
     AppSettingTable,
+    GoalSourceTable,
+    GoalTable,
     HoldingTable,
     ImportBatchTable,
     ImportBatchTickerTable,
@@ -27,6 +29,8 @@ from equicast._db.models import (
 TABLES = {
     "accounts": AccountTable,
     "app_settings": AppSettingTable,
+    "goal_sources": GoalSourceTable,
+    "goals": GoalTable,
     "holdings": HoldingTable,
     "import_batches": ImportBatchTable,
     "import_batch_tickers": ImportBatchTickerTable,

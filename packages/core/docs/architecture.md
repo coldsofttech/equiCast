@@ -60,6 +60,7 @@ packages/core/src/equicast/
   screener/         the local securities screen: store, sync, filters and its own database
   metrics/          growth and risk measures: CAGR, volatility, Sharpe ratio, drawdown, pressure
   watchlists/       followed instruments: lists, symbols and their latest figures
+  goals/            targets funded by accounts and pies, and their progress
   workspace/        Workspace: one user's cache folder layout (Screener store, market cache)
   templates/        files shipped for users to download
 ```

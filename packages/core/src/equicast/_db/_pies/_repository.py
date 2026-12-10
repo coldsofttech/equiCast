@@ -61,9 +61,11 @@ class PieRepository(_PiesPart):
         """Remove a pie and its holdings."""
         from sqlalchemy import delete
 
+        from equicast._db._goals._cleanup import _delete_for_pie
         from equicast._db.models import PieHoldingTable, PieTable
 
         with self._database.session() as session:
+            _delete_for_pie(session, pie_id)
             session.execute(delete(PieHoldingTable).where(PieHoldingTable.pie_id == pie_id))
             session.execute(delete(PieTable).where(PieTable.id == pie_id))
             session.commit()
@@ -115,9 +117,11 @@ class PieRepository(_PiesPart):
         """Remove every pie of an account, with its holdings."""
         from sqlalchemy import delete, select
 
+        from equicast._db._goals._cleanup import _delete_for_account
         from equicast._db.models import PieHoldingTable, PieTable
 
         with self._database.session() as session:
+            _delete_for_account(session, account_id)
             pie_ids = select(PieTable.id).where(PieTable.account_id == account_id)
             session.execute(delete(PieHoldingTable).where(PieHoldingTable.pie_id.in_(pie_ids)))
             session.execute(delete(PieTable).where(PieTable.account_id == account_id))

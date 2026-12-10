@@ -6,6 +6,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
+- Goals: targets funded by shares of accounts and pies, with progress and automatic achievement.
 - HTML test reports with test timings, from local runs and as CI downloads.
 - The core library behind equiCast, which never prints or exits so any front end can reuse it. Works with Python 3.14 and newer.
 - Sign-in with a local user database, with each user's data kept on their own computer, and profiles with a name, username and picture.

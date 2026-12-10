@@ -9,6 +9,8 @@ if TYPE_CHECKING:
     from equicast._db.models._account import AccountTable
     from equicast._db.models._app_setting import AppSettingTable
     from equicast._db.models._base import Base
+    from equicast._db.models._goal import GoalTable
+    from equicast._db.models._goal_source import GoalSourceTable
     from equicast._db.models._holding import HoldingTable
     from equicast._db.models._import_batch import ImportBatchTable
     from equicast._db.models._import_batch_ticker import ImportBatchTickerTable
@@ -30,6 +32,8 @@ __all__ = [
     "AccountTable",
     "AppSettingTable",
     "Base",
+    "GoalSourceTable",
+    "GoalTable",
     "HoldingTable",
     "ImportBatchTable",
     "ImportBatchTickerTable",
@@ -55,6 +59,8 @@ _EXPORTS = {
     "equicast._db.models._account": ("AccountTable",),
     "equicast._db.models._app_setting": ("AppSettingTable",),
     "equicast._db.models._base": ("Base",),
+    "equicast._db.models._goal": ("GoalTable",),
+    "equicast._db.models._goal_source": ("GoalSourceTable",),
     "equicast._db.models._holding": ("HoldingTable",),
     "equicast._db.models._import_batch": ("ImportBatchTable",),
     "equicast._db.models._import_batch_ticker": ("ImportBatchTickerTable",),
