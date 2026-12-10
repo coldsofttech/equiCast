@@ -6,13 +6,13 @@ How the `equicast` library is packaged and released to PyPI. Only the core is re
 
 | Where | What you get | Built with |
 |---|---|---|
-| 64-bit Windows, Linux or macOS with Python 3.11.5 or newer | the `equicast` compiled wheels on PyPI (no sdist) | `PYD_BUILD=1 uv build --wheel --package equicast` |
+| 64-bit Windows, Linux or macOS with Python 3.14 or newer | the `equicast` compiled wheels on PyPI (no sdist) | `PYD_BUILD=1 uv build --wheel --package equicast` |
 
 The core has no installer.
 
 ## The PyPI package: `equicast`
 
-The distribution is named `equicast`. One wheel holds the importable package `equicast`. It is compiled into one binary (`<name>.<tag>.pyd` on Windows, `<name>.<tag>.so` elsewhere), with a folder of the same name beside it holding `.pyi` type stubs, a `py.typed` marker and the settings, templates and database migrations the package reads from disk. The stub folders have no `__init__.py`, so Python loads the binaries. The wheel holds no `.py` sources except the database migrations. It has no command and no extras, and it supports Python 3.11.5 to 3.15.
+The distribution is named `equicast`. One wheel holds the importable package `equicast`. It is compiled into one binary (`<name>.<tag>.pyd` on Windows, `<name>.<tag>.so` elsewhere), with a folder of the same name beside it holding `.pyi` type stubs, a `py.typed` marker and the settings, templates and database migrations the package reads from disk. The stub folders have no `__init__.py`, so Python loads the binaries. The wheel holds no `.py` sources except the database migrations. It has no command and no extras, and it supports Python 3.14 and newer.
 
 Because the three packages are inside the wheel, `packages/core/pyproject.toml` lists only their third-party dependencies (`alembic`, `diskcache`, `sqlalchemy` and `yfinance`). The workspace packages themselves are in its `dev` dependency group, so development and tests use the source.
 
@@ -40,7 +40,7 @@ The tag must equal the version of every package under `packages/`, for example `
 1. Bump `__version__` in each package under `packages/` and move the `[Unreleased]` entries in the root `CHANGELOG.md` under the new version, in a pull request.
 2. After it is merged, publish a GitHub release tagged `v<version>`.
 3. `release.yml` sees the `v` prefix and runs three jobs:
-   - **`check-tag`** checks the tag equals the version of `equicast` (it fails if they differ). **`core-build`** then builds one wheel per OS, architecture and Python version with cibuildwheel, as parallel jobs (Linux x86-64 and arm64, Windows, and macOS Intel and Apple silicon, for Python 3.11 to 3.15). Each wheel gets a short smoke test (`packages/core/scripts/wheel_smoke.py`) that checks the compiled binary loads, reports the right version, and signs in a user in a throwaway database. The unit tests are not repeated, because every pull request already runs them on the source.
+   - **`check-tag`** checks the tag equals the version of `equicast` (it fails if they differ). **`core-build`** then builds one wheel per OS, architecture and Python version with cibuildwheel, as parallel jobs (Linux x86-64 and arm64, Windows, and macOS Intel and Apple silicon, for Python 3.14 and 3.15). Each wheel gets a short smoke test (`packages/core/scripts/wheel_smoke.py`) that checks the compiled binary loads, reports the right version, and signs in a user in a throwaway database. The unit tests are not repeated, because every pull request already runs them on the source.
    - **`core-publish`** runs in the `core` environment, so it waits for a reviewer's approval. It publishes the files to PyPI, then attaches them to the GitHub release.
 4. Check the new version on PyPI and install it in a clean environment: `uv run --with equicast==<version> python -c "import equicast; print(equicast.__version__)"`.
 

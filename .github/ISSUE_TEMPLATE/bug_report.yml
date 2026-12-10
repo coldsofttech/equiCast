@@ -40,7 +40,7 @@ body:
       label: Environment
       description: Operating system and version, Python version, and how you installed it.
       placeholder: |
-        Windows 11, Python 3.13, installed with pip
+        Windows 11, Python 3.14, installed with pip
   - type: textarea
     id: logs
     attributes:

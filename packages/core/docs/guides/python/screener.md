@@ -27,7 +27,7 @@ for row in page.rows:
 
 ## Installation
 
-The Screener is part of `equicast`: `pip install equicast`. It needs Python 3.11.5 or newer.
+The Screener is part of `equicast`: `pip install equicast`. It needs Python 3.14 or newer.
 
 ## Refreshing
 

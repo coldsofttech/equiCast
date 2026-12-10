@@ -40,9 +40,22 @@ print(result.trades_added, result.duplicates_skipped, result.unresolved)
   `(name, exchange, instrument_type, website)` for a new holding, or `None`.
 - `runs` sorts by `created_at`, `account_id`, `holdings_count`, `trades_count` or `total_value`.
 
-A preview expires, after which `commit` raises `UnknownImportError`. Importing the same file into
-an account again raises `DuplicateImportError`. A file over `MAX_FILE_BYTES` or `MAX_ROWS` raises
-`ValidationError`.
+A preview expires, after which `commit` raises `UnknownImportError`. Importing a file into an
+account again raises `DuplicateImportError` once all its tickers have been imported. A file over
+`MAX_FILE_BYTES` or `MAX_ROWS` raises `ValidationError`.
+
+## How an import behaves
+
+- A positions file is refused for a user who tracks every transaction, as it has no trades to keep.
+- A ticker you already hold is added to, never replaced.
+- Trades are replayed by date. A sell larger than the quantity held on its date is rejected.
+- A trade already recorded is skipped, so overlapping exports are safe. With average cost, import
+  the oldest file first.
+- Trading 212 tickers are matched from your saved mapping, then the ISIN, then a guess from the
+  ticker and currency. An instrument with no symbol is left out. Other files' tickers are used as
+  they are, unless you saved a mapping.
+- Importing only some tickers of a file leaves the rest available to import later.
+- Splits, mergers and similar are reported, not applied.
 
 ## ImportPreview
 

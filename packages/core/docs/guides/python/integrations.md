@@ -22,7 +22,7 @@ for bad in result.invalid_rows:
 ## Installation
 
 `equicast.integrations` is part of the `equicast` package, so `pip install equicast` installs it. It
-needs Python 3.11.5 or newer.
+needs Python 3.14 or newer.
 
 ## Readers
 

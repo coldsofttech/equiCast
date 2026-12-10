@@ -1,0 +1,33 @@
+name: ISIN override
+
+# A maintainer replies `/isin` (accept the ISIN the user reported in the issue) or `/isin <ISIN>`
+# (use this one instead) to an `isin-missing` issue; this opens a pull request that adds the ISIN to
+# the community list the desktop app downloads (pages/isin-overrides.json).
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  override:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'isin-missing') &&
+      startsWith(github.event.comment.body, '/isin') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITLE: ${{ github.event.issue.title }}
+      BODY: ${{ github.event.issue.body }}
+      COMMENT: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Add the ISIN and open the pull request
+        run: python3 -m automations.isin_override

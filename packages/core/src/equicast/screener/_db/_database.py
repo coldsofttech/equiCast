@@ -105,8 +105,7 @@ class _ScreenerDatabase:
     def reclaim(self) -> None:
         """Give the space of deleted rows back to the disk, which the file does not do by itself."""
         with self._engine.connect() as connection:
-            # Each step frees one page. executescript runs every step on all Python versions,
-            # while execute stops after the first one before Python 3.12.
+            # Each step frees one page, and executescript runs every step.
             cursor = connection.connection.cursor()
             try:
                 cursor.executescript("PRAGMA incremental_vacuum")
