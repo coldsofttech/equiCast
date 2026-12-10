@@ -6,7 +6,7 @@ import { PieAllocations } from '../PieAllocations/PieAllocations.jsx';
  * @param {object} props
  * @param {number} props.accountId
  * @param {number} props.pieId
- * @param {{symbol: string}[]} props.holdings
+ * @param {{symbol: string, base_currency?: string}[]} props.holdings
  * @param {Record<string, {name: string, icon_url: string}>} props.instruments
  * @param {(amount: number) => string} props.money
  * @param {string} props.currency
@@ -28,7 +28,7 @@ export function PieActivity({ holdings, instruments, money, ...rest }) {
       <Transactions
         {...rest}
         key={rest.pieId}
-        choices={holdings.map(({ symbol }) => ({ symbol }))}
+        choices={holdings.map(({ symbol, base_currency }) => ({ symbol, currency: base_currency }))}
         held={Object.keys(instruments)}
       />
     </>

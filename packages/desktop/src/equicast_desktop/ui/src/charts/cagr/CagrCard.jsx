@@ -59,7 +59,8 @@ function Figure({ value, active, delay, className }) {
 /**
  * Compound annual growth over the trailing 10, 5, 3, 2 and 1 years, as bars growing out of a
  * centre line (green up, red down) scaled to the largest figure. Loads on its own, so the page
- * header never waits for price history; windows without enough history are left out.
+ * header never waits for price history; windows without enough history are left out, and the
+ * whole card is when no window has enough.
  *
  * `load` replaces the instrument lookup for a symbol with another source of rates, such as a pie's;
  * keep it stable (memoised), since a new one reloads the card.
@@ -111,6 +112,7 @@ export function CagrCard({
         return value == null ? [] : [{ years, value }];
       })
     : [];
+  if (rates && rows.length === 0) return null;
   const hero = rows[0];
   const largest = Math.max(...rows.map((row) => Math.abs(row.value)), Number.EPSILON);
 
@@ -145,7 +147,6 @@ export function CagrCard({
           ))}
         </div>
       )}
-      {rates && rows.length === 0 && <p className="muted">Not enough price history yet.</p>}
       {rows.length > 0 && (
         <ul className="cagr-list">
           {rows.map(({ years, value }, index) => {

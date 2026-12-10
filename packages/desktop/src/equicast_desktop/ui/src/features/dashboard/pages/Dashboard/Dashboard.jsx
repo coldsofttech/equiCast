@@ -1,13 +1,17 @@
 import './Dashboard.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import config from '../../../../config/config.json';
 import { listAccounts } from '../../../../api/accounts/index.js';
 import { Icon } from '../../../../icons/Icon.jsx';
+import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
+import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
+import { DashboardGoals } from '../../components/DashboardGoals/DashboardGoals.jsx';
 import { PinnedWatchlist } from '../../components/PinnedWatchlist/PinnedWatchlist.jsx';
+import { SectionHeading } from '../../components/SectionHeading/SectionHeading.jsx';
 
 /**
  * @typedef {{ id: number, name: string, icon: string, account_type: string, value: number,
@@ -31,6 +35,11 @@ export function Dashboard({ user, balancesHidden = false }) {
   const [accounts, setAccounts] = useState(/** @type {Account[]} */ ([]));
   const [loadError, setLoadError] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const headingRef = useRef(null);
+  const change = (/** @type {number} */ profit, /** @type {number} */ percent) => {
+    const sign = profit < 0 ? '-' : '+';
+    return `${sign}${money(Math.abs(profit))} (${sign}${Math.abs(percent).toFixed(1)}%)`;
+  };
 
   useEffect(() => {
     let current = true;
@@ -49,15 +58,35 @@ export function Dashboard({ user, balancesHidden = false }) {
     };
   }, []);
 
+  const createAccount = () => navigate(accountsRoute, { state: { create: true } });
+
+  const total = accounts.reduce((sum, account) => sum + account.value, 0);
+  const profit = accounts.reduce((sum, account) => sum + account.profit, 0);
   const netWorth = balancesHidden
     ? mask
     : new Intl.NumberFormat(undefined, {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
-      }).format(accounts.reduce((sum, account) => sum + account.value, 0));
+      }).format(total);
+  const totalChange = change(profit, total === profit ? 0 : (profit / (total - profit)) * 100);
+
   return (
     <>
-      <section className="hero" aria-labelledby="dashboard-title">
+      <CompactBar headingRef={headingRef} name="Dashboard">
+        {loaded && !loadError && (
+          <>
+            <strong>
+              {currency} {netWorth}
+            </strong>{' '}
+            {accounts.length > 0 && (
+              <span className={profitClass(profit, 'muted')}>
+                {balancesHidden ? shortMask : totalChange}
+              </span>
+            )}
+          </>
+        )}
+      </CompactBar>
+      <section ref={headingRef} className="hero" aria-labelledby="dashboard-title">
         <h2 id="dashboard-title" className="eyebrow">
           Dashboard
         </h2>
@@ -73,26 +102,29 @@ export function Dashboard({ user, balancesHidden = false }) {
 
       <div className="bento">
         <section className="bento-wide" aria-labelledby="accounts-title">
-          <h2 id="accounts-title" className="section-title">
-            <Link className="section-title-link" to={accountsRoute}>
-              Accounts
-            </Link>
-          </h2>
+          <SectionHeading
+            id="accounts-title"
+            title="Accounts"
+            to={accountsRoute}
+            seeAll={
+              accounts.length > 0 ? { to: accountsRoute, label: 'See all accounts' } : undefined
+            }
+            addLabel="New account"
+            onAdd={createAccount}
+          />
           {loadError && (
             <p className="login-error" role="alert">
               {loadError}
             </p>
           )}
           {!loaded ? (
-            <p className="muted" aria-busy="true">
-              Loading accounts…
-            </p>
+            <PageLoading label="Loading accounts…" />
           ) : accounts.length === 0 ? (
             <EmptyState
               title="No accounts yet"
               description="Create an account to start tracking pies and holdings against it."
               action="Create an account"
-              onAction={() => navigate(accountsRoute, { state: { create: true } })}
+              onAction={createAccount}
             />
           ) : (
             <ul className="account-tiles">
@@ -109,11 +141,7 @@ export function Dashboard({ user, balancesHidden = false }) {
                     {balancesHidden ? mask : money(account.value)}
                   </p>
                   <p className={profitClass(account.profit, 'account-tile-change muted')}>
-                    {balancesHidden
-                      ? shortMask
-                      : `${account.profit < 0 ? '-' : '+'}${money(Math.abs(account.profit))} (${
-                          account.profit < 0 ? '-' : '+'
-                        }${Math.abs(account.profit_pct).toFixed(1)}%)`}
+                    {balancesHidden ? shortMask : change(account.profit, account.profit_pct)}
                   </p>
                   <p className="account-tile-counts muted">
                     {account.pies_count} {account.pies_count === 1 ? 'pie' : 'pies'} ·{' '}
@@ -127,16 +155,7 @@ export function Dashboard({ user, balancesHidden = false }) {
 
         <PinnedWatchlist refreshMinutes={user.live_refresh_minutes} />
 
-        <section aria-labelledby="goals-title">
-          <h2 id="goals-title" className="section-title">
-            Goals
-          </h2>
-          <EmptyState
-            title="No active goals"
-            description="Set a goal and map accounts or pies to it to track progress toward it."
-            action="Set a goal"
-          />
-        </section>
+        <DashboardGoals refreshMinutes={user.live_refresh_minutes} hidden={balancesHidden} />
       </div>
     </>
   );

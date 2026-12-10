@@ -1,0 +1,34 @@
+.goal-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.goal-progress progress {
+  flex: 1;
+  min-width: 6rem;
+  height: 8px;
+  appearance: none;
+  overflow: hidden;
+  background: var(--chip-bg);
+  border: 0;
+  border-radius: 999px;
+}
+
+.goal-progress progress::-webkit-progress-bar {
+  background: var(--chip-bg);
+}
+
+.goal-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.goal-progress progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.goal-progress-figure {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}

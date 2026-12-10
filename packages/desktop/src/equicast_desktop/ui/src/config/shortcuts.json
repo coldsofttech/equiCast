@@ -18,6 +18,12 @@
     "detail": "Opens your watchlists."
   },
   {
+    "id": "goals",
+    "keys": ["Ctrl", "Shift", "G"],
+    "action": "Goals",
+    "detail": "Opens your goals."
+  },
+  {
     "id": "watch",
     "keys": ["Ctrl", "D"],
     "action": "Watch an instrument",

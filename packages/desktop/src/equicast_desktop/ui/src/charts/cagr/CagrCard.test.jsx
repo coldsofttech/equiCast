@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { getCagr } from '../../api/instruments/index.js';
 import { CagrCard } from './CagrCard.jsx';
 
@@ -36,10 +36,10 @@ describe('CagrCard', () => {
     expect(getCagr).toHaveBeenCalledWith('AAA');
   });
 
-  it('says so when there is not enough history', async () => {
+  it('is left out when there is not enough history', async () => {
     vi.mocked(getCagr).mockResolvedValue({ cagr: {} });
-    render(<CagrCard symbol="AAA" />);
-    expect(await screen.findByText('Not enough price history yet.')).toBeInTheDocument();
+    const { container } = render(<CagrCard symbol="AAA" />);
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 
   it('shows a failed call', async () => {

@@ -2,7 +2,7 @@ import '../../../../styles/watchlistTable.css';
 import './WatchlistTable.css';
 import config from '../../../../config/config.json';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
-import { DragHandle } from '../DragHandle/DragHandle.jsx';
+import { DragHandle } from '../../../../shared/components/DragHandle/DragHandle.jsx';
 import { WatchlistRow } from './WatchlistRow.jsx';
 
 // Every column in order: its name, the heading, whether it holds numbers and whether it sorts.
@@ -31,7 +31,7 @@ const COLUMNS = [
  * @param {{ key: string, ascending: boolean }} props.sort
  * @param {string[]} [props.extra] Columns to show besides the usual ones.
  * @param {(key: string) => void} props.onSort
- * @param {ReturnType<typeof import('../../hooks/useDragOrder.js').useDragOrder> | null} [props.order]
+ * @param {ReturnType<typeof import('../../../../hooks/useDragOrder.js').useDragOrder> | null} [props.order]
  *   How rows are rearranged, or null while they cannot be.
  * @param {(symbol: string, note: string) => void} [props.onNote]
  * @param {(symbol: string) => void} [props.onRemove] Left out where the list cannot be changed.

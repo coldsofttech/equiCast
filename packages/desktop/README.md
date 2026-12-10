@@ -5,7 +5,7 @@ built in, so there is no server to set up, and your data stays on your own compu
 
 ## What it does
 
-- **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists.
+- **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists, and your first three active goals. Accounts, Watchlist and Goals each have a See all link and an add button. As you scroll, your net worth and total gain stay in a bar at the top.
 - **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
   rebalance, and move holdings between them.
 - **Performance**: value over time against what you invested, sector, asset and market cap
@@ -17,6 +17,11 @@ built in, so there is no server to set up, and your data stays on your own compu
   anything is saved.
 - **Screener**: filter, sort and chart every known security by your own scope.
 - **Watchlists**: follow instruments in your own lists, showing each one's type, price and trend. Built-in lists show your holdings and their movers, global markets, the day's winners and losers, shares near a 52-week high or low, high dividend yields and holdings going ex-dividend soon. The history-based ones only cover securities in your Screener scope. Each shows how many it holds; winners, losers, the 52-week and the dividend yield lists stop at 25. Drag the grip, or focus it and use the arrow keys, to reorder your lists and what is in them. The star on an instrument's page or a Screener result follows it in one click; on an instrument's page, Ctrl+D does the same. Press **+** on a list to search for an instrument and add it.
+- **Goals**: set a target, such as a home or a holiday, and fund it with a percentage or fixed amount
+  of your accounts and pies. See how far it has got, and which goals each account or pie funds. A
+  goal is marked achieved when it reaches its target; you can reopen, archive or delete it. Open
+  Goals from the Dock or with Ctrl+Shift+G; filter them on the left and sort by the column headings. Targets are in your display currency. Dividends,
+  forecasts, notifications and manual contributions are not included.
 - **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
   password reset by security questions.
 

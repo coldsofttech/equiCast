@@ -1,4 +1,4 @@
-import './ScreenerFilters.css';
+import '../../../../styles/filterPanel.css';
 import {
   CURRENCIES,
   FUTURE_CATEGORIES,
@@ -40,15 +40,15 @@ export function ScreenerFilters({
   onReset,
 }) {
   return (
-    <form className="screener-filters" onSubmit={(event) => event.preventDefault()}>
-      <div className="screener-filters-head">
+    <form className="filter-panel" onSubmit={(event) => event.preventDefault()}>
+      <div className="filter-panel-head">
         <h3>Filters</h3>
-        <button type="button" className="screener-clear" onClick={onReset}>
+        <button type="button" className="filter-clear" onClick={onReset}>
           Reset
         </button>
       </div>
 
-      <label className="screener-field">
+      <label className="filter-field">
         <span>Ticker or name</span>
         <input
           id="screener-text"
@@ -60,7 +60,7 @@ export function ScreenerFilters({
       </label>
 
       {info.region && (
-        <label className="screener-field">
+        <label className="filter-field">
           <span>Region</span>
           <select value={filters.region} onChange={(event) => change('region', event.target.value)}>
             <option value="">All regions</option>
@@ -74,7 +74,7 @@ export function ScreenerFilters({
       )}
 
       {info.exchange && (
-        <label className="screener-field">
+        <label className="filter-field">
           <span>Exchange</span>
           <select
             value={filters.exchange}
@@ -91,7 +91,7 @@ export function ScreenerFilters({
       )}
 
       {info.categories && (
-        <label className="screener-field">
+        <label className="filter-field">
           <span>Category</span>
           <select
             value={categoryOf(filters.symbols) ?? ''}
@@ -113,7 +113,7 @@ export function ScreenerFilters({
       )}
 
       {info.valuation && (
-        <label className="screener-check">
+        <label className="filter-check">
           <input
             type="checkbox"
             checked={filters.duplicates === 'true'}
@@ -125,7 +125,7 @@ export function ScreenerFilters({
 
       {info.valuation && (
         <>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Sector</span>
             <select
               value={filters.sector}
@@ -139,7 +139,7 @@ export function ScreenerFilters({
               ))}
             </select>
           </label>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Industry</span>
             <select
               value={filters.industry}
@@ -157,7 +157,7 @@ export function ScreenerFilters({
       )}
 
       {info.cap && (
-        <label className="screener-field">
+        <label className="filter-field">
           <span>{info.cap}</span>
           <select
             value={filters.marketCapMin}
@@ -173,8 +173,8 @@ export function ScreenerFilters({
       )}
 
       {info.pair && (
-        <div className="screener-pair">
-          <label className="screener-field">
+        <div className="filter-pair">
+          <label className="filter-field">
             <span>Base currency</span>
             <select
               value={filters.baseCurrency}
@@ -188,7 +188,7 @@ export function ScreenerFilters({
               ))}
             </select>
           </label>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Quote currency</span>
             <select
               value={filters.quoteCurrency}
@@ -206,12 +206,12 @@ export function ScreenerFilters({
       )}
 
       {!info.noPrice && (
-        <div className="screener-pair">
+        <div className="filter-pair">
           <NumberField label="Price from" field="priceMin" filters={filters} onChange={change} />
           <NumberField label="Price to" field="priceMax" filters={filters} onChange={change} />
         </div>
       )}
-      <div className="screener-pair">
+      <div className="filter-pair">
         <NumberField
           label="Change from (%)"
           field="changeMin"
@@ -222,7 +222,7 @@ export function ScreenerFilters({
       </div>
       {info.fund && (
         <>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Fund family</span>
             <select
               value={filters.fundFamily}
@@ -236,7 +236,7 @@ export function ScreenerFilters({
               ))}
             </select>
           </label>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Category</span>
             <select
               value={filters.fundCategory}
@@ -255,7 +255,7 @@ export function ScreenerFilters({
               when one is chosen.
             </small>
           </label>
-          <label className="screener-field">
+          <label className="filter-field">
             <span>Fund age</span>
             <select
               value={filters.fundAge}

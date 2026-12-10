@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ICON_COMPONENTS } from './iconRegistry.js';
-import { ACCOUNT_ICONS, PIE_ICONS, WATCHLIST_ICONS } from './iconSets.js';
+import { ACCOUNT_ICONS, GOAL_ICONS, PIE_ICONS, WATCHLIST_ICONS } from './iconSets.js';
 
 describe('ICON_COMPONENTS', () => {
   it('keys every icon as bs: plus a Bootstrap Icons export name', () => {
@@ -17,7 +17,7 @@ describe('ICON_COMPONENTS', () => {
 
   it('has no icon that no set offers', () => {
     const offered = new Set(
-      [...ACCOUNT_ICONS, ...PIE_ICONS, ...WATCHLIST_ICONS].map(({ key }) => key),
+      [...ACCOUNT_ICONS, ...PIE_ICONS, ...WATCHLIST_ICONS, ...GOAL_ICONS].map(({ key }) => key),
     );
     const unused = Object.keys(ICON_COMPONENTS).filter((key) => !offered.has(key));
     expect(unused).toEqual([]);

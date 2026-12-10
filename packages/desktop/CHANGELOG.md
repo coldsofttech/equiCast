@@ -6,13 +6,16 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Fixed
 
+- Adding a transaction from a pie shows the exchange rate field for holdings in another currency.
 - A holding with no shares shows its account and transactions again, so you can add the first one.
+- The CAGR card is hidden when there is not enough price history.
 - Help now shows the arrow keys as either key, not both pressed together.
 - Balances are shown again after signing in, instead of staying hidden from the last account.
 - Profile no longer shows a saved message after you edit security answers or remove your photo.
 
 ### Changed
 
+- Dashboard account cards use the same font as the rest of the app, and show a loading spinner like watchlists and goals.
 - An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
 - Account and pie pages show the value chart and CAGR only once you own shares.
 - Watchlists show the app's loading screen while they load.
@@ -22,8 +25,11 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Goals: a Goals page (Ctrl+Shift+G) and detail pages, a Dashboard widget, and funded goals shown on accounts and pies.
 - Help lists the arrow keys that reorder watchlists and their instruments.
 - The Dashboard shows your pinned watchlists, with the first five instruments of the one you choose.
+- Accounts and Watchlist on the Dashboard have a See all link and an add button, like Goals.
+- The Dashboard keeps your net worth and total gain in a bar at the top as you scroll.
 - Watchlists page (Ctrl+Shift+W): your own lists of instruments showing type, price and trend; drag to reorder; built-in lists (your holdings and movers, global markets, winners and losers, 52-week high and low, dividend yield, ex-dividend soon), each with its count; follow from a ticker page or Screener result with the star (Ctrl+D on a ticker page); add instruments by searching. The default list can't be deleted.
 - Back and Next arrows on every page that has somewhere to go, also on Alt+Left and Alt+Right.
 - Browser tests of Settings, Help, keyboard shortcuts, file imports and their history, hidden balances and password fields, some using live market data.

@@ -259,6 +259,23 @@
     "pictureTypes": ["image/png", "image/jpeg", "image/webp"],
     "passwordMinLength": 8
   },
+  "goals": {
+    "nameMaxLength": 80,
+    "descriptionMaxLength": 500,
+    "customPurposeMaxLength": 40,
+    "dashboardCount": 3,
+    "refreshMinutes": 5,
+    "purposes": [
+      { "value": "buy_home", "label": "Buy a home" },
+      { "value": "buy_car", "label": "Buy a car" },
+      { "value": "holiday", "label": "Holiday" },
+      { "value": "emergency_fund", "label": "Emergency fund" },
+      { "value": "retirement", "label": "Retirement" },
+      { "value": "education", "label": "Education" },
+      { "value": "wedding", "label": "Wedding" },
+      { "value": "other", "label": "Other" }
+    ]
+  },
   "watchlists": {
     "nameMaxLength": 100,
     "descriptionMaxLength": 500,
@@ -278,6 +295,7 @@
       "dashboard": "/dashboard",
       "screener": "/screener",
       "watchlists": "/watchlists",
+      "goals": "/goals",
       "appSettings": "/app-settings",
       "holdings": "/holdings",
       "accounts": "/accounts",

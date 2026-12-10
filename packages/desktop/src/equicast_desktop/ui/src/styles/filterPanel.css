@@ -1,4 +1,5 @@
-.screener-filters {
+/* A panel of filters beside its results, used by the Screener and Goals pages. */
+.filter-panel {
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
@@ -7,25 +8,25 @@
   border-radius: var(--radius);
 }
 
-.screener-filters-head {
+.filter-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.screener-filters-head h3 {
+.filter-panel-head h3 {
   margin: 0;
 }
 
-.screener-field {
+.filter-field {
   display: grid;
   gap: 0.35rem;
   font-size: 0.8rem;
   color: var(--muted);
 }
 
-.screener-field input,
-.screener-field select {
+.filter-field input,
+.filter-field select {
   width: 100%;
   min-width: 0;
   padding: 0.5rem 0.65rem;
@@ -36,17 +37,17 @@
   font: inherit;
 }
 
-.screener-field input[type='search'] {
+.filter-field input[type='search'] {
   appearance: none;
 }
 
-.screener-pair {
+.filter-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
 }
 
-.screener-check {
+.filter-check {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -54,6 +55,29 @@
   color: var(--muted);
 }
 
-.screener-check input {
+.filter-check input {
   margin-top: 0.15rem;
+}
+
+.filter-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Used by the filters, the results and the data status alike. */
+.filter-clear {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .filter-layout {
+    grid-template-columns: 1fr;
+  }
 }

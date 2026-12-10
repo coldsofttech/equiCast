@@ -1,11 +1,12 @@
 import './PinnedWatchlist.css';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import config from '../../../../config/config.json';
 import { useWatchlists } from '../../../../hooks/useWatchlists.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { PinnedRows } from '../PinnedRows/PinnedRows.jsx';
+import { SectionHeading } from '../SectionHeading/SectionHeading.jsx';
 
 const { dashboardListKey } = config.watchlists;
 const { watchlists: watchlistsRoute } = config.dock.routes;
@@ -25,6 +26,8 @@ export function PinnedWatchlist({ refreshMinutes }) {
   useEffect(() => {
     if (chosen) localStorage.setItem(dashboardListKey, String(chosen));
   }, [chosen]);
+
+  const create = () => navigate(watchlistsRoute, { state: { create: true } });
 
   const body = () => {
     if (error) {
@@ -46,7 +49,7 @@ export function PinnedWatchlist({ refreshMinutes }) {
               : 'Pin one of your watchlists to follow it from here.'
           }
           action={none ? 'Create a watchlist' : 'Choose a watchlist'}
-          onAction={() => navigate(watchlistsRoute)}
+          onAction={none ? create : () => navigate(watchlistsRoute)}
         />
       );
     }
@@ -74,14 +77,14 @@ export function PinnedWatchlist({ refreshMinutes }) {
 
   return (
     <section className="bento-wide" aria-labelledby="pinned-watchlist-title">
-      <h2 id="pinned-watchlist-title" className="section-title">
-        <Link
-          className="section-title-link"
-          to={list ? `${watchlistsRoute}/${list.id}` : watchlistsRoute}
-        >
-          Watchlist
-        </Link>
-      </h2>
+      <SectionHeading
+        id="pinned-watchlist-title"
+        title="Watchlist"
+        to={list ? `${watchlistsRoute}/${list.id}` : watchlistsRoute}
+        seeAll={lists?.length ? { to: watchlistsRoute, label: 'See all watchlists' } : undefined}
+        addLabel="New watchlist"
+        onAdd={create}
+      />
       {body()}
     </section>
   );

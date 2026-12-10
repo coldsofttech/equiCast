@@ -453,7 +453,7 @@ export function ImportReview({ user }) {
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <label className="screener-field import-filter">
+        <label className="filter-field import-filter">
           <span>Holding</span>
           <span className="login-field">
             <select value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -465,7 +465,7 @@ export function ImportReview({ user }) {
             </select>
           </span>
         </label>
-        <label className="screener-field import-filter">
+        <label className="filter-field import-filter">
           <span>Ticked for import</span>
           <span className="login-field">
             <select value={selection} onChange={(event) => setSelection(event.target.value)}>

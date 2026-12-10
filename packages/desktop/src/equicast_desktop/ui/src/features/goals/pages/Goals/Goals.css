@@ -1,0 +1,26 @@
+.goals-page {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.goals-page .filter-layout,
+.goals-page > .empty-state {
+  margin-top: 1.25rem;
+}
+
+.goals-results {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.goals-results p {
+  margin: 0;
+}
+
+.goals-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}

@@ -25,7 +25,7 @@ export function ActiveFilters({ chips, onChange, onReset }) {
         </li>
       ))}
       <li>
-        <button type="button" className="screener-clear" onClick={onReset}>
+        <button type="button" className="filter-clear" onClick={onReset}>
           Clear all
         </button>
       </li>

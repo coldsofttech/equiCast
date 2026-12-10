@@ -8,7 +8,7 @@
  */
 export function NumberField({ label, field, filters, onChange }) {
   return (
-    <label className="screener-field">
+    <label className="filter-field">
       <span>{label}</span>
       <input
         type="number"

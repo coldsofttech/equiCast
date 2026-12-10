@@ -1,4 +1,4 @@
-.watchlists-compact {
+.compact-bar {
   position: fixed;
   top: 0;
   left: 0;
@@ -12,13 +12,13 @@
   border-bottom: 1px solid var(--border);
 }
 
-.watchlists-compact-name {
+.compact-bar-name {
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.watchlists-compact-count {
+.compact-bar-end {
   margin-left: auto;
 }

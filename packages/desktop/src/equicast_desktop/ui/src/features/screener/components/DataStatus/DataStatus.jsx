@@ -85,7 +85,7 @@ export function DataStatus({ status, error, hidingSome = false, onRefresh }) {
     return (
       <div className="screener-data" role="status">
         <span>The data has not been downloaded yet.</span>
-        <button type="button" className="screener-clear" onClick={onRefresh}>
+        <button type="button" className="filter-clear" onClick={onRefresh}>
           Download now
         </button>
       </div>
