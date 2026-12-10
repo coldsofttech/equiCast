@@ -22,6 +22,8 @@ flowchart TB
     S -->|growth, risk| X[equicast.metrics]
     S -->|lists, symbols| W[equicast.watchlists]
     W --> D
+    S -->|targets, progress| G[equicast.goals]
+    G --> D
     W -.->|stored charts| R
     W -.->|bulk quotes| M
     W -.->|watched symbols join the refresh| R
@@ -60,6 +62,7 @@ packages/core/src/equicast/
   screener/         the local securities screen: store, sync, filters and its own database
   metrics/          growth and risk measures: CAGR, volatility, Sharpe ratio, drawdown, pressure
   watchlists/       followed instruments: lists, symbols and their latest figures
+  goals/            targets funded by accounts and pies, and their progress
   workspace/        Workspace: one user's cache folder layout (Screener store, market cache)
   templates/        files shipped for users to download
 ```
@@ -76,6 +79,9 @@ Core adds no market data and no broker parsing of its own.
   That file is separate from the user's data file.
 - **Watchlists**: the lists and symbols are in the user's data file. Prices come from bulk quotes,
   and charts from the Screener's database. See [Watchlists](guides/python/watchlists.md).
+- **Goals**: targets and their funding shares are in the user's data file. Progress is worked out
+  from the accounts and pies at the prices the application supplies. See
+  [Goals](guides/python/goals.md).
 - **Imports**: `equicast.integrations` parses a file into trades or positions; core resolves each
   to a holding, shows a preview and writes the transactions, skipping duplicates.
 

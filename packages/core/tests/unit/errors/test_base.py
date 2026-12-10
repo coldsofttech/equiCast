@@ -125,6 +125,7 @@ def test_the_package_exports_exactly_the_errors() -> None:
         "ScreenerInputError",
         "TooManyAttemptsError",
         "UnknownAccountError",
+        "UnknownGoalError",
         "UnknownHoldingError",
         "UnknownImportError",
         "UnknownPieError",

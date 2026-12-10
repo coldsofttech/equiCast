@@ -1,0 +1,41 @@
+.goal-strip {
+  margin: 1rem 0;
+}
+
+/* One goal fills the width; more share it in columns. */
+.goal-strip ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-strip li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.goal-strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.goal-strip .goal-progress {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.goal-strip-value {
+  white-space: nowrap;
+}

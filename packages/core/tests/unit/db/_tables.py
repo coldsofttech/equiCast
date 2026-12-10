@@ -10,6 +10,8 @@ TABLES = {
     "pie_holdings",
     "watchlists",
     "watchlist_items",
+    "goals",
+    "goal_sources",
     "isin_overrides",
     "password_history",
     "recovery_answers",

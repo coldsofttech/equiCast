@@ -5,9 +5,9 @@ import { Link } from 'react-router-dom';
 import { reorderWatchlists } from '../../../../api/watchlists/index.js';
 import config from '../../../../config/config.json';
 import { Icon } from '../../../../icons/Icon.jsx';
-import { useDragOrder } from '../../hooks/useDragOrder.js';
+import { useDragOrder } from '../../../../hooks/useDragOrder.js';
 import { BUILT_INS } from '../../utils/builtIns.js';
-import { DragHandle } from '../DragHandle/DragHandle.jsx';
+import { DragHandle } from '../../../../shared/components/DragHandle/DragHandle.jsx';
 
 const { routes } = config.dock;
 

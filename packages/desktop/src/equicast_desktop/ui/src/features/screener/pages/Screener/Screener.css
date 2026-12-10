@@ -1,3 +1,5 @@
+@import '../../../../styles/filterPanel.css';
+
 .screener {
   max-width: 1600px;
   margin: 0 auto;
@@ -117,27 +119,4 @@
 .screener-count {
   min-height: 1.4em;
   white-space: nowrap;
-}
-
-.screener-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-/* Used by the filters, the results and the data status alike. */
-.screener-clear {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--accent);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-@media (max-width: 860px) {
-  .screener-layout {
-    grid-template-columns: 1fr;
-  }
 }

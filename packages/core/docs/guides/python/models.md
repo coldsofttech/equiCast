@@ -14,6 +14,12 @@ described in their own guides.
 | `Pie` | `id`, `account_id`, `name`, `description=""`, `icon=None` |
 | `PieHolding` | `id`, `pie_id`, `symbol`, `target_pct`, `quantity`, `average_price`, `price`, `value`, `actual_pct`, `drift_pct` (the last four are `None` when no price is known) |
 | `Transaction` | `id`, `ticker`, `trade_date`, `side`, `quantity`, `price`, `currency`, `cost_price`, `pie_id=0`, `pie_name=""`, `fx_rate`, `edited_at`, `original`, `opening=False`, `balance`, `realised` |
+| `Goal` | `id`, `name`, `purpose`, `custom_purpose`, `description`, `icon`, `target_amount`, `target_date`, `status` (`active`, `achieved` or `archived`), `achieved_at`, `position`, `created_at`, `updated_at`, `sources=()`; see [Goals](goals.md) |
+| `GoalSource` | `share_type` (`percent` or `amount`), `share_value`, and one of `account_id` and `pie_id` |
+| `GoalProgress` | `goal`, `current_value`, `percent`, `remaining`, `over`, `days_left`, `contributions`, `over_allocated`, `unpriced_count` |
+| `GoalContribution` | `source`, `value` |
+| `Watchlist` | `id`, `name`, `description`, `icon`, `position`, `is_default`, `pinned`, `created_at`, `updated_at`, `item_count=0`; see [Watchlists](watchlists.md) |
+| `WatchlistItem` | `symbol`, `position`, `note`, `added_at`, `added_price=None`, `added_currency=None` |
 | `TransactionOriginal` | `trade_date`, `side`, `quantity`, `price`, `fx_rate`: the trade before its first edit |
 | `TransactionPage` | `total`, `items` |
 | `GeneralSettings` | `currency="GBP"`, `transaction_type="average_cost"`, `tax_residency="UK"`, `income_tax_band="basic"` |

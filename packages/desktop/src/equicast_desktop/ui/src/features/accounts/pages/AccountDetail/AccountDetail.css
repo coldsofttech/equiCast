@@ -65,20 +65,6 @@
   inset: 0;
 }
 
-.holding-main,
-.holding-figures {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 0;
-}
-
-/* The figures keep their width and stay on one line; the name on the left gives way instead. */
-.holding-figures {
-  flex-shrink: 0;
-  text-align: right;
-  white-space: nowrap;
-}
-
 @media (max-width: 760px) {
   .account-summary,
   .account-sections {
@@ -139,36 +125,6 @@
 
 .account-compact-figures strong {
   font-size: 1.25rem;
-}
-
-.account-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.4rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: inherit;
-  cursor: pointer;
-}
-
-.icon-button:hover {
-  border-color: var(--accent);
-}
-
-.icon-button-danger {
-  color: #ff6b6b;
-}
-
-.icon-button-danger:hover {
-  border-color: #ff6b6b;
 }
 
 .account-detail-heading {

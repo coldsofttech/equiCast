@@ -6,7 +6,7 @@ import {
 } from '../../../../api/watchlists/index.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
-import { useDragOrder } from '../../hooks/useDragOrder.js';
+import { useDragOrder } from '../../../../hooks/useDragOrder.js';
 import { useTableView } from '../../hooks/useTableView.js';
 import { useWatchlistRows } from '../../../../hooks/useWatchlistRows.js';
 import { TableFilter } from '../TableControls/TableFilter.jsx';

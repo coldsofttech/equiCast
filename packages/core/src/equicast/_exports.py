@@ -23,6 +23,7 @@ _EXPORTS = {
         "RecoveryNotSetError",
         "TooManyAttemptsError",
         "UnknownAccountError",
+        "UnknownGoalError",
         "UnknownHoldingError",
         "UnknownImportError",
         "UnknownPieError",
@@ -44,6 +45,10 @@ _EXPORTS = {
     "equicast.models": (
         "Account",
         "GeneralSettings",
+        "Goal",
+        "GoalContribution",
+        "GoalProgress",
+        "GoalSource",
         "Holding",
         "MarketSettings",
         "Pie",

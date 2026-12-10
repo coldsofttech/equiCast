@@ -1,6 +1,6 @@
 import './Watchlists.css';
 import { useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   addWatchlistItem,
   createWatchlist,
@@ -14,7 +14,8 @@ import { HoldingSearch } from '../../../../shared/components/HoldingSearch/Holdi
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { BuiltInPanel } from '../../components/BuiltInPanel/BuiltInPanel.jsx';
-import { CompactBar } from '../../components/CompactBar/CompactBar.jsx';
+import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
+import { Icon } from '../../../../icons/Icon.jsx';
 import { ListActions } from '../../components/ListActions/ListActions.jsx';
 import { WatchlistForm } from '../../components/WatchlistForm/WatchlistForm.jsx';
 import { WatchlistRail } from '../../components/WatchlistRail/WatchlistRail.jsx';
@@ -32,7 +33,10 @@ export function Watchlists() {
   const headingRef = useRef(null);
   const navigate = useNavigate();
   const { lists, error, reload } = useWatchlists();
-  const [form, setForm] = useState(/** @type {'new' | 'rename' | null} */ (null));
+  const { state } = useLocation();
+  const [form, setForm] = useState(
+    /** @type {'new' | 'rename' | null} */ (state?.create ? 'new' : null),
+  );
   const [failure, setFailure] = useState('');
   const [adding, setAdding] = useState(false);
   // Counts additions, so the open list is read again after each one.
@@ -45,6 +49,7 @@ export function Watchlists() {
 
   const builtIn = builtIns.find(({ key }) => key === builtInKey);
   const openName = builtInKey ? BUILT_INS.get(builtInKey)?.name : list?.name;
+  const openCount = builtInKey ? builtIn?.item_count : list?.item_count;
 
   /** @param {Promise<unknown>} change */
   const apply = (change) =>
@@ -85,9 +90,14 @@ export function Watchlists() {
         <CompactBar
           headingRef={headingRef}
           name={openName}
-          icon={list?.icon}
-          count={builtInKey ? builtIn?.item_count : list?.item_count}
-        />
+          icon={list?.icon && <Icon name={list.icon} size={28} />}
+        >
+          {openCount != null && (
+            <span className="muted">
+              {openCount} {openCount === 1 ? 'instrument' : 'instruments'}
+            </span>
+          )}
+        </CompactBar>
       )}
       <div ref={headingRef}>
         <h2 id="watchlists-title" className="eyebrow">

@@ -1,4 +1,4 @@
-import './PieHighlights.css';
+import '../../../../styles/highlights.css';
 import { profitClass } from '../../../../utils/profit.js';
 
 /**

@@ -10,6 +10,8 @@ import { PieDetail } from './features/accounts/pages/PieDetail/PieDetail.jsx';
 import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
 import { Help } from './features/help/pages/Help/Help.jsx';
 import { GlobalSettings } from './features/settings/pages/GlobalSettings/GlobalSettings.jsx';
+import { Goals } from './features/goals/pages/Goals/Goals.jsx';
+import { GoalDetail } from './features/goals/pages/GoalDetail/GoalDetail.jsx';
 import { Dashboard } from './features/dashboard/pages/Dashboard/Dashboard.jsx';
 import { HoldingDetail } from './features/holdings/pages/HoldingDetail/HoldingDetail.jsx';
 import { Login } from './features/auth/pages/Login/Login.jsx';
@@ -123,6 +125,11 @@ export function App() {
               element={<HoldingDetail user={user} balancesHidden={balancesHidden} />}
             />
             <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
+            <Route path="/goals" element={<Goals user={user} balancesHidden={balancesHidden} />} />
+            <Route
+              path="/goals/:goalId"
+              element={<GoalDetail user={user} balancesHidden={balancesHidden} />}
+            />
             <Route path="/watchlists" element={<Watchlists />} />
             <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
             <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />

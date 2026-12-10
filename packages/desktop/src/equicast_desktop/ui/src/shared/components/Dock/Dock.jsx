@@ -1,7 +1,7 @@
 import './Dock.css';
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { EyeIcon, InfoIcon, SearchIcon, SettingsIcon } from '../../../icons/glyphs/glyphs.jsx';
+import { EyeIcon, InfoIcon, SearchIcon } from '../../../icons/glyphs/glyphs.jsx';
 import { useDismiss } from '../../../hooks/useDismiss.js';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
 import config from '../../../config/config.json';
@@ -14,6 +14,8 @@ import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
 import { ScreenerTool } from './ScreenerTool.jsx';
 import { WatchlistsTool } from './WatchlistsTool.jsx';
+import { GoalsTool } from './GoalsTool.jsx';
+import { AppSettingsTool } from './AppSettingsTool.jsx';
 
 const { logoSize, routes } = config.dock;
 const { defaultCurrency } = config.format;
@@ -76,22 +78,6 @@ function SearchTool() {
         />
       </Spotlight>
     </div>
-  );
-}
-
-/** Gear icon: the settings that belong to this computer rather than to an account. */
-function AppSettingsTool() {
-  const navigate = useNavigate();
-  return (
-    <button
-      type="button"
-      className="dock-button"
-      aria-label="App settings"
-      title="App settings"
-      onClick={() => navigate(routes.appSettings)}
-    >
-      <SettingsIcon />
-    </button>
   );
 }
 
@@ -261,6 +247,7 @@ export function Dock({
       <SearchTool />
       <ScreenerTool />
       <WatchlistsTool />
+      <GoalsTool />
       <AppSettingsTool />
       <InfoTool />
       <span className="chip" title="Display currency">

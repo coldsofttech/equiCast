@@ -1,0 +1,66 @@
+.source-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.source-picker legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  color: var(--muted);
+}
+
+.source-picker ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-row {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.source-row:has(input[type='checkbox']:checked) {
+  border-color: var(--accent);
+}
+
+.drawer-form .source-picker .source-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.source-name input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--accent);
+}
+
+.source-row-nested {
+  margin-left: 1.5rem;
+}
+
+.source-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.source-share .login-field {
+  flex: 1;
+  min-width: 7rem;
+}
+
+.source-warning {
+  margin: 0.35rem 0 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+}

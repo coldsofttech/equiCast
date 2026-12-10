@@ -6,6 +6,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- Goals endpoints: manage goals and what funds them, with progress, filters and achievement.
 - Built-in watchlists report their row cap, and a new endpoint counts each one.
 - HTML test reports with test timings, from local runs and as CI downloads.
 - The equiCast API as a standalone package that installs from the single `equicast` package, with health and readiness checks.

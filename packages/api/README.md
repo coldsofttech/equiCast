@@ -8,7 +8,7 @@ equiCast window.
 ## What it does
 
 - **One API for the whole app**: sign-in and account recovery, users and their accounts, holdings,
-  pies, watchlists, ISIN lookups, settings, logs, and market search, prices, news and Screener data.
+  pies, watchlists, goals, ISIN lookups, settings, logs, and market search, prices, news and Screener data.
 - **Closed by default**: requests need an API key in the `X-API-Key` header, and the API refuses
   to start without a key unless authentication is switched off on purpose.
 - **Sign in once**: `POST /api/v1/auth/login` returns a token, sent as `Authorization: Bearer` on

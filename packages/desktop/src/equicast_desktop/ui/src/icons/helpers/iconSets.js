@@ -1,4 +1,5 @@
 import accountIcons from '../../config/account-icons.json';
+import goalIcons from '../../config/goal-icons.json';
 import pieIcons from '../../config/pie-icons.json';
 import watchlistIcons from '../../config/watchlist-icons.json';
 
@@ -9,4 +10,5 @@ import watchlistIcons from '../../config/watchlist-icons.json';
  */
 export const ACCOUNT_ICONS = accountIcons;
 export const PIE_ICONS = pieIcons;
+export const GOAL_ICONS = goalIcons;
 export const WATCHLIST_ICONS = watchlistIcons;

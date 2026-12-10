@@ -63,6 +63,8 @@ session.accounts  # Accounts
 session.holdings  # Holdings
 session.transactions  # Transactions
 session.pies  # Pies
+session.goals  # Goals; see goals.md
+session.watchlists  # Watchlists; see watchlists.md
 session.imports  # Imports
 session.profile  # Profile
 session.logout()

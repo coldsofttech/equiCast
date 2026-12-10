@@ -1,0 +1,20 @@
+# What a goal can be given.
+
+[limits]
+name = 80
+description = 500
+custom_purpose = 40
+icon = 100
+
+[choices]
+purposes = [
+    "buy_home",
+    "buy_car",
+    "holiday",
+    "emergency_fund",
+    "retirement",
+    "education",
+    "wedding",
+    "other",
+]
+share_types = ["percent", "amount"]

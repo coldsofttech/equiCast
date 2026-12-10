@@ -18,7 +18,7 @@ function mockApi(reply) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url) => {
-      if (String(url).includes('/watchlists')) return new Response('[]', { status: 200 });
+      if (/\/(watchlists|goals)/.test(String(url))) return new Response('[]', { status: 200 });
       const result = reply();
       if (result instanceof Error) throw result;
       return result;
@@ -123,7 +123,7 @@ describe('Dashboard', () => {
     renderDashboard();
 
     expect(screen.getByRole('heading', { name: 'Goals' })).toBeInTheDocument();
-    expect(screen.getByText('No active goals')).toBeInTheDocument();
+    expect(await screen.findByText('No active goals')).toBeInTheDocument();
     await screen.findByText('No accounts yet');
   });
 
