@@ -3,20 +3,12 @@ import { IconPicker } from '../../../../icons/IconPicker.jsx';
 import { useAccountTypes } from '../../../../api/accounts/index.js';
 import { ACCOUNT_ICONS } from '../../../../icons/helpers/iconSets.js';
 import config from '../../../../config/config.json';
+import { Required } from '../../../../shared/components/Required/Required.jsx';
 import { useMediaQuery } from '../../../../hooks/useMediaQuery.js';
 
 const WIDE_QUERY = config.layout.wideQuery;
 const NAME_MAX = config.accounts.nameMaxLength;
 const DESCRIPTION_MAX = config.accounts.descriptionMaxLength;
-
-/** Marks a mandatory field; the input's own `required` tells assistive technology. */
-function Required() {
-  return (
-    <span className="required-mark" aria-hidden="true">
-      *
-    </span>
-  );
-}
 
 /**
  * The form shown in the drawer. It is mounted only while the drawer is open, so it starts from `account`.

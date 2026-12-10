@@ -1,13 +1,7 @@
 import './Dock.css';
 import { useCallback, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import {
-  EyeIcon,
-  FunnelIcon,
-  InfoIcon,
-  SearchIcon,
-  SettingsIcon,
-} from '../../../icons/glyphs/glyphs.jsx';
+import { useNavigate } from 'react-router-dom';
+import { EyeIcon, InfoIcon, SearchIcon, SettingsIcon } from '../../../icons/glyphs/glyphs.jsx';
 import { useDismiss } from '../../../hooks/useDismiss.js';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
 import config from '../../../config/config.json';
@@ -18,11 +12,12 @@ import { LogoMark } from '../Logo/Logo.jsx';
 import { ThemeMenu } from '../ThemeMenu/ThemeMenu.jsx';
 import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
+import { ScreenerTool } from './ScreenerTool.jsx';
+import { WatchlistsTool } from './WatchlistsTool.jsx';
 
 const { logoSize, routes } = config.dock;
 const { defaultCurrency } = config.format;
 const searchKeys = shortcut('search');
-const screenerKeys = shortcut('screener');
 const accountsKeys = shortcut('accounts');
 const dashboardKeys = shortcut('dashboard');
 const helpKeys = shortcut('help');
@@ -81,32 +76,6 @@ function SearchTool() {
         />
       </Spotlight>
     </div>
-  );
-}
-
-/** Funnel icon: opens the screener page, or Ctrl+Shift+K anywhere. */
-function ScreenerTool() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-
-  useKeyDown(screenerKeys.matches, (event) => {
-    event.preventDefault();
-    // Already on the Screener: go to its ticker box instead.
-    if (pathname === routes.screener) document.getElementById('screener-text')?.focus();
-    else navigate(routes.screener);
-  });
-
-  return (
-    <button
-      type="button"
-      className="dock-button"
-      aria-label="Screener"
-      aria-keyshortcuts={screenerKeys.aria}
-      title={`Screener (${screenerKeys.label})`}
-      onClick={() => navigate(routes.screener)}
-    >
-      <FunnelIcon />
-    </button>
   );
 }
 
@@ -291,6 +260,7 @@ export function Dock({
       <NavArrows />
       <SearchTool />
       <ScreenerTool />
+      <WatchlistsTool />
       <AppSettingsTool />
       <InfoTool />
       <span className="chip" title="Display currency">

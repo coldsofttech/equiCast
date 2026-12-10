@@ -2,7 +2,16 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // Names of the feature groups; each one's script and stylesheet are written into assets/features/.
-const FEATURES = ['accounts', 'auth', 'dashboard', 'holdings', 'profile', 'screener', 'settings'];
+const FEATURES = [
+  'accounts',
+  'auth',
+  'dashboard',
+  'holdings',
+  'profile',
+  'screener',
+  'settings',
+  'watchlists',
+];
 
 export default defineConfig({
   plugins: [react()],
@@ -41,6 +50,7 @@ export default defineConfig({
             { name: 'profile', test: /src[\\/]features[\\/]profile[\\/](?!.*\.test\.)/ },
             { name: 'screener', test: /src[\\/]features[\\/]screener[\\/](?!.*\.test\.)/ },
             { name: 'settings', test: /src[\\/]features[\\/]settings[\\/](?!.*\.test\.)/ },
+            { name: 'watchlists', test: /src[\\/]features[\\/]watchlists[\\/](?!.*\.test\.)/ },
             { name: 'pages', test: /src[\\/]features[\\/]pages[\\/]/ },
             { name: 'api', priority: 10, test: /src[\\/]api[\\/](?!.*\.test\.)/ },
             { name: 'logs', priority: 20, test: /src[\\/]logs[\\/](?!.*\.test\.)/ },

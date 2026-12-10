@@ -1,0 +1,49 @@
+/* The same width and columns as the Screener, so the two pages line up. */
+.watchlists {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.watchlists-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.watchlists-main {
+  min-width: 0;
+}
+
+.watchlists-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.watchlists-tools,
+.watchlist-actions,
+.watchlist-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (max-width: 52rem) {
+  .watchlists-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The title stays at the top while the list scrolls under it. */
+.watchlists-titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.75rem 0 0.5rem;
+  background: var(--bg);
+}

@@ -1,0 +1,115 @@
+import { Fragment } from 'react';
+import { BsTrash } from 'react-icons/bs';
+import { Link } from 'react-router-dom';
+import config from '../../../../config/config.json';
+import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
+import {
+  InstrumentIcon,
+  TypeBadge,
+} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { formatMoneyCompact, formatPrice } from '../../../../utils/format.js';
+import { NoteCell } from '../NoteCell/NoteCell.jsx';
+import { PercentCell } from './PercentCell.jsx';
+
+const { routes } = config.dock;
+const PERCENT_DECIMALS = config.format.percentDecimals;
+
+/**
+ * One symbol of a watchlist.
+ * @param {object} props
+ * @param {import('../../utils/rows.js').Row} props.row
+ * @param {string[]} props.columns The columns to show, in order.
+ * @param {(note: string) => void} props.onNote
+ * @param {() => void} props.onRemove
+ */
+export function WatchlistRow({ row, columns, onNote, onRemove }) {
+  const range =
+    row.week52_low == null || row.week52_high == null
+      ? '—'
+      : `${formatPrice(row.week52_low, row.currency)} – ${formatPrice(row.week52_high, row.currency)}`;
+  const cells = new Map([
+    [
+      'symbol',
+      <td>
+        <Link
+          className="watchlist-link"
+          to={`${routes.holdings}/${encodeURIComponent(row.symbol)}`}
+        >
+          <InstrumentIcon
+            url={row.icon_url ?? undefined}
+            symbol={row.symbol}
+            type={row.instrument_type}
+          />
+          <strong>{row.symbol}</strong>
+          <span className="muted">{row.name}</span>
+        </Link>
+      </td>,
+    ],
+    [
+      'instrument_type',
+      <td>
+        <TypeBadge type={row.instrument_type} />
+      </td>,
+    ],
+    [
+      'price',
+      <td className="num">
+        {formatPrice(row.price, row.currency)}
+        {row.base_currency && (
+          <small className="muted">{formatPrice(row.base_price, row.base_currency)}</small>
+        )}
+      </td>,
+    ],
+    ['change_day_pct', <PercentCell value={row.change_day_pct} />],
+    ['change_1w_pct', <PercentCell value={row.change_1w_pct} />],
+    ['change_1m_pct', <PercentCell value={row.change_1m_pct} />],
+    ['change_1y_pct', <PercentCell value={row.change_1y_pct} />],
+    [
+      'trend',
+      <td>
+        <Sparkline values={row.trend} label={`${row.symbol} price over the last year`} />
+      </td>,
+    ],
+    [
+      'market_cap',
+      <td className="num">
+        {row.market_cap == null || !row.currency
+          ? '—'
+          : formatMoneyCompact(row.market_cap, row.currency)}
+      </td>,
+    ],
+    ['pe_ratio', <td className="num">{row.pe_ratio == null ? '—' : row.pe_ratio.toFixed(2)}</td>],
+    [
+      'dividend_yield',
+      <td className="num">
+        {row.dividend_yield == null ? '—' : `${row.dividend_yield.toFixed(PERCENT_DECIMALS)}%`}
+      </td>,
+    ],
+    ['week52', <td className="num">{range}</td>],
+    ['since_added_pct', <PercentCell value={row.since_added_pct} />],
+    [
+      'note',
+      <td>
+        <NoteCell key={row.note} symbol={row.symbol} note={row.note} onSave={onNote} />
+      </td>,
+    ],
+  ]);
+  return (
+    <tr>
+      {columns.map((id) => (
+        <Fragment key={id}>{cells.get(id)}</Fragment>
+      ))}
+      <td>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={`Remove ${row.symbol}`}
+          title="Remove"
+          onClick={onRemove}
+        >
+          <BsTrash aria-hidden="true" />
+        </button>
+      </td>
+    </tr>
+  );
+}

@@ -12,6 +12,12 @@
     "detail": "Opens the Screener. When you are already there, it moves to the ticker box."
   },
   {
+    "id": "watchlists",
+    "keys": ["Ctrl", "Shift", "W"],
+    "action": "Watchlists",
+    "detail": "Opens your watchlists."
+  },
+  {
     "id": "accounts",
     "keys": ["Ctrl", "Shift", "A"],
     "action": "All accounts",

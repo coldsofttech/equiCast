@@ -7,6 +7,9 @@
   --muted: #a6aebd;
   --accent: #7b8cff;
   --accent-contrast: #0b0e14;
+  /* Rising and falling figures and chart lines, as the Screener and watchlists draw them. */
+  --screener-up: #2fbf71;
+  --screener-down: #f0616d;
   --chip-bg: #1d2447;
   --account-chip-bg: #123b36;
   --account-chip-fg: #4fd1b5;

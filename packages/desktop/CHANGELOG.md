@@ -19,6 +19,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Watchlists page (Ctrl+Shift+W): your own lists of instruments showing type, price and trend; add instruments by searching. The default list can't be deleted.
 - Back and Next arrows on every page that has somewhere to go, also on Alt+Left and Alt+Right.
 - Browser tests of Settings, Help, keyboard shortcuts, sample file imports, hidden balances and password fields, some using live market data.
 - HTML test reports with test timings, from local runs and as CI downloads.
