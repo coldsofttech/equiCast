@@ -1,5 +1,5 @@
 import './HoldingDetail.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getInstrument, getMarketStatus } from '../../../../api/instruments/index.js';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
@@ -9,8 +9,7 @@ import { DividendsCard } from '../../../../charts/dividends/DividendsCard.jsx';
 import { PressureCard } from '../../../../charts/pressure/PressureCard.jsx';
 import { AboutCard } from '../../components/AboutCard/AboutCard.jsx';
 import { AccountChip } from '../../components/AccountChip/AccountChip.jsx';
-import { accountsOf } from '../../components/OwnedShares/ownedShares.js';
-import { useOwnedShares } from '../../components/OwnedShares/useOwnedShares.js';
+import { useHoldingAccounts } from '../../hooks/useHoldingAccounts.js';
 import { CompactFigures } from '../../components/CompactFigures/CompactFigures.jsx';
 import { HoldingSummary } from '../../components/HoldingSummary/HoldingSummary.jsx';
 import { IsinCard } from '../../components/IsinCard/IsinCard.jsx';
@@ -19,11 +18,10 @@ import { Transactions } from '../../../../shared/components/Transactions/Transac
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
 import { LivePrice } from '../../components/LivePrice/LivePrice.jsx';
-import {
-  InstrumentGlyph,
-  TypeBadge,
-} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { TypeBadge } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { HoldingLogo } from '../../components/HoldingLogo/HoldingLogo.jsx';
+import { WatchStar } from '../../../../shared/components/WatchStar/WatchStar.jsx';
 import { useLiveQuote } from '../../../../api/instruments/index.js';
 
 /**
@@ -57,20 +55,15 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   const [market, setMarket] = useState(
     /** @type {{ symbol: string, open: boolean | null } | null} */ (null),
   );
-  const [failedIcon, setFailedIcon] = useState('');
   const [compact, setCompact] = useState(false);
   const headingRef = useRef(null);
-  const { rows: owned, reload: reloadOwned } = useOwnedShares(symbol);
-  const accounts = useMemo(() => accountsOf(owned), [owned]);
-  const [pickedAccount, setPickedAccount] = useState(/** @type {number | null} */ (null));
-  const account = accounts.find((item) => item.id === pickedAccount) ?? accounts[0];
+  const { rows, ownedRows, accounts, account, owned, pick, reload } = useHoldingAccounts(symbol);
   const live = useLiveQuote(symbol, user?.live_refresh_minutes ?? 5);
 
   const current = loaded?.symbol === symbol ? loaded : null;
   const instrument = current?.item ?? null;
   const loadError = current?.error ?? '';
   const marketOpen = market?.symbol === symbol ? market.open : null;
-  const iconFailed = Boolean(instrument?.icon_url) && instrument?.icon_url === failedIcon;
 
   useEffect(() => {
     const node = headingRef.current;
@@ -118,7 +111,6 @@ export function HoldingDetail({ user, balancesHidden = false }) {
     );
   }
   if (!instrument) return <PageLoading label={`Loading ${symbol}…`} />;
-  const showGlyph = !instrument.icon_url || iconFailed;
 
   return (
     <section className="profile" aria-labelledby="holding-title">
@@ -129,16 +121,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
           }`}
           title={marketOpen === null ? undefined : marketOpen ? 'Market open' : 'Market closed'}
         >
-          {instrument.icon_url && !iconFailed && (
-            <img className="holding-compact-logo" src={instrument.icon_url} alt="" />
-          )}
-          {showGlyph && (
-            <InstrumentGlyph
-              symbol={instrument.symbol}
-              type={instrument.quote_type}
-              className="holding-compact-logo"
-            />
-          )}
+          <HoldingLogo instrument={instrument} className="holding-compact-logo" />
           <span className="holding-compact-name">{instrument.name || instrument.symbol}</span>
           {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
           <TypeBadge type={instrument.quote_type} />
@@ -148,9 +131,9 @@ export function HoldingDetail({ user, balancesHidden = false }) {
               <LivePrice quote={live} compact />
             </span>
           )}
-          {account && (
+          {owned && (
             <CompactFigures
-              holding={account}
+              holding={owned}
               currency={user?.currency}
               balancesHidden={balancesHidden}
             />
@@ -159,28 +142,15 @@ export function HoldingDetail({ user, balancesHidden = false }) {
       )}
       <div className="page-heading" ref={headingRef}>
         <div className="account-card-summary">
-          {instrument.icon_url && !iconFailed && (
-            <img
-              className="holding-logo"
-              src={instrument.icon_url}
-              alt=""
-              width={72}
-              height={72}
-              onError={() => setFailedIcon(instrument.icon_url ?? '')}
-            />
-          )}
-          {showGlyph && (
-            <InstrumentGlyph
-              symbol={instrument.symbol}
-              type={instrument.quote_type}
-              className="holding-logo"
-            />
-          )}
+          <HoldingLogo instrument={instrument} className="holding-logo" size={72} />
           <div className="holding-heading">
             <h2 className="eyebrow">Holding</h2>
-            <h1 id="holding-title" className="page-title">
-              {instrument.name || instrument.symbol}
-            </h1>
+            <div className="holding-title-row">
+              <h1 id="holding-title" className="page-title">
+                {instrument.name || instrument.symbol}
+              </h1>
+              <WatchStar symbol={instrument.symbol} page />
+            </div>
             <p className="muted">{instrument.symbol}</p>
             <div className="holding-badges">
               {marketOpen !== null && (
@@ -197,29 +167,21 @@ export function HoldingDetail({ user, balancesHidden = false }) {
                   instrument={instrument}
                 />
               )}
-              <AccountChip
-                accounts={accounts}
-                selectedId={account?.id ?? null}
-                onSelect={setPickedAccount}
-              />
+              <AccountChip accounts={accounts} selectedId={account?.id ?? null} onSelect={pick} />
             </div>
           </div>
         </div>
         <LivePrice quote={live} />
       </div>
-      {account && (
-        <HoldingSummary
-          holding={account}
-          currency={user?.currency}
-          balancesHidden={balancesHidden}
-        />
+      {owned && (
+        <HoldingSummary holding={owned} currency={user?.currency} balancesHidden={balancesHidden} />
       )}
       <PriceChart
         symbol={instrument.symbol}
         name={instrument.name}
         instrumentType={instrument.quote_type}
         livePrice={live?.price}
-        averagePrice={account ? (account.baseAveragePrice ?? account.averagePrice) : null}
+        averagePrice={owned ? (owned.baseAveragePrice ?? owned.averagePrice) : null}
         currency={live?.currency}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
         defaultPeriod={user?.default_period ?? 'MAX'}
@@ -259,8 +221,8 @@ export function HoldingDetail({ user, balancesHidden = false }) {
       ) && <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />}
       <OwnedShares
         symbol={instrument.symbol}
-        rows={owned}
-        onRemoved={reloadOwned}
+        rows={ownedRows}
+        onRemoved={reload}
         accountId={account?.id}
         currency={user?.currency}
         balancesHidden={balancesHidden}
@@ -271,9 +233,9 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         accountId={account?.id}
         symbol={instrument.symbol}
         currency={user?.currency ?? 'GBP'}
-        marketCurrency={owned.find((row) => row.accountId === account?.id)?.listingCurrency}
+        marketCurrency={rows.find((row) => row.accountId === account?.id)?.listingCurrency}
         balancesHidden={balancesHidden}
-        onChanged={reloadOwned}
+        onChanged={reload}
       />
     </section>
   );

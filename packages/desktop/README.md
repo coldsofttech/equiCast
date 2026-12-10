@@ -5,7 +5,7 @@ built in, so there is no server to set up, and your data stays on your own compu
 
 ## What it does
 
-- **Dashboard**: your net worth, and each account's value and profit or loss.
+- **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists.
 - **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
   rebalance, and move holdings between them.
 - **Performance**: value over time against what you invested, sector, asset and market cap
@@ -16,6 +16,7 @@ built in, so there is no server to set up, and your data stays on your own compu
 - **Imports**: bring in positions and trades from CSV or Trading 212 exports, and review them before
   anything is saved.
 - **Screener**: filter, sort and chart every known security by your own scope.
+- **Watchlists**: follow instruments in your own lists, showing each one's type, price and trend. Built-in lists show your holdings and their movers, global markets, the day's winners and losers, shares near a 52-week high or low, high dividend yields and holdings going ex-dividend soon. The history-based ones only cover securities in your Screener scope. Each shows how many it holds; winners, losers, the 52-week and the dividend yield lists stop at 25. Drag the grip, or focus it and use the arrow keys, to reorder your lists and what is in them. The star on an instrument's page or a Screener result follows it in one click; on an instrument's page, Ctrl+D does the same. Press **+** on a list to search for an instrument and add it.
 - **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
   password reset by security questions.
 

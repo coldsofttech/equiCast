@@ -76,6 +76,7 @@ def test_columns_are_the_ones_a_row_is_built_from() -> None:
 def test_sorts_name_the_columns_a_screen_can_sort_on() -> None:
     assert {name: column.name for name, column in _statements.SORTS.items()} == {
         "market_cap": "market_cap_usd",
+        "dividend_yield": "dividend_yield",
         "price": "price",
         "change": "change_percent",
         "cagr": "cagr",

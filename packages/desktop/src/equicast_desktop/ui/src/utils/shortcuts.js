@@ -1,7 +1,10 @@
 import shortcuts from '../config/shortcuts.json';
 
 /** `event.key` names for the keys shown as symbols. */
-const NAMED = { '←': 'ArrowLeft', '→': 'ArrowRight' };
+const NAMED = new Map([
+  ['←', 'ArrowLeft'],
+  ['→', 'ArrowRight'],
+]);
 
 /**
  * A shortcut from `config/shortcuts.json`, ready for the keyboard handler and for the hints: the
@@ -12,7 +15,8 @@ const NAMED = { '←': 'ArrowLeft', '→': 'ArrowRight' };
 export function shortcut(id) {
   const found = shortcuts.find((item) => item.id === id);
   if (!found) throw new Error(`Unknown shortcut: ${id}`);
-  const name = (/** @type {string} */ part) => NAMED[part] ?? (part === 'Ctrl' ? 'Control' : part);
+  const name = (/** @type {string} */ part) =>
+    NAMED.get(part) ?? (part === 'Ctrl' ? 'Control' : part);
   const key = name(found.keys[found.keys.length - 1]).toLowerCase();
   const has = (/** @type {string} */ modifier) => found.keys.includes(modifier);
 

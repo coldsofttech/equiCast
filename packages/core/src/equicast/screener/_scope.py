@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Collection
+    from collections.abc import Collection, Sequence
 
     from equicast.screener._models import Scope
 
@@ -49,3 +49,17 @@ def default_scope(known_regions: Collection[str] = ()) -> Scope:
     if region is None or (known_regions and region not in known_regions):
         region = FALLBACK_REGION
     return Scope(rules=(ScopeRule("region", (region,)),), limit=DEFAULT_SCOPE_LIMIT)
+
+
+def with_tickers(scope: Scope, symbols: Sequence[str]) -> Scope:
+    """Return the scope with these symbols in it too, whatever their region or size.
+
+    A scope that already covers everything, or no symbols, is returned unchanged.
+    """
+    from dataclasses import replace
+
+    from equicast.screener._models import ScopeRule
+
+    if scope.everything or not symbols:
+        return scope
+    return replace(scope, rules=(*scope.rules, ScopeRule("tickers", tuple(symbols))))

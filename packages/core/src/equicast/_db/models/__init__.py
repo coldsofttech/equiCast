@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     from equicast._db.models._transaction import TransactionTable
     from equicast._db.models._transaction_edit import TransactionEditTable
     from equicast._db.models._user import UserTable
+    from equicast._db.models._watchlist import WatchlistTable
+    from equicast._db.models._watchlist_item import WatchlistItemTable
 
 __all__ = [
     "AccountTable",
@@ -43,6 +45,8 @@ __all__ = [
     "TransactionEditTable",
     "TransactionTable",
     "UserTable",
+    "WatchlistItemTable",
+    "WatchlistTable",
 ]
 
 # Each public name is imported from its module the first time it is used. A table is added to
@@ -65,6 +69,8 @@ _EXPORTS = {
     "equicast._db.models._transaction": ("TransactionTable",),
     "equicast._db.models._transaction_edit": ("TransactionEditTable",),
     "equicast._db.models._user": ("UserTable",),
+    "equicast._db.models._watchlist": ("WatchlistTable",),
+    "equicast._db.models._watchlist_item": ("WatchlistItemTable",),
 }
 _LAZY = {name: module for module, names in _EXPORTS.items() for name in names}
 

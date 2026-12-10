@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 from equicast.screener._store._facade._connection import _Connection
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from equicast.screener._models import (
         ScreenerPage,
         ScreenerRow,
@@ -17,6 +19,36 @@ if TYPE_CHECKING:
 
 class _Reads(_Connection):
     """Screening, searching and finding what is due."""
+
+    def rows_for(self, symbols: Sequence[str]) -> dict[str, ScreenerRow]:
+        """Return the stored figures of these symbols by symbol; unknown ones are left out."""
+        from sqlalchemy import select
+
+        from equicast.screener._db._models import _InstrumentTable as Instrument
+        from equicast.screener._store._statements import COLUMNS, _to_row
+
+        wanted = [symbol.upper() for symbol in symbols]
+        if not wanted:
+            return {}
+        with self._connect() as db:
+            records = db.execute(select(*COLUMNS).where(Instrument.symbol.in_(wanted)))
+            return {row.symbol: row for row in map(_to_row, records)}
+
+    def charted(self, market_cap_min: float) -> list[ScreenerRow]:
+        """Return the stocks of this size or more whose chart is downloaded, each company once."""
+        from sqlalchemy import select
+
+        from equicast.screener._db._models import _InstrumentTable as Instrument
+        from equicast.screener._store._statements import COLUMNS, _to_row
+
+        query = select(*COLUMNS).where(
+            Instrument.type == "EQUITY",
+            Instrument.market_cap_usd >= market_cap_min,
+            Instrument.chart.is_not(None),
+            Instrument.is_primary.is_(True),
+        )
+        with self._connect() as db:
+            return [_to_row(record) for record in db.execute(query)]
 
     def query(self, criteria: ScreenFilter) -> ScreenerPage:
         """Return a page of the securities with figures that meet the criteria.

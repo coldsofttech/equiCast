@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
-import time
 from typing import TYPE_CHECKING
 
 import pytest
+
+from tests.e2e.fixtures.throttle import wait_for_turn
 
 if TYPE_CHECKING:
     from playwright.sync_api import Locator, Page
@@ -14,9 +15,10 @@ if TYPE_CHECKING:
 SHORTCUT = "Control+k"
 # How long a live call may take, in milliseconds.
 LIVE_TIMEOUT = 30_000
+# Screens that value holdings answer slowly when several workers are calling Yahoo at once.
+SLOW_TIMEOUT = 90_000
 # The least time between two searches, in seconds, so that Yahoo is not asked in bursts.
 _PAUSE = 2.0
-_last_search = [0.0]
 
 
 def dialog(page: Page) -> Locator:
@@ -54,8 +56,7 @@ def search_for(page: Page, text: str) -> None:
 
     search_box(page).fill(text)
     if text.strip():
-        time.sleep(max(0.0, _last_search[0] + _PAUSE - time.monotonic()))
-        _last_search[0] = time.monotonic()
+        wait_for_turn(_PAUSE)
     search_box(page).press("Enter")
     if not text.strip():
         return

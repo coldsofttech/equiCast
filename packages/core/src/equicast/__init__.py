@@ -46,8 +46,13 @@ if TYPE_CHECKING:
         UnknownPieError,
         UnknownTickerMappingError,
         UnknownUserError,
+        UnknownWatchlistError,
+        UnknownWatchlistItemError,
         UserExistsError,
         ValidationError,
+        WatchlistDefaultError,
+        WatchlistExistsError,
+        WatchlistPinLimitError,
     )
     from equicast.market import MarketSearch
     from equicast.models import (
@@ -60,6 +65,8 @@ if TYPE_CHECKING:
         Transaction,
         TransactionPage,
         User,
+        Watchlist,
+        WatchlistItem,
     )
     from equicast.pies import PieHistory
     from equicast.workspace import Workspace
@@ -109,11 +116,18 @@ __all__ = [
     "UnknownPieError",
     "UnknownTickerMappingError",
     "UnknownUserError",
+    "UnknownWatchlistError",
+    "UnknownWatchlistItemError",
     "User",
     "UserExistsError",
     "ValidationError",
     "Valuation",
     "Valuer",
+    "Watchlist",
+    "WatchlistDefaultError",
+    "WatchlistExistsError",
+    "WatchlistItem",
+    "WatchlistPinLimitError",
     "Weight",
     "Workspace",
     "__version__",

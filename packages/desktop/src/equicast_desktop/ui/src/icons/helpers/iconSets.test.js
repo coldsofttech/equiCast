@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ICON_COMPONENTS } from './iconRegistry.js';
-import { ACCOUNT_ICONS, PIE_ICONS } from './iconSets.js';
+import { ACCOUNT_ICONS, PIE_ICONS, WATCHLIST_ICONS } from './iconSets.js';
 
 describe.each([
   ['account', ACCOUNT_ICONS],
   ['pie', PIE_ICONS],
+  ['watchlist', WATCHLIST_ICONS],
 ])('%s icon set', (_name, set) => {
   it('is not empty', () => {
     expect(set.length).toBeGreaterThan(0);

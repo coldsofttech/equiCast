@@ -261,6 +261,7 @@ def test_every_cache_time_is_a_positive_number_of_seconds() -> None:
         "news",
         "events",
         "dividends",
+        "ex_dividend",
         "market_open",
         "icon",
     }

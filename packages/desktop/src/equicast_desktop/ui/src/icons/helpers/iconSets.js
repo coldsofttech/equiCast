@@ -1,5 +1,6 @@
 import accountIcons from '../../config/account-icons.json';
 import pieIcons from '../../config/pie-icons.json';
+import watchlistIcons from '../../config/watchlist-icons.json';
 
 /**
  * The icons offered for each kind of item. Each set is a JSON file of `{ key, label }` entries in
@@ -8,3 +9,4 @@ import pieIcons from '../../config/pie-icons.json';
  */
 export const ACCOUNT_ICONS = accountIcons;
 export const PIE_ICONS = pieIcons;
+export const WATCHLIST_ICONS = watchlistIcons;

@@ -9,6 +9,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
+from equicast._db._migrations._collection_tables import _create, _drop
+
 revision = "0001"
 down_revision = None
 branch_labels = None
@@ -72,28 +74,7 @@ def upgrade() -> None:
         sa.UniqueConstraint("account_id", "ticker", name="uq_holdings_account_id_ticker"),
         sqlite_autoincrement=True,
     )
-    op.create_table(
-        "pies",
-        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
-        sa.Column("account_id", sa.Integer(), nullable=False),
-        sa.Column("name", sa.String(collation="NOCASE"), nullable=False),
-        sa.Column("description", sa.String(), nullable=False, server_default=""),
-        sa.Column("icon", sa.String(), nullable=True),
-        sa.UniqueConstraint("account_id", "name"),
-        sqlite_autoincrement=True,
-    )
-    op.create_table(
-        "pie_holdings",
-        sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
-        sa.Column("pie_id", sa.Integer(), nullable=False),
-        sa.Column("symbol", sa.String(collation="NOCASE"), nullable=False),
-        sa.Column("quantity", sa.Float(), nullable=False, server_default="0"),
-        sa.Column("average_price", sa.Float(), nullable=False, server_default="0"),
-        sa.Column("target_pct", sa.Float(), nullable=False),
-        sa.UniqueConstraint("pie_id", "symbol"),
-        sa.CheckConstraint("target_pct >= 0 AND target_pct <= 100"),
-        sqlite_autoincrement=True,
-    )
+    _create()
     op.create_table(
         "isin_overrides",
         sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
@@ -246,10 +227,9 @@ def downgrade() -> None:
         "recovery_answers",
         "password_history",
         "isin_overrides",
-        "pie_holdings",
-        "pies",
         "holdings",
         "accounts",
         "users",
     ):
         op.drop_table(table)
+    _drop()

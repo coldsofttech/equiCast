@@ -25,7 +25,7 @@ if TYPE_CHECKING:
         ScreenFilter,
         SyncStatus,
     )
-    from equicast.screener._scope import default_scope
+    from equicast.screener._scope import default_scope, with_tickers
     from equicast.screener._store import ScreenerStore
     from equicast.screener._store._sort_fields import SORT_FIELDS
     from equicast.screener._sync import ScreenerSync
@@ -50,6 +50,7 @@ __all__ = [
     "default_scope",
     "set_extra_listings",
     "valid_listing",
+    "with_tickers",
 ]
 
 # Where each public name lives; it is imported when first asked for.
@@ -67,6 +68,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "ScreenerSync": "equicast.screener._sync",
     "MINOR_UNITS": "equicast.screener._currencies",
     "default_scope": "equicast.screener._scope",
+    "with_tickers": "equicast.screener._scope",
     "LOOKUPS_PER_SECOND": "equicast.screener._sync._settings",
     "set_extra_listings": "equicast.screener._listings._catalog",
     "valid_listing": "equicast.screener._listings._catalog",

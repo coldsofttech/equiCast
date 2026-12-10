@@ -20,7 +20,16 @@ flowchart TB
     S -->|prices, search| M[equicast.market]
     M --> MC[Cache provider]
     S -->|growth, risk| X[equicast.metrics]
+    S -->|lists, symbols| W[equicast.watchlists]
+    W --> D
+    W -.->|stored charts| R
+    W -.->|bulk quotes| M
+    W -.->|watched symbols join the refresh| R
 ```
+
+A dashed line is a link the application makes: `equicast.watchlists` is handed the charts and quotes,
+and the application adds the watched symbols to the Screener's refresh scope. The Screener never
+reads watchlists itself.
 
 Names without a leading underscore are
 public; every internal module, function and constant starts with one. The public surface is
@@ -50,6 +59,7 @@ packages/core/src/equicast/
   market/           re-exports of the market package
   screener/         the local securities screen: store, sync, filters and its own database
   metrics/          growth and risk measures: CAGR, volatility, Sharpe ratio, drawdown, pressure
+  watchlists/       followed instruments: lists, symbols and their latest figures
   workspace/        Workspace: one user's cache folder layout (Screener store, market cache)
   templates/        files shipped for users to download
 ```
@@ -64,6 +74,8 @@ Core adds no market data and no broker parsing of its own.
   from `equicast.metrics`.
 - **Screening**: `equicast.screener` keeps its own database.
   That file is separate from the user's data file.
+- **Watchlists**: the lists and symbols are in the user's data file. Prices come from bulk quotes,
+  and charts from the Screener's database. See [Watchlists](guides/python/watchlists.md).
 - **Imports**: `equicast.integrations` parses a file into trades or positions; core resolves each
   to a holding, shows a preview and writes the transactions, skipping duplicates.
 
@@ -86,7 +98,7 @@ errors. Passwords are hashed and a recovery phrase can be set; both live in `_se
 ## Settings
 
 Defaults live in `_config/*.core.toml`, one file per area (accounts, holdings, imports, ISINs,
-logging, market, paths, pies, preferences, tickers, users). Each setting is read once, in one place.
+logging, market, paths, pies, preferences, tickers, users, watchlists). Each setting is read once, in one place.
 
 ## Errors
 

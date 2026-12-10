@@ -259,11 +259,25 @@
     "pictureTypes": ["image/png", "image/jpeg", "image/webp"],
     "passwordMinLength": 8
   },
+  "watchlists": {
+    "nameMaxLength": 100,
+    "descriptionMaxLength": 500,
+    "noteMaxLength": 1000,
+    "columns": ["symbol", "instrument_type", "price", "trend"],
+    "fineBelow": 10,
+    "fineDecimals": 4,
+    "pageSize": 50,
+    "pendingRetryMs": 5000,
+    "pendingRetries": 12,
+    "dashboardRows": 5,
+    "dashboardListKey": "equicast.dashboard.watchlist"
+  },
   "dock": {
     "logoSize": 36,
     "routes": {
       "dashboard": "/dashboard",
       "screener": "/screener",
+      "watchlists": "/watchlists",
       "appSettings": "/app-settings",
       "holdings": "/holdings",
       "accounts": "/accounts",

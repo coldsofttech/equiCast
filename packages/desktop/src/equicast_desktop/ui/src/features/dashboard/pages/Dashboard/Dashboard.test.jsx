@@ -17,7 +17,8 @@ const ACCOUNTS = [
 function mockApi(reply) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => {
+    vi.fn(async (url) => {
+      if (String(url).includes('/watchlists')) return new Response('[]', { status: 200 });
       const result = reply();
       if (result instanceof Error) throw result;
       return result;

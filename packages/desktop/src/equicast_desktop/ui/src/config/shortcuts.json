@@ -12,6 +12,18 @@
     "detail": "Opens the Screener. When you are already there, it moves to the ticker box."
   },
   {
+    "id": "watchlists",
+    "keys": ["Ctrl", "Shift", "W"],
+    "action": "Watchlists",
+    "detail": "Opens your watchlists."
+  },
+  {
+    "id": "watch",
+    "keys": ["Ctrl", "D"],
+    "action": "Watch an instrument",
+    "detail": "On an instrument's page, adds it to your default watchlist, or lets you choose lists."
+  },
+  {
     "id": "accounts",
     "keys": ["Ctrl", "Shift", "A"],
     "action": "All accounts",
@@ -40,6 +52,13 @@
     "keys": ["Alt", "→"],
     "action": "Go forward",
     "detail": "Returns to the page you went back from."
+  },
+  {
+    "id": "reorder",
+    "keys": ["↑", "↓"],
+    "either": true,
+    "action": "Reorder watchlists",
+    "detail": "With a drag grip focused, moves that watchlist or instrument up or down."
   },
   {
     "id": "close",

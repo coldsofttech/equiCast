@@ -115,6 +115,14 @@ class MarketDataProvider(Protocol):
         """
         ...
 
+    def ex_dividend(self, symbol: str) -> str:
+        """Return the latest declared ex-dividend date as ``YYYY-MM-DD``, or ``""`` if none.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return hourly (``1h``, six months) or five-minute (``5m``, 60 days) bars, oldest first.
 

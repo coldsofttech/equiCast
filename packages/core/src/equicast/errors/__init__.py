@@ -50,6 +50,13 @@ if TYPE_CHECKING:
         UnknownUserError,
         UserExistsError,
     )
+    from equicast.errors._watchlists import (
+        UnknownWatchlistError,
+        UnknownWatchlistItemError,
+        WatchlistDefaultError,
+        WatchlistExistsError,
+        WatchlistPinLimitError,
+    )
     from equicast.integrations import ImportParseError
 
 __all__ = [
@@ -89,8 +96,13 @@ __all__ = [
     "UnknownPieError",
     "UnknownTickerMappingError",
     "UnknownUserError",
+    "UnknownWatchlistError",
+    "UnknownWatchlistItemError",
     "UserExistsError",
     "ValidationError",
+    "WatchlistDefaultError",
+    "WatchlistExistsError",
+    "WatchlistPinLimitError",
 ]
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
@@ -132,6 +144,11 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "UnknownUserError": "equicast.errors._users",
     "UserExistsError": "equicast.errors._users",
     "ValidationError": "equicast.errors._base",
+    "UnknownWatchlistError": "equicast.errors._watchlists",
+    "UnknownWatchlistItemError": "equicast.errors._watchlists",
+    "WatchlistDefaultError": "equicast.errors._watchlists",
+    "WatchlistExistsError": "equicast.errors._watchlists",
+    "WatchlistPinLimitError": "equicast.errors._watchlists",
 }
 
 __getattr__, __dir__ = lazy(__name__, _EXPORTS, __all__)

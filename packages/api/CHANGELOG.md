@@ -6,6 +6,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- Built-in watchlists report their row cap, and a new endpoint counts each one.
 - HTML test reports with test timings, from local runs and as CI downloads.
 - The equiCast API as a standalone package that installs from the single `equicast` package, with health and readiness checks.
 - Settings read from `EQUICAST_API_*` environment variables or a `.env` file, plus TOML config files for the Screener defaults.
@@ -16,6 +17,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - Investment accounts, holdings found by ticker search, ISIN overrides and a search across them, with values, profit or loss and profit % in your currency.
 - Account value history, summary, sector, asset class, market cap and growth endpoints, counting holdings and pies together.
 - Pies with target percentages that total 100%, and moving holdings between a pie and its account. Pie analytics cover realised profit, growth, allocation, and value and invested amount over time.
+- Watchlists: manage lists and their symbols, and get each list's figures in your currency, and those of the built-in lists. The default list can't be deleted.
 - Transactions per holding, account and pie: list a page at a time, add, change and delete, with shares held and realised profit or loss on each trade.
 - An instrument close endpoint returning the close on a given day with the exchange rate to another currency.
 - Market data for each holding and instrument: price chart with key events, growth, rating, statistics, about, news and dividends, with pages suited to funds, indexes and futures.

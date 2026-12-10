@@ -91,6 +91,9 @@ class FakeProvider:
     def dividends(self, symbol: str) -> list[Dividend]:
         return self._answer("dividends", symbol, default=[])  # type: ignore[no-any-return]
 
+    def ex_dividend(self, symbol: str) -> str:
+        return self._answer("ex_dividend", symbol, default="")  # type: ignore[no-any-return]
+
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         return self._answer("intraday", symbol, interval, default=IntradaySeries())  # type: ignore[no-any-return]
 

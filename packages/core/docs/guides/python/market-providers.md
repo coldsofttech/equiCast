@@ -37,6 +37,7 @@ Every call takes a symbol such as `"MSFT"`. All of them can raise `MarketDataErr
 | `recent_history(symbol, years=1)` | About that many years and a month of daily bars |
 | `intraday(symbol, interval="1h")` | An `IntradaySeries`; `"1h"` covers six months, `"5m"` 60 days |
 | `dividends(symbol)` | A list of `Dividend`, oldest first |
+| `ex_dividend(symbol)` | The latest declared ex-dividend date as `YYYY-MM-DD`, or an empty string |
 | `news(symbol)` | A list of `NewsArticle` |
 | `profile(symbol)` | `CompanyProfile`, or `None` |
 | `fundamentals(symbol)` | `Fundamentals`, or `None` |

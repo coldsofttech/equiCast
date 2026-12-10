@@ -388,6 +388,73 @@
         "title": "AuthStatusResponse",
         "type": "object"
       },
+      "BuiltInKey": {
+        "description": "The built-in lists, in the order they are shown.",
+        "enum": [
+          "holdings",
+          "markets",
+          "winners",
+          "losers",
+          "movers",
+          "high",
+          "low",
+          "yield",
+          "ex-dividend"
+        ],
+        "title": "BuiltInKey",
+        "type": "string"
+      },
+      "BuiltInResponse": {
+        "description": "A list equiCast makes itself.",
+        "properties": {
+          "item_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many securities it holds, where known without working it out.",
+            "examples": [
+              12
+            ],
+            "title": "Item Count"
+          },
+          "key": {
+            "description": "Which built-in list.",
+            "examples": [
+              "holdings"
+            ],
+            "maxLength": 32,
+            "title": "Key",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most rows it holds, where it is capped.",
+            "examples": [
+              25
+            ],
+            "title": "Limit"
+          }
+        },
+        "required": [
+          "key",
+          "item_count",
+          "limit"
+        ],
+        "title": "BuiltInResponse",
+        "type": "object"
+      },
       "CagrResponse": {
         "properties": {
           "cagr": {
@@ -2293,6 +2360,133 @@
         "title": "IsinResponse",
         "type": "object"
       },
+      "ItemResponse": {
+        "description": "A symbol in a watchlist.",
+        "properties": {
+          "added_at": {
+            "title": "Added At",
+            "type": "string"
+          },
+          "added_currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Added Currency"
+          },
+          "added_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The price when added, as the market quoted it.",
+            "title": "Added Price"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "position",
+          "note",
+          "added_at",
+          "added_price",
+          "added_currency"
+        ],
+        "title": "ItemResponse",
+        "type": "object"
+      },
+      "ItemsAdd": {
+        "description": "Symbols to add, to the default watchlist unless others are named.",
+        "properties": {
+          "symbols": {
+            "description": "Ticker symbols.",
+            "items": {
+              "examples": [
+                "AAPL"
+              ],
+              "maxLength": 32,
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "watchlist_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "examples": [
+                    1
+                  ],
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The watchlists to add to.",
+            "title": "Watchlist Ids"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "title": "ItemsAdd",
+        "type": "object"
+      },
+      "ItemsSend": {
+        "description": "Symbols to move or copy to another watchlist.",
+        "properties": {
+          "symbols": {
+            "description": "Ticker symbols.",
+            "items": {
+              "examples": [
+                "AAPL"
+              ],
+              "maxLength": 32,
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "target_id": {
+            "description": "The watchlist to move or copy to.",
+            "examples": [
+              1
+            ],
+            "minimum": 1.0,
+            "title": "Target Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "symbols",
+          "target_id"
+        ],
+        "title": "ItemsSend",
+        "type": "object"
+      },
       "LiveQuoteResponse": {
         "properties": {
           "change_percent": {
@@ -2601,6 +2795,25 @@
         "title": "NewsWindowResponse",
         "type": "object"
       },
+      "NoteChange": {
+        "description": "The note to keep with a symbol.",
+        "properties": {
+          "note": {
+            "description": "Empty to clear it.",
+            "examples": [
+              "Wait"
+            ],
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "note"
+        ],
+        "title": "NoteChange",
+        "type": "object"
+      },
       "OfficerResponse": {
         "properties": {
           "name": {
@@ -2683,6 +2896,17 @@
         ],
         "title": "PasswordReset",
         "type": "object"
+      },
+      "Period": {
+        "description": "What a change is measured over.",
+        "enum": [
+          "day",
+          "1w",
+          "1m",
+          "1y"
+        ],
+        "title": "Period",
+        "type": "string"
       },
       "PieAllocation": {
         "properties": {
@@ -4386,6 +4610,7 @@
       "ScreenerSort": {
         "enum": [
           "market_cap",
+          "dividend_yield",
           "price",
           "change",
           "cagr",
@@ -4785,6 +5010,28 @@
         "title": "SettingsUpdate",
         "type": "object"
       },
+      "SkippedResponse": {
+        "description": "The symbols a watchlist already had, which were left as they were.",
+        "properties": {
+          "symbols": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          },
+          "watchlist_id": {
+            "title": "Watchlist Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "watchlist_id",
+          "symbols"
+        ],
+        "title": "SkippedResponse",
+        "type": "object"
+      },
       "SplitEventResponse": {
         "properties": {
           "date": {
@@ -5153,6 +5400,28 @@
           }
         },
         "title": "StatsResponse",
+        "type": "object"
+      },
+      "SymbolList": {
+        "description": "One or more symbols.",
+        "properties": {
+          "symbols": {
+            "description": "Ticker symbols.",
+            "items": {
+              "examples": [
+                "AAPL"
+              ],
+              "maxLength": 32,
+              "type": "string"
+            },
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "title": "SymbolList",
         "type": "object"
       },
       "ThreadsRequest": {
@@ -5653,6 +5922,400 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WatchlistChanges": {
+        "description": "The details to change; those left out stay as they are.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional notes.",
+            "title": "Description"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "bs:BsStar"
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "Tech"
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "WatchlistChanges",
+        "type": "object"
+      },
+      "WatchlistDetails": {
+        "description": "The details of a new watchlist.",
+        "properties": {
+          "description": {
+            "default": "",
+            "description": "Optional notes.",
+            "maxLength": 500,
+            "title": "Description",
+            "type": "string"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "bs:BsStar"
+            ],
+            "title": "Icon"
+          },
+          "name": {
+            "description": "Unique per user.",
+            "examples": [
+              "Tech"
+            ],
+            "maxLength": 100,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "WatchlistDetails",
+        "type": "object"
+      },
+      "WatchlistOrder": {
+        "description": "Every watchlist id, in the order wanted.",
+        "properties": {
+          "ids": {
+            "description": "Each watchlist id once.",
+            "items": {
+              "examples": [
+                1
+              ],
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "WatchlistOrder",
+        "type": "object"
+      },
+      "WatchlistQuoteResponse": {
+        "description": "The latest figures of a watched symbol; anything not known yet is null.",
+        "properties": {
+          "base_currency": {
+            "description": "The market's currency; empty if it is the user's.",
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "base_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Price"
+          },
+          "change_1m_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 1M Pct"
+          },
+          "change_1w_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 1W Pct"
+          },
+          "change_1y_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change 1Y Pct"
+          },
+          "change_day_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Day Pct"
+          },
+          "currency": {
+            "description": "The user's currency, of the price, cap and 52-week range.",
+            "title": "Currency",
+            "type": "string"
+          },
+          "dividend_yield": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dividend Yield"
+          },
+          "ex_dividend_date": {
+            "default": "",
+            "description": "When it next goes ex-dividend, as YYYY-MM-DD.",
+            "maxLength": 10,
+            "title": "Ex Dividend Date",
+            "type": "string"
+          },
+          "history_pending": {
+            "description": "The chart has not been downloaded yet.",
+            "title": "History Pending",
+            "type": "boolean"
+          },
+          "icon_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The company icon, if there is one.",
+            "title": "Icon Url"
+          },
+          "instrument_type": {
+            "title": "Instrument Type",
+            "type": "string"
+          },
+          "market_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Cap"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pe_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pe Ratio"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "since_added_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Added Pct"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "trend": {
+            "description": "Weekly closes over the last year, oldest first.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Trend",
+            "type": "array"
+          },
+          "week52_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week52 High"
+          },
+          "week52_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Week52 Low"
+          }
+        },
+        "required": [
+          "symbol",
+          "name",
+          "currency",
+          "price",
+          "base_currency",
+          "base_price",
+          "change_day_pct",
+          "change_1w_pct",
+          "change_1m_pct",
+          "change_1y_pct",
+          "market_cap",
+          "pe_ratio",
+          "dividend_yield",
+          "week52_low",
+          "week52_high",
+          "trend",
+          "history_pending",
+          "instrument_type",
+          "icon_url",
+          "since_added_pct"
+        ],
+        "title": "WatchlistQuoteResponse",
+        "type": "object"
+      },
+      "WatchlistResponse": {
+        "description": "A watchlist.",
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pinned": {
+            "title": "Pinned",
+            "type": "boolean"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "icon",
+          "position",
+          "is_default",
+          "pinned",
+          "created_at",
+          "updated_at",
+          "item_count"
+        ],
+        "title": "WatchlistResponse",
         "type": "object"
       },
       "WeightResponse": {
@@ -12357,6 +13020,1103 @@
         "tags": [
           "v1",
           "ticker-mappings"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists": {
+      "get": {
+        "description": "Return the watchlists in order, creating the default one on first use.",
+        "operationId": "list_watchlists_api_v1_users_me_watchlists_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchlistResponse"
+                  },
+                  "title": "Response List Watchlists Api V1 Users Me Watchlists Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List watchlists",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      },
+      "post": {
+        "description": "Add a watchlist. Refused if there is already one with this name.",
+        "operationId": "create_watchlist_api_v1_users_me_watchlists_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add a watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/built-in": {
+      "get": {
+        "description": "Return the built-in lists in order.\n\n``item_count`` is given where it is known without working the list out; the count endpoint\ngives the rest.",
+        "operationId": "list_built_in_api_v1_users_me_watchlists_built_in_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BuiltInResponse"
+                  },
+                  "title": "Response List Built In Api V1 Users Me Watchlists Built In Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List the built-in watchlists",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/built-in/{key}/count": {
+      "get": {
+        "description": "Return how many securities a built-in list holds, without pricing them.\n\nWinners and losers are counted over the day.",
+        "operationId": "count_built_in_api_v1_users_me_watchlists_built_in__key__count_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BuiltInKey"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuiltInResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Count a built-in list's members",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/built-in/{key}/quotes": {
+      "get": {
+        "description": "Return the latest figures of a built-in list's members, in the list's order.\n\nWinners, losers, the year's high and low and the yields are chosen on the figures of the last\nScreener refresh. A symbol whose chart is not downloaded yet is marked ``history_pending``.",
+        "operationId": "built_in_figures_api_v1_users_me_watchlists_built_in__key__quotes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/BuiltInKey"
+            }
+          },
+          {
+            "description": "What winners, losers and movers are ranked over.",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Period",
+              "default": "day",
+              "description": "What winners, losers and movers are ranked over."
+            }
+          },
+          {
+            "description": "Only this account's holdings, for movers.",
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this account's holdings, for movers.",
+              "title": "Account Id"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchlistQuoteResponse"
+                  },
+                  "title": "Response Built In Figures Api V1 Users Me Watchlists Built In  Key  Quotes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a built-in list's figures",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/items": {
+      "post": {
+        "description": "Add symbols, keeping the price each has now, and start downloading their charts.",
+        "operationId": "add_items_api_v1_users_me_watchlists_items_post",
+        "parameters": [
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SkippedResponse"
+                  },
+                  "title": "Response Add Items Api V1 Users Me Watchlists Items Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add symbols to watchlists",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/memberships": {
+      "get": {
+        "description": "Return, for each watched symbol, the ids of the watchlists that hold it.",
+        "operationId": "list_memberships_api_v1_users_me_watchlists_memberships_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Memberships Api V1 Users Me Watchlists Memberships Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List which watchlists hold each symbol",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/order": {
+      "put": {
+        "description": "Place the watchlists in the order given, which must name each one once.",
+        "operationId": "reorder_watchlists_api_v1_users_me_watchlists_order_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchlistResponse"
+                  },
+                  "title": "Response Reorder Watchlists Api V1 Users Me Watchlists Order Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reorder watchlists",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}": {
+      "delete": {
+        "description": "Delete a watchlist. One that has symbols is only deleted with ``confirm=true``.\n\nThe default watchlist is never deleted.",
+        "operationId": "delete_watchlist_api_v1_users_me_watchlists__watchlist_id__delete",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "confirm",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Confirm",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      },
+      "patch": {
+        "description": "Change a watchlist's name, description or icon; fields left out stay as they are.",
+        "operationId": "update_watchlist_api_v1_users_me_watchlists__watchlist_id__patch",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WatchlistChanges"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/default": {
+      "put": {
+        "description": "Make this the watchlist symbols are added to when none is named.",
+        "operationId": "set_default_watchlist_api_v1_users_me_watchlists__watchlist_id__default_put",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set the default watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items": {
+      "get": {
+        "description": "Return the watchlist's symbols in order.",
+        "operationId": "list_items_api_v1_users_me_watchlists__watchlist_id__items_get",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemResponse"
+                  },
+                  "title": "Response List Items Api V1 Users Me Watchlists  Watchlist Id  Items Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List a watchlist's symbols",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items/copy": {
+      "post": {
+        "description": "Copy symbols to another watchlist, skipping those it already has.",
+        "operationId": "copy_items_api_v1_users_me_watchlists__watchlist_id__items_copy_post",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsSend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkippedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy symbols",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items/move": {
+      "post": {
+        "description": "Move symbols to another watchlist. Those it already has stay where they are.",
+        "operationId": "move_items_api_v1_users_me_watchlists__watchlist_id__items_move_post",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsSend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkippedResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Move symbols",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items/order": {
+      "put": {
+        "description": "Place the symbols in the order given, which must name each one once.",
+        "operationId": "reorder_items_api_v1_users_me_watchlists__watchlist_id__items_order_put",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SymbolList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reorder symbols",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items/remove": {
+      "post": {
+        "description": "Remove symbols; nothing is removed if one of them is not in the watchlist.",
+        "operationId": "remove_items_api_v1_users_me_watchlists__watchlist_id__items_remove_post",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SymbolList"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove symbols",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/items/{symbol}": {
+      "patch": {
+        "description": "Change the note kept with a symbol.",
+        "operationId": "update_note_api_v1_users_me_watchlists__watchlist_id__items__symbol__patch",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The ticker symbol.",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "description": "The ticker symbol.",
+              "maxLength": 32,
+              "title": "Symbol",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a note",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/pin": {
+      "delete": {
+        "description": "Unpin a watchlist.",
+        "operationId": "unpin_watchlist_api_v1_users_me_watchlists__watchlist_id__pin_delete",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unpin a watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      },
+      "put": {
+        "description": "Pin a watchlist. Refused once five are pinned.",
+        "operationId": "pin_watchlist_api_v1_users_me_watchlists__watchlist_id__pin_put",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pin a watchlist",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
+    "/api/v1/users/me/watchlists/{watchlist_id}/quotes": {
+      "get": {
+        "description": "Return the latest figures of each symbol, priced in one request to the vendor.\n\nA symbol whose chart is not downloaded yet is marked ``history_pending``, and its download\nis started; ask again for its changes, trend and 52-week range.",
+        "operationId": "watchlist_figures_api_v1_users_me_watchlists__watchlist_id__quotes_get",
+        "parameters": [
+          {
+            "description": "The watchlist's id.",
+            "in": "path",
+            "name": "watchlist_id",
+            "required": true,
+            "schema": {
+              "description": "The watchlist's id.",
+              "minimum": 1,
+              "title": "Watchlist Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WatchlistQuoteResponse"
+                  },
+                  "title": "Response Watchlist Figures Api V1 Users Me Watchlists  Watchlist Id  Quotes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such watchlist or symbol."
+          },
+          "409": {
+            "description": "The request clashes with what is stored."
+          },
+          "422": {
+            "description": "Invalid details."
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a watchlist's figures",
+        "tags": [
+          "v1",
+          "watchlists"
         ]
       }
     },

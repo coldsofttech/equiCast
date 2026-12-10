@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,6 +10,7 @@ from tests.e2e.flows.importing import (
     choose_file,
     create_investment_account,
     expect_review,
+    expect_shares,
     fixture,
     import_file,
 )
@@ -25,14 +25,6 @@ pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("pause_after_test")]
 _GENERIC = "Generic"
 _T212 = "Trading 212"
 _YEARS = ["2023", "2024", "2025"]
-
-
-def _expect_shares(page: Page, ticker: str, shares: int) -> None:
-    from playwright.sync_api import expect
-
-    row = page.locator(".holding-position").filter(has_text=ticker)
-    expected = re.compile(rf"(?<![\d.,]){shares} shares? ·")
-    expect(row).to_contain_text(expected, timeout=LIVE_TIMEOUT)
 
 
 @pytest.mark.parametrize(
@@ -51,7 +43,7 @@ def test_a_sample_file_is_imported(page: Page, file: str, source: str, shares: i
 
     import_file(page, fixture(file), source=source)
 
-    _expect_shares(page, "AAPL", shares)
+    expect_shares(page, "AAPL", shares)
 
 
 def test_trading_212_years_add_up(page: Page) -> None:
@@ -64,7 +56,7 @@ def test_trading_212_years_add_up(page: Page) -> None:
         import_file(page, fixture(f"trading212/trading212-{year}.csv"), source=_T212)
 
     go_to(page, account)
-    _expect_shares(page, "AAPL", 10)
+    expect_shares(page, "AAPL", 10)
 
 
 def test_unknown_isins_are_left_for_you_to_match(page: Page) -> None:

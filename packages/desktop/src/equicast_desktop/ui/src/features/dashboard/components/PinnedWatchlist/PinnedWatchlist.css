@@ -1,0 +1,17 @@
+.pinned-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pinned-switch button {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.pinned-switch button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}

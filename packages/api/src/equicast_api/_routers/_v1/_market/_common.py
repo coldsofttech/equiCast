@@ -71,9 +71,27 @@ def screener_sync_for(guid: str) -> ScreenerSync:
                 website=market.lookup_website,
                 fund_facts=market.lookup_fund_facts,
                 history=market.lookup_history,
-                scope=lambda: _current_scope(get_equicast().screener_scope(guid), store),
+                scope=lambda: _refresh_scope(guid, store),
             )
         return _SYNCS[guid]
+
+
+def _refresh_scope(guid: str, store: ScreenerStore) -> Scope:
+    """Return what a refresh looks up: the user's scope and every symbol they watch or hold.
+
+    The symbols of the built-in Global markets are looked up too.
+    """
+    from equicast.screener import with_tickers
+    from equicast.watchlists import market_symbols
+
+    equicast = get_equicast()
+    scope = _current_scope(equicast.screener_scope(guid), store)
+    followed = {
+        *equicast.watched_symbols(guid),
+        *equicast.held_symbols(guid),
+        *market_symbols(),
+    }
+    return with_tickers(scope, sorted(followed))
 
 
 def _current_scope(saved: Scope | None, store: ScreenerStore) -> Scope:

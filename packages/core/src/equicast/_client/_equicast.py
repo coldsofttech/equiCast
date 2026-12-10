@@ -61,6 +61,18 @@ class EquiCast:
         """Return the saved Screener scope of the user with this GUID, if there is one."""
         return self._users.scope_of_guid(guid)
 
+    def watched_symbols(self, guid: str) -> list[str]:
+        """Return every symbol on any watchlist of the user with this GUID."""
+        from equicast._db._watchlists._repository import _WatchlistRepository
+
+        return _WatchlistRepository(self._database)._symbols_of_guid(guid)
+
+    def held_symbols(self, guid: str) -> list[str]:
+        """Return every ticker the user with this GUID holds, sorted."""
+        from equicast._db._watchlists._held import _held
+
+        return [item.symbol for item in _held(self._database, guid=guid)]
+
     def recovery_questions(self) -> tuple[tuple[str, ...], ...]:
         """Return the security questions a user may choose from."""
         return self._users.recovery_questions()

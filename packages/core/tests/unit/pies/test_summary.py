@@ -26,3 +26,8 @@ def test_day_change_skips_a_symbol_with_one_close() -> None:
     steps = {"AAPL": [Step("2026-01-01", 10, 1000.0)]}
     priced = {"AAPL": Priced(["2026-01-02"], [110.0], [], [])}
     assert day_change(steps, priced) == (0.0, 0.0)
+
+
+def test_day_change_skips_a_symbol_without_trades() -> None:
+    priced = {"AAPL": Priced(["2026-01-01", "2026-01-02"], [100.0, 110.0], [], [])}
+    assert day_change({"AAPL": []}, priced) == (0.0, 0.0)

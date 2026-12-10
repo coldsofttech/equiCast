@@ -11,7 +11,8 @@ if TYPE_CHECKING:
 
 
 class Session:
-    """A logged-in user: their accounts, holdings, transactions, pies, imports and profile.
+    """A logged-in user: their accounts, holdings, transactions, pies,
+    watchlists, imports and profile.
 
     Get one from ``EquiCast.login``. Every call acts for this user, so no method takes a user id.
     After ``logout`` (or after the user deletes themselves) each call raises
@@ -25,6 +26,7 @@ class Session:
         from equicast._client._profile import Profile
         from equicast._client._scope import _Scope
         from equicast._client._transactions import Transactions
+        from equicast._client._watchlists import Watchlists
 
         self._user = user
         self._scope = _Scope(user.id)
@@ -32,6 +34,7 @@ class Session:
         self.holdings = Holdings(database, self._scope)
         self.transactions = Transactions(database, self._scope)
         self.pies = Pies(database, self._scope)
+        self.watchlists = Watchlists(database, self._scope)
         self.imports = Imports(database, self._scope)
         self.profile = Profile(database, self._scope, users, self._set_user)
 

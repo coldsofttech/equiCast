@@ -1,3 +1,4 @@
+import './SortHead.css';
 /**
  * A column header that sorts by `id` when clicked.
  * @param {{

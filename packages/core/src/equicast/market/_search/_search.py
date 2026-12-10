@@ -123,6 +123,17 @@ class MarketSearch(_FindingPart):
 
         return self._provider.market_open(_check_symbol(symbol))
 
+    def ex_dividend(self, symbol: str) -> str:
+        """Return the declared ex-dividend date as ``YYYY-MM-DD``, or ``""`` if there is none.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
+        """
+        from equicast.market._validation import _check_symbol
+
+        return self._provider.ex_dividend(_check_symbol(symbol))
+
     def icon(self, website: str) -> bytes | None:
         """Return the icon image for a company website, or ``None`` if there is none.
 

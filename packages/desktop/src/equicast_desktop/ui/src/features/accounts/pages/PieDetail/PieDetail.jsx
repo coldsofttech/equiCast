@@ -2,7 +2,7 @@ import { SummaryStrip } from '../../../../shared/components/SummaryStrip/Summary
 import { PieHeading } from '../../components/PieHeading/PieHeading.jsx';
 import { PieHighlights } from '../../components/PieHighlights/PieHighlights.jsx';
 import { usePieSummary } from '../../hooks/usePieSummary.js';
-import { useRefreshTick } from '../../hooks/useRefreshTick.js';
+import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { pieStats, pieSummaryItems } from '../../utils/pieSummary.js';
 import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';
@@ -302,7 +302,7 @@ export function PieDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
-      {holdings.length > 0 && !editing && (
+      {holdings.some((holding) => holding.quantity > 0) && !editing && (
         <PieValueChart user={user} accountId={accountId} pieId={pieId} pieName={pie.name} />
       )}
 

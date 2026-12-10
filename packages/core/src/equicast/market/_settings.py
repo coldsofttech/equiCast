@@ -59,4 +59,5 @@ class CacheTtls:
     events: float = _TTL["events"]
     dividends: float = _TTL["dividends"]
     market_open: float = _TTL["market_open"]
+    ex_dividend: float = _TTL["ex_dividend"]
     icon: float = _TTL["icon"]

@@ -1,6 +1,8 @@
 [
   ["Ctrl + K", "Search tickers", "Opens the search from any page. Press it again to close."],
   ["Ctrl + Shift + K", "Screener", "Opens the Screener. When you are already there, it moves to the ticker box."],
+  ["Ctrl + Shift + W", "Watchlists", "Opens your watchlists."],
+  ["Ctrl + D", "Watch an instrument", "On an instrument's page, adds it to your default watchlist, or lets you choose lists."],
   ["Ctrl + Shift + A", "All accounts", "Opens the page listing all your accounts."],
   ["Ctrl + Shift + H", "Dashboard", "Opens the Dashboard, your home page."],
   ["F1", "Help", "Opens this page."],

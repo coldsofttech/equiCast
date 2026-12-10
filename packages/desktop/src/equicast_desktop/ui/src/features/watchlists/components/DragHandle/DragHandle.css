@@ -1,0 +1,18 @@
+.drag-handle {
+  display: inline-flex;
+  flex: none;
+  padding: 0.25rem;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: grab;
+}
+
+.drag-handle:hover {
+  color: var(--text);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}

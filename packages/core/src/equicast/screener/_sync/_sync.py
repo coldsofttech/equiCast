@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 from equicast.screener._sync._facade._runner import _Runner
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from equicast.screener._models import SyncStatus
 
 
@@ -105,6 +107,56 @@ class ScreenerSync(_Runner):
         )
         self._thread.start()
         return True
+
+    def look_up(self, symbols: Sequence[str]) -> None:
+        """Fetch the chart and growth of these symbols in the background, whatever the scope.
+
+        Only securities that already have figures, and whose chart is missing or old, are
+        looked up. A newly followed symbol need not wait for the next refresh.
+        """
+        import threading
+
+        with self._lock:
+            wanted = tuple(s for s in dict.fromkeys(symbols) if s not in self._looking)
+            self._looking.update(wanted)
+        if wanted:
+            threading.Thread(
+                target=self._look_up_symbols,
+                args=(wanted,),
+                name="screener-look-up",
+                daemon=True,
+            ).start()
+
+    def _look_up_symbols(self, symbols: tuple[str, ...]) -> None:
+        from equicast.screener._logs import _logger
+        from equicast.screener._models import Scope, ScopeRule
+        from equicast.screener._sync._facade._steps import _Halt
+        from equicast.screener._sync._profiles import _look_up_details
+
+        try:
+            current = self._scope() if self._scope else None
+            _look_up_details(
+                store=self._store,
+                website=self._website,
+                history=self._history,
+                fund_facts=self._fund_facts,
+                growth=self._growth,
+                clock=self._clock,
+                stop=_Halt(self),
+                pause=self._pause,
+                workers=0,
+                begin=lambda total, done: None,
+                advance=lambda: None,
+                scope=Scope(
+                    rules=(ScopeRule("tickers", symbols),),
+                    growth_years=current.growth_years if current else 1,
+                ),
+            )
+        except Exception:
+            _logger.warning("could not look up %d symbols", len(symbols), exc_info=True)
+        finally:
+            with self._lock:
+                self._looking.difference_update(symbols)
 
     def start_if_due(self) -> bool:
         """Refresh in the background if the refresh mode says it is time."""

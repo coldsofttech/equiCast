@@ -1,0 +1,30 @@
+.watchlist-periods {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.watchlist-periods button {
+  padding: 0.35rem 0.8rem;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.watchlist-periods button[aria-pressed='true'] {
+  background: var(--chip-bg);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.watchlist-account {
+  padding: 0.45rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+}

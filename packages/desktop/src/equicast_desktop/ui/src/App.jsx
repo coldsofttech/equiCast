@@ -15,6 +15,7 @@ import { HoldingDetail } from './features/holdings/pages/HoldingDetail/HoldingDe
 import { Login } from './features/auth/pages/Login/Login.jsx';
 import { Profile } from './features/profile/pages/Profile/Profile.jsx';
 import { Screener } from './features/screener/pages/Screener/Screener.jsx';
+import { Watchlists } from './features/watchlists/pages/Watchlists/Watchlists.jsx';
 import { RecoverySetup } from './features/auth/pages/RecoverySetup/RecoverySetup.jsx';
 import { Import } from './features/accounts/pages/Import/Import.jsx';
 import { ImportReview } from './features/accounts/pages/ImportReview/ImportReview.jsx';
@@ -122,6 +123,9 @@ export function App() {
               element={<HoldingDetail user={user} balancesHidden={balancesHidden} />}
             />
             <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
+            <Route path="/watchlists" element={<Watchlists />} />
+            <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
+            <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />
             <Route path="/app-settings" element={<GlobalSettings />} />
             <Route
               path="/profile"

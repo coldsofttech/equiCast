@@ -174,6 +174,8 @@ def test_the_package_exports_exactly_the_models() -> None:
         "User",
         "UserProfile",
         "Valuation",
+        "Watchlist",
+        "WatchlistItem",
         "Weight",
     ]
     assert all(hasattr(models, name) for name in models.__all__)
