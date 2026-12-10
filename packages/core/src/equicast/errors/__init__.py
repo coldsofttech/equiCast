@@ -53,6 +53,7 @@ if TYPE_CHECKING:
     from equicast.errors._watchlists import (
         UnknownWatchlistError,
         UnknownWatchlistItemError,
+        WatchlistDefaultError,
         WatchlistExistsError,
         WatchlistPinLimitError,
     )
@@ -99,6 +100,7 @@ __all__ = [
     "UnknownWatchlistItemError",
     "UserExistsError",
     "ValidationError",
+    "WatchlistDefaultError",
     "WatchlistExistsError",
     "WatchlistPinLimitError",
 ]
@@ -144,6 +146,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "ValidationError": "equicast.errors._base",
     "UnknownWatchlistError": "equicast.errors._watchlists",
     "UnknownWatchlistItemError": "equicast.errors._watchlists",
+    "WatchlistDefaultError": "equicast.errors._watchlists",
     "WatchlistExistsError": "equicast.errors._watchlists",
     "WatchlistPinLimitError": "equicast.errors._watchlists",
 }

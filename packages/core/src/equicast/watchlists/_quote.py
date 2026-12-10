@@ -13,6 +13,7 @@ class WatchlistQuote:
     ``base_price`` is in ``base_currency``, the one the market quotes, and is left empty when
     that is the user's. The changes and the dividend yield are in percent, and ``trend`` holds
     weekly closes over the last year as the market quotes them, for drawing its shape.
+    ``since_added_pct`` compares the price with the one when added, in the market's currency.
     ``history_pending`` marks a symbol whose chart has not been downloaded yet.
     """
 
@@ -33,3 +34,6 @@ class WatchlistQuote:
     week52_high: float | None = None
     trend: tuple[float, ...] = ()
     history_pending: bool = False
+    instrument_type: str = ""
+    website: str = ""
+    since_added_pct: float | None = None

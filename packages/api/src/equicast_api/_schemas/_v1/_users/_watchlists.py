@@ -107,3 +107,6 @@ class WatchlistQuoteResponse(BaseModel):
     week52_high: float | None
     trend: list[float] = Field(description="Weekly closes over the last year, oldest first.")
     history_pending: bool = Field(description="The chart has not been downloaded yet.")
+    instrument_type: str
+    icon_url: str | None = Field(description="The company icon, if there is one.")
+    since_added_pct: float | None

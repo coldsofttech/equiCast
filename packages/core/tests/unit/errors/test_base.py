@@ -134,6 +134,7 @@ def test_the_package_exports_exactly_the_errors() -> None:
         "UnknownWatchlistItemError",
         "UserExistsError",
         "ValidationError",
+        "WatchlistDefaultError",
         "WatchlistExistsError",
         "WatchlistPinLimitError",
     ]

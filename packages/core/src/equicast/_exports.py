@@ -32,6 +32,7 @@ _EXPORTS = {
         "UnknownWatchlistItemError",
         "UserExistsError",
         "ValidationError",
+        "WatchlistDefaultError",
         "WatchlistExistsError",
         "WatchlistPinLimitError",
     ),

@@ -25,12 +25,14 @@ def watchlist_quotes(
     rows: Mapping[str, ScreenerRow],
     rate_of: _QuoteOf,
     currency: str,
+    added: Mapping[str, tuple[float, str]] | None = None,
 ) -> list[WatchlistQuote]:
     """Return the figures of each symbol, in the order given.
 
     ``snapshots`` is asked for many symbols at once, never one by one. ``rows`` are the stored
     figures that give the charts. ``currency`` is the user's, and ``rate_of`` is asked only for
     the exchange rates into it, as ``(rate, currency)``.
+    ``added`` gives each symbol's price when it was added, as ``(price, currency)``.
 
     Raises:
         equicast.market.MarketDataError: If ``snapshots`` cannot reach the vendor.
@@ -52,8 +54,15 @@ def watchlist_quotes(
 
     valuer = Valuer(quote_of, currency)
     valuer.warm(symbols)
+    then = added or {}
     return [
-        _quote(symbol, found.get(symbol.upper()), rows.get(symbol.upper()), valuer)
+        _quote(
+            symbol,
+            found.get(symbol.upper()),
+            rows.get(symbol.upper()),
+            valuer,
+            then.get(symbol),
+        )
         for symbol in symbols
     ]
 
@@ -67,15 +76,39 @@ def _change(price: float | None, trend: Sequence[float], weeks: int) -> float | 
     return (price / before - 1) * 100 if before > 0 else None
 
 
+def _since(price: float | None, currency: str, added: tuple[float, str] | None) -> float | None:
+    """Return the percent change since added, if both prices are in the same currency."""
+    from equicast._imports import split_currency
+
+    if price is None or added is None or added[0] <= 0:
+        return None
+    major, divisor = split_currency(currency)
+    then_major, then_divisor = split_currency(added[1])
+    if major != then_major:
+        return None
+    return (price / divisor / (added[0] / then_divisor) - 1) * 100
+
+
 def _quote(
-    symbol: str, snapshot: Snapshot | None, row: ScreenerRow | None, valuer: Valuer
+    symbol: str,
+    snapshot: Snapshot | None,
+    row: ScreenerRow | None,
+    valuer: Valuer,
+    added: tuple[float, str] | None,
 ) -> WatchlistQuote:
     from equicast._imports import split_currency
     from equicast.watchlists._quote import WatchlistQuote
 
     trend = row.trend if row else ()
     if snapshot is None:
-        return WatchlistQuote(symbol, trend=trend, history_pending=not trend)
+        return WatchlistQuote(
+            symbol,
+            name=row.name if row else "",
+            trend=trend,
+            history_pending=not trend,
+            instrument_type=row.instrument_type if row else "",
+            website=row.website if row else "",
+        )
     price = snapshot.price
     major, divisor = split_currency(snapshot.currency or valuer.currency)
     foreign = major != valuer.currency
@@ -107,4 +140,7 @@ def _quote(
         week52_high=convert(max(closes) if closes else None),
         trend=trend,
         history_pending=not trend,
+        instrument_type=row.instrument_type if row else "",
+        website=row.website if row else "",
+        since_added_pct=_since(price, snapshot.currency, added),
     )

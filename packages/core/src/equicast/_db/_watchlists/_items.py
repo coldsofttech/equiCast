@@ -153,3 +153,21 @@ class _ItemsPart(_ListsPart):
         )
         with self._database.session() as session:
             return sorted({symbol.upper() for symbol in session.scalars(query)})
+
+    def _memberships(self, user_id: int) -> dict[str, list[int]]:
+        """Return, for each symbol the user watches, the ids of the lists that hold it."""
+        from sqlalchemy import select
+
+        from equicast._db.models import WatchlistItemTable, WatchlistTable
+
+        query = (
+            select(WatchlistItemTable.symbol, WatchlistTable.id)
+            .join(WatchlistTable, WatchlistTable.id == WatchlistItemTable.watchlist_id)
+            .where(WatchlistTable.user_id == user_id)
+            .order_by(WatchlistTable.position, WatchlistTable.id)
+        )
+        found: dict[str, list[int]] = {}
+        with self._database.session() as session:
+            for symbol, watchlist_id in session.execute(query):
+                found.setdefault(symbol.upper(), []).append(watchlist_id)
+        return found

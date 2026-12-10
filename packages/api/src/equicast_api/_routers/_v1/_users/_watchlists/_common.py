@@ -32,6 +32,7 @@ def _mapped() -> Generator[None]:
         AlreadyExistsError,
         NotFoundError,
         ValidationError,
+        WatchlistDefaultError,
         WatchlistPinLimitError,
     )
 
@@ -39,7 +40,7 @@ def _mapped() -> Generator[None]:
         yield
     except NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except (AlreadyExistsError, WatchlistPinLimitError) as exc:
+    except (AlreadyExistsError, WatchlistDefaultError, WatchlistPinLimitError) as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValidationError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc

@@ -81,17 +81,17 @@ class _ListsStore:
         return self._get(user_id, watchlist_id)
 
     def _remove(self, user_id: int, watchlist_id: int) -> None:
-        """Delete a watchlist and its items.
-
-        If it was the default, the first remaining one takes over; if none remain, a new default
-        is created.
+        """Delete a watchlist other than the default, with its items.
 
         Raises:
             UnknownWatchlistError: If the user has no watchlist with this id.
+            WatchlistDefaultError: If it is the default watchlist.
         """
-        self._require(user_id, watchlist_id)
+        from equicast.errors import WatchlistDefaultError
+
+        if self._require(user_id, watchlist_id).is_default:
+            raise WatchlistDefaultError("the default watchlist cannot be deleted")
         self._watchlists._delete(watchlist_id)
-        self._ensure_default(user_id)
 
     def _order(self, user_id: int, watchlist_ids: list[int]) -> list[Watchlist]:
         """Place the watchlists in the order given.

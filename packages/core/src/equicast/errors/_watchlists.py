@@ -19,3 +19,7 @@ class UnknownWatchlistItemError(NotFoundError):
 
 class WatchlistPinLimitError(EquiCastError):
     """Raised when pinning another watchlist would pass the limit."""
+
+
+class WatchlistDefaultError(EquiCastError):
+    """Raised when the default watchlist would be deleted."""

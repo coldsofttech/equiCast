@@ -26,6 +26,12 @@ def list_watchlists(session: CurrentSession) -> list[WatchlistResponse]:
     return [_response(watchlist) for watchlist in session.watchlists.list()]
 
 
+@_router.get("/memberships", summary="List which watchlists hold each symbol")
+def list_memberships(session: CurrentSession) -> dict[str, list[int]]:
+    """Return, for each watched symbol, the ids of the watchlists that hold it."""
+    return session.watchlists.memberships()
+
+
 @_router.post("", summary="Add a watchlist", status_code=201, responses=_ERRORS)
 def create_watchlist(body: WatchlistDetails, session: CurrentSession) -> WatchlistResponse:
     """Add a watchlist. Refused if there is already one with this name."""
@@ -57,9 +63,13 @@ def update_watchlist(
 def delete_watchlist(
     watchlist_id: WatchlistId, session: CurrentSession, confirm: bool = False
 ) -> None:
-    """Delete a watchlist. One that has symbols is only deleted with ``confirm=true``."""
+    """Delete a watchlist. One that has symbols is only deleted with ``confirm=true``.
+
+    The default watchlist is never deleted.
+    """
     with _mapped():
-        if not confirm and session.watchlists.get(watchlist_id).item_count:
+        current = session.watchlists.get(watchlist_id)
+        if not confirm and current.item_count and not current.is_default:
             raise HTTPException(
                 status.HTTP_409_CONFLICT,
                 detail="this watchlist is not empty; confirm to delete it",

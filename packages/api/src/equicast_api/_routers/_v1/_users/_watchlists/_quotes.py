@@ -1,12 +1,20 @@
 """The latest figures of everything in a watchlist."""
 
 from dataclasses import asdict
-from typing import Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast.market import Provider
 from fastapi import Header, HTTPException, status
 
-from equicast_api._routers._v1._market._common import Guid, Live, Market, Store, Sync, live_key
+from equicast_api._routers._v1._market._common import (
+    Guid,
+    Live,
+    Market,
+    Store,
+    Sync,
+    icon_url,
+    live_key,
+)
 from equicast_api._routers._v1._users._accounts._valuation import _quote_of
 from equicast_api._routers._v1._users._watchlists._common import (
     _ERRORS,
@@ -16,6 +24,9 @@ from equicast_api._routers._v1._users._watchlists._common import (
 )
 from equicast_api._schemas._v1._users._watchlists import WatchlistQuoteResponse
 from equicast_api._sessions import CurrentSession
+
+if TYPE_CHECKING:
+    from equicast.watchlists import WatchlistQuote
 
 _router = _new_router()
 
@@ -47,7 +58,13 @@ def watchlist_figures(
     from equicast.watchlists import watchlist_quotes
 
     with _mapped():
-        symbols = [item.symbol for item in session.watchlists.items(watchlist_id)]
+        items = session.watchlists.items(watchlist_id)
+    symbols = [item.symbol for item in items]
+    added = {
+        item.symbol: (item.added_price, item.added_currency)
+        for item in items
+        if item.added_price is not None and item.added_currency
+    }
     key = live_key(guid, x_market_provider)
     try:
         quotes = watchlist_quotes(
@@ -56,8 +73,15 @@ def watchlist_figures(
             rows=store.rows_for(symbols),
             rate_of=_quote_of(live, market, key, session.user.live_refresh_minutes),
             currency=session.profile.currency(),
+            added=added,
         )
     except MarketDataError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     sync.look_up([quote.symbol for quote in quotes if quote.history_pending])
-    return [WatchlistQuoteResponse(**asdict(quote)) for quote in quotes]
+    return [_quote_response(quote) for quote in quotes]
+
+
+def _quote_response(quote: WatchlistQuote) -> WatchlistQuoteResponse:
+    fields = asdict(quote)
+    website = fields.pop("website")
+    return WatchlistQuoteResponse(**fields, icon_url=icon_url(website))

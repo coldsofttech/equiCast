@@ -50,6 +50,7 @@ if TYPE_CHECKING:
         UnknownWatchlistItemError,
         UserExistsError,
         ValidationError,
+        WatchlistDefaultError,
         WatchlistExistsError,
         WatchlistPinLimitError,
     )
@@ -123,6 +124,7 @@ __all__ = [
     "Valuation",
     "Valuer",
     "Watchlist",
+    "WatchlistDefaultError",
     "WatchlistExistsError",
     "WatchlistItem",
     "WatchlistPinLimitError",

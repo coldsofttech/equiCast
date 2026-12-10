@@ -28,7 +28,9 @@ def test_prices_are_converted_and_changes_come_from_the_chart() -> None:
         rows={"VOD.L": _row((100.0, 160.0))},
         rate_of=rate_of,
         currency="USD",
+        added={"VOD.L": (1.0, "GBP")},
     )
+    assert quote.since_added_pct == pytest.approx(100.0)
     assert asked == ["GBPUSD=X"]
     assert quote.price == pytest.approx(2.5)
     assert quote.base_currency == "GBP"

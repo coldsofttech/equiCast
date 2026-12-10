@@ -89,3 +89,16 @@ def test_bad_names_are_refused(
 
 def test_an_unknown_list_is_not_found(client: TestClient, sync: _Sync) -> None:
     assert client.get(f"{URL}/99/items").status_code == 404
+
+
+def test_memberships_name_the_lists_holding_each_symbol(client: TestClient, sync: _Sync) -> None:
+    new = client.post(URL, json={"name": "Tech"}).json()["id"]
+    default = _default(client)
+    client.post(f"{URL}/items", json={"symbols": ["AAPL"], "watchlist_ids": [default, new]})
+    assert client.get(f"{URL}/memberships").json() == {"AAPL": [default, new]}
+
+
+def test_the_default_list_can_be_renamed_but_not_deleted(client: TestClient, sync: _Sync) -> None:
+    url = f"{URL}/{_default(client)}"
+    assert client.patch(url, json={"name": "Other"}).status_code == 200
+    assert client.delete(f"{url}?confirm=true").status_code == 409

@@ -62,6 +62,10 @@ class Watchlists:
         """Return what a watchlist follows."""
         return self._store._list_items(self._scope.id, watchlist_id)
 
+    def memberships(self) -> dict[str, builtins.list[int]]:
+        """Return, for each watched symbol, the ids of the watchlists that hold it."""
+        return self._store._holding_lists(self._scope.id)
+
     def add_items(
         self,
         symbols: Iterable[str],

@@ -122,3 +122,7 @@ class _WatchlistStore(_ListsStore):
         self._require(user_id, source_id)
         self._require(user_id, target_id)
         return self._watchlists._transfer(source_id, target_id, cleaned, _now(), move=move)
+
+    def _holding_lists(self, user_id: int) -> dict[str, list[int]]:
+        """Return, for each symbol the user watches, the ids of the lists that hold it."""
+        return self._watchlists._memberships(user_id)

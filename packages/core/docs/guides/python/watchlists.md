@@ -20,8 +20,8 @@ for item in watchlists.items(tech.id):
 
 ## Lists
 
-- `list`, `get`, `add`, `update`, `delete`: names are unique per user, ignoring case. Deleting the
-  default list promotes the first remaining one, or creates a new default if none remain.
+- `list`, `get`, `add`, `update`, `delete`: names are unique per user, ignoring case. The current
+  default list can be edited but not deleted; make another one the default first.
 - `reorder(ids)` takes every list id once.
 - `set_default(id)` and `set_pinned(id, pinned)`: up to five lists can be pinned.
 
@@ -50,4 +50,5 @@ Screener does not list has no chart.
 ## Errors
 
 `WatchlistExistsError`, `UnknownWatchlistError`, `UnknownWatchlistItemError`,
-`WatchlistPinLimitError` and `ValidationError`, all from `equicast.errors`.
+`WatchlistPinLimitError`,
+`WatchlistDefaultError` and `ValidationError`, all from `equicast.errors`.

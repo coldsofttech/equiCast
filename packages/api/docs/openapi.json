@@ -6042,6 +6042,22 @@
             "title": "History Pending",
             "type": "boolean"
           },
+          "icon_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The company icon, if there is one.",
+            "title": "Icon Url"
+          },
+          "instrument_type": {
+            "title": "Instrument Type",
+            "type": "string"
+          },
           "market_cap": {
             "anyOf": [
               {
@@ -6078,6 +6094,17 @@
               }
             ],
             "title": "Price"
+          },
+          "since_added_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Added Pct"
           },
           "symbol": {
             "title": "Symbol",
@@ -6131,7 +6158,10 @@
           "week52_low",
           "week52_high",
           "trend",
-          "history_pending"
+          "history_pending",
+          "instrument_type",
+          "icon_url",
+          "since_added_pct"
         ],
         "title": "WatchlistQuoteResponse",
         "type": "object"
@@ -13048,6 +13078,41 @@
         ]
       }
     },
+    "/api/v1/users/me/watchlists/memberships": {
+      "get": {
+        "description": "Return, for each watched symbol, the ids of the watchlists that hold it.",
+        "operationId": "list_memberships_api_v1_users_me_watchlists_memberships_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "integer"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response List Memberships Api V1 Users Me Watchlists Memberships Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List which watchlists hold each symbol",
+        "tags": [
+          "v1",
+          "watchlists"
+        ]
+      }
+    },
     "/api/v1/users/me/watchlists/order": {
       "put": {
         "description": "Place the watchlists in the order given, which must name each one once.",
@@ -13101,7 +13166,7 @@
     },
     "/api/v1/users/me/watchlists/{watchlist_id}": {
       "delete": {
-        "description": "Delete a watchlist. One that has symbols is only deleted with ``confirm=true``.",
+        "description": "Delete a watchlist. One that has symbols is only deleted with ``confirm=true``.\n\nThe default watchlist is never deleted.",
         "operationId": "delete_watchlist_api_v1_users_me_watchlists__watchlist_id__delete",
         "parameters": [
           {

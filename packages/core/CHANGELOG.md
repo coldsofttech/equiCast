@@ -12,7 +12,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - Password changes that refuse a password you used before, and a forgotten password reset with security questions.
 - Settings for currency, transaction type and tax details, and a way to delete your account.
 - Investment accounts, pies and holdings, with pie target allocations, actual weight and drift, and moving quantity between an account and its pies.
-- Watchlists: follow instruments without holding them, with notes, pinning and the price when added.
+- Watchlists: follow instruments without holding them, with notes, pinning and the price when added. The default list can't be deleted.
 - Watched symbols get their chart downloaded, even outside the Screener's scope.
 - Trades per holding: list, add, edit and delete, with the shares held and the profit or loss realised on each sell.
 - Holdings, pies and accounts valued at the latest prices in your currency, with their value and profit or loss over time.
