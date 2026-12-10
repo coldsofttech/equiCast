@@ -18,6 +18,7 @@ def test_every_instrument_route_is_mounted_once_under_the_prefix() -> None:
             "/dividends",
             "/events",
             "/history",
+            "/holdings",
             "/intraday",
             "/live",
             "/market-status",

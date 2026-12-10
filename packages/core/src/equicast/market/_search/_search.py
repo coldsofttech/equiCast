@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from equicast.market._search._finding import _FindingPart
 
 if TYPE_CHECKING:
+    from equicast.market._models._fund_holdings import FundHoldings
     from equicast.market import (
         CompanyProfile,
         InstrumentDetails,
@@ -100,6 +101,17 @@ class MarketSearch(_FindingPart):
         from equicast.market._validation import _check_symbol
 
         return self._provider.events(_check_symbol(symbol))
+
+    def fund_holdings(self, symbol: str) -> FundHoldings | None:
+        """Return what an ETF or fund holds, or ``None`` if the vendor does not say.
+
+        Raises:
+            ValidationError: If the symbol is empty or too long.
+            equicast.market.MarketDataError: If the vendor cannot be reached.
+        """
+        from equicast.market._validation import _check_symbol
+
+        return self._provider.fund_holdings(_check_symbol(symbol))
 
     def quote(self, symbol: str) -> Quote | None:
         """Return the latest price for a symbol, or ``None`` if the vendor has none.

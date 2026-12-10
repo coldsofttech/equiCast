@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from equicast.market import (
         CompanyProfile,
         Dividend,
+        FundHoldings,
         Fundamentals,
         Instrument,
         InstrumentDetails,
@@ -106,6 +107,17 @@ class _YahooProvider(_ScreenerLookups):
         from equicast.market.providers.yfinance._dividends import _load_dividends
 
         return _load_dividends(symbol)
+
+    @_one_at_a_time
+    def fund_holdings(self, symbol: str) -> FundHoldings | None:
+        """Return what Yahoo Finance says a fund holds, or ``None`` if it says nothing.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        from equicast.market.providers.yfinance._holdings import _load_fund_holdings
+
+        return _load_fund_holdings(symbol)
 
     @_one_at_a_time
     def ex_dividend(self, symbol: str) -> str:

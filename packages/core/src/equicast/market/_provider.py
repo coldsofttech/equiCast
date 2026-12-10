@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from equicast.market._models import (
         CompanyProfile,
         Dividend,
+        FundHoldings,
         Fundamentals,
         FundFacts,
         Instrument,
@@ -145,6 +146,14 @@ class MarketDataProvider(Protocol):
         """Return the earnings, analyst rating changes and splits for a symbol, oldest first.
 
         Earnings the company has yet to report are included with their expected date.
+
+        Raises:
+            MarketDataError: If the vendor cannot be reached or returns unusable data.
+        """
+        ...
+
+    def fund_holdings(self, symbol: str) -> FundHoldings | None:
+        """Return what an ETF or fund holds, or ``None`` if the vendor does not say.
 
         Raises:
             MarketDataError: If the vendor cannot be reached or returns unusable data.

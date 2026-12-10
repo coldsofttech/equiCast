@@ -62,6 +62,13 @@ export const getNews = (symbol, days) =>
   request(`/market/instruments/${encodeURIComponent(symbol)}/news?days=${days}`);
 
 /**
+ * What an ETF or mutual fund holds: top holdings, sector weights and asset allocation.
+ * @param {string} symbol A ticker.
+ */
+export const getFundHoldings = (symbol) =>
+  request(`/market/instruments/${encodeURIComponent(symbol)}/holdings`);
+
+/**
  * The earnings, analyst rating changes and splits of an instrument, oldest first.
  * @param {string} symbol A ticker.
  */

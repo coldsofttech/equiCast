@@ -30,6 +30,12 @@ if TYPE_CHECKING:
         RatingEventResponse as RatingEventResponse,
         SplitEventResponse as SplitEventResponse,
     )
+    from equicast_api._schemas._v1._market._instruments._holdings import (
+        AssetAllocationResponse as AssetAllocationResponse,
+        FundHoldingResponse as FundHoldingResponse,
+        FundHoldingsResponse as FundHoldingsResponse,
+        SectorWeightResponse as SectorWeightResponse,
+    )
     from equicast_api._schemas._v1._market._instruments._instrument import (
         InstrumentDetailsResponse as InstrumentDetailsResponse,
         OfficerResponse as OfficerResponse,

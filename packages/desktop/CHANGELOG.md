@@ -25,6 +25,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- ETF and mutual fund pages show their top holdings, sector weights and asset allocation.
 - Goals: a Goals page (Ctrl+Shift+G) and detail pages, a Dashboard widget, and funded goals shown on accounts and pies.
 - Help lists the arrow keys that reorder watchlists and their instruments.
 - The Dashboard shows your pinned watchlists, with the first five instruments of the one you choose.

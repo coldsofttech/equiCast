@@ -29,6 +29,7 @@ vi.mock('../../../../charts/price/PriceChart.jsx', () => stub('PriceChart'));
 vi.mock('../../../../charts/dividends/DividendsCard.jsx', () => stub('DividendsCard'));
 vi.mock('../../../../charts/pressure/PressureCard.jsx', () => stub('PressureCard'));
 vi.mock('../../components/AboutCard/AboutCard.jsx', () => stub('AboutCard'));
+vi.mock('../../components/FundHoldingsCard/FundHoldingsCard.jsx', () => stub('FundHoldingsCard'));
 vi.mock('../../components/NewsCard/NewsCard.jsx', () => stub('NewsCard'));
 vi.mock('../../components/StatsCard/StatsCard.jsx', () => stub('StatsCard'));
 vi.mock('../../components/LivePrice/LivePrice.jsx', () => stub('LivePrice'));
@@ -122,6 +123,19 @@ describe('HoldingDetail', () => {
       expect(screen.getByTestId(id)).toHaveTextContent('VWRL.L');
     }
     expect(screen.getByTestId('IsinCard')).toBeInTheDocument();
+  });
+
+  it.each(['ETF', 'MUTUALFUND'])('shows fund holdings for a %s', async (type) => {
+    api.getInstrument.mockResolvedValue({ ...instrument, quote_type: type });
+    renderPage();
+    expect(await screen.findByTestId('FundHoldingsCard')).toHaveTextContent('VWRL.L');
+  });
+
+  it('has no fund holdings for a share', async () => {
+    api.getInstrument.mockResolvedValue({ ...instrument, quote_type: 'EQUITY' });
+    renderPage();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByTestId('FundHoldingsCard')).not.toBeInTheDocument();
   });
 
   it('leaves out the ISIN card without a user', async () => {

@@ -16,6 +16,7 @@ if TYPE_CHECKING:
         Dividend,
         Fundamentals,
         FundFacts,
+        FundHoldings,
         Instrument,
         InstrumentDetails,
         IntradaySeries,
@@ -155,6 +156,14 @@ class CachedProvider(_CachedLookups):
         """
         # "No date" is an answer too, and is kept.
         return self._lookup("ex_dividend", symbol, lambda: self._provider.ex_dividend(symbol)) or ""
+
+    def fund_holdings(self, symbol: str) -> FundHoldings | None:
+        """Return the cached holdings of this fund, asking the vendor on a miss.
+
+        Raises:
+            MarketDataError: If the vendor is asked and cannot be reached.
+        """
+        return self._lookup("fund_holdings", symbol, lambda: self._provider.fund_holdings(symbol))
 
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the bars of the given size; never cached, so every call asks the vendor.

@@ -90,6 +90,9 @@ class FakeMarket:
     def dividends(self, symbol: str, currency: str) -> Any:
         return self._call("dividends", symbol, currency) or []
 
+    def fund_holdings(self, symbol: str) -> Any:
+        return self._call("fund_holdings", symbol)
+
     def events(self, symbol: str) -> Any:
         return self._call("events", symbol) or []
 

@@ -23,6 +23,12 @@ _EXPORTS = {
         "RatingEventResponse",
         "SplitEventResponse",
     ),
+    "equicast_api._schemas._v1._market._instruments._holdings": (
+        "AssetAllocationResponse",
+        "FundHoldingResponse",
+        "FundHoldingsResponse",
+        "SectorWeightResponse",
+    ),
     "equicast_api._schemas._v1._market._instruments._instrument": (
         "InstrumentDetailsResponse",
         "OfficerResponse",

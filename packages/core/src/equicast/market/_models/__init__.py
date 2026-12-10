@@ -9,6 +9,12 @@ if TYPE_CHECKING:
     from equicast.market._models._company_profile import CompanyProfile
     from equicast.market._models._dividend import Dividend
     from equicast.market._models._fund_facts import FundFacts
+    from equicast.market._models._fund_holdings import (
+        AssetAllocation,
+        FundHolding,
+        FundHoldings,
+        SectorWeight,
+    )
     from equicast.market._models._fundamentals import Fundamentals
     from equicast.market._models._instrument import Instrument
     from equicast.market._models._instrument_details import InstrumentDetails
@@ -30,6 +36,10 @@ _PACKAGE = "equicast.market._models"
 
 # Each name is imported from its module on first access, so importing the package loads none.
 _LAZY = {
+    "AssetAllocation": "_fund_holdings",
+    "FundHolding": "_fund_holdings",
+    "FundHoldings": "_fund_holdings",
+    "SectorWeight": "_fund_holdings",
     "CompanyProfile": "_company_profile",
     "Dividend": "_dividend",
     "EarningsEvent": "_market_event",
@@ -50,6 +60,10 @@ _LAZY = {
 }
 
 __all__ = [
+    "AssetAllocation",
+    "FundHolding",
+    "FundHoldings",
+    "SectorWeight",
     "CompanyProfile",
     "Dividend",
     "EarningsEvent",
