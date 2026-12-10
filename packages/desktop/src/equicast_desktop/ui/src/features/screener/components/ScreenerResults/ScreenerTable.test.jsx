@@ -6,6 +6,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { ScreenerTable } from './ScreenerTable.jsx';
 import { typeInfo } from '../../helpers/screenerFilters.js';
 
+vi.mock('../../../../api/watchlists/index.js', () => ({
+  listWatchlists: async () => [],
+  getWatchlistMemberships: async () => ({}),
+}));
+
 const UP = {
   symbol: 'AAPL',
   name: 'Apple Inc.',
@@ -184,4 +189,10 @@ describe('ScreenerTable', () => {
     const { container } = setup({ busy: true });
     expect(container.querySelector('.screener-table-wrap')).toHaveAttribute('aria-busy', 'true');
   });
+});
+
+it('offers to follow each instrument', () => {
+  setup();
+  expect(screen.getByRole('button', { name: 'Add AAPL to watchlist' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Add XOM to watchlist' })).toBeInTheDocument();
 });

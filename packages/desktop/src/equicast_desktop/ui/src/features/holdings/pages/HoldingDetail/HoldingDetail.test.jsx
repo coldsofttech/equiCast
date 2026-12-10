@@ -21,6 +21,9 @@ const { stub } = vi.hoisted(() => ({
     [name]: (props) => <div data-testid={name}>{props.symbol}</div>,
   }),
 }));
+vi.mock('../../../../shared/components/WatchStar/WatchStar.jsx', () => ({
+  WatchStar: ({ symbol }) => <button type="button">Follow {symbol}</button>,
+}));
 vi.mock('../../../../charts/cagr/CagrCard.jsx', () => stub('CagrCard'));
 vi.mock('../../../../charts/price/PriceChart.jsx', () => stub('PriceChart'));
 vi.mock('../../../../charts/dividends/DividendsCard.jsx', () => stub('DividendsCard'));
@@ -86,6 +89,11 @@ describe('HoldingDetail', () => {
     expect(screen.getByText('ETF')).toBeInTheDocument();
     expect(await screen.findByText('Market open')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('offers to follow the instrument', async () => {
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Follow VWRL.L' })).toBeInTheDocument();
   });
 
   it('shows the market as closed', async () => {

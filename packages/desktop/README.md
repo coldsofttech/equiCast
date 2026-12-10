@@ -16,7 +16,7 @@ built in, so there is no server to set up, and your data stays on your own compu
 - **Imports**: bring in positions and trades from CSV or Trading 212 exports, and review them before
   anything is saved.
 - **Screener**: filter, sort and chart every known security by your own scope.
-- **Watchlists**: follow instruments in your own lists, showing each one's type, price and trend. Press **+** on a list to search for an instrument and add it.
+- **Watchlists**: follow instruments in your own lists, showing each one's type, price and trend. The star on an instrument's page or a Screener result follows it in one click; on an instrument's page, Ctrl+D does the same. Press **+** on a list to search for an instrument and add it.
 - **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
   password reset by security questions.
 

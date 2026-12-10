@@ -110,6 +110,13 @@ svg.holding-compact-logo {
   margin: 0.5rem 0 0;
 }
 
+.holding-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .holding-heading {
   flex: 1 1 0;
   min-width: 0;

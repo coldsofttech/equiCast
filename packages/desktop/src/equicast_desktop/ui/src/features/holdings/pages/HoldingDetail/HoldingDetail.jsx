@@ -19,11 +19,10 @@ import { Transactions } from '../../../../shared/components/Transactions/Transac
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
 import { LivePrice } from '../../components/LivePrice/LivePrice.jsx';
-import {
-  InstrumentGlyph,
-  TypeBadge,
-} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { TypeBadge } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { HoldingLogo } from '../../components/HoldingLogo/HoldingLogo.jsx';
+import { WatchStar } from '../../../../shared/components/WatchStar/WatchStar.jsx';
 import { useLiveQuote } from '../../../../api/instruments/index.js';
 
 /**
@@ -57,7 +56,6 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   const [market, setMarket] = useState(
     /** @type {{ symbol: string, open: boolean | null } | null} */ (null),
   );
-  const [failedIcon, setFailedIcon] = useState('');
   const [compact, setCompact] = useState(false);
   const headingRef = useRef(null);
   const { rows: owned, reload: reloadOwned } = useOwnedShares(symbol);
@@ -70,7 +68,6 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   const instrument = current?.item ?? null;
   const loadError = current?.error ?? '';
   const marketOpen = market?.symbol === symbol ? market.open : null;
-  const iconFailed = Boolean(instrument?.icon_url) && instrument?.icon_url === failedIcon;
 
   useEffect(() => {
     const node = headingRef.current;
@@ -118,7 +115,6 @@ export function HoldingDetail({ user, balancesHidden = false }) {
     );
   }
   if (!instrument) return <PageLoading label={`Loading ${symbol}…`} />;
-  const showGlyph = !instrument.icon_url || iconFailed;
 
   return (
     <section className="profile" aria-labelledby="holding-title">
@@ -129,16 +125,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
           }`}
           title={marketOpen === null ? undefined : marketOpen ? 'Market open' : 'Market closed'}
         >
-          {instrument.icon_url && !iconFailed && (
-            <img className="holding-compact-logo" src={instrument.icon_url} alt="" />
-          )}
-          {showGlyph && (
-            <InstrumentGlyph
-              symbol={instrument.symbol}
-              type={instrument.quote_type}
-              className="holding-compact-logo"
-            />
-          )}
+          <HoldingLogo instrument={instrument} className="holding-compact-logo" />
           <span className="holding-compact-name">{instrument.name || instrument.symbol}</span>
           {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
           <TypeBadge type={instrument.quote_type} />
@@ -159,28 +146,15 @@ export function HoldingDetail({ user, balancesHidden = false }) {
       )}
       <div className="page-heading" ref={headingRef}>
         <div className="account-card-summary">
-          {instrument.icon_url && !iconFailed && (
-            <img
-              className="holding-logo"
-              src={instrument.icon_url}
-              alt=""
-              width={72}
-              height={72}
-              onError={() => setFailedIcon(instrument.icon_url ?? '')}
-            />
-          )}
-          {showGlyph && (
-            <InstrumentGlyph
-              symbol={instrument.symbol}
-              type={instrument.quote_type}
-              className="holding-logo"
-            />
-          )}
+          <HoldingLogo instrument={instrument} className="holding-logo" size={72} />
           <div className="holding-heading">
             <h2 className="eyebrow">Holding</h2>
-            <h1 id="holding-title" className="page-title">
-              {instrument.name || instrument.symbol}
-            </h1>
+            <div className="holding-title-row">
+              <h1 id="holding-title" className="page-title">
+                {instrument.name || instrument.symbol}
+              </h1>
+              <WatchStar symbol={instrument.symbol} page />
+            </div>
             <p className="muted">{instrument.symbol}</p>
             <div className="holding-badges">
               {marketOpen !== null && (

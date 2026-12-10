@@ -1,3 +1,4 @@
+import { WatchStar } from '../../../../shared/components/WatchStar/WatchStar.jsx';
 import './ScreenerTable.css';
 import { Link } from 'react-router-dom';
 import config from '../../../../config/config.json';
@@ -98,15 +99,21 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
           {rows.map((row) => (
             <tr key={row.symbol}>
               <td>
-                <Link className="screener-link" to={`/holdings/${encodeURIComponent(row.symbol)}`}>
-                  <InstrumentIcon
-                    url={row.icon_url}
-                    symbol={row.symbol}
-                    type={row.instrument_type}
-                  />
-                  <strong>{row.symbol}</strong>
-                  <span className="muted screener-name">{row.name}</span>
-                </Link>
+                <div className="screener-instrument">
+                  <WatchStar symbol={row.symbol} />
+                  <Link
+                    className="screener-link"
+                    to={`/holdings/${encodeURIComponent(row.symbol)}`}
+                  >
+                    <InstrumentIcon
+                      url={row.icon_url}
+                      symbol={row.symbol}
+                      type={row.instrument_type}
+                    />
+                    <strong>{row.symbol}</strong>
+                    <span className="muted screener-name">{row.name}</span>
+                  </Link>
+                </div>
               </td>
               <td className="num">{formatPrice(row.price, row.currency)}</td>
               <td

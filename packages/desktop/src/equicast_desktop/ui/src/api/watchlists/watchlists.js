@@ -49,3 +49,10 @@ export const setWatchlistNote = (id, symbol, note) =>
  */
 export const addWatchlistItem = (id, symbol) =>
   request(`${BASE}/items`, send('POST', { symbols: [symbol], watchlist_ids: [id] }));
+
+/** The ids of the lists holding each watched symbol. */
+export const getWatchlistMemberships = () => request(`${BASE}/memberships`);
+
+/** Adds a symbol to the default list. @param {string} symbol */
+export const addToDefaultWatchlist = (symbol) =>
+  request(`${BASE}/items`, send('POST', { symbols: [symbol] }));

@@ -74,6 +74,13 @@
   margin-left: 0.25rem;
 }
 
+.screener-instrument {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 .screener-link {
   display: flex;
   align-items: center;
