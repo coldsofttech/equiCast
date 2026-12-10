@@ -130,7 +130,11 @@ def test_the_package_exports_exactly_the_errors() -> None:
         "UnknownPieError",
         "UnknownTickerMappingError",
         "UnknownUserError",
+        "UnknownWatchlistError",
+        "UnknownWatchlistItemError",
         "UserExistsError",
         "ValidationError",
+        "WatchlistExistsError",
+        "WatchlistPinLimitError",
     ]
     assert all(hasattr(errors, name) for name in errors.__all__)

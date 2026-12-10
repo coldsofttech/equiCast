@@ -11,6 +11,8 @@ all reuse it.
   few minutes.
 - **Investment accounts, pies and holdings**: keep each user's accounts, the pies inside them and
   the holdings in each pie, in a local SQLite database created on first use.
+- **Watchlists**: follow instruments without holding them, in as many lists as you like, with a
+  note on each and up to five lists pinned.
 - **Market search**: find instruments by ticker or name, and get quotes, price history, dividends,
   news, company profiles and key figures through any market data vendor, with downloaded data
   cached so repeat lookups are fast.

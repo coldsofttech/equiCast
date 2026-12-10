@@ -11,40 +11,16 @@ from equicast._db.models import (
     Base,
     HoldingTable,
     ImportBatchTable,
-    ImportBatchTickerTable,
-    ImportRunHoldingTable,
-    ImportRunTable,
     IsinOverrideTable,
     PasswordHistoryTable,
     PieHoldingTable,
     PieTable,
     RecoveryAnswerTable,
     ScopeRuleTable,
-    TickerMappingTable,
-    TransactionEditTable,
-    TransactionTable,
     UserTable,
 )
 
-TABLES = {
-    "accounts": AccountTable,
-    "app_settings": AppSettingTable,
-    "holdings": HoldingTable,
-    "import_batches": ImportBatchTable,
-    "import_batch_tickers": ImportBatchTickerTable,
-    "import_run_holdings": ImportRunHoldingTable,
-    "import_runs": ImportRunTable,
-    "isin_overrides": IsinOverrideTable,
-    "password_history": PasswordHistoryTable,
-    "pie_holdings": PieHoldingTable,
-    "pies": PieTable,
-    "recovery_answers": RecoveryAnswerTable,
-    "scope_rules": ScopeRuleTable,
-    "ticker_mappings": TickerMappingTable,
-    "transaction_edits": TransactionEditTable,
-    "transactions": TransactionTable,
-    "users": UserTable,
-}
+from ._tables import TABLES
 
 
 def columns(table: type[Base]) -> dict[str, object]:

@@ -11,28 +11,9 @@ from equicast._db import Database
 from equicast._db import _database as module
 from equicast.errors import DatabaseError
 
-MIGRATIONS = Path(module.__file__).parent / "_migrations"
+from ._tables import TABLES
 
-TABLES = {
-    "users",
-    "accounts",
-    "holdings",
-    "import_batches",
-    "import_batch_tickers",
-    "pies",
-    "pie_holdings",
-    "isin_overrides",
-    "password_history",
-    "recovery_answers",
-    "app_settings",
-    "scope_rules",
-    "ticker_mappings",
-    "transactions",
-    "import_runs",
-    "import_run_holdings",
-    "transaction_edits",
-    "alembic_version",
-}
+MIGRATIONS = Path(module.__file__).parent / "_migrations"
 
 
 def _tables(db: Database) -> set[str]:

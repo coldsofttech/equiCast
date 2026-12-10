@@ -1,0 +1,10 @@
+[limits]
+name = 100
+description = 500
+icon = 100
+note = 1000
+symbol = 32
+pinned = 5
+
+[defaults]
+name = "Watchlist"

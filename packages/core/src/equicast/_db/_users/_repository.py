@@ -23,6 +23,7 @@ class UserRepository(_LookupsPart):
         """Remove the user and return whether one existed."""
         from sqlalchemy import delete
 
+        from equicast._db._watchlists._cleanup import _delete_for_user
         from equicast._db.models import (
             AccountTable,
             PasswordHistoryTable,
@@ -40,6 +41,7 @@ class UserRepository(_LookupsPart):
                 delete(RecoveryAnswerTable).where(RecoveryAnswerTable.user_id == user_id)
             )
             session.execute(delete(ScopeRuleTable).where(ScopeRuleTable.user_id == user_id))
+            _delete_for_user(session, user_id)
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
             session.commit()
             return int(getattr(result, "rowcount", 0)) > 0
