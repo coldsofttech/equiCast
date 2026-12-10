@@ -835,6 +835,513 @@
         "title": "ExchangeResponse",
         "type": "object"
       },
+      "GoalChanges": {
+        "description": "The details to change; those left out stay as they are.",
+        "properties": {
+          "custom_purpose": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Purpose"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "enum": [
+                  "buy_home",
+                  "buy_car",
+                  "holiday",
+                  "emergency_fund",
+                  "retirement",
+                  "education",
+                  "wedding",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purpose"
+          },
+          "target_amount": {
+            "anyOf": [
+              {
+                "examples": [
+                  25000
+                ],
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Amount"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null to clear it.",
+            "title": "Target Date"
+          }
+        },
+        "title": "GoalChanges",
+        "type": "object"
+      },
+      "GoalDetails": {
+        "description": "The details of a new goal.",
+        "properties": {
+          "custom_purpose": {
+            "default": "",
+            "description": "Needed for 'other'.",
+            "maxLength": 40,
+            "title": "Custom Purpose",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Optional notes.",
+            "maxLength": 500,
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "House deposit"
+            ],
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "buy_home",
+              "buy_car",
+              "holiday",
+              "emergency_fund",
+              "retirement",
+              "education",
+              "wedding",
+              "other"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/GoalSourceDetails"
+            },
+            "maxItems": 500,
+            "title": "Sources",
+            "type": "array"
+          },
+          "target_amount": {
+            "description": "In the user's currency.",
+            "examples": [
+              25000
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Target Amount",
+            "type": "number"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "2030-01-31"
+            ],
+            "title": "Target Date"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "target_amount"
+        ],
+        "title": "GoalDetails",
+        "type": "object"
+      },
+      "GoalOrder": {
+        "description": "Every goal id, in the order wanted.",
+        "properties": {
+          "ids": {
+            "description": "Each goal id once.",
+            "items": {
+              "examples": [
+                1
+              ],
+              "maximum": 9.223372036854776e+18,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "GoalOrder",
+        "type": "object"
+      },
+      "GoalResponse": {
+        "description": "A goal and how far it has got. Money is in the user's currency.",
+        "properties": {
+          "achieved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved At"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "current_value": {
+            "title": "Current Value",
+            "type": "number"
+          },
+          "custom_purpose": {
+            "title": "Custom Purpose",
+            "type": "string"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Negative once the target date has passed.",
+            "title": "Days Left"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "over": {
+            "description": "How much past the target.",
+            "title": "Over",
+            "type": "number"
+          },
+          "percent": {
+            "description": "Of the target; may pass 100.",
+            "title": "Percent",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "purpose": {
+            "enum": [
+              "buy_home",
+              "buy_car",
+              "holiday",
+              "emergency_fund",
+              "retirement",
+              "education",
+              "wedding",
+              "other"
+            ],
+            "title": "Purpose",
+            "type": "string"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "number"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/GoalSourceResponse"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "achieved",
+              "archived"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_amount": {
+            "title": "Target Amount",
+            "type": "number"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "unpriced_count": {
+            "description": "Funding holdings valued at cost for lack of a price.",
+            "title": "Unpriced Count",
+            "type": "integer"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "custom_purpose",
+          "description",
+          "target_amount",
+          "target_date",
+          "status",
+          "achieved_at",
+          "position",
+          "created_at",
+          "updated_at",
+          "currency",
+          "current_value",
+          "percent",
+          "remaining",
+          "over",
+          "days_left",
+          "unpriced_count",
+          "sources"
+        ],
+        "title": "GoalResponse",
+        "type": "object"
+      },
+      "GoalSourceDetails": {
+        "description": "The share of an account, or of a pie, that funds a goal. Give exactly one of the two.",
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "examples": [
+                  1
+                ],
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The account.",
+            "title": "Account Id"
+          },
+          "pie_id": {
+            "anyOf": [
+              {
+                "examples": [
+                  1
+                ],
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pie.",
+            "title": "Pie Id"
+          },
+          "share_type": {
+            "description": "A percentage, or a fixed sum in the user's currency.",
+            "enum": [
+              "percent",
+              "amount"
+            ],
+            "title": "Share Type",
+            "type": "string"
+          },
+          "share_value": {
+            "description": "At most 100 for a percentage.",
+            "examples": [
+              50
+            ],
+            "exclusiveMinimum": 0.0,
+            "title": "Share Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "share_type",
+          "share_value"
+        ],
+        "title": "GoalSourceDetails",
+        "type": "object"
+      },
+      "GoalSourceResponse": {
+        "description": "A source and what it adds to the goal now.",
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "name": {
+            "description": "The name of the account or pie.",
+            "title": "Name",
+            "type": "string"
+          },
+          "over_allocated": {
+            "description": "Percentage shares of it across active goals pass 100%.",
+            "title": "Over Allocated",
+            "type": "boolean"
+          },
+          "pie_account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The account of a pie source.",
+            "title": "Pie Account Id"
+          },
+          "pie_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pie Id"
+          },
+          "share_type": {
+            "enum": [
+              "percent",
+              "amount"
+            ],
+            "title": "Share Type",
+            "type": "string"
+          },
+          "share_value": {
+            "title": "Share Value",
+            "type": "number"
+          },
+          "value": {
+            "description": "What it adds now, in the user's currency.",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "account_id",
+          "pie_id",
+          "share_type",
+          "share_value",
+          "name",
+          "pie_account_id",
+          "value",
+          "over_allocated"
+        ],
+        "title": "GoalSourceResponse",
+        "type": "object"
+      },
+      "GoalSources": {
+        "description": "Everything that funds a goal, replacing what did before.",
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/GoalSourceDetails"
+            },
+            "maxItems": 500,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources"
+        ],
+        "title": "GoalSources",
+        "type": "object"
+      },
       "GroupResponse": {
         "properties": {
           "count": {
@@ -9807,6 +10314,707 @@
         "tags": [
           "v1",
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals": {
+      "get": {
+        "description": "Return the goals and how far each has got.\n\n``account_id`` or ``pie_id`` keeps the goals that one funds. An active goal found to have\nreached its target is recorded as achieved.",
+        "operationId": "list_goals_api_v1_users_me_goals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "active",
+                    "achieved",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "buy_home",
+                    "buy_car",
+                    "holiday",
+                    "emergency_fund",
+                    "retirement",
+                    "education",
+                    "wedding",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Purpose"
+            }
+          },
+          {
+            "in": "query",
+            "name": "account_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Account Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pie_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Pie Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "position",
+              "enum": [
+                "position",
+                "name",
+                "target_amount",
+                "target_date",
+                "progress"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "asc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GoalResponse"
+                  },
+                  "title": "Response List Goals Api V1 Users Me Goals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List goals with their progress",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      },
+      "post": {
+        "description": "Add a goal after the others, with what funds it.",
+        "operationId": "create_goal_api_v1_users_me_goals_post",
+        "parameters": [
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalDetails"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add a goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals/order": {
+      "put": {
+        "description": "Place the goals in the order given, which must name each one once.",
+        "operationId": "reorder_goals_api_v1_users_me_goals_order_put",
+        "parameters": [
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalOrder"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GoalResponse"
+                  },
+                  "title": "Response Reorder Goals Api V1 Users Me Goals Order Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reorder goals",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals/{goal_id}": {
+      "delete": {
+        "description": "Delete a goal. The accounts and pies that funded it are untouched.",
+        "operationId": "delete_goal_api_v1_users_me_goals__goal_id__delete",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      },
+      "get": {
+        "description": "Return one goal and how far it has got.",
+        "operationId": "get_goal_api_v1_users_me_goals__goal_id__get",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a goal with its progress",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      },
+      "patch": {
+        "description": "Change a goal's details; fields left out stay as they are.\n\nA new target makes an achieved goal active again, to be judged against it.",
+        "operationId": "update_goal_api_v1_users_me_goals__goal_id__patch",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalChanges"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals/{goal_id}/archive": {
+      "delete": {
+        "description": "Bring an archived goal back: achieved if it had been, otherwise active.",
+        "operationId": "unarchive_goal_api_v1_users_me_goals__goal_id__archive_delete",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unarchive a goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      },
+      "put": {
+        "description": "Put a goal away, keeping it.",
+        "operationId": "archive_goal_api_v1_users_me_goals__goal_id__archive_put",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive a goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals/{goal_id}/reopen": {
+      "post": {
+        "description": "Make an achieved goal active again.\n\nIt is not marked achieved again until its value has dropped below the target and reached it\nonce more, or the target changes.",
+        "operationId": "reopen_goal_api_v1_users_me_goals__goal_id__reopen_post",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen an achieved goal",
+        "tags": [
+          "v1",
+          "goals"
+        ]
+      }
+    },
+    "/api/v1/users/me/goals/{goal_id}/sources": {
+      "put": {
+        "description": "Replace the accounts and pies that fund a goal.\n\nA pie cannot be given with its own account, which already includes it.",
+        "operationId": "set_goal_sources_api_v1_users_me_goals__goal_id__sources_put",
+        "parameters": [
+          {
+            "description": "The goal's id.",
+            "in": "path",
+            "name": "goal_id",
+            "required": true,
+            "schema": {
+              "description": "The goal's id.",
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Goal Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalSources"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such goal, account or pie."
+          },
+          "422": {
+            "description": "Invalid details."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set what funds a goal",
+        "tags": [
+          "v1",
+          "goals"
         ]
       }
     },

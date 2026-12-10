@@ -29,6 +29,8 @@ session.transactions.add(isa.id, "MSFT", "2024-03-01", "BUY", 3, 410.0)
 | [Accounts and holdings](python/accounts.md) | `session.accounts`, `session.holdings` and `AccountHistory` |
 | [Pies](python/pies.md) | `session.pies`, allocations, drift and `PieHistory` |
 | [Transactions](python/transactions.md) | `session.transactions`, pages, sides and sorting |
+| [Goals](python/goals.md) | `session.goals`, what funds a goal, progress and status |
+| [Watchlists](python/watchlists.md) | `session.watchlists`, items, built-in lists and quotes |
 | [Importing files](python/imports.md) | `session.imports`, previews, remapping, committing and past runs |
 | [Valuation and allocation](python/valuation.md) | `Valuer`, `Valuation`, weights, classes, growth blending and value over time |
 | [Market data, ISINs and community lists](python/market.md) | `MarketSearch`, `Workspace`, `IsinStore`, `TickerMapper`, the community lists and the re-exported packages |

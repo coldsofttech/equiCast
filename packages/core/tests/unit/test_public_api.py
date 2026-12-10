@@ -72,6 +72,11 @@ def test_every_listed_name_loads(name: str) -> None:
     assert set(dir(package)) == set(package.__all__)
 
 
+def test_every_top_level_name_loads() -> None:
+    for export in equicast.__all__:
+        assert getattr(equicast, export) is not None, export
+
+
 @pytest.mark.parametrize("module", FEATURES)
 def test_the_features_a_ui_needs_are_exported(module: str) -> None:
     package = importlib.import_module(module)

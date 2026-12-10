@@ -18,9 +18,9 @@ except EquiCastError as problem:
 
 | Base | Subclasses |
 |---|---|
-| `EquiCastError` | `ValidationError` (also a `ValueError`), `DatabaseError`, `PieHoldingInUseError`, `PieNotEmptyError` |
-| `NotFoundError` | `UnknownUserError`, `UnknownAccountError`, `UnknownHoldingError`, `UnknownPieError`, `UnknownImportError`, `UnknownTickerMappingError`, `RecoveryNotSetError` |
-| `AlreadyExistsError` | `UserExistsError`, `AccountExistsError`, `HoldingExistsError`, `PieExistsError`, `DuplicateImportError` |
+| `EquiCastError` | `ValidationError` (also a `ValueError`), `DatabaseError`, `PieHoldingInUseError`, `PieNotEmptyError`, `WatchlistPinLimitError`, `WatchlistDefaultError` |
+| `NotFoundError` | `UnknownUserError`, `UnknownAccountError`, `UnknownHoldingError`, `UnknownPieError`, `UnknownImportError`, `UnknownTickerMappingError`, `UnknownGoalError`, `UnknownWatchlistError`, `UnknownWatchlistItemError`, `RecoveryNotSetError` |
+| `AlreadyExistsError` | `UserExistsError`, `AccountExistsError`, `HoldingExistsError`, `PieExistsError`, `WatchlistExistsError`, `DuplicateImportError` |
 | `AuthenticationError` | `InvalidCredentialsError`, `TooManyAttemptsError`, `NotLoggedInError` |
 
 `equicast.errors` also re-exports the other packages' errors: `MarketDataError` and

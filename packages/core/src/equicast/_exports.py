@@ -45,6 +45,10 @@ _EXPORTS = {
     "equicast.models": (
         "Account",
         "GeneralSettings",
+        "Goal",
+        "GoalContribution",
+        "GoalProgress",
+        "GoalSource",
         "Holding",
         "MarketSettings",
         "Pie",
