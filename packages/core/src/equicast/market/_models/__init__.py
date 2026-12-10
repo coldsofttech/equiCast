@@ -61,13 +61,12 @@ _LAZY = {
 
 __all__ = [
     "AssetAllocation",
-    "FundHolding",
-    "FundHoldings",
-    "SectorWeight",
     "CompanyProfile",
     "Dividend",
     "EarningsEvent",
     "FundFacts",
+    "FundHolding",
+    "FundHoldings",
     "Fundamentals",
     "Instrument",
     "InstrumentDetails",
@@ -79,6 +78,7 @@ __all__ = [
     "PriceBar",
     "Quote",
     "RatingEvent",
+    "SectorWeight",
     "Snapshot",
     "SplitEvent",
 ]

@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 from equicast.market._search._finding import _FindingPart
 
 if TYPE_CHECKING:
-    from equicast.market._models._fund_holdings import FundHoldings
     from equicast.market import (
         CompanyProfile,
         InstrumentDetails,
@@ -17,6 +16,7 @@ if TYPE_CHECKING:
         PriceBar,
         Quote,
     )
+    from equicast.market._models._fund_holdings import FundHoldings
 
 
 class MarketSearch(_FindingPart):

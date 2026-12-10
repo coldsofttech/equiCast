@@ -40,7 +40,7 @@ def _percent(fraction: Any) -> float:
 
     try:
         value = float(fraction)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return 0.0
     return round(value * 100, 4) if math.isfinite(value) and value > 0 else 0.0
 

@@ -21,6 +21,34 @@ figure is never mistaken for zero.
 | `Officer` | `name`, `role` |
 | `Fundamentals` | `currency`, `price`, `market_cap`, `trailing_eps`, `trailing_pe`, `forward_pe`, `forward_eps`, `peg_ratio`, `price_to_book`, `price_to_sales`, `ev_to_ebitda`, `free_cash_flow_per_share`, `gross_margin`, `operating_margin`, `profit_margin`, `return_on_equity`, `return_on_assets`, `debt_to_equity`, `beta`, `dividend_rate`, `payout_ratio`, `dividends_last_year`, `day_low`, `day_high`, `year_low`, `year_high` |
 | `FundFacts` | `family`, `category`, `expense_ratio` (percent a year, so `0.03` is 0.03%), `inception` (Unix seconds), `beta` |
+| `FundHoldings` | `top_holdings`, `sector_weights`, `asset_allocation`, `as_of` |
+| `FundHolding` | `symbol`, `name`, `weight` |
+| `SectorWeight` | `sector`, `weight` |
+| `AssetAllocation` | `stocks`, `bonds`, `cash`, `other` |
+
+## Fund holdings
+
+`fund_holdings(symbol)` says what an ETF or mutual fund holds. It returns `None` for anything that
+isn't a fund, or one the vendor has no figures for.
+
+```python
+holdings = provider.fund_holdings("VOO")
+if holdings:
+    for holding in holdings.top_holdings:  # largest first
+        print(holding.symbol, holding.name, holding.weight)
+    for sector in holdings.sector_weights:  # largest first
+        print(sector.sector, sector.weight)
+    if holdings.asset_allocation:
+        print(holdings.asset_allocation.stocks, holdings.asset_allocation.bonds)
+```
+
+- Every weight is a percentage of the fund, so `7.1` is 7.1%.
+- Any part may be missing: the two lists are then empty and `asset_allocation` is `None`.
+- A holding's `symbol` is empty if the vendor gives none.
+- `as_of` is the date the vendor gives for the figures. Yahoo Finance gives none, so it is `None`.
+
+`equicast.market.SectorWeight` is a fund's sector split. It is not the `SectorWeight` used in
+[valuation and allocation](valuation.md).
 
 ## Events
 

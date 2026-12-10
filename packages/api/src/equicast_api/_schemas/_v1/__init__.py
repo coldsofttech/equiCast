@@ -34,7 +34,7 @@ if TYPE_CHECKING:
         AssetAllocationResponse as AssetAllocationResponse,
         FundHoldingResponse as FundHoldingResponse,
         FundHoldingsResponse as FundHoldingsResponse,
-        SectorWeightResponse as SectorWeightResponse,
+        FundSectorWeightResponse as FundSectorWeightResponse,
     )
     from equicast_api._schemas._v1._market._instruments._instrument import (
         InstrumentDetailsResponse as InstrumentDetailsResponse,

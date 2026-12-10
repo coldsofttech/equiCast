@@ -37,6 +37,6 @@ described in their own guides.
 
 | From | Types |
 |---|---|
-| [market models](market-models.md) | `Quote`, `Instrument`, `InstrumentDetails`, `Snapshot`, `PriceBar`, `IntradayBar`, `IntradaySeries`, `Dividend`, `NewsArticle`, `MarketEvent`, `EarningsEvent`, `RatingEvent`, `SplitEvent`, `CompanyProfile`, `Officer`, `Fundamentals`, `FundFacts` |
+| [market models](market-models.md) | `Quote`, `Instrument`, `InstrumentDetails`, `Snapshot`, `PriceBar`, `IntradayBar`, `IntradaySeries`, `Dividend`, `NewsArticle`, `MarketEvent`, `EarningsEvent`, `RatingEvent`, `SplitEvent`, `CompanyProfile`, `Officer`, `Fundamentals`, `FundFacts`, `FundHoldings`, `FundHolding`, `SectorWeight`, `AssetAllocation` |
 | [equicast.screener](screener.md) | `Listing`, `Scope`, `ScopeImpact`, `ScopeOptions`, `ScopeRule`, `ScreenFilter`, `ScreenerPage`, `ScreenerRow`, `SyncStatus` |
 | [equicast.integrations](integrations.md) | `AveragePriceRow`, `TradeRow`, `InvalidRow`, `ParseResult`, `CorporateAction` |

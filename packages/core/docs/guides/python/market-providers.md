@@ -43,6 +43,7 @@ Every call takes a symbol such as `"MSFT"`. All of them can raise `MarketDataErr
 | `fundamentals(symbol)` | `Fundamentals`, or `None` |
 | `events(symbol)` | A list of `MarketEvent` (earnings, rating changes, splits), oldest first |
 | `fund_facts(symbol)` | `FundFacts`, empty if the vendor says nothing |
+| `fund_holdings(symbol)` | [`FundHoldings`](market-models.md#fund-holdings) of an ETF or mutual fund, or `None` |
 | `website(symbol)` | The web address, or an empty string |
 | `market_open(symbol)` | `True`, `False`, or `None` if the vendor doesn't say |
 | `icon(website)` | Image bytes, or `None` |

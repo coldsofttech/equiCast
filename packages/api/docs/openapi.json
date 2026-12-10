@@ -352,6 +352,51 @@
         "title": "AllocationResponse",
         "type": "object"
       },
+      "AssetAllocationResponse": {
+        "description": "How a fund splits between asset classes, in percentages.",
+        "properties": {
+          "bonds": {
+            "description": "Bonds.",
+            "examples": [
+              0
+            ],
+            "title": "Bonds",
+            "type": "number"
+          },
+          "cash": {
+            "description": "Cash.",
+            "examples": [
+              0.07
+            ],
+            "title": "Cash",
+            "type": "number"
+          },
+          "other": {
+            "description": "Anything else.",
+            "examples": [
+              0.05
+            ],
+            "title": "Other",
+            "type": "number"
+          },
+          "stocks": {
+            "description": "Shares.",
+            "examples": [
+              99.89
+            ],
+            "title": "Stocks",
+            "type": "number"
+          }
+        },
+        "required": [
+          "stocks",
+          "bonds",
+          "cash",
+          "other"
+        ],
+        "title": "AssetAllocationResponse",
+        "type": "object"
+      },
       "AuthStatusResponse": {
         "properties": {
           "profiles": {
@@ -833,6 +878,116 @@
           "count"
         ],
         "title": "ExchangeResponse",
+        "type": "object"
+      },
+      "FundHoldingResponse": {
+        "description": "One of a fund's largest holdings.",
+        "properties": {
+          "name": {
+            "description": "Name.",
+            "examples": [
+              "Apple Inc"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "Ticker, empty if the vendor gives none.",
+            "examples": [
+              "AAPL"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          },
+          "weight": {
+            "description": "Percentage of the fund.",
+            "examples": [
+              7.7
+            ],
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "symbol",
+          "name",
+          "weight"
+        ],
+        "title": "FundHoldingResponse",
+        "type": "object"
+      },
+      "FundHoldingsResponse": {
+        "description": "A fund's holdings; the lists are empty and the allocation null where there is no data.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the figures were taken, if the vendor says.",
+            "title": "As Of"
+          },
+          "asset_allocation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetAllocationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Split by asset class."
+          },
+          "sector_weights": {
+            "description": "Sectors, largest first.",
+            "items": {
+              "$ref": "#/components/schemas/FundSectorWeightResponse"
+            },
+            "title": "Sector Weights",
+            "type": "array"
+          },
+          "top_holdings": {
+            "description": "Largest holdings, largest first.",
+            "items": {
+              "$ref": "#/components/schemas/FundHoldingResponse"
+            },
+            "title": "Top Holdings",
+            "type": "array"
+          }
+        },
+        "title": "FundHoldingsResponse",
+        "type": "object"
+      },
+      "FundSectorWeightResponse": {
+        "description": "How much of a fund is in one sector.",
+        "properties": {
+          "sector": {
+            "description": "Sector.",
+            "examples": [
+              "Technology"
+            ],
+            "title": "Sector",
+            "type": "string"
+          },
+          "weight": {
+            "description": "Percentage of the fund.",
+            "examples": [
+              38.3
+            ],
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "sector",
+          "weight"
+        ],
+        "title": "FundSectorWeightResponse",
         "type": "object"
       },
       "GoalChanges": {
@@ -12083,6 +12238,68 @@
           }
         ],
         "summary": "Get an instrument's price history",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/instruments/{symbol}/holdings": {
+      "get": {
+        "description": "Return a fund's top holdings, sector weights and asset allocation.\n\nAll are percentages of the fund. An instrument with no fund data gets an empty answer.",
+        "operationId": "get_instrument_holdings_api_v1_users_me_market_instruments__symbol__holdings_get",
+        "parameters": [
+          {
+            "description": "Ticker.",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "description": "Ticker.",
+              "examples": [
+                "VOO"
+              ],
+              "maxLength": 20,
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundHoldingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid search."
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get what an ETF or mutual fund holds",
         "tags": [
           "v1",
           "market"

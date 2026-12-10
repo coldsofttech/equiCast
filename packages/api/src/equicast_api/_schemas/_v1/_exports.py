@@ -27,7 +27,7 @@ _EXPORTS = {
         "AssetAllocationResponse",
         "FundHoldingResponse",
         "FundHoldingsResponse",
-        "SectorWeightResponse",
+        "FundSectorWeightResponse",
     ),
     "equicast_api._schemas._v1._market._instruments._instrument": (
         "InstrumentDetailsResponse",

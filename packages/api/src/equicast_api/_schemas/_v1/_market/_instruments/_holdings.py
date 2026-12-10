@@ -13,7 +13,7 @@ class FundHoldingResponse(BaseModel):
     weight: float = Field(description="Percentage of the fund.", examples=[7.7])
 
 
-class SectorWeightResponse(BaseModel):
+class FundSectorWeightResponse(BaseModel):
     """How much of a fund is in one sector."""
 
     sector: str = Field(description="Sector.", examples=["Technology"])
@@ -35,7 +35,7 @@ class FundHoldingsResponse(BaseModel):
     top_holdings: list[FundHoldingResponse] = Field(
         default_factory=list, description="Largest holdings, largest first."
     )
-    sector_weights: list[SectorWeightResponse] = Field(
+    sector_weights: list[FundSectorWeightResponse] = Field(
         default_factory=list, description="Sectors, largest first."
     )
     asset_allocation: AssetAllocationResponse | None = Field(

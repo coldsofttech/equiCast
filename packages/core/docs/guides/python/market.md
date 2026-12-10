@@ -28,6 +28,7 @@ market.cagr("MSFT")  # {years: rate or None}
 | `quote(symbol)`, `market_open(symbol)` | `Quote` or `None`; `bool` or `None` |
 | `news(symbol, days=30)`, `events(symbol)` | `list[NewsArticle]`; `list[MarketEvent]` |
 | `ex_dividend(symbol)` | The declared ex-dividend date as `YYYY-MM-DD`, or `""`; kept for a day |
+| `fund_holdings(symbol)` | [`FundHoldings`](market-models.md#fund-holdings) or `None` |
 | `icon(website)` | Image bytes or `None` |
 | `lookup_website(symbol)`, `lookup_fund_facts(symbol)`, `lookup_history(symbol, years=1)` | The functions to pass to `ScreenerSync` |
 | `cagr(symbol)` | `dict[int, float \| None]`, growth per period in years |

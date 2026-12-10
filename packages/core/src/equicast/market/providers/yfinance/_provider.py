@@ -11,8 +11,8 @@ if TYPE_CHECKING:
     from equicast.market import (
         CompanyProfile,
         Dividend,
-        FundHoldings,
         Fundamentals,
+        FundHoldings,
         Instrument,
         InstrumentDetails,
         IntradaySeries,

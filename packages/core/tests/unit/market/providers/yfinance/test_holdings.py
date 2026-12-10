@@ -1,15 +1,27 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import pytest
 
 from equicast.errors import MarketDataError
 from equicast.market import AssetAllocation, FundHolding, FundHoldings, SectorWeight
 from equicast.market.providers.yfinance._holdings import _load_fund_holdings
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
 pd = pytest.importorskip("pandas")
 yfinance = pytest.importorskip("yfinance")
 
 
 class _Data:
-    def __init__(self, rows=(), sectors=None, classes=None) -> None:
+    def __init__(
+        self,
+        rows: Sequence[tuple[str, str, object]] = (),
+        sectors: Mapping[str, object] | None = None,
+        classes: Mapping[str, object] | None = None,
+    ) -> None:
         self.top_holdings = pd.DataFrame(
             [{"Name": name, "Holding Percent": share} for _, name, share in rows],
             index=[symbol for symbol, _, _ in rows],
