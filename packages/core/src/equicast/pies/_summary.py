@@ -33,14 +33,14 @@ def day_change(steps: dict[str, list[Step]], priced: dict[str, Priced]) -> tuple
     """Return the pie's change since the previous close and its value then, as ``(change, before)``.
 
     Today's shares are valued at each symbol's last two closes and exchange rates; a symbol with
-    fewer than two closes or no rate adds nothing.
+    fewer than two closes, no rate or no trades adds nothing.
     """
     from equicast.pies._value_series import _rate
 
     change = before = 0.0
     for symbol, history in steps.items():
         series = priced.get(symbol)
-        shares = history[-1].shares
+        shares = history[-1].shares if history else 0.0
         if series is None or shares <= 0 or len(series.closes) < 2:
             continue
         rate_now = _rate(series, series.keys[-1][:10])
