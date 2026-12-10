@@ -49,6 +49,8 @@ export function App() {
     // The router reads the URL hash, which outlives a sign-out, so start from the home screen.
     window.location.hash = '';
     setLoginNotice('');
+    // Hiding is one person's choice, so it does not carry over to whoever signs in next.
+    setBalancesHidden(false);
     setUser(signedInUser);
     setHasRecovery(null);
     getRecovery()

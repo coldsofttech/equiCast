@@ -30,7 +30,7 @@ import { useRefreshTick } from '../../hooks/useRefreshTick.js';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
-import { Transactions } from '../../../../shared/components/Transactions/Transactions.jsx';
+import { AccountTransactions } from '../../components/AccountTransactions/AccountTransactions.jsx';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
   chooseHoldingSort,
@@ -220,6 +220,8 @@ export function AccountDetail({ user, balancesHidden = false }) {
     const sign = profit < 0 ? '-' : '+';
     return `${sign}${money(Math.abs(profit))} (${sign}${Math.abs(percent).toFixed(1)}%)`;
   };
+  // With nothing held there is no history, growth or trade to show.
+  const invested = combined.length > 0;
   return (
     <section className="profile" aria-labelledby="account-title">
       {compact && (
@@ -268,7 +270,9 @@ export function AccountDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
-      <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
+      {invested && (
+        <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
+      )}
 
       <div className="account-sections">
         <section aria-labelledby="pies-title">
@@ -398,30 +402,27 @@ export function AccountDetail({ user, balancesHidden = false }) {
         </section>
       </div>
 
-      <AccountAllocations
-        accountId={account.id}
-        refreshKey={account}
-        holdings={combined}
-        instruments={instruments}
-        money={money}
-      />
-
-      <Transactions
-        key={account.id}
-        accountId={account.id}
-        choices={combined.map((item) => ({
-          symbol: item.symbol,
-          currency:
-            holdings.find((own) => own.ticker === item.symbol)?.base_currency ||
-            pies.flatMap((pie) => pie.holdings).find((own) => own.symbol === item.symbol)
-              ?.base_currency,
-        }))}
-        held={holdings.map((own) => own.ticker)}
-        pies={pies.map(({ id, name }) => ({ id, name }))}
-        currency={user.currency || 'GBP'}
-        balancesHidden={balancesHidden}
-        onChanged={() => setVersion((was) => was + 1)}
-      />
+      {invested && (
+        <>
+          <AccountAllocations
+            accountId={account.id}
+            refreshKey={account}
+            holdings={combined}
+            instruments={instruments}
+            money={money}
+          />
+          <AccountTransactions
+            key={account.id}
+            accountId={account.id}
+            combined={combined}
+            holdings={holdings}
+            pies={pies}
+            currency={currency}
+            balancesHidden={balancesHidden}
+            onChanged={() => setVersion((was) => was + 1)}
+          />
+        </>
+      )}
 
       <Drawer open={editing} title="Edit account" onClose={closeEditor}>
         <AccountForm

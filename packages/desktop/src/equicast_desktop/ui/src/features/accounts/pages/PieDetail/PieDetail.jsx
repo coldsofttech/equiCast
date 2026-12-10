@@ -7,7 +7,6 @@ import { pieStats, pieSummaryItems } from '../../utils/pieSummary.js';
 import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';
 import { useEffect, useRef, useState } from 'react';
-import { Transactions } from '../../../../shared/components/Transactions/Transactions.jsx';
 import { BsBoxArrowInDown, BsBoxArrowUp, BsPencil } from 'react-icons/bs';
 import { Link, useParams } from 'react-router-dom';
 import { profitClass } from '../../../../utils/profit.js';
@@ -36,7 +35,7 @@ import {
 } from '../../utils/sortHoldings.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
-import { PieAllocations } from '../../components/PieAllocations/PieAllocations.jsx';
+import { PieActivity } from '../../components/PieActivity/PieActivity.jsx';
 import { PieValueChart } from '../../components/PieValueChart/PieValueChart.jsx';
 
 /**
@@ -303,7 +302,7 @@ export function PieDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
-      {pie && !editing && (
+      {holdings.length > 0 && !editing && (
         <PieValueChart user={user} accountId={accountId} pieId={pieId} pieName={pie.name} />
       )}
 
@@ -396,21 +395,12 @@ export function PieDetail({ user, balancesHidden = false }) {
         )}
       </section>
 
-      <PieAllocations
+      <PieActivity
         accountId={accountId}
         pieId={pieId}
-        refreshKey={holdings}
         holdings={holdings}
         instruments={instruments}
         money={money}
-      />
-
-      <Transactions
-        key={pieId}
-        accountId={accountId}
-        pieId={pieId}
-        choices={holdings.map((item) => ({ symbol: item.symbol }))}
-        held={Object.keys(instruments)}
         currency={currency}
         balancesHidden={balancesHidden}
         onChanged={() => setVersion((was) => was + 1)}

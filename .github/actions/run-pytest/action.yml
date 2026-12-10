@@ -11,6 +11,9 @@ inputs:
   integration:
     description: Run the integration tests instead of the unit tests ("true" or "false").
     default: "false"
+  upload-report:
+    description: Upload the HTML test report as an artifact ("true" or "false").
+    default: "false"
 
 runs:
   using: composite
@@ -31,3 +34,10 @@ runs:
       env:
         PACKAGE: ${{ inputs.package }}
       run: uv run --no-sync pytest -n auto -m integration "packages/$PACKAGE/tests" --no-cov
+    - name: Upload the test report
+      if: ${{ !cancelled() && inputs.upload-report == 'true' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: pytest-report-${{ inputs.package }}-${{ inputs.integration == 'true' && 'int' || 'unit' }}-${{ runner.os }}-${{ inputs.python-version }}
+        path: test-report/
+        if-no-files-found: ignore

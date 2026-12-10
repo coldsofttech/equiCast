@@ -6,6 +6,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- HTML test reports with test timings, from local runs and as CI downloads.
 - The equiCast API as a standalone package that installs from the single `equicast` package, with health and readiness checks.
 - Settings read from `EQUICAST_API_*` environment variables or a `.env` file, plus TOML config files for the Screener defaults.
 - API key protection that can be switched off, errors reported as problem details, and problems written to the equiCast log files.

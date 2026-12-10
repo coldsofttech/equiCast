@@ -1,6 +1,5 @@
 import './Dock.css';
 import { useCallback, useRef, useState } from 'react';
-import { BsArrowLeft } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   EyeIcon,
@@ -17,6 +16,7 @@ import legal from '../../../content/legal.json';
 import { HoldingSearch } from '../HoldingSearch/HoldingSearch.jsx';
 import { LogoMark } from '../Logo/Logo.jsx';
 import { ThemeMenu } from '../ThemeMenu/ThemeMenu.jsx';
+import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
 
 const { logoSize, routes } = config.dock;
@@ -45,34 +45,6 @@ function NavShortcuts() {
   });
 
   return null;
-}
-
-/**
- * Arrow icon: returns to the page the holding, pie or import review was opened from. Only on one
- * of those pages, and not when it was opened from the search, which has no page to go back to.
- */
-function BackTool() {
-  const navigate = useNavigate();
-  const { pathname, state } = useLocation();
-  const onPie = /^\/accounts\/[^/]+\/pies\/[^/]+/.test(pathname);
-  const onReview = pathname === `${routes.import}/review`;
-  if (!(pathname.startsWith(`${routes.holdings}/`) || onPie || onReview) || state?.fromSearch)
-    return null;
-
-  return (
-    <>
-      <button
-        type="button"
-        className="dock-button"
-        aria-label="Go back"
-        title="Go back"
-        onClick={() => navigate(-1)}
-      >
-        <BsArrowLeft aria-hidden="true" />
-      </button>
-      <span className="dock-divider" aria-hidden="true" />
-    </>
-  );
 }
 
 function SearchTool() {
@@ -316,7 +288,7 @@ export function Dock({
         <LogoMark size={logoSize} />
       </a>
       <span className="dock-divider" aria-hidden="true" />
-      <BackTool />
+      <NavArrows />
       <SearchTool />
       <ScreenerTool />
       <AppSettingsTool />

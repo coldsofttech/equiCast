@@ -16,6 +16,7 @@ dev = [
   "pre-commit>=4.0",
   "pytest>=8.3",
   "pytest-cov>=6.0",
+  "pytest-html>=4.1",
   "pytest-xdist>=3.6",
   "ruff>=0.17.4",
 ]
@@ -54,7 +55,7 @@ files = [
 
 [tool.pytest.ini_options]
 testpaths = ["packages/core/tests"]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov-report=term-missing --cov-fail-under=80"
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast --cov-report=term-missing --cov-fail-under=80 --html=test-report/core.html --self-contained-html --durations=25"
 markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
 
 [tool.coverage.run]
