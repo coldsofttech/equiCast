@@ -10,10 +10,11 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 | --- | --- |
 | `packages/api` | The HTTP API: a thin FastAPI layer that checks input, signs users in and calls `equicast`. It holds no business logic. See its [architecture](../packages/api/docs/architecture.md). |
 | `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. See its [architecture](../packages/core/docs/architecture.md). |
+| `packages/desktop` | The Windows app: a native window serving the React front end and the API from one local server. It holds no business logic. See its [architecture](../packages/desktop/docs/architecture.md). |
 
 ## How the packages fit together
 
-The application talks to `core`, either directly or over HTTP through `api`, a thin layer that depends only on `equicast` (`core` never imports `api`). `core` owns the user's own data and builds on the other packages. `equicast.market` supplies data, `core` turns price histories into growth and risk figures (`equicast.metrics`), `equicast.screener` keeps a local copy to search, and `equicast.integrations` reads broker files. The vendor is only ever reached through `equicast.market`.
+Dependencies run one way: `desktop` uses `api`, and `api` uses `core` (the `equicast` distribution). `core` never imports either of them. An application can use `core` directly or over HTTP through `api`. `core` owns the user's own data. `equicast.market` supplies data, `core` turns price histories into growth and risk figures (`equicast.metrics`), `equicast.screener` keeps a local copy to search, and `equicast.integrations` reads broker files. At run time, the vendor is only reached through `equicast.market`.
 
 ```mermaid
 flowchart LR
@@ -26,10 +27,39 @@ flowchart LR
     S <--> D[(screener database)]
     C <--> U[(user database)]
     C -->|screens and searches| S
-    A[application] --> C
-    A -->|HTTP| P[equicast api]
+    A[other application] --> C
+    W[desktop window] -->|HTTP| P[equicast api]
+    A -->|HTTP| P
     P -->|calls| C
 ```
+
+## Screener listings
+
+The Screener starts from a list of securities shipped inside `core`, as TOML files in
+`packages/core/src/equicast/screener/_listings`, one folder per region and one file per type.
+[`packages/core/tools/screener/listing.py`](../packages/core/tools/screener/listing.py) rebuilds
+them from Yahoo Finance and from hand-kept lists, with its helpers in `tools/screener/build/`. It is
+a maintainer's script, not part of the wheel: run it by hand, review the diff and commit it.
+
+```bash
+uv run python packages/core/tools/screener/listing.py [--region REGION ...] [--type TYPE ...]
+```
+
+## Desktop installer
+
+The installer belongs to the desktop package. `packages/desktop/scripts/build.py` drives it:
+
+```mermaid
+flowchart LR
+    UI[front end build] --> W[compiled wheels of core, api, desktop]
+    W -->|PyInstaller| F[equicast.exe and lib]
+    F --> Z[portable zip]
+    F -->|NSIS| S[setup.exe]
+```
+
+`packages/desktop/installer/` holds `build.toml` (names, product GUID, frozen libraries),
+`tools.toml` (the NSIS version), `pyinstaller/` (the freeze spec) and `windows/` (the NSIS script).
+See [Desktop installer](../packages/desktop/docs/installer.md).
 
 ## Workflows
 
@@ -38,7 +68,7 @@ flowchart LR
 | `ci.yml` | Pull request, push to `main` | Lint, tests and builds. The final `ci` job gates on all of them. |
 | `security.yml` | Pull request, push to `main`, weekly, manual | Semgrep scan. |
 | `dependency-review.yml` | Pull request | Blocks newly added vulnerable dependencies. |
-| `audit.yml` | Weekly, manual, `uv.lock` changes | Audits the locked dependencies. |
-| `release.yml` | GitHub release published | Checks the tag and that the packages build. Nothing is published. |
+| `audit.yml` | Weekly, manual, lock file changes | Audits the locked Python and front end dependencies. |
+| `release.yml` | GitHub release published | Checks the tag, publishes `equicast` to PyPI and attaches the desktop setup and zip to the release, each after approval. |
 
 Shared steps are composite actions under `.github/actions/`.

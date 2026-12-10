@@ -1,6 +1,6 @@
 # Desktop installer
 
-`packages/desktop` builds the Windows app and its setup. Releases are not built by a workflow yet.
+`packages/desktop` builds the Windows app and its setup. The release workflow builds both and attaches them to the GitHub release once the `desktop` environment is approved.
 
 ## Requirements
 

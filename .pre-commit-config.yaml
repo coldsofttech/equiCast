@@ -42,14 +42,23 @@ repos:
         name: ruff format (core)
         files: ^packages/core/
       - id: ruff-check
-        alias: ruff-check-market
-        name: ruff check (market)
+        alias: ruff-check-api
+        name: ruff check (api)
         args: [--fix]
-        files: ^packages/market/
+        files: ^packages/api/
       - id: ruff-format
-        alias: ruff-format-market
-        name: ruff format (market)
-        files: ^packages/market/
+        alias: ruff-format-api
+        name: ruff format (api)
+        files: ^packages/api/
+      - id: ruff-check
+        alias: ruff-check-desktop
+        name: ruff check (desktop)
+        args: [--fix]
+        files: ^packages/desktop/
+      - id: ruff-format
+        alias: ruff-format-desktop
+        name: ruff format (desktop)
+        files: ^packages/desktop/
       - id: ruff-check
         alias: ruff-check-repo
         name: ruff check (repo)
@@ -71,11 +80,30 @@ repos:
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
-      - id: mypy-market
-        name: mypy (market)
-        entry: uv run mypy packages/market/src
+      - id: mypy-api
+        name: mypy (api)
+        entry: uv run --directory packages/api mypy
         language: system
-        files: ^packages/market/.*\.py$
+        files: ^packages/api/(src|tests)/.*\.py$
+        pass_filenames: false
+      - id: mypy-desktop
+        name: mypy (desktop)
+        entry: uv run --directory packages/desktop mypy
+        language: system
+        files: ^packages/desktop/(src|tests)/.*\.py$
+        pass_filenames: false
+      - id: eslint
+        name: eslint (ui)
+        entry: npm --prefix packages/desktop/src/equicast_desktop/ui run lint
+        language: system
+        files: ^packages/desktop/src/equicast_desktop/ui/.*\.(js|jsx)$
+        pass_filenames: false
+      - id: prettier
+        name: prettier (ui)
+        entry: npm --prefix packages/desktop/src/equicast_desktop/ui run format:check
+        language: system
+        files: ^packages/desktop/src/equicast_desktop/ui/
+        exclude: ^packages/desktop/src/equicast_desktop/ui/package-lock\.json$
         pass_filenames: false
   - repo: local
     hooks:
@@ -85,9 +113,15 @@ repos:
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
-      - id: pytest-market
-        name: pytest (market)
-        entry: uv run pytest -c packages/market/pyproject.toml packages/market/tests -n auto
+      - id: pytest-api
+        name: pytest (api)
+        entry: uv run pytest -c packages/api/pyproject.toml packages/api/tests -n auto
         language: system
-        files: ^packages/market/.*\.py$
+        files: ^packages/api/.*\.py$
+        pass_filenames: false
+      - id: pytest-desktop
+        name: pytest (desktop)
+        entry: uv run pytest -c packages/desktop/pyproject.toml packages/desktop/tests -n auto
+        language: system
+        files: ^packages/desktop/.*\.py$
         pass_filenames: false

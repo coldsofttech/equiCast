@@ -6,6 +6,7 @@
 
 - [ ] Core package (`packages/core`)
 - [ ] API package (`packages/api`)
+- [ ] Desktop package (`packages/desktop`)
 - [ ] Repository, workflows or docs (everything outside `packages/`)
 
 ## Related issues
@@ -19,6 +20,7 @@
 - [ ] Core package changes: `packages/core/CHANGELOG.md` is updated too
 - [ ] API package changes: `packages/api/CHANGELOG.md` is updated too
 - [ ] API endpoint changes: `packages/api/docs/openapi.json` is regenerated
+- [ ] Desktop package changes: `packages/desktop/CHANGELOG.md` is updated too
 - [ ] README or docs are updated if behavior changed
 - [ ] No secrets or personal data are included
 - [ ] Workflow changes: `actionlint` passes

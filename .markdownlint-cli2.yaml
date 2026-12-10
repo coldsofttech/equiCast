@@ -7,3 +7,5 @@ config:
 ignores:
   - "**/dist/**"
   - "**/.venv/**"
+  - "**/node_modules/**"
+  - "**/.freeze/**"

@@ -12,7 +12,9 @@ One uv workspace holds the packages under `packages/`, each with its own `src/`,
 
 | Package | What it is |
 | --- | --- |
-| `core` | The `equicast` library, including market data from Yahoo Finance |
+| `core` | The `equicast` library, including market data from Yahoo Finance and the Screener |
+| `api` | The `equicast-api` HTTP API over the library |
+| `desktop` | The `equicast-desktop` Windows app: window, React front end and installer |
 
 Repository docs are in `docs/`, and the changelog is the root `CHANGELOG.md`.
 
@@ -31,10 +33,15 @@ Run these from the repository root, only for what you changed.
 
 | You changed | Run |
 | --- | --- |
-| The core package (`packages/core`) | `uv run ruff check packages/core`, `uv run ruff format --check packages/core`, `uv run mypy packages/core/src` and `uv run pytest packages/core/tests`; see its [development guide](packages/core/docs/development.md) |
+| Any Python | `uv run ruff check packages/<package>`, `uv run ruff format --check packages/<package>`, `uv run mypy` from `packages/<package>` and `uv run pytest packages/<package>/tests --no-cov` |
+| The API (`packages/api`) | The Python checks above, then `uv run python packages/api/scripts/export_openapi.py` and commit `packages/api/docs/openapi.json` |
+| The front end (`packages/desktop/src/equicast_desktop/ui`) | `npm ci`, `npm run lint`, `npm run format:check`, `npm test` and `npm run build` in that folder |
+| The Windows setup (`packages/desktop/installer`, `scripts/build.py`) | `python packages/desktop/scripts/build.py --setup` (needs NSIS, Node and a C compiler), then run the setup and uninstall it |
+| A workflow | `actionlint` passes (it runs in pre-commit) |
 | Docs or the repository files | `uv run pre-commit run --files <files>` |
 
-See [development](docs/development.md) and [testing](packages/core/docs/testing.md) for the details.
+You need Windows to open the window, Node for front end work and NSIS to build the setup. See
+[development](docs/development.md) and each package's `docs/` folder for the details.
 
 ## Pull request rules
 

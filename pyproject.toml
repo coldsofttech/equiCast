@@ -1,4 +1,5 @@
-# Workspace root: not a package itself. Each package lives under packages/.
+# Workspace root: not published itself. The distributions live in packages/ (core -> equicast,
+# api -> equicast-api, desktop -> equicast-desktop).
 [tool.uv.workspace]
 members = ["packages/api", "packages/core", "packages/desktop"]
 
@@ -23,11 +24,13 @@ dev = [
 line-length = 100
 src = [
   "packages/core/src",
-  "packages/core/tests",
+  "packages/api/src",
   "packages/desktop/src",
+  "packages/core/tests",
+  "packages/api/tests",
   "packages/desktop/tests",
 ]
-target-version = "py311"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
@@ -40,7 +43,7 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src:packages/api/src"
+mypy_path = "packages/core/src:packages/api/src:packages/desktop/src"
 files = [
   "packages/core/src",
   "packages/core/tests",

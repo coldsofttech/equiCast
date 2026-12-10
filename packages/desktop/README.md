@@ -1,43 +1,60 @@
 # equicast-desktop
 
-The equiCast window. It opens the app as a native Windows program, with the HTTP API built in, so
-there is nothing else to start and no server to set up. It is shipped in the Windows installer
-rather than on PyPI.
+The equiCast desktop app: manage your investments in a native Windows window. Everything it needs is
+built in, so there is no server to set up, and your data stays on your own computer.
 
 ## What it does
 
-- **One window for the whole app**: your accounts, holdings, pies and market data, in a native
-  window instead of a browser tab.
-- **Nothing else to run**: the API starts with the window and is only reachable from the app.
-- **Browser mode**: with `--no-window` it only serves the app and prints the address, so you can use
-  a browser instead.
-- **Windows only**: on any other system the app says so and exits. The CLI and the API work
-  everywhere.
+- **Dashboard**: your net worth, and each account's value and profit or loss.
+- **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
+  rebalance, and move holdings between them.
+- **Performance**: value over time against what you invested, sector, asset and market cap
+  allocation, growth over 1 to 10 years and a holdings heatmap.
+- **Instrument pages**: price chart, key figures, news and dividends in your currency, found with
+  ticker search (Ctrl+K).
+- **Transactions**: add, edit and filter your trades, and see the profit or loss of each sale.
+- **Imports**: bring in positions and trades from CSV or Trading 212 exports, and review them before
+  anything is saved.
+- **Screener**: filter, sort and chart every known security by your own scope.
+- **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
+  password reset by security questions.
 
 ## Install
 
-The desktop package is part of the equiCast workspace. From the repository root, `uv sync` installs
-it with the rest. It needs Python 3.14 or newer and, to open the window, Windows.
+equiCast comes as a Windows setup and a portable zip, for 64-bit Windows. It is not published to
+PyPI. To build it yourself, see [Desktop installer](docs/installer.md).
 
 The setup installs equiCast for you alone, or for everyone with administrator rights. When you
-uninstall it, your data is kept unless you choose to remove it. No release is published yet;
-to build the setup yourself, see [Desktop installer](../../docs/installer.md).
+uninstall it, your data in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast` is kept unless you choose
+to remove it.
 
-## Run it
+## Run from source
+
+You need Windows, Python 3.14 or newer and Node.js 26 or newer. From the repository root:
 
 ```bash
-uv run equicast-desktop              # open the window
-uv run equicast-desktop --no-window  # serve only, and print the address for a browser
-uv run equicast-desktop --dev        # hot reload for working on the front end (needs Node)
+uv sync --locked
+npm ci --prefix packages/desktop/src/equicast_desktop/ui
+npm run build --prefix packages/desktop/src/equicast_desktop/ui
+uv run equicast-desktop
 ```
 
-## Settings
+| Option | Does |
+| --- | --- |
+| `--no-window` | Only serves the app and prints the address, so you can use a browser |
+| `--dev` | Reloads the front end as you change it |
+| `--version` | Prints the version |
 
-The window's title, loading screen and where it looks for the front end are in
-`src/equicast_desktop/config/app.desktop.toml`.
+The address printed by `--no-window` includes a one-time token, so do not share it. On systems other
+than Windows the app says it needs Windows and exits.
 
 ## More
 
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Testing](docs/testing.md)
+- [Security](docs/security.md)
+- [Packaging](docs/packaging.md)
 - [Changelog](CHANGELOG.md)
 
 Licensed under Apache-2.0.

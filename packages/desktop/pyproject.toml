@@ -81,7 +81,7 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "src"
+mypy_path = "src:scripts:installer/pyinstaller"
 files = ["src", "tests"]
 
 # Running pytest from this folder tests and measures only the desktop package. The root

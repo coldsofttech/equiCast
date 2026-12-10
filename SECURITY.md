@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Only the latest release of the `equicast` library receives security fixes. It is the only package released to PyPI.
+Only the latest release receives security fixes.
 
 ## What is covered
 
-Anything this repository ships: the `equicast` library. Please report problems in the packaged software here, not in the dependencies of it; those go to their own projects.
+Anything this repository ships: the `equicast` library on PyPI, and the desktop app with the HTTP API inside it, as the Windows setup and portable zip published with each release. Please report problems in the packaged software here, not in the dependencies of it; those go to their own projects.
 
-How the packages protect passwords, local data and the machine they run on is described in [packages/core/docs/security.md](packages/core/docs/security.md).
+How passwords, local data and the machine they run on are protected is described in the security guides for [core](packages/core/docs/security.md) and [desktop](packages/desktop/docs/security.md).
 
 ## Reporting a vulnerability
 
