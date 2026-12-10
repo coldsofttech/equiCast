@@ -25,6 +25,21 @@ equiCast window.
 The API package is part of the equiCast workspace. From the repository root, `uv sync` installs it
 with the rest. It needs Python 3.14 or newer.
 
+## Run it inside another app
+
+`embedded_api` runs the API in a host that serves it and authenticates every request itself, as the
+equiCast window does. Errors, the request size limit and request logging work as when it runs alone. It switches the API key check off, so don't use it without that
+protection.
+
+```python
+from equicast_api import embedded_api
+
+with embedded_api() as api:
+    app.include_router(api.router, prefix="/api")
+    api.install(app)
+    ...  # serve app until it closes
+```
+
 ## Run it
 
 ```bash

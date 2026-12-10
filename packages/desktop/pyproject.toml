@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=1.13"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equicast-desktop"
+dynamic = ["version"]
+description = "Windows desktop app for equiCast: a native window with the web UI and HTTP API built in, to manage investment accounts, pies, holdings, transactions, file imports, valuation, market search, live quotes and the Screener, all on your own computer."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "coldsofttech" }]
+classifiers = [
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+dependencies = [
+  "equicast-api>=0.1.0",
+  "cornea-shell>=0.1.1 ; sys_platform == 'win32'",
+]
+
+[project.gui-scripts]
+equicast-desktop = "equicast_desktop.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/coldsofttech/equiCast"
+Issues = "https://github.com/coldsofttech/equiCast/issues"
+Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
+
+[tool.uv.sources]
+equicast-api = { workspace = true }
+
+[tool.setuptools.dynamic]
+version = { attr = "equicast_desktop.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed", "*.toml"]
+
+# Compiled (.pyd/.so) wheels for a release. PYD_BUILD=1 makes setup.py compile the package with Nuitka.
+[tool.cibuildwheel]
+build = "cp314-* cp315-*"
+environment = { PYD_BUILD = "1" }
+
+# 64-bit only: some dependencies publish no 32-bit Windows wheel.
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[dependency-groups]
+dev = [
+  "cornea-shell[proxy]>=0.1.1",
+  "httpx2>=2.16.2",
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "pytest-xdist>=3.6",
+  "ruff>=0.17.4",
+]
+installer = [
+    "pyinstaller==6.22.3 ; sys_platform == 'win32'",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests", "../api/src"]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
+"scripts/**" = ["T201"]  # scripts print their results
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+# Running pytest from this folder tests and measures only the desktop package. The root
+# pyproject.toml does the same for the whole workspace.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
+markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+
+[tool.coverage.run]
+branch = true

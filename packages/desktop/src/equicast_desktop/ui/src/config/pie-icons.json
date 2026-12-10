@@ -1,0 +1,21 @@
+[
+  { "key": "bs:BsPieChart", "label": "Pie" },
+  { "key": "bs:BsPieChartFill", "label": "Pie (filled)" },
+  { "key": "bs:BsRocketTakeoff", "label": "Rocket" },
+  { "key": "bs:BsCpu", "label": "Technology" },
+  { "key": "bs:BsLightning", "label": "Energy" },
+  { "key": "bs:BsGlobe", "label": "Global" },
+  { "key": "bs:BsLeaf", "label": "Green" },
+  { "key": "bs:BsHeartPulse", "label": "Health" },
+  { "key": "bs:BsCart", "label": "Consumer" },
+  { "key": "bs:BsBuilding", "label": "Property" },
+  { "key": "bs:BsGem", "label": "Quality" },
+  { "key": "bs:BsStars", "label": "Favourites" },
+  { "key": "bs:BsFire", "label": "Hot" },
+  { "key": "bs:BsDroplet", "label": "Oil and water" },
+  { "key": "bs:BsSun", "label": "Solar" },
+  { "key": "bs:BsTrophy", "label": "Winners" },
+  { "key": "bs:BsShield", "label": "Defensive" },
+  { "key": "bs:BsCashStack", "label": "Dividends" },
+  { "key": "bs:BsGraphUpArrow", "label": "Growth" }
+]

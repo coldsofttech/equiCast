@@ -15,10 +15,14 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - Holdings, pies and accounts valued at the latest prices in your currency, with their value and profit or loss over time.
 - Spreads of a total value across asset classes, market cap bands, sectors and industries.
 - `equicast.market`: search instruments and get quotes, price history, dividends, news, profiles and key figures from a market data vendor you choose, with answers cached.
-- `equicast.screener`: a local copy of figures for every known security that you can screen and search, with a saved scope per user.
+- `equicast.screener`: a local copy of figures for every known security that you can screen and search, with a saved scope per user, including each one's growth and volatility.
 - `equicast.integrations` and `equicast.imports`: import positions and trades from CSV and Trading 212 files, with a preview, ticker mapping and duplicate detection, and a record of every import.
-- `equicast.metrics`: growth and risk measures, including blending growth rates by current value.
+- `equicast.metrics`: growth and risk measures, including blending growth rates by current value. Its log records go to `core.log`.
 - `Workspace` keeps a user's Screener data and market cache together, and `delete()` removes them.
 - `EquiCast(path)` opens the database once and `login()` returns a `Session`, so no call needs a user id.
 - Everything a user interface or command line needs is public in grouped packages; anything starting with an underscore is private.
 - Compiled wheels for Windows, Linux (x86-64 and ARM) and macOS (Intel and Apple silicon), so one install is all an application needs.
+
+### Fixed
+
+- The Screener works in compiled installs.

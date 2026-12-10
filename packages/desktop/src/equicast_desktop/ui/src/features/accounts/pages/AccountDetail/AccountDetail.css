@@ -1,0 +1,198 @@
+.icon-button:hover {
+  color: var(--text);
+}
+
+.button-outline {
+  border-color: var(--border-dashed);
+}
+
+.account-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.account-section-title {
+  font-size: 1.1rem;
+}
+
+.account-section-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.import-review {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.import-review th,
+.import-review td {
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.account-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+}
+
+.holding-position {
+  align-items: flex-start;
+}
+
+.holding-position {
+  position: relative;
+}
+
+/* Stretches the ticker link over the whole card so the card is the click target. */
+.holding-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.holding-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.holding-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.holding-main,
+.holding-figures {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* The figures keep their width and stay on one line; the name on the left gives way instead. */
+.holding-figures {
+  flex-shrink: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .account-summary,
+  .account-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-summary-hero,
+  .account-summary-stat {
+    padding: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .holding-position .type-badge {
+    display: none;
+  }
+
+  .holding-position .holding-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .holding-position .holding-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.account-compact {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 2.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.account-compact-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-compact-figures {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.account-compact-figures strong {
+  font-size: 1.25rem;
+}
+
+.account-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--accent);
+}
+
+.icon-button-danger {
+  color: #ff6b6b;
+}
+
+.icon-button-danger:hover {
+  border-color: #ff6b6b;
+}
+
+.account-detail-heading {
+  margin-top: 0.75rem;
+}
+
+.account-danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid #ff6b6b;
+  border-radius: var(--radius);
+}
+
+.account-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.account-card-summary .chip + .chip {
+  margin-left: 0.4rem;
+}

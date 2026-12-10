@@ -16,7 +16,7 @@ fixed = ["equicast.market", "equicast.metrics", "equicast.screener", "yfinance",
 [logging.files]
 "equicast" = "core.log"
 "equicast.market" = "market.log"
-"equicast.metrics" = "metrics.log"
+"equicast.metrics" = "core.log"
 "equicast.screener" = "screener.log"
 "equicast.api" = "api.log"
 "equicast.desktop" = "api.log"

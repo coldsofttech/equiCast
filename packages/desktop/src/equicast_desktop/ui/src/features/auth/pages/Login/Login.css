@@ -1,0 +1,147 @@
+.login-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-width: 0;
+  padding: 4rem 2rem 2rem;
+}
+
+.login-tools {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.login-gear {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.login-gear:hover,
+.login-gear:focus-visible {
+  color: inherit;
+  border-color: var(--border);
+}
+
+.login-form {
+  width: 100%;
+  min-width: 0;
+  max-width: 22rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+}
+
+.login-form select,
+.login-form input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.login-tabs button {
+  padding: 0.5rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.login-tabs button[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.login-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.login-profile {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 6rem;
+  padding: 0.5rem;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.login-profile:hover,
+.login-profile[aria-pressed='true'] {
+  color: inherit;
+  border-color: var(--accent);
+}
+
+.login-avatar {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+.login-profile-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-form h1 {
+  margin: 0.5rem 0 0;
+}
+
+.login-form label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+}
+
+.login-avatar-photo {
+  background-size: cover;
+  background-position: center;
+}

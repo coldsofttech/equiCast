@@ -1,0 +1,25 @@
+.screener-pager button {
+  padding: 0.4rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* The line under the "No matches" box: keep it clear of the box. */
+.screener-results .screener-request {
+  margin-top: 1rem;
+}
+
+.screener-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.screener-pager button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

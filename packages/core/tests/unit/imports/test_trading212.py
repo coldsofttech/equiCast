@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -170,7 +171,7 @@ def test_a_holding_records_its_instruments_currency(world: World) -> None:
 
 
 def test_a_per_transaction_account_rebuilds_with_the_converted_cost(world: World) -> None:
-    with sqlite3.connect(world.path) as connection:
+    with closing(sqlite3.connect(world.path)) as connection, connection:
         connection.execute("UPDATE users SET transaction_type = 'per_transaction'")
     preview = world.imports.preview(world.alice, world.isa, "trading212", Y2023, _search)
     world.imports.commit(world.alice, preview.import_id)

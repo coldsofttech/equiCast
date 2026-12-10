@@ -30,3 +30,4 @@ def test_downgrade_drops_both_tables_and_upgrade_brings_them_back(tmp_path: Path
         assert set(inspect(connection).get_table_names()) == {"alembic_version"}
         command.upgrade(config, "head")
         assert {"instruments", "meta"} <= set(inspect(connection).get_table_names())
+    engine.dispose()

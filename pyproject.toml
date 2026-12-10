@@ -1,13 +1,15 @@
 # Workspace root: not a package itself. Each package lives under packages/.
 [tool.uv.workspace]
-members = ["packages/api", "packages/core"]
+members = ["packages/api", "packages/core", "packages/desktop"]
 
 [tool.uv.sources]
 equicast = { workspace = true }
+equicast-desktop = { workspace = true }
 
 [dependency-groups]
 dev = [
   "equicast",
+  "equicast-desktop",
   "mypy>=1.13",
   "pandas-stubs",
   "pre-commit>=4.0",
@@ -22,6 +24,8 @@ line-length = 100
 src = [
   "packages/core/src",
   "packages/core/tests",
+  "packages/desktop/src",
+  "packages/desktop/tests",
 ]
 target-version = "py311"
 

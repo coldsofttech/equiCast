@@ -1,0 +1,34 @@
+.recovery {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.recovery legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.recovery-hint {
+  margin: 0;
+}
+
+.recovery-items {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.recovery-item {
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* The profile cards are full width, so on wide screens the 3 questions share one row. */
+@media (min-width: 1200px) {
+  .profile-card .recovery-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+}

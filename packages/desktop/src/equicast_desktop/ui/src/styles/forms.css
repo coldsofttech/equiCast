@@ -1,0 +1,100 @@
+.login-field {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.login-field:focus-within {
+  border-color: var(--accent);
+}
+
+.login-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+/* Hide the browser's own reveal control; the eye button below replaces it. */
+.login-field input::-ms-reveal,
+.login-field input::-ms-clear {
+  display: none;
+}
+
+.login-submit {
+  padding: 0.75rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Every error in the app: a tinted banner with a warning icon. */
+.login-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--text);
+  background: rgb(255 107 107 / 10%);
+  border: 1px solid rgb(255 107 107 / 35%);
+  border-radius: 12px;
+}
+
+.login-error::before {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  content: '';
+  background: #ff6b6b;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.login-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: inherit;
+}
+
+.login-field select option {
+  background: var(--surface);
+  color: inherit;
+}
+
+.drawer-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.drawer-form label,
+.drawer-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.drawer-form .login-field {
+  min-width: 0;
+}
+
+.required-mark {
+  color: var(--accent);
+}

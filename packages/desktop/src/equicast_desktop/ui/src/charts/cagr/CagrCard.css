@@ -1,0 +1,187 @@
+.cagr-card {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(99, 102, 241, 0.12), transparent 55%), var(--chip-bg);
+  animation: cagr-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cagr-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cagr-title {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #8b93a7);
+}
+
+.cagr-hero {
+  margin: 0.25rem 0 0;
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cagr-hero-note {
+  color: var(--muted, #8b93a7);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.cagr-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cagr-row {
+  display: grid;
+  grid-template-columns: 3rem 1fr 5.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+  animation: cagr-enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.cagr-row:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.cagr-label {
+  color: var(--muted, #8b93a7);
+  font-weight: 600;
+}
+
+.cagr-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.15);
+}
+
+.cagr-track::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: rgba(127, 127, 127, 0.45);
+}
+
+.cagr-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transition:
+    width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s ease;
+}
+
+.cagr-row:hover .cagr-bar {
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.cagr-up {
+  --glow: rgba(34, 197, 94, 0.55);
+  left: 50%;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+}
+
+.cagr-down {
+  --glow: rgba(239, 68, 68, 0.55);
+  right: 50%;
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(270deg, #dc2626, #f87171);
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.3);
+}
+
+.cagr-value {
+  text-align: right;
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cagr-up-text {
+  color: #4ade80;
+}
+
+.cagr-down-text {
+  color: #f87171;
+}
+
+.cagr-note {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+}
+
+.cagr-skeleton {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.cagr-skeleton-row {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(127, 127, 127, 0.12),
+    rgba(127, 127, 127, 0.28),
+    rgba(127, 127, 127, 0.12)
+  );
+  background-size: 200% 100%;
+  animation: cagr-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cagr-card,
+  .cagr-row,
+  .cagr-skeleton-row {
+    animation: none;
+  }
+
+  .cagr-bar {
+    transition: none;
+  }
+}
+
+/* On wide windows the card would otherwise stretch; keep its type and bars compact. */
+@media (min-width: 1400px) {
+  .cagr-card {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .cagr-hero {
+    font-size: 2rem;
+  }
+
+  .cagr-hero-note {
+    font-size: 0.8rem;
+  }
+
+  .cagr-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 4.5rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .cagr-track {
+    height: 10px;
+  }
+}

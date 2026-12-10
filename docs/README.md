@@ -4,6 +4,7 @@ Technical documentation for this project lives in this folder. The top-level [RE
 
 - [Development](development.md): layout, tooling, CI and releasing.
 - [Architecture](architecture.md): packages and workflows.
+- [Desktop installer](installer.md): building the Windows app and its setup.
 - [Testing](../packages/core/docs/testing.md): test layout, running tests and parallel runs.
 - [Packaging](../packages/core/docs/packaging.md): how the core wheel is built and released to PyPI.
 - [Security](../packages/core/docs/security.md): how passwords, local data and the repository are protected.

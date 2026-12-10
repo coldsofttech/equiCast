@@ -1,0 +1,69 @@
+.spotlight-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.spotlight-form > p {
+  margin: 0;
+  padding: 0.9rem 1.25rem;
+}
+
+.spotlight-form .holding-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.spotlight-form .holding-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 1.1rem 0;
+  font: inherit;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+}
+
+.spotlight-form .holding-choice {
+  border-color: transparent;
+}
+
+.spotlight-form .holding-result {
+  cursor: default;
+}
+
+.spotlight-form .holding-choice:hover:not(:disabled),
+.spotlight-form .holding-choice:focus-visible {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.holding-choice {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.holding-choice:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.spotlight-form .holding-list {
+  min-height: 0;
+  padding: 0.5rem;
+  margin: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}

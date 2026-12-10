@@ -55,6 +55,12 @@ class build_ext(_build_ext):
         shutil.copytree(STUBS / NAME, target.parent / NAME, dirs_exist_ok=True)
         (target.parent / NAME / "py.typed").touch()
 
+        # The settings are read from disk beside the binary.
+        for data in Path(f"src/{NAME}/_config").glob("*.toml"):
+            copy = target.parent / NAME / "_config" / data.name
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(data, copy)
+
 
 if COMPILE:
     setup(
