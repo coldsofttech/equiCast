@@ -9,7 +9,8 @@ import { SectorAllocation } from '../../../../shared/components/SectorAllocation
 
 /**
  * How a pie's or an account's value is spread: by sector, then asset class beside market cap, then
- * its growth and a heatmap of its holdings. An allocation card with nothing to show is left out.
+ * its growth and a heatmap of its holdings. An allocation card with nothing to show is left out, and
+ * so is the growth card when no shares are held.
  * @param {object} props
  * @param {string} props.scope Tells the growth card apart, such as `pie-3`.
  * @param {string} props.subject What the cards describe, such as `pie`, for the growth note.
@@ -62,11 +63,13 @@ export function AllocationCards({
           {caps.length > 0 && <SectorAllocation title="Market cap allocation" sectors={caps} />}
         </div>
       )}
-      <CagrCard
-        symbol={scope}
-        load={loaders.cagr}
-        note={`Compound annual growth rate over each trailing window, price return excluding dividends, blending each holding of the ${subject} by its current value.`}
-      />
+      {holdings.some((holding) => holding.quantity > 0) && (
+        <CagrCard
+          symbol={scope}
+          load={loaders.cagr}
+          note={`Compound annual growth rate over each trailing window, price return excluding dividends, blending each holding of the ${subject} by its current value.`}
+        />
+      )}
       <HoldingsHeatmap holdings={holdings} instruments={instruments} money={money} />
     </>
   );

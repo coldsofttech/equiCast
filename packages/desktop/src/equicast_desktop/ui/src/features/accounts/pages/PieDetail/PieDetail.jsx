@@ -302,7 +302,7 @@ export function PieDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
-      {holdings.length > 0 && !editing && (
+      {holdings.some((holding) => holding.quantity > 0) && !editing && (
         <PieValueChart user={user} accountId={accountId} pieId={pieId} pieName={pie.name} />
       )}
 

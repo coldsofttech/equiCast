@@ -8,7 +8,8 @@ import {
 import { accountRow, pieRow } from './ownedShares.js';
 
 /**
- * Where a user holds a symbol: directly in an account or inside one of its pies.
+ * Where a user holds a symbol: directly in an account or inside one of its pies. Holdings with no
+ * shares (new, or fully sold) are included.
  * @param {string} symbol
  * @returns {{ rows: import('./ownedShares.js').OwnedRow[], reload: () => void }}
  */
@@ -26,12 +27,12 @@ export function useOwnedShares(symbol) {
     const ofAccount = async (/** @type {{ id: number, name: string }} */ account) => {
       const [holdings, pies] = await Promise.all([listHoldings(account.id), listPies(account.id)]);
       const direct = holdings
-        .filter((held) => same(held.ticker, symbol) && held.quantity > 0)
+        .filter((held) => same(held.ticker, symbol))
         .map((held) => accountRow(account, held));
       const inPies = await Promise.all(
         pies.map(async (pie) => {
-          const held = (await listPieHoldings(account.id, pie.id)).find(
-            (item) => same(item.symbol, symbol) && item.quantity > 0,
+          const held = (await listPieHoldings(account.id, pie.id)).find((item) =>
+            same(item.symbol, symbol),
           );
           return held ? [pieRow(account, pie, held)] : [];
         }),

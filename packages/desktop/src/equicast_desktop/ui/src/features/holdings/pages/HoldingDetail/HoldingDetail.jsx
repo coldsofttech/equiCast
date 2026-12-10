@@ -1,5 +1,5 @@
 import './HoldingDetail.css';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getInstrument, getMarketStatus } from '../../../../api/instruments/index.js';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
@@ -9,8 +9,7 @@ import { DividendsCard } from '../../../../charts/dividends/DividendsCard.jsx';
 import { PressureCard } from '../../../../charts/pressure/PressureCard.jsx';
 import { AboutCard } from '../../components/AboutCard/AboutCard.jsx';
 import { AccountChip } from '../../components/AccountChip/AccountChip.jsx';
-import { accountsOf } from '../../components/OwnedShares/ownedShares.js';
-import { useOwnedShares } from '../../components/OwnedShares/useOwnedShares.js';
+import { useHoldingAccounts } from '../../hooks/useHoldingAccounts.js';
 import { CompactFigures } from '../../components/CompactFigures/CompactFigures.jsx';
 import { HoldingSummary } from '../../components/HoldingSummary/HoldingSummary.jsx';
 import { IsinCard } from '../../components/IsinCard/IsinCard.jsx';
@@ -58,10 +57,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   );
   const [compact, setCompact] = useState(false);
   const headingRef = useRef(null);
-  const { rows: owned, reload: reloadOwned } = useOwnedShares(symbol);
-  const accounts = useMemo(() => accountsOf(owned), [owned]);
-  const [pickedAccount, setPickedAccount] = useState(/** @type {number | null} */ (null));
-  const account = accounts.find((item) => item.id === pickedAccount) ?? accounts[0];
+  const { rows, ownedRows, accounts, account, owned, pick, reload } = useHoldingAccounts(symbol);
   const live = useLiveQuote(symbol, user?.live_refresh_minutes ?? 5);
 
   const current = loaded?.symbol === symbol ? loaded : null;
@@ -135,9 +131,9 @@ export function HoldingDetail({ user, balancesHidden = false }) {
               <LivePrice quote={live} compact />
             </span>
           )}
-          {account && (
+          {owned && (
             <CompactFigures
-              holding={account}
+              holding={owned}
               currency={user?.currency}
               balancesHidden={balancesHidden}
             />
@@ -171,29 +167,21 @@ export function HoldingDetail({ user, balancesHidden = false }) {
                   instrument={instrument}
                 />
               )}
-              <AccountChip
-                accounts={accounts}
-                selectedId={account?.id ?? null}
-                onSelect={setPickedAccount}
-              />
+              <AccountChip accounts={accounts} selectedId={account?.id ?? null} onSelect={pick} />
             </div>
           </div>
         </div>
         <LivePrice quote={live} />
       </div>
-      {account && (
-        <HoldingSummary
-          holding={account}
-          currency={user?.currency}
-          balancesHidden={balancesHidden}
-        />
+      {owned && (
+        <HoldingSummary holding={owned} currency={user?.currency} balancesHidden={balancesHidden} />
       )}
       <PriceChart
         symbol={instrument.symbol}
         name={instrument.name}
         instrumentType={instrument.quote_type}
         livePrice={live?.price}
-        averagePrice={account ? (account.baseAveragePrice ?? account.averagePrice) : null}
+        averagePrice={owned ? (owned.baseAveragePrice ?? owned.averagePrice) : null}
         currency={live?.currency}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
         defaultPeriod={user?.default_period ?? 'MAX'}
@@ -233,8 +221,8 @@ export function HoldingDetail({ user, balancesHidden = false }) {
       ) && <DividendsCard symbol={instrument.symbol} currency={user?.currency ?? 'GBP'} />}
       <OwnedShares
         symbol={instrument.symbol}
-        rows={owned}
-        onRemoved={reloadOwned}
+        rows={ownedRows}
+        onRemoved={reload}
         accountId={account?.id}
         currency={user?.currency}
         balancesHidden={balancesHidden}
@@ -245,9 +233,9 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         accountId={account?.id}
         symbol={instrument.symbol}
         currency={user?.currency ?? 'GBP'}
-        marketCurrency={owned.find((row) => row.accountId === account?.id)?.listingCurrency}
+        marketCurrency={rows.find((row) => row.accountId === account?.id)?.listingCurrency}
         balancesHidden={balancesHidden}
-        onChanged={reloadOwned}
+        onChanged={reload}
       />
     </section>
   );

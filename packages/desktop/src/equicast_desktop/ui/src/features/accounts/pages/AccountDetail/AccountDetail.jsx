@@ -270,7 +270,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
-      {invested && (
+      {combined.some((item) => item.quantity > 0) && (
         <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
       )}
 
