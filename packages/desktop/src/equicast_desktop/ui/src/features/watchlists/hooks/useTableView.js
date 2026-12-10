@@ -28,12 +28,16 @@ export function useTableView(rows) {
       setText(value);
       setPage(0);
     },
-    /** @param {string} key Names sort upwards first, figures downwards. */
+    // The list's own order, with nothing filtered out, is the only one that can be rearranged.
+    inOwnOrder: sort.key === 'position' && !text.trim(),
+    /** @param {string} key Names sort upwards first, figures downwards; a third click undoes. */
     sortBy: (key) => {
-      setSort((previous) => ({
-        key,
-        ascending: previous.key === key ? !previous.ascending : key === 'symbol',
-      }));
+      const first = key === 'symbol';
+      setSort((previous) => {
+        if (previous.key !== key) return { key, ascending: first };
+        if (previous.ascending === first) return { key, ascending: !first };
+        return { key: 'position', ascending: true };
+      });
       setPage(0);
     },
   };

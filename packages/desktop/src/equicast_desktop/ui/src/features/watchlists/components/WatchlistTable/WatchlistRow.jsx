@@ -21,8 +21,10 @@ const PERCENT_DECIMALS = config.format.percentDecimals;
  * @param {string[]} props.columns The columns to show, in order.
  * @param {(note: string) => void} props.onNote
  * @param {() => void} props.onRemove
+ * @param {import('react').ReactNode} [props.handle] The grip the row is moved by.
+ * @param {object} [props.rowProps] What lets another row be dropped on this one.
  */
-export function WatchlistRow({ row, columns, onNote, onRemove }) {
+export function WatchlistRow({ row, columns, onNote, onRemove, handle, rowProps }) {
   const range =
     row.week52_low == null || row.week52_high == null
       ? '—'
@@ -95,7 +97,8 @@ export function WatchlistRow({ row, columns, onNote, onRemove }) {
     ],
   ]);
   return (
-    <tr>
+    <tr {...rowProps}>
+      <td className="watchlist-handle">{handle}</td>
       {columns.map((id) => (
         <Fragment key={id}>{cells.get(id)}</Fragment>
       ))}

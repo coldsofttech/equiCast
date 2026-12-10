@@ -56,3 +56,10 @@ export const getWatchlistMemberships = () => request(`${BASE}/memberships`);
 /** Adds a symbol to the default list. @param {string} symbol */
 export const addToDefaultWatchlist = (symbol) =>
   request(`${BASE}/items`, send('POST', { symbols: [symbol] }));
+
+/** Places the lists in this order, which must name each one once. @param {number[]} ids */
+export const reorderWatchlists = (ids) => request(`${BASE}/order`, send('PUT', { ids }));
+
+/** Places a list's symbols in this order. @param {number} id @param {string[]} symbols */
+export const reorderWatchlistItems = (id, symbols) =>
+  request(`${BASE}/${id}/items/order`, send('PUT', { symbols }));

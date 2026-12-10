@@ -62,6 +62,12 @@
 
 /* The instrument takes the spare room, which keeps the figures and the delete button together
    on the right. */
-.watchlist-table th:first-child {
+.watchlist-table th:nth-child(2) {
   width: 100%;
+}
+
+/* Keeps its width while sorting hides the grips, so the columns do not shift. */
+.watchlist-table .watchlist-handle {
+  min-width: 2.75rem;
+  padding-right: 0;
 }

@@ -1,6 +1,7 @@
 import './WatchlistTable.css';
 import config from '../../../../config/config.json';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
+import { DragHandle } from '../DragHandle/DragHandle.jsx';
 import { WatchlistRow } from './WatchlistRow.jsx';
 
 // Every column in order: its name, the heading, whether it holds numbers and whether it sorts.
@@ -30,16 +31,21 @@ const SHOWN_IDS = SHOWN.map(([id]) => String(id));
  * @param {import('../../utils/rows.js').Row[]} props.rows
  * @param {{ key: string, ascending: boolean }} props.sort
  * @param {(key: string) => void} props.onSort
+ * @param {ReturnType<typeof import('../../hooks/useDragOrder.js').useDragOrder> | null} props.order
+ *   How rows are rearranged, or null while they cannot be.
  * @param {(symbol: string, note: string) => void} props.onNote
  * @param {(symbol: string) => void} props.onRemove
  */
-export function WatchlistTable({ name, rows, sort, onSort, onNote, onRemove }) {
+export function WatchlistTable({ name, rows, sort, order, onSort, onNote, onRemove }) {
   return (
     <div className="watchlist-table-wrap">
       <table className="watchlist-table">
         <caption className="visually-hidden">{name}</caption>
         <thead>
           <tr>
+            <th scope="col">
+              <span className="visually-hidden">Order</span>
+            </th>
             {SHOWN.map(([id, label, numeric, sorts]) =>
               sorts ? (
                 <SortHead
@@ -68,6 +74,8 @@ export function WatchlistTable({ name, rows, sort, onSort, onNote, onRemove }) {
               key={row.symbol}
               row={row}
               columns={SHOWN_IDS}
+              rowProps={order?.rowProps(row.symbol)}
+              handle={order && <DragHandle name={row.symbol} {...order.handleProps(row.symbol)} />}
               onNote={(note) => onNote(row.symbol, note)}
               onRemove={() => onRemove(row.symbol)}
             />

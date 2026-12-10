@@ -1,6 +1,11 @@
-import { useState } from 'react';
-import { removeWatchlistItems, setWatchlistNote } from '../../../../api/watchlists/index.js';
+import { useMemo, useState } from 'react';
+import {
+  removeWatchlistItems,
+  reorderWatchlistItems,
+  setWatchlistNote,
+} from '../../../../api/watchlists/index.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
+import { useDragOrder } from '../../hooks/useDragOrder.js';
 import { useTableView } from '../../hooks/useTableView.js';
 import { useWatchlistRows } from '../../hooks/useWatchlistRows.js';
 import { WatchlistTable } from './WatchlistTable.jsx';
@@ -15,8 +20,18 @@ import { WatchlistTable } from './WatchlistTable.jsx';
  */
 export function WatchlistPanel({ list, heading, actions, onChanged }) {
   const { rows, error, loading, reload } = useWatchlistRows(list.id);
-  const view = useTableView(rows);
   const [failure, setFailure] = useState('');
+  const order = useDragOrder(
+    rows,
+    (row) => row.symbol,
+    (symbols) => reorderWatchlistItems(list.id, symbols),
+    setFailure,
+  );
+  const placed = useMemo(
+    () => order.ordered.map((row, position) => ({ ...row, position })),
+    [order.ordered],
+  );
+  const view = useTableView(placed);
 
   /** @param {Promise<unknown>} change @param {() => void} then */
   const apply = (change, then) =>
@@ -68,6 +83,7 @@ export function WatchlistPanel({ list, heading, actions, onChanged }) {
             name={list.name}
             rows={view.shown}
             sort={view.sort}
+            order={view.inOwnOrder ? order : null}
             onSort={view.sortBy}
             onNote={(symbol, note) => apply(setWatchlistNote(list.id, symbol, note), reload)}
             onRemove={(symbol) =>
@@ -77,6 +93,9 @@ export function WatchlistPanel({ list, heading, actions, onChanged }) {
               })
             }
           />
+          <p className="visually-hidden" role="status">
+            {order.announcement}
+          </p>
           {view.pages > 1 && (
             <div className="watchlist-pages">
               <button

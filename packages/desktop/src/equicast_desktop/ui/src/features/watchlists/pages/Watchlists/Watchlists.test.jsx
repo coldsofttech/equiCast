@@ -64,6 +64,7 @@ it('shows only the instrument, type, price and trend, with a button to remove ea
   open();
   await screen.findByText('Apple');
   expect(screen.getAllByRole('columnheader').map((th) => th.textContent.trim())).toEqual([
+    'Order',
     expect.stringContaining('Instrument'),
     expect.stringContaining('Type'),
     expect.stringContaining('Price'),
@@ -71,6 +72,25 @@ it('shows only the instrument, type, price and trend, with a button to remove ea
     'Remove',
   ]);
   expect(screen.getByRole('button', { name: 'Remove AAPL' })).toBeInTheDocument();
+});
+
+it("reorders with the arrow keys, only in the list's own order", async () => {
+  api.reorderWatchlistItems.mockResolvedValue(null);
+  open();
+  await screen.findByText('Apple');
+  screen.getByRole('button', { name: 'Move AAPL' }).focus();
+  await userEvent.keyboard('{ArrowDown}');
+  expect(symbols()).toEqual(['MSFT', 'AAPL']);
+  expect(api.reorderWatchlistItems).toHaveBeenCalledWith(1, ['MSFT', 'AAPL']);
+  expect(screen.getByRole('button', { name: 'Move AAPL' })).toHaveFocus();
+
+  const price = screen.getByRole('button', { name: /^Price/ });
+  await userEvent.click(price);
+  expect(screen.queryByRole('button', { name: 'Move AAPL' })).not.toBeInTheDocument();
+  await userEvent.click(price);
+  await userEvent.click(price);
+  expect(symbols()).toEqual(['MSFT', 'AAPL']);
+  expect(screen.getByRole('button', { name: 'Move AAPL' })).toBeInTheDocument();
 });
 
 /** Searches for NVDA from the open list and picks it, the API reporting these as skipped. */
