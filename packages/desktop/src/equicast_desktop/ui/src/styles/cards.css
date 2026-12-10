@@ -1,0 +1,174 @@
+.profile-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.profile-card .login-field {
+  min-width: 0;
+}
+
+.profile-card label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+
+.profile-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.profile-button {
+  padding: 0.5rem 0.9rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.profile-button:hover,
+.profile-button:focus-within {
+  border-color: var(--accent);
+}
+
+.profile-link {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.profile-link:hover {
+  color: var(--text);
+}
+
+.profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 999px;
+}
+
+.profile-back:hover,
+.profile-back:focus-visible {
+  border-color: var(--accent);
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.profile-actions {
+  flex-wrap: wrap;
+}
+
+.screener-data-fields {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .screener-data-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.profile-save {
+  padding: 0.7rem 1.4rem;
+}
+
+.profile-saved {
+  margin: 0;
+  color: var(--muted);
+}
+
+.settings-delete {
+  padding: 0.7rem 1.4rem;
+  background: none;
+  border: 1px solid #ff6b6b;
+  border-radius: 10px;
+  color: #ff6b6b;
+  cursor: pointer;
+}
+
+.settings-delete:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+@media (max-width: 560px) {
+  .profile-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.account-card-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link's box is stretched over its card, so the whole card is clickable. */
+.account-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.account-card:hover,
+.account-tile:hover {
+  border-color: var(--accent);
+}
+
+.account-card:has(.account-card-link:focus-visible),
+.account-tile:has(.account-card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.holding-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.holding-list > .profile-card {
+  margin-top: 0;
+}
+
+.holding-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.account-tile-head .chip {
+  margin-left: auto;
+}
+
+.stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.stats-toggle {
+  color: var(--accent);
+  font-weight: 600;
+}

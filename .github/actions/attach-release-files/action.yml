@@ -1,5 +1,13 @@
 name: Attach files to the release
-description: Download every artifact of this run, write SHA-256 checksums and attach the files to the GitHub release. The job needs contents write permission and a checkout.
+description: Download this run's artifacts that match a pattern, write SHA-256 checksums and attach the files to the GitHub release. The job needs contents write permission and a checkout.
+
+inputs:
+  pattern:
+    description: Names of the artifacts to attach.
+    default: "*"
+  checksums:
+    description: Name of the checksum file, different for each set of files on one release.
+    default: SHA256SUMS.txt
 
 runs:
   using: composite
@@ -7,14 +15,17 @@ runs:
     - name: Download the files
       uses: actions/download-artifact@v8
       with:
+        pattern: ${{ inputs.pattern }}
         path: release/
         merge-multiple: true
     - name: Write SHA-256 checksums
       shell: bash
       working-directory: release
+      env:
+        CHECKSUMS: ${{ inputs.checksums }}
       run: |
-        sha256sum -- * > SHA256SUMS.txt
-        cat SHA256SUMS.txt
+        sha256sum -- * > "$CHECKSUMS"
+        cat "$CHECKSUMS"
     - name: Attach the files to the release
       shell: bash
       env:

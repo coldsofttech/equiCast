@@ -1,0 +1,8 @@
+[
+  { "value": "", "label": "Any size" },
+  { "value": "50000000", "label": "$50M and over" },
+  { "value": "300000000", "label": "$300M and over" },
+  { "value": "2000000000", "label": "$2B and over" },
+  { "value": "10000000000", "label": "$10B and over" },
+  { "value": "200000000000", "label": "$200B and over" }
+]

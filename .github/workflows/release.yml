@@ -8,6 +8,10 @@ name: Release
 #
 # The tag must match the version of every package under packages/, because the wheel bundles them
 # all and its smoke test checks they share one version.
+#
+# The same release also builds the Windows desktop app: compiled wheels frozen into a portable zip and
+# a setup. After everything is built, the `desktop` environment is approved and they are attached to
+# the release with SHA256SUMS-desktop.txt. Nothing of the desktop app is published to PyPI.
 on:
   release:
     types: [published]
@@ -28,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [equicast]
+        package: [equicast, equicast-api, equicast-desktop]
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -87,3 +91,67 @@ jobs:
         uses: pypa/gh-action-pypi-publish@release/v1
       - name: Attach the files to the release
         uses: ./.github/actions/attach-release-files
+        with:
+          pattern: dist-*
+
+  desktop-build:
+    name: desktop build (app and setup)
+    needs: check-tag
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+      - name: Install NSIS
+        uses: ./.github/actions/install-nsis
+      - name: Prepare the signing key
+        shell: bash
+        env:
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+        run: |
+          if [ -z "$PASSWORD" ] || [ -z "$PFX_BASE64" ]; then echo "No signing secrets: building unsigned."; exit 0; fi
+          echo "$PFX_BASE64" | base64 -d > "$RUNNER_TEMP/signing.pfx"
+          echo "SIGN_PFX=$RUNNER_TEMP/signing.pfx" >> "$GITHUB_ENV"
+          echo "SIGN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: Build the app and the setup
+        run: python packages/desktop/scripts/build.py --setup
+      - name: Install and uninstall the setup
+        uses: ./.github/actions/test-setup
+      - name: Remove the signing key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/signing.pfx"
+      - name: Upload the portable app and the setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-app
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+          if-no-files-found: error
+
+  desktop-attach:
+    name: desktop attach to the release
+    needs: desktop-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: desktop
+    permissions:
+      contents: write # attach files to the release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Attach the files to the release
+        uses: ./.github/actions/attach-release-files
+        with:
+          pattern: desktop-app
+          checksums: SHA256SUMS-desktop.txt

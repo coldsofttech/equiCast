@@ -1,0 +1,42 @@
+# What the desktop installer is made of. scripts/build.py and installer/pyinstaller/equicast.spec
+# read it. Paths are relative to the repository root.
+
+[freeze]
+name = "equicast"
+title = "equiCast"
+publisher = "ColdSoft Technologies"
+# Our own distributions, built as Nuitka wheels, and where their sources are. The sources are only
+# scanned for imports: a binary hides them and the type stubs leave out lazy imports.
+compiled = ["equicast", "equicast-api", "equicast-desktop"]
+sources = ["packages/core/src", "packages/api/src", "packages/desktop/src"]
+metadata = [
+    "equicast", "equicast-api", "equicast-desktop", "cornea-shell", "pywebview", "fastapi",
+    "starlette", "uvicorn", "pydantic", "pydantic-settings",
+]
+hidden-imports = ["sqlite3"]
+excludes = ["tkinter", "pytest", "setuptools", "pkg_resources", "mypy", "hypothesis", "werkzeug"]
+collect = [
+    "cornea", "webview", "clr_loader", "pythonnet", "proxy_tools", "bottle", "uvicorn", "fastapi",
+    "starlette", "pydantic", "pydantic_settings", "pydantic_core", "anyio", "h11", "alembic",
+    "yfinance", "curl_cffi", "tzdata",
+]
+compile = [
+    "cornea", "webview", "clr_loader", "pythonnet", "proxy_tools", "uvicorn", "fastapi",
+    "starlette", "pydantic", "pydantic_core", "pydantic_settings", "anyio", "h11", "alembic",
+    "yfinance",
+]
+
+[setup]
+# Never change the guid after the first release: Windows uses it to find the installed app.
+guid = "{B84C2A90-5D13-47E6-A0F2-93C1E6D84B57}"
+title = "equiCast"
+install-dir = "ColdSoft Technologies/equiCast"
+start-menu-dir = "ColdSoft Technologies/equiCast"
+nsi = "packages/desktop/installer/windows/setup.nsi"
+licence = "LICENSE"
+icon = "brand/dark/equicast.ico"
+header-image = "brand/dark/nsis/header.bmp"
+welcome-image = "brand/dark/nsis/welcome.bmp"
+homepage = "https://github.com/coldsofttech/equiCast"
+issues = "https://github.com/coldsofttech/equiCast/issues"
+changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"

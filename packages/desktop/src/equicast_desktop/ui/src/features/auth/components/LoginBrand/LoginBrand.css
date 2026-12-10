@@ -1,0 +1,95 @@
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 10%, rgb(255 255 255 / 18%), transparent 45%),
+    linear-gradient(145deg, #1e1b4b 0%, #17133a 55%, #0f0c29 100%);
+}
+
+.login-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.75rem 0.6rem;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.login-chip {
+  padding: 0.4rem 0.95rem;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  backdrop-filter: blur(6px);
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: login-chip-float 6s ease-in-out infinite;
+}
+
+.login-chip--1 {
+  background: rgb(30 27 90 / 35%);
+  animation-delay: -2s;
+}
+
+.login-chip--2 {
+  background: rgb(255 255 255 / 20%);
+  animation-delay: -4s;
+}
+
+@keyframes login-chip-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-chip {
+    animation: none;
+  }
+}
+
+/* The panel is dark in both themes. */
+.login-brand .logo-text strong {
+  color: #a9b4ff;
+}
+
+.login-brand h2 {
+  margin: 0 0 0.75rem;
+  font-size: 2.2rem;
+  line-height: 1.15;
+}
+
+.login-brand p {
+  margin: 0;
+  max-width: 24rem;
+  opacity: 0.85;
+}
+
+.login-points {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.login-points li::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.75rem;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.8;
+}
+
+@media (max-width: 760px) {
+  .login-brand {
+    display: none;
+  }
+}

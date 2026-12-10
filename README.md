@@ -1,41 +1,44 @@
 # equiCast
 
 [![CI](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml)
+[![Security](https://github.com/coldsofttech/equiCast/actions/workflows/security.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/security.yml)
 [![PyPI](https://img.shields.io/pypi/v/equicast)](https://pypi.org/project/equicast/)
-[![Python versions](https://img.shields.io/pypi/pyversions/equicast)](https://pypi.org/project/equicast/)
+[![Python](https://img.shields.io/badge/python-3.14%2B-blue)](https://www.python.org/downloads/)
+[![Library platforms](https://img.shields.io/badge/library-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#equicast-for-python)
+[![Desktop platform](https://img.shields.io/badge/desktop-Windows-0078D6)](#equicast-desktop)
 [![Typed](https://img.shields.io/badge/typing-strict-blue)](https://mypy-lang.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Market data and forecasting tools for equities, as a Python library: keep your investment
-accounts, pies and holdings on your own computer, import your trades, and look up prices and
-company information, all from your own code.
+Track and analyse your investments on your own computer: keep accounts, pies and holdings, import
+your trades, and look up prices and company information. Your data stays with you.
+
+equiCast comes in two editions:
+
+| Edition | For | Runs on |
+| --- | --- | --- |
+| [equiCast for Python](#equicast-for-python) | Using it from your own code | Windows, Linux, macOS |
+| [equiCast Desktop](#equicast-desktop) | Using it as an app, with no code | Windows only |
 
 ## What you can do
 
 - Create user accounts with a password, and reset a forgotten one with security questions
-- Keep investment accounts, the pies inside them and the holdings in each pie, in a database on
-  your computer, with nothing sent to a server
-- Import positions and trades from a generic CSV file or a Trading 212 export, and see which rows
-  could not be used
-- Search for stocks, ETFs, funds, indexes, currencies, futures and crypto by ticker or name
-- Get quotes, price history, dividends, news and company profiles
-- Measure growth, volatility, Sharpe ratio, maximum drawdown, price range, buy and sell pressure
-  and dividend frequency from price history
-- Filter, sort and search a local copy of market figures for known securities
-- Get plain equiCast errors with a clear message, never a raw database or vendor exception
+- Keep investment accounts, pies and holdings, with target allocations and your trades
+- Import positions and trades from a CSV file or a Trading 212 export, and review the problems
+- Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
+  history, dividends, news and company profiles
+- Measure growth and risk, and see what your holdings are worth in your currency
+- Screen a local copy of market figures for known securities
 
-## Install
+## equiCast for Python
 
 ```sh
 pip install equicast
 ```
 
-Requires Python 3.11.5 or newer on 64-bit Windows, Linux or macOS, where a ready-to-use compiled
-build is installed for your platform, so nothing else needs installing.
-
-## Quick start
+Needs Python 3.14 or newer on 64-bit Windows, Linux or macOS. The compiled build for your platform
+includes everything.
 
 ```python
 from pathlib import Path
@@ -53,13 +56,32 @@ print(market.search("microsoft"))  # instruments matching a ticker or name
 print(market.quote("MSFT"))  # the latest price, or None
 ```
 
-## Packages
+### Guides
+
+- [Python guide](packages/core/docs/guides/python.md): start here
+- [Accounts](packages/core/docs/guides/python/accounts.md), [pies](packages/core/docs/guides/python/pies.md), [transactions](packages/core/docs/guides/python/transactions.md) and
+  [valuation](packages/core/docs/guides/python/valuation.md)
+- [Imports](packages/core/docs/guides/python/imports.md) and [broker files](packages/core/docs/guides/python/integrations.md)
+- [Market data](packages/core/docs/guides/python/market.md), [Screener](packages/core/docs/guides/python/screener.md) and [growth and risk](packages/core/docs/guides/python/metrics.md)
+- [Errors](packages/core/docs/guides/python/errors.md)
+
+## equiCast Desktop
+
+The same features in a native Windows window: a dashboard, account and pie pages with charts,
+a page for each instrument, imports and the Screener. There is no server to set up.
+
+It comes as a Windows setup and a portable zip, for 64-bit Windows, attached to GitHub releases. It
+is not on PyPI. You can also run or build it from source.
+
+- [Desktop app](packages/desktop/README.md): features, installing and running from source
+- [Desktop guide](packages/desktop/docs/guide/README.md): coming soon
+- [Desktop installer](packages/desktop/docs/installer.md): building the setup yourself
 
 ## Learn more
 
-- [Python guide](packages/core/docs/guides/python.md): accounts, pies, imports, market search and
-  settings
-- [Changelog](packages/core/CHANGELOG.md)
+- [Documentation](docs/README.md): how the project is built, tested and released
+- Changelogs: [project](CHANGELOG.md), [library](packages/core/CHANGELOG.md),
+  [desktop](packages/desktop/CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
 - [Report a problem](https://github.com/coldsofttech/equiCast/issues)
 

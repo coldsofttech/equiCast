@@ -9,6 +9,7 @@ body:
       options:
         - Core package (equicast)
         - API package (equicast-api)
+        - Desktop app (equicast-desktop)
         - Not sure
     validations:
       required: true

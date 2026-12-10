@@ -310,7 +310,6 @@ def test_setup_creates_the_folder_and_every_file(isolated: None, tmp_path: Path)
     assert {p.name for p in folder.iterdir()} == {
         "core.log",
         "market.log",
-        "metrics.log",
         "screener.log",
         "api.log",
     }
@@ -330,7 +329,7 @@ def test_loggers_that_share_a_file_share_a_handler(isolated: None, tmp_path: Pat
     desktop = set(map(id, _file_handlers("equicast.desktop")))
     uvicorn = set(map(id, _file_handlers("uvicorn")))
     assert api == desktop == uvicorn
-    assert len(logs._handlers) == 5
+    assert len(logs._handlers) == 4
 
 
 def test_records_do_not_propagate_to_the_parent(isolated: None, tmp_path: Path) -> None:

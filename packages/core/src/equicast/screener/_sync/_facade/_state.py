@@ -30,6 +30,7 @@ class _State:
         import threading
         import time
 
+        from equicast.screener._sync._growth import _growth_and_volatility
         from equicast.screener._sync._helpers import _all_listings
         from equicast.screener._sync._pause import _RateLimitPause
         from equicast.screener._sync._schedule import _Schedule
@@ -40,7 +41,7 @@ class _State:
         self._website = website
         self._history = history
         self._fund_facts = fund_facts
-        self._growth = growth
+        self._growth = growth or _growth_and_volatility
         self._scope = scope
         self._listings = listings or _all_listings
         self._clock = clock

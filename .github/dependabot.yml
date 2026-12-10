@@ -18,6 +18,7 @@ updates:
       - /
       - /packages/core
       - /packages/api
+      - /packages/desktop
     schedule:
       interval: monthly
     cooldown:
@@ -26,4 +27,17 @@ updates:
       prefix: "chore(deps)"
     groups:
       python:
+        patterns: ["*"]
+
+  # The desktop front end. NSIS (installer/tools.toml) is not seen by Dependabot; check it by hand.
+  - package-ecosystem: npm
+    directory: /packages/desktop/src/equicast_desktop/ui
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      npm:
         patterns: ["*"]

@@ -1,0 +1,181 @@
+[
+  {
+    "id": "movers",
+    "label": "Top movers",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "losers",
+    "label": "Biggest drops",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "change", "ascending": true }
+  },
+  {
+    "id": "growers",
+    "label": "Top Growers",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "cagr", "ascending": false }
+  },
+  {
+    "id": "steady",
+    "label": "Steady Growers",
+    "types": ["EQUITY", "ETF", "MUTUALFUND", "INDEX", "CURRENCY", "FUTURE", "CRYPTOCURRENCY"],
+    "filters": { "cagrMin": "0.01", "changeMin": "0.01" },
+    "sort": { "key": "cagr", "ascending": false }
+  },
+  {
+    "id": "broad-markets",
+    "label": "Broad markets",
+    "types": ["INDEX"],
+    "filters": {
+      "symbols": "^GSPC,^DJI,^IXIC,^RUT,^FTSE,^GDAXI,^FCHI,^STOXX50E,^N225,^HSI,^AXJO,^GSPTSE,^BSESN,^NSEI"
+    },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "large",
+    "label": "Large caps",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "200000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "dividend",
+    "label": "High dividend",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "2000000000", "yieldMin": "4" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "value",
+    "label": "Low P/E",
+    "types": ["EQUITY"],
+    "filters": { "marketCapMin": "2000000000", "peMax": "15" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-large",
+    "label": "Large funds",
+    "types": ["ETF", "MUTUALFUND"],
+    "filters": { "marketCapMin": "10000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-cost",
+    "label": "Low cost",
+    "types": ["ETF", "MUTUALFUND"],
+    "filters": { "marketCapMin": "100000000", "expenseMax": "0.2" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-dividend",
+    "label": "High dividend",
+    "types": ["ETF", "MUTUALFUND"],
+    "filters": { "marketCapMin": "100000000", "yieldMin": "4" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "etf-value",
+    "label": "Low P/E",
+    "types": ["ETF"],
+    "filters": { "marketCapMin": "100000000", "peMax": "15" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "low-volatility",
+    "label": "Low volatility",
+    "types": ["EQUITY", "ETF", "MUTUALFUND"],
+    "filters": { "marketCapMin": "100000000", "betaMax": "0.8" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "majors",
+    "label": "Majors",
+    "types": ["CURRENCY"],
+    "filters": {
+      "symbols": "EURUSD=X,USDJPY=X,GBPUSD=X,USDCHF=X,AUDUSD=X,USDCAD=X,EURJPY=X,EURGBP=X,EURCHF=X,GBPJPY=X,AUDJPY=X,CADJPY=X,CHFJPY=X,EURAUD=X,EURCAD=X"
+    },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "usd-pairs",
+    "label": "USD pairs",
+    "types": ["CURRENCY"],
+    "filters": { "text": "USD" },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "strengthening-usd",
+    "label": "Strengthening vs USD",
+    "types": ["CURRENCY"],
+    "filters": { "quoteCurrency": "USD", "cagrMin": "0" },
+    "sort": { "key": "cagr", "ascending": false }
+  },
+  {
+    "id": "expiring-soon",
+    "label": "Expiring soon",
+    "types": ["FUTURE"],
+    "filters": { "expiresWithin": "30" },
+    "sort": { "key": "expiry", "ascending": true }
+  },
+  {
+    "id": "most-active",
+    "label": "Most active",
+    "types": ["FUTURE", "CRYPTOCURRENCY"],
+    "filters": {},
+    "sort": { "key": "volume", "ascending": false }
+  },
+  {
+    "id": "crypto-large",
+    "label": "Large caps",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMin": "10000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "stablecoins",
+    "label": "Stablecoins",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "symbols": "USDT-USD,USDC-USD,DAI-USD,USDE29470-USD" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "crypto-small",
+    "label": "Small caps",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMax": "1000000000" },
+    "sort": { "key": "market_cap", "ascending": false }
+  },
+  {
+    "id": "low-volatility-index",
+    "label": "Low volatility",
+    "types": ["INDEX"],
+    "filters": { "volatilityMax": "15" },
+    "sort": { "key": "change", "ascending": false }
+  },
+  {
+    "id": "stable-pairs",
+    "label": "Stable pairs",
+    "types": ["CURRENCY"],
+    "filters": { "volatilityMax": "6" },
+    "sort": { "key": "volatility", "ascending": true }
+  },
+  {
+    "id": "volatile-pairs",
+    "label": "Most volatile",
+    "types": ["CURRENCY"],
+    "filters": {},
+    "sort": { "key": "volatility", "ascending": false }
+  },
+  {
+    "id": "low-volatility-crypto",
+    "label": "Low volatility",
+    "types": ["CRYPTOCURRENCY"],
+    "filters": { "marketCapMin": "1000000000", "volatilityMax": "50" },
+    "sort": { "key": "market_cap", "ascending": false }
+  }
+]

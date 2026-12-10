@@ -2,8 +2,9 @@ name: Audit
 
 # Checks locked dependencies for known vulnerabilities. Dependency review only covers
 # pull requests, so this catches advisories published against dependencies already in use.
-# Covers the locked runtime and development dependencies of the core and api packages; pull
-# requests only run it when the lock file or one of their dependency manifests changes.
+# Covers the locked runtime and development dependencies of the core, api and desktop packages and the
+# npm dependencies of the desktop front end; pull requests only run it when a lock file or one of the
+# dependency manifests changes.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -14,6 +15,9 @@ on:
       - pyproject.toml
       - packages/core/pyproject.toml
       - packages/api/pyproject.toml
+      - packages/desktop/pyproject.toml
+      - packages/desktop/src/equicast_desktop/ui/package.json
+      - packages/desktop/src/equicast_desktop/ui/package-lock.json
 
 permissions:
   contents: read
@@ -35,3 +39,18 @@ jobs:
         # PYSEC-2026-2447 (diskcache unpickles whatever is in its cache folder) has no fixed
         # release. Remove the ignore once diskcache ships one.
         run: uvx pip-audit --requirement requirements-audit.txt --no-deps --disable-pip --ignore-vuln PYSEC-2026-2447
+
+  npm-audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+      - name: Audit the npm dependencies
+        run: npm audit --audit-level=high
+        working-directory: packages/desktop/src/equicast_desktop/ui

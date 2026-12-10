@@ -4,14 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Changed
-
-- The market data code now lives in `equicast` as `equicast.market`; the separate `equicast-market` package is gone.
-- The project is now licensed under the Apache License 2.0 (was MIT).
+Changes to the packages are in their own changelogs: [core](packages/core/CHANGELOG.md),
+[API](packages/api/CHANGELOG.md) and [desktop](packages/desktop/CHANGELOG.md).
 
 ### Added
 
-- `equicast` is released to PyPI as compiled wheels for Windows, Linux and macOS, with the market package built in.
-- `equicast.integrations`: read positions and trades from a generic CSV or a Trading 212 export.
-- `equicast`: accounts, pies, holdings, transaction imports and market search, stored on your own computer.
-- `equicast.screener`: a local, searchable copy of market figures that you can filter and sort.
+- One repository for the library, the HTTP API and the Windows desktop app, released together under the Apache License 2.0.
+- Automated linting, tests and builds on every change, including the Windows setup being installed and uninstalled.
+- A check that flags breaking changes to the HTTP API.
+- Security scans, dependency review and dependency audits, with monthly dependency updates.
+- Releases that publish the library to PyPI and attach the desktop setup, portable zip and checksums, each after approval.
+- Issue forms and a pull request template.
+- The equiCast logo, app and tray icons, installer images and social preview, in dark and light.
+- Guides to the repository's architecture and development, with contributing, support, security and conduct policies.
+- Sample import files shared by the tests.

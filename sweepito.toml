@@ -1,10 +1,31 @@
 [defaults]
-profiles = ["python"]
+profiles = ["python", "node"]
 risk = "safe"
 
 [clean]
-# Exclusions always win over cleanup rules. Keep the uv environment between commits.
-exclude = [".venv/"]
+# Hypothesis (used by Schemathesis) keeps a local example database; it is opt-in because it holds
+# regression seeds, which this repository does not rely on.
+enable = ["python.hypothesis"]
+# Exclusions always win over cleanup rules. Keep the uv environment and installed UI dependencies
+# between commits, and the Screener listing tool's source folder, which is only named "build".
+exclude = [".venv/", ".venv-*/", "node_modules/", "packages/core/tools/screener/build/"]
 
 [hook]
 quiet = true
+
+# Schemathesis has no built-in rule. Its cache is rebuilt on the next contract test run.
+[[rule]]
+id = "custom.schemathesis"
+paths = [".schemathesis/"]
+requires = ["pyproject.toml"]
+profile = "python"
+description = "Schemathesis cache"
+
+# The frozen app's build folder from packages/desktop/scripts/build.py. It is rebuilt on the next
+# build.
+[[rule]]
+id = "custom.freeze"
+paths = [".freeze/"]
+requires = ["packages/desktop/scripts/build.py"]
+profile = "python"
+description = "Frozen app build folder"

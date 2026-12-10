@@ -20,4 +20,9 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - Market data for each holding and instrument: price chart with key events, growth, rating, statistics, about, news and dividends, with pages suited to funds, indexes and futures.
 - The Screener: filters, sorting and paging for every security type, ready-made chips, refresh progress and a reset. Each user has their own Screener data and scope.
 - File imports for positions, trades and Trading 212 exports: preview (again if needed), commit, list confirmed imports with their holdings and trades, and manage saved ticker mappings.
+- `embedded_api` for running the API inside another app, including its error format, request limit, logging, startup refresh and shutdown.
 - A `scripts/local.py` helper that switches the equicast packages between PyPI and local checkouts for testing before release.
+
+### Fixed
+
+- The compiled build includes its settings files, so it starts correctly.

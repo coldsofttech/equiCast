@@ -1,0 +1,25 @@
+[general]
+title = "equiCast"
+app_id = "com.coldsofttech.equicast"
+dev_url = "http://localhost:5173"
+dev_command = "npm run dev"
+# The compiled build ships the built front end in assets/ beside the binary; a source checkout has
+# it in ui/dist.
+assets_dir = "assets"
+dist_dir = "ui/dist"
+ui_dir = "ui"
+# Window and taskbar icon, looked up in the front end build: public/equicast.ico is copied into dist by
+# the build.
+icon_file = "equicast.ico"
+
+# The size the window opens at, in pixels.
+[window]
+width = 1024
+height = 768
+
+# The loading screen shown while the app starts; its title is the app title.
+[loading]
+subtitle = "Your investments, on your own computer"
+theme = "dark"
+background = "#0b0e14"
+min_display = 5

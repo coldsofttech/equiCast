@@ -1,0 +1,60 @@
+# equicast-desktop
+
+The equiCast desktop app: manage your investments in a native Windows window. Everything it needs is
+built in, so there is no server to set up, and your data stays on your own computer.
+
+## What it does
+
+- **Dashboard**: your net worth, and each account's value and profit or loss.
+- **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
+  rebalance, and move holdings between them.
+- **Performance**: value over time against what you invested, sector, asset and market cap
+  allocation, growth over 1 to 10 years and a holdings heatmap.
+- **Instrument pages**: price chart, key figures, news and dividends in your currency, found with
+  ticker search (Ctrl+K).
+- **Transactions**: add, edit and filter your trades, and see the profit or loss of each sale.
+- **Imports**: bring in positions and trades from CSV or Trading 212 exports, and review them before
+  anything is saved.
+- **Screener**: filter, sort and chart every known security by your own scope.
+- **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
+  password reset by security questions.
+
+## Install
+
+equiCast comes as a Windows setup and a portable zip, for 64-bit Windows. It is not published to
+PyPI. To build it yourself, see [Desktop installer](docs/installer.md).
+
+The setup installs equiCast for you alone, or for everyone with administrator rights. When you
+uninstall it, your data in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast` is kept unless you choose
+to remove it.
+
+## Run from source
+
+You need Windows, Python 3.14 or newer and Node.js 26 or newer. From the repository root:
+
+```bash
+uv sync --locked
+npm ci --prefix packages/desktop/src/equicast_desktop/ui
+npm run build --prefix packages/desktop/src/equicast_desktop/ui
+uv run equicast-desktop
+```
+
+| Option | Does |
+| --- | --- |
+| `--no-window` | Only serves the app and prints the address, so you can use a browser |
+| `--dev` | Reloads the front end as you change it |
+| `--version` | Prints the version |
+
+The address printed by `--no-window` includes a one-time token, so do not share it. On systems other
+than Windows the app says it needs Windows and exits.
+
+## More
+
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Testing](docs/testing.md)
+- [Security](docs/security.md)
+- [Packaging](docs/packaging.md)
+- [Changelog](CHANGELOG.md)
+
+Licensed under Apache-2.0.

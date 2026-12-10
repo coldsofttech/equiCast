@@ -32,8 +32,7 @@ def _copy_data(folder: Path) -> None:
     Alembic only runs migrations from real files, so those ship as source.
     """
     files = [path for pattern in _DATA_PATTERNS for path in _SOURCE.rglob(pattern)]
-    migrations = _SOURCE / "_db" / "_migrations"
-    if migrations.is_dir():
+    for migrations in _SOURCE.rglob("_migrations"):
         files += [migrations / "env.py", *migrations.glob("versions/[0-9]*.py")]
     for data in files:
         copy = folder / data.relative_to(_SOURCE)
