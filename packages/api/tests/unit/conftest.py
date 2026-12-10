@@ -57,6 +57,9 @@ class FakeMarket:
     def quote(self, symbol: str) -> Any:
         return self._call("quote", symbol)
 
+    def ex_dividend(self, symbol: str) -> str:
+        return self._call("ex_dividend", symbol) or ""
+
     def details(self, symbol: str) -> Any:
         return self._call("details", symbol)
 

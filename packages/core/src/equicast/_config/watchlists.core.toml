@@ -8,3 +8,22 @@ pinned = 5
 
 [defaults]
 name = "Watchlist"
+
+# What the built-in lists take from the Screener and the holdings.
+[builtins]
+min_market_cap = 2_000_000_000  # US dollars, for the market-wide lists
+movers = 25                     # rows of Top winners and of Top losers
+high_dividend_yield = 4.0       # percent a year
+yield_rows = 25
+near_percent = 5.0              # of the year's high or low
+near_rows = 25
+ex_dividend_days = 30
+
+# Global markets, shown in this order.
+[markets]
+INDEX = ["^GSPC", "^IXIC", "^DJI", "^FTSE"]
+CURRENCY = ["GBPUSD=X", "EURUSD=X", "GBPEUR=X", "USDJPY=X"]
+FUTURE = [
+    "ES=F", "NQ=F", "YM=F", "RTY=F", "GC=F", "SI=F", "HG=F", "PL=F",
+    "CL=F", "BZ=F", "NG=F", "ZC=F", "ZW=F", "ZS=F", "KC=F", "SB=F",
+]

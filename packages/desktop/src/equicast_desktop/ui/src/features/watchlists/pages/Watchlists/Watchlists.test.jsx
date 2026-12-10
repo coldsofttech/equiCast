@@ -20,6 +20,7 @@ const list = {
 
 beforeEach(() => {
   api.listWatchlists.mockResolvedValue([list]);
+  api.listBuiltInWatchlists.mockResolvedValue([]);
   api.getWatchlistItems.mockResolvedValue([
     { symbol: 'AAPL', position: 0, note: '' },
     { symbol: 'MSFT', position: 1, note: '' },

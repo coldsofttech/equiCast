@@ -125,6 +125,7 @@ export function App() {
             <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
             <Route path="/watchlists" element={<Watchlists />} />
             <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
+            <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />
             <Route path="/app-settings" element={<GlobalSettings />} />
             <Route
               path="/profile"

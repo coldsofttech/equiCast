@@ -75,7 +75,10 @@ matches. A filter left unset is not applied.
 | Futures | `expires_within_days`, `open_interest_min` |
 | Other | `include_duplicates`, `scope` |
 
-- **Sorting:** `sort` is `market_cap` (default), `price`, `change`, `cagr`, `volume`, `volatility`,
+- **Charted stocks:** `store.charted(market_cap_min)` returns the stocks of that size or more whose
+  chart is downloaded, each company once.
+- **Sorting:** `sort` is `market_cap` (default), `price`, `change`, `dividend_yield`, `cagr`,
+  `volume`, `volatility`,
   `expiry`, `symbol` or `name`. Set `ascending=True` to reverse the default order.
 - **Valid values:** `INSTRUMENT_TYPES` and `SORT_FIELDS` list every type and sort field a filter
   accepts, in order, so an application can offer them without repeating them. Any other value

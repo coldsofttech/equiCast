@@ -107,6 +107,22 @@ class WatchlistQuoteResponse(BaseModel):
     week52_high: float | None
     trend: list[float] = Field(description="Weekly closes over the last year, oldest first.")
     history_pending: bool = Field(description="The chart has not been downloaded yet.")
+    ex_dividend_date: str = Field(
+        default="", description="When it next goes ex-dividend, as YYYY-MM-DD.", max_length=10
+    )
     instrument_type: str
     icon_url: str | None = Field(description="The company icon, if there is one.")
     since_added_pct: float | None
+
+
+class BuiltInResponse(BaseModel):
+    """A list equiCast makes itself."""
+
+    key: str = Field(description="Which built-in list.", examples=["holdings"], max_length=32)
+    item_count: int | None = Field(
+        description="How many securities it holds, where known without working it out.",
+        examples=[12],
+    )
+    limit: int | None = Field(
+        description="The most rows it holds, where it is capped.", examples=[25]
+    )

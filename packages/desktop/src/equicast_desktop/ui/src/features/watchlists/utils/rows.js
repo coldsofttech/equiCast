@@ -8,7 +8,7 @@
  *   market_cap?: number | null, pe_ratio?: number | null, dividend_yield?: number | null,
  *   week52_low?: number | null, week52_high?: number | null, trend?: number[],
  *   instrument_type?: string, icon_url?: string | null, since_added_pct?: number | null,
- *   history_pending?: boolean }} Quote
+ *   history_pending?: boolean, ex_dividend_date?: string }} Quote
  * @typedef {Item & Quote} Row
  */
 

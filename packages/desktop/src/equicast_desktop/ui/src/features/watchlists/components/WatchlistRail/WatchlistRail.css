@@ -46,3 +46,29 @@
   flex: none;
   color: var(--accent);
 }
+
+.watchlist-rail .eyebrow {
+  margin: 0.25rem 0.75rem 0;
+}
+
+.watchlist-rail-builtin summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.watchlist-rail-builtin summary::-webkit-details-marker {
+  display: none;
+}
+
+.watchlist-rail-builtin[open] summary {
+  margin-bottom: 0.5rem;
+}
+
+.watchlist-rail-builtin[open] summary svg {
+  transform: rotate(180deg);
+}

@@ -63,3 +63,15 @@ export const reorderWatchlists = (ids) => request(`${BASE}/order`, send('PUT', {
 /** Places a list's symbols in this order. @param {number} id @param {string[]} symbols */
 export const reorderWatchlistItems = (id, symbols) =>
   request(`${BASE}/${id}/items/order`, send('PUT', { symbols }));
+
+/** The lists equiCast makes itself, with how many securities each holds. */
+export const listBuiltInWatchlists = () => request(`${BASE}/built-in`);
+
+/** @param {string} key A built-in list's key. */
+export const getBuiltInCount = (key) => request(`${BASE}/built-in/${key}/count`);
+
+/** @param {string} source A list's key, with any options, such as "winners?period=1w". */
+export const getBuiltInQuotes = (source) => {
+  const [key, query] = source.split('?');
+  return request(`${BASE}/built-in/${key}/quotes${query ? `?${query}` : ''}`);
+};

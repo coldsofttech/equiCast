@@ -72,6 +72,9 @@ class FakeProvider:
     def dividends(self, symbol: str) -> list[Dividend]:
         return self._call("dividends", symbol) or []
 
+    def ex_dividend(self, symbol: str) -> str:
+        return self._call("ex_dividend", symbol) or ""
+
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         return self._call("intraday", symbol, interval) or IntradaySeries()
 

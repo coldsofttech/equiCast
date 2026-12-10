@@ -147,6 +147,15 @@ class CachedProvider(_CachedLookups):
         """
         return self._lookup_list("dividends", symbol, lambda: self._provider.dividends(symbol))
 
+    def ex_dividend(self, symbol: str) -> str:
+        """Return the cached ex-dividend date for this symbol, asking the vendor on a miss.
+
+        Raises:
+            MarketDataError: If the vendor is asked and cannot be reached.
+        """
+        # "No date" is an answer too, and is kept.
+        return self._lookup("ex_dividend", symbol, lambda: self._provider.ex_dividend(symbol)) or ""
+
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the bars of the given size; never cached, so every call asks the vendor.
 

@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
     from equicast.models import Watchlist, WatchlistItem
+    from equicast.watchlists._held import HeldInstrument
 
     _AddedPrice = Callable[[str], tuple[float, str] | None]
 
@@ -21,6 +22,7 @@ class Watchlists:
     def __init__(self, database: Database, scope: _Scope) -> None:
         from equicast.watchlists._store._store import _WatchlistStore
 
+        self._database = database
         self._store = _WatchlistStore(database)
         self._scope = scope
 
@@ -61,6 +63,12 @@ class Watchlists:
     def items(self, watchlist_id: int) -> builtins.list[WatchlistItem]:
         """Return what a watchlist follows."""
         return self._store._list_items(self._scope.id, watchlist_id)
+
+    def holdings(self, account_id: int | None = None) -> builtins.list[HeldInstrument]:
+        """Return what the user holds, each ticker once: the built-in "Your holdings" list."""
+        from equicast._db._watchlists._held import _held
+
+        return _held(self._database, user_id=self._scope.id, account_id=account_id)
 
     def memberships(self) -> dict[str, builtins.list[int]]:
         """Return, for each watched symbol, the ids of the watchlists that hold it."""

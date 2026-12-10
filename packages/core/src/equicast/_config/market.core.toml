@@ -68,6 +68,7 @@ history = 86_400
 news = 900
 events = 86_400
 dividends = 86_400
+ex_dividend = 86_400
 market_open = 60
 icon = 86_400
 

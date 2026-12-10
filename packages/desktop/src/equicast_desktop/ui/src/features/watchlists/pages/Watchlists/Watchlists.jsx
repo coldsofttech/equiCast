@@ -1,5 +1,5 @@
 import './Watchlists.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   addWatchlistItem,
@@ -12,17 +12,24 @@ import {
 import config from '../../../../config/config.json';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
+import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { BuiltInPanel } from '../../components/BuiltInPanel/BuiltInPanel.jsx';
+import { CompactBar } from '../../components/CompactBar/CompactBar.jsx';
 import { ListActions } from '../../components/ListActions/ListActions.jsx';
 import { WatchlistForm } from '../../components/WatchlistForm/WatchlistForm.jsx';
 import { WatchlistRail } from '../../components/WatchlistRail/WatchlistRail.jsx';
 import { WatchlistPanel } from '../../components/WatchlistTable/WatchlistPanel.jsx';
+import { useBuiltIns } from '../../hooks/useBuiltIns.js';
 import { useWatchlists } from '../../hooks/useWatchlists.js';
+import { BUILT_INS } from '../../utils/builtIns.js';
 
 const { routes } = config.dock;
 
 /** The user's watchlists: a rail of lists beside the symbols of the open one. */
 export function Watchlists() {
-  const { watchlistId } = useParams();
+  const { watchlistId, builtInKey } = useParams();
+  const { builtIns, setCount } = useBuiltIns();
+  const headingRef = useRef(null);
   const navigate = useNavigate();
   const { lists, error, reload } = useWatchlists();
   const [form, setForm] = useState(/** @type {'new' | 'rename' | null} */ (null));
@@ -31,9 +38,13 @@ export function Watchlists() {
   // Counts additions, so the open list is read again after each one.
   const [added, setAdded] = useState(0);
   // The list in the address, else the default one.
-  const list =
-    lists?.find((item) => String(item.id) === watchlistId) ??
-    lists?.find((item) => item.is_default);
+  const list = builtInKey
+    ? undefined
+    : (lists?.find((item) => String(item.id) === watchlistId) ??
+      lists?.find((item) => item.is_default));
+
+  const builtIn = builtIns.find(({ key }) => key === builtInKey);
+  const openName = builtInKey ? BUILT_INS.get(builtInKey)?.name : list?.name;
 
   /** @param {Promise<unknown>} change */
   const apply = (change) =>
@@ -70,7 +81,15 @@ export function Watchlists() {
 
   return (
     <section className="watchlists" aria-labelledby="watchlists-title">
-      <div className="watchlists-titlebar">
+      {openName && (
+        <CompactBar
+          headingRef={headingRef}
+          name={openName}
+          icon={list?.icon}
+          count={builtInKey ? builtIn?.item_count : list?.item_count}
+        />
+      )}
+      <div ref={headingRef}>
         <h2 id="watchlists-title" className="eyebrow">
           Watchlists
         </h2>
@@ -84,10 +103,25 @@ export function Watchlists() {
       <p className="muted">Follow instruments without holding them.</p>
       {(error || failure) && <p role="alert">{error || failure}</p>}
       {!lists ? (
-        !error && <p className="muted">Loading…</p>
+        !error && <PageLoading label="Loading your watchlists…" />
       ) : (
         <div className="watchlists-layout">
-          <WatchlistRail lists={lists} selected={list?.id} />
+          <WatchlistRail
+            lists={lists}
+            selected={list?.id}
+            builtIns={builtIns}
+            selectedBuiltIn={builtInKey}
+          />
+          {builtInKey && (
+            <div className="watchlists-main">
+              <BuiltInPanel
+                key={builtInKey}
+                builtIn={builtInKey}
+                limit={builtIn?.limit}
+                onCount={setCount}
+              />
+            </div>
+          )}
           {list && (
             <div className="watchlists-main">
               <WatchlistPanel

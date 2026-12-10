@@ -34,6 +34,22 @@ class _Reads(_Connection):
             records = db.execute(select(*COLUMNS).where(Instrument.symbol.in_(wanted)))
             return {row.symbol: row for row in map(_to_row, records)}
 
+    def charted(self, market_cap_min: float) -> list[ScreenerRow]:
+        """Return the stocks of this size or more whose chart is downloaded, each company once."""
+        from sqlalchemy import select
+
+        from equicast.screener._db._models import _InstrumentTable as Instrument
+        from equicast.screener._store._statements import COLUMNS, _to_row
+
+        query = select(*COLUMNS).where(
+            Instrument.type == "EQUITY",
+            Instrument.market_cap_usd >= market_cap_min,
+            Instrument.chart.is_not(None),
+            Instrument.is_primary.is_(True),
+        )
+        with self._connect() as db:
+            return [_to_row(record) for record in db.execute(query)]
+
     def query(self, criteria: ScreenFilter) -> ScreenerPage:
         """Return a page of the securities with figures that meet the criteria.
 

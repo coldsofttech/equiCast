@@ -8,7 +8,7 @@ is fast and gentle on the vendor. This needs the `diskcache` package.
 | Answer | Kept for |
 |---|---|
 | Search, details, profile, fundamentals | 1 day |
-| Price history, dividends, events, company icons | 1 day |
+| Price history, dividends, events, ex-dividend dates, company icons | 1 day |
 | News | 15 minutes |
 | Market open or closed | 1 minute |
 

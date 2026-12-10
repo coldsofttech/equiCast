@@ -108,6 +108,17 @@ class _YahooProvider(_ScreenerLookups):
         return _load_dividends(symbol)
 
     @_one_at_a_time
+    def ex_dividend(self, symbol: str) -> str:
+        """Return the latest declared ex-dividend date as ``YYYY-MM-DD``, or ``""`` if none.
+
+        Raises:
+            MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
+        """
+        from equicast.market.providers.yfinance._ex_dividend import _load_ex_dividend
+
+        return _load_ex_dividend(symbol)
+
+    @_one_at_a_time
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the hourly (six months) or ``5m`` (60 days) bars Yahoo Finance has, oldest first.
 

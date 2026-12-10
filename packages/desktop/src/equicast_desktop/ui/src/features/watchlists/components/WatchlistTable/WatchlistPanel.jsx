@@ -5,9 +5,12 @@ import {
   setWatchlistNote,
 } from '../../../../api/watchlists/index.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
+import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { useDragOrder } from '../../hooks/useDragOrder.js';
 import { useTableView } from '../../hooks/useTableView.js';
 import { useWatchlistRows } from '../../hooks/useWatchlistRows.js';
+import { TableFilter } from '../TableControls/TableFilter.jsx';
+import { TablePager } from '../TableControls/TablePager.jsx';
 import { WatchlistTable } from './WatchlistTable.jsx';
 
 /**
@@ -46,17 +49,7 @@ export function WatchlistPanel({ list, heading, actions, onChanged }) {
     <div className="watchlists-heading">
       {heading}
       <div className="watchlists-tools">
-        {rows.length > 0 && (
-          <div className="search">
-            <input
-              type="search"
-              aria-label="Filter this watchlist"
-              placeholder="Filter by symbol or name"
-              value={view.text}
-              onChange={(event) => view.filter(event.target.value)}
-            />
-          </div>
-        )}
+        {rows.length > 0 && <TableFilter value={view.text} onChange={view.filter} />}
         {actions}
       </div>
     </div>
@@ -65,7 +58,7 @@ export function WatchlistPanel({ list, heading, actions, onChanged }) {
     return (
       <>
         {header}
-        <p className="muted">Loading…</p>
+        <PageLoading label={`Loading ${list.name}…`} />
       </>
     );
   }
@@ -96,29 +89,7 @@ export function WatchlistPanel({ list, heading, actions, onChanged }) {
           <p className="visually-hidden" role="status">
             {order.announcement}
           </p>
-          {view.pages > 1 && (
-            <div className="watchlist-pages">
-              <button
-                type="button"
-                className="button-outline"
-                disabled={view.page === 0}
-                onClick={() => view.setPage(view.page - 1)}
-              >
-                Previous
-              </button>
-              <span>
-                Page {view.page + 1} of {view.pages}
-              </span>
-              <button
-                type="button"
-                className="button-outline"
-                disabled={view.page === view.pages - 1}
-                onClick={() => view.setPage(view.page + 1)}
-              >
-                Next
-              </button>
-            </div>
-          )}
+          <TablePager page={view.page} pages={view.pages} onPage={view.setPage} />
         </>
       )}
     </>

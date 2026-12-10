@@ -4,7 +4,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast.market import Provider
-from fastapi import Header, HTTPException, status
+from fastapi import Header, status
 
 from equicast_api._routers._v1._market._common import (
     Guid,
@@ -22,6 +22,7 @@ from equicast_api._routers._v1._users._watchlists._common import (
     _mapped,
     _new_router,
 )
+from equicast_api._routers._v1._users._watchlists._figures import _figures
 from equicast_api._schemas._v1._users._watchlists import WatchlistQuoteResponse
 from equicast_api._sessions import CurrentSession
 
@@ -54,9 +55,6 @@ def watchlist_figures(
     A symbol whose chart is not downloaded yet is marked ``history_pending``, and its download
     is started; ask again for its changes, trend and 52-week range.
     """
-    from equicast.errors import MarketDataError
-    from equicast.watchlists import watchlist_quotes
-
     with _mapped():
         items = session.watchlists.items(watchlist_id)
     symbols = [item.symbol for item in items]
@@ -66,18 +64,8 @@ def watchlist_figures(
         if item.added_price is not None and item.added_currency
     }
     key = live_key(guid, x_market_provider)
-    try:
-        quotes = watchlist_quotes(
-            symbols,
-            snapshots=market.snapshots,
-            rows=store.rows_for(symbols),
-            rate_of=_quote_of(live, market, key, session.user.live_refresh_minutes),
-            currency=session.profile.currency(),
-            added=added,
-        )
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    sync.look_up([quote.symbol for quote in quotes if quote.history_pending])
+    rate_of = _quote_of(live, market, key, session.user.live_refresh_minutes)
+    quotes = _figures(symbols, added, session, market, store, sync, rate_of)
     return [_quote_response(quote) for quote in quotes]
 
 

@@ -264,6 +264,8 @@
     "descriptionMaxLength": 500,
     "noteMaxLength": 1000,
     "columns": ["symbol", "instrument_type", "price", "trend"],
+    "fineBelow": 10,
+    "fineDecimals": 4,
     "pageSize": 50,
     "pendingRetryMs": 5000,
     "pendingRetries": 12

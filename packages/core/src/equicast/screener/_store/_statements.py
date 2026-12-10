@@ -47,6 +47,7 @@ def __getattr__(name: str) -> Any:
         ),
         "SORTS": {
             "market_cap": Instrument.market_cap_usd,
+            "dividend_yield": Instrument.dividend_yield,
             "price": Instrument.price,
             "change": Instrument.change_percent,
             "cagr": Instrument.cagr,

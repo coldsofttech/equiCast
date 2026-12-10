@@ -17,36 +17,42 @@ const COLUMNS = [
   ['market_cap', 'Market cap', true, true],
   ['pe_ratio', 'P/E', true, true],
   ['dividend_yield', 'Yield', true, true],
+  ['ex_dividend_date', 'Ex-dividend', true, true],
   ['week52', '52-week range', true, false],
   ['since_added_pct', 'Since added', true, true],
   ['note', 'Note', false, false],
 ];
-const SHOWN = COLUMNS.filter(([id]) => config.watchlists.columns.includes(String(id)));
-const SHOWN_IDS = SHOWN.map(([id]) => String(id));
-
 /**
  * The symbols of a watchlist with their figures.
  * @param {object} props
  * @param {string} props.name The list's name.
  * @param {import('../../utils/rows.js').Row[]} props.rows
  * @param {{ key: string, ascending: boolean }} props.sort
+ * @param {string[]} [props.extra] Columns to show besides the usual ones.
  * @param {(key: string) => void} props.onSort
- * @param {ReturnType<typeof import('../../hooks/useDragOrder.js').useDragOrder> | null} props.order
+ * @param {ReturnType<typeof import('../../hooks/useDragOrder.js').useDragOrder> | null} [props.order]
  *   How rows are rearranged, or null while they cannot be.
- * @param {(symbol: string, note: string) => void} props.onNote
- * @param {(symbol: string) => void} props.onRemove
+ * @param {(symbol: string, note: string) => void} [props.onNote]
+ * @param {(symbol: string) => void} [props.onRemove] Left out where the list cannot be changed.
  */
-export function WatchlistTable({ name, rows, sort, order, onSort, onNote, onRemove }) {
+export function WatchlistTable({ name, rows, sort, extra = [], order, onSort, onNote, onRemove }) {
+  const wanted = new Set([...config.watchlists.columns, ...extra]);
+  const shown = COLUMNS.filter(([id]) => wanted.has(String(id)));
+  const ids = shown.map(([id]) => String(id));
+  // Without a way to remove, the list is built in: no grips, no remove buttons.
+  const editable = Boolean(onRemove);
   return (
     <div className="watchlist-table-wrap">
-      <table className="watchlist-table">
+      <table className={`watchlist-table${editable ? ' watchlist-table-editable' : ''}`}>
         <caption className="visually-hidden">{name}</caption>
         <thead>
           <tr>
-            <th scope="col">
-              <span className="visually-hidden">Order</span>
-            </th>
-            {SHOWN.map(([id, label, numeric, sorts]) =>
+            {editable && (
+              <th scope="col">
+                <span className="visually-hidden">Order</span>
+              </th>
+            )}
+            {shown.map(([id, label, numeric, sorts]) =>
               sorts ? (
                 <SortHead
                   key={String(id)}
@@ -63,9 +69,11 @@ export function WatchlistTable({ name, rows, sort, order, onSort, onNote, onRemo
                 </th>
               ),
             )}
-            <th scope="col">
-              <span className="visually-hidden">Remove</span>
-            </th>
+            {editable && (
+              <th scope="col">
+                <span className="visually-hidden">Remove</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -73,11 +81,11 @@ export function WatchlistTable({ name, rows, sort, order, onSort, onNote, onRemo
             <WatchlistRow
               key={row.symbol}
               row={row}
-              columns={SHOWN_IDS}
+              columns={ids}
               rowProps={order?.rowProps(row.symbol)}
               handle={order && <DragHandle name={row.symbol} {...order.handleProps(row.symbol)} />}
-              onNote={(note) => onNote(row.symbol, note)}
-              onRemove={() => onRemove(row.symbol)}
+              onNote={(note) => onNote?.(row.symbol, note)}
+              onRemove={onRemove && (() => onRemove(row.symbol))}
             />
           ))}
         </tbody>

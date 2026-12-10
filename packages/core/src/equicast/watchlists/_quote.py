@@ -34,6 +34,7 @@ class WatchlistQuote:
     week52_high: float | None = None
     trend: tuple[float, ...] = ()
     history_pending: bool = False
+    ex_dividend_date: str = ""
     instrument_type: str = ""
     website: str = ""
     since_added_pct: float | None = None

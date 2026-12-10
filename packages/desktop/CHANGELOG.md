@@ -6,6 +6,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Fixed
 
+- A holding with no shares shows its account and transactions again, so you can add the first one.
 - Help now shows the arrow keys as either key, not both pressed together.
 - Balances are shown again after signing in, instead of staying hidden from the last account.
 - Profile no longer shows a saved message after you edit security answers or remove your photo.
@@ -13,13 +14,15 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 ### Changed
 
 - An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
+- Account and pie pages show the value chart and CAGR only once you own shares.
+- Watchlists show the app's loading screen while they load.
 - Every instrument type now has its own coloured badge, not only stocks and ETFs, and badges are easier to read in the light theme.
 - The app window now opens at 1280×720.
 - A new account is saved as soon as you choose a username and password; security questions are asked next, until you answer them.
 
 ### Added
 
-- Watchlists page (Ctrl+Shift+W): your own lists of instruments showing type, price and trend; drag to reorder; follow from a ticker page or Screener result with the star (Ctrl+D on a ticker page); add instruments by searching. The default list can't be deleted.
+- Watchlists page (Ctrl+Shift+W): your own lists of instruments showing type, price and trend; drag to reorder; built-in lists (your holdings and movers, global markets, winners and losers, 52-week high and low, dividend yield, ex-dividend soon), each with its count; follow from a ticker page or Screener result with the star (Ctrl+D on a ticker page); add instruments by searching. The default list can't be deleted.
 - Back and Next arrows on every page that has somewhere to go, also on Alt+Left and Alt+Right.
 - Browser tests of Settings, Help, keyboard shortcuts, file imports and their history, hidden balances and password fields, some using live market data.
 - HTML test reports with test timings, from local runs and as CI downloads.

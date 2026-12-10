@@ -26,6 +26,7 @@ def watchlist_quotes(
     rate_of: _QuoteOf,
     currency: str,
     added: Mapping[str, tuple[float, str]] | None = None,
+    native: bool = False,
 ) -> list[WatchlistQuote]:
     """Return the figures of each symbol, in the order given.
 
@@ -33,6 +34,8 @@ def watchlist_quotes(
     figures that give the charts. ``currency`` is the user's, and ``rate_of`` is asked only for
     the exchange rates into it, as ``(rate, currency)``.
     ``added`` gives each symbol's price when it was added, as ``(price, currency)``.
+    With ``native`` nothing is converted: each figure stays as the market quotes it, as suits
+    indices and currency pairs.
 
     Raises:
         equicast.market.MarketDataError: If ``snapshots`` cannot reach the vendor.
@@ -53,7 +56,8 @@ def watchlist_quotes(
         return None if item.price is None else (item.price, item.currency)
 
     valuer = Valuer(quote_of, currency)
-    valuer.warm(symbols)
+    if not native:
+        valuer.warm(symbols)
     then = added or {}
     return [
         _quote(
@@ -62,6 +66,7 @@ def watchlist_quotes(
             rows.get(symbol.upper()),
             valuer,
             then.get(symbol),
+            native,
         )
         for symbol in symbols
     ]
@@ -95,6 +100,7 @@ def _quote(
     row: ScreenerRow | None,
     valuer: Valuer,
     added: tuple[float, str] | None,
+    native: bool = False,
 ) -> WatchlistQuote:
     from equicast._imports import split_currency
     from equicast.watchlists._quote import WatchlistQuote
@@ -111,20 +117,23 @@ def _quote(
         )
     price = snapshot.price
     major, divisor = split_currency(snapshot.currency or valuer.currency)
-    foreign = major != valuer.currency
-    converted = valuer.price(symbol) if price else None
+    own = snapshot.currency if native else valuer.currency
+    foreign = not native and major != valuer.currency
+    converted = price if native else valuer.price(symbol) if price else None
     # What one unit of the market's quote, such as a penny, is worth in the user's currency.
     factor = converted / price if converted is not None and price else None
 
     def convert(value: float | None) -> float | None:
         return None if value is None or factor is None else value * factor
 
-    closes = (*trend, price) if trend and price is not None else trend
+    # The chart may reach further back than the year the high and low are of.
+    year = trend[-_YEAR:]
+    closes = (*year, price) if year and price is not None else year
     market_cap = snapshot.market_cap
     return WatchlistQuote(
         symbol=symbol,
         name=snapshot.name,
-        currency=valuer.currency,
+        currency=own,
         price=converted,
         base_currency=major if foreign else "",
         base_price=price / divisor if foreign and price is not None else None,

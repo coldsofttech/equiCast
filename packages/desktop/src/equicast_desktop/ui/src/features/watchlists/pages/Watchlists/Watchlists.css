@@ -38,12 +38,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* The title stays at the top while the list scrolls under it. */
-.watchlists-titlebar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  padding: 0.75rem 0 0.5rem;
-  background: var(--bg);
-}
