@@ -15,6 +15,8 @@ def test_a_cache_deleted_between_refreshes_is_rebuilt(store: ScreenerStore, path
     assert sync.start_if_due() is True
     wait_until(lambda: sync.status().state == "idle")
     assert sync.start_if_due() is False
+    # "idle" is reported before the thread has closed the file, which Windows needs to delete it.
+    sync.stop(wait=10)
     _delete(path)
 
     assert sync.status().ready == 0
