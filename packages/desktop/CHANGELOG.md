@@ -15,6 +15,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Changed
 
+- Editing an account opens in a centred window instead of a side panel.
+- Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.
 - Dashboard account cards use the same font as the rest of the app, and show a loading spinner like watchlists and goals.
 - An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
 - Account and pie pages show the value chart and CAGR only once you own shares.
@@ -25,6 +27,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Edit a pie's name, description and icon from the pie page.
 - ETF and mutual fund pages show their top holdings, sector weights and asset allocation.
 - Goals: a Goals page (Ctrl+Shift+G) and detail pages, a Dashboard widget, and funded goals shown on accounts and pies.
 - Help lists the arrow keys that reorder watchlists and their instruments.

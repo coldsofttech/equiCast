@@ -135,18 +135,21 @@ export function Dashboard({ user, balancesHidden = false }) {
                     <Link className="account-card-link" to={`${accountsRoute}/${account.id}`}>
                       <strong>{account.name}</strong>
                     </Link>
-                    <span className="chip">{account.account_type}</span>
                   </div>
+                  <span className="chip">{account.account_type}</span>
                   <p className="account-tile-value">
                     {balancesHidden ? mask : money(account.value)}
                   </p>
-                  <p className={profitClass(account.profit, 'account-tile-change muted')}>
-                    {balancesHidden ? shortMask : change(account.profit, account.profit_pct)}
-                  </p>
-                  <p className="account-tile-counts muted">
-                    {account.pies_count} {account.pies_count === 1 ? 'pie' : 'pies'} ·{' '}
-                    {account.holdings_count} {account.holdings_count === 1 ? 'holding' : 'holdings'}
-                  </p>
+                  <div className="account-tile-footer">
+                    <p className="muted">
+                      {account.pies_count} {account.pies_count === 1 ? 'pie' : 'pies'} ·{' '}
+                      {account.holdings_count}{' '}
+                      {account.holdings_count === 1 ? 'holding' : 'holdings'}
+                    </p>
+                    <p className={profitClass(account.profit, 'muted')}>
+                      {balancesHidden ? shortMask : change(account.profit, account.profit_pct)}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>

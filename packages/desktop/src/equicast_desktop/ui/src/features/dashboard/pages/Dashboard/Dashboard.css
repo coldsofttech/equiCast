@@ -52,6 +52,7 @@
 .account-tile {
   position: relative;
   display: grid;
+  justify-items: start;
   gap: 0.35rem;
   padding: 1rem 1.15rem;
   background: var(--surface);
@@ -70,19 +71,25 @@
 }
 
 .account-tile-value {
+  justify-self: end;
   font-size: 1.5rem;
   font-weight: 700;
   margin-top: 0.35rem;
 }
 
-.account-tile-change,
-.account-tile-counts {
+.account-tile-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-self: stretch;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
   font-size: 0.85rem;
 }
 
-.account-tile-counts {
-  margin-top: 0.5rem;
-  text-align: right;
+/* Stays on the right when the row is tight and wraps. */
+.account-tile-footer p:last-child {
+  margin-left: auto;
 }
 
 .section-title-link {

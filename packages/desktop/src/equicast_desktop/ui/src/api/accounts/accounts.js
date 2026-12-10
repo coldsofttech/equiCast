@@ -118,6 +118,19 @@ export const createPie = (accountId, pie) =>
   });
 
 /**
+ * Change a pie's name, description or icon. A null icon clears it, as does an empty description.
+ *
+ * @param {number} accountId
+ * @param {number} pieId
+ * @param {{name: string, description: string, icon: string | null}} pie
+ */
+export const updatePie = (accountId, pieId, pie) =>
+  request(`/users/me/accounts/${accountId}/pies/${pieId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(pie),
+  });
+
+/**
  * Read a file and list the positions it would write; nothing is saved until it is committed.
  *
  * @param {number} accountId

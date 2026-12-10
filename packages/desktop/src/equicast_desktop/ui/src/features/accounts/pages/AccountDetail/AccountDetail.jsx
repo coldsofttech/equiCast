@@ -9,11 +9,9 @@ import {
   createPie,
   getAccount,
   removeAccount,
-  updateAccount,
 } from '../../../../api/accounts/index.js';
-import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
+import { EditAccountModal } from '../../components/EditAccountModal/EditAccountModal.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
-import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
@@ -424,16 +422,12 @@ export function AccountDetail({ user, balancesHidden = false }) {
         </>
       )}
 
-      <Drawer open={editing} title="Edit account" onClose={closeEditor}>
-        <AccountForm
-          account={account}
-          submitLabel="Save changes"
-          onSubmit={async (details) => {
-            setAccount(await updateAccount(account.id, details));
-            closeEditor();
-          }}
-        />
-      </Drawer>
+      <EditAccountModal
+        open={editing}
+        account={account}
+        onClose={closeEditor}
+        onSaved={setAccount}
+      />
 
       <input {...importFile.inputProps} />
       <ImportSourcePicker {...importFile.pickerProps} />

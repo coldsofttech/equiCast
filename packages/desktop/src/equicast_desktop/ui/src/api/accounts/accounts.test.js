@@ -12,6 +12,7 @@ import {
   remapImport,
   removeAccount,
   updateAccount,
+  updatePie,
 } from './accounts.js';
 
 vi.mock('../core/api.js', () => ({
@@ -67,6 +68,12 @@ const cases = [
     () => createPie(2, pie),
     `/users/me/accounts/2/pies`,
     { method: 'POST', body: JSON.stringify(pie) },
+  ],
+  [
+    'updates a pie',
+    () => updatePie(2, 3, pie),
+    `/users/me/accounts/2/pies/3`,
+    { method: 'PATCH', body: JSON.stringify(pie) },
   ],
 ];
 
