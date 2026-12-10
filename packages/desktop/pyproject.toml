@@ -59,6 +59,8 @@ dev = [
   "mypy>=1.13",
   "pytest>=8.3",
   "pytest-cov>=6.0",
+  "pytest-html>=4.1",
+  "pytest-playwright>=0.7",
   "pytest-xdist>=3.6",
   "ruff>=0.17.4",
 ]
@@ -88,8 +90,11 @@ files = ["src", "tests"]
 # pyproject.toml does the same for the whole workspace.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80"
-markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+addopts = "-m 'not integration and not e2e' --import-mode=importlib --strict-markers --cov=equicast_desktop --cov-report=term-missing --cov-fail-under=80 --html=test-report/desktop.html --self-contained-html --durations=25"
+markers = [
+  "integration: slower end-to-end tests, run in CI but not by default or in pre-commit",
+  "e2e: browser tests of the UI (Playwright), run only on request",
+]
 
 [tool.coverage.run]
 branch = true

@@ -19,7 +19,10 @@ import { Transactions } from '../../../../shared/components/Transactions/Transac
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
 import { LivePrice } from '../../components/LivePrice/LivePrice.jsx';
-import { InstrumentGlyph } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import {
+  InstrumentGlyph,
+  TypeBadge,
+} from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { useLiveQuote } from '../../../../api/instruments/index.js';
 
@@ -138,7 +141,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
           )}
           <span className="holding-compact-name">{instrument.name || instrument.symbol}</span>
           {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
-          {instrument.quote_type && <span className="chip">{instrument.quote_type}</span>}
+          <TypeBadge type={instrument.quote_type} />
           {account && <span className="chip account-chip">{account.name}</span>}
           {live && (
             <span className="holding-compact-price">
@@ -185,17 +188,9 @@ export function HoldingDetail({ user, balancesHidden = false }) {
                   {marketOpen ? 'Market open' : 'Market closed'}
                 </span>
               )}
-              {[
-                ['exchange', instrument.exchange],
-                ['quote_type', instrument.quote_type],
-                ['tax_domicile', instrument.tax_domicile],
-              ]
-                .filter(([, value]) => value)
-                .map(([key, value]) => (
-                  <span key={key} className="chip">
-                    {value}
-                  </span>
-                ))}
+              {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
+              <TypeBadge type={instrument.quote_type} />
+              {instrument.tax_domicile && <span className="chip">{instrument.tax_domicile}</span>}
               {user && (
                 <IsinCard
                   key={`${instrument.symbol}|${instrument.exchange}`}

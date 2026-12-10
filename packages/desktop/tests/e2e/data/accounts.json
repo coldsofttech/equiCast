@@ -1,0 +1,19 @@
+{
+  "username": "alex",
+  "password": "correct-horse-battery",
+  "answers": ["Rex", "Leeds", "Blue"],
+  "first_name": "Alexandra",
+  "last_name": "Smith",
+  "new_username": "robin",
+  "new_answers": ["Fido", "York", "Green"],
+  "second_username": "sam",
+  "third_username": "jordan",
+  "unknown_username": "nobody",
+  "new_password": "a-brand-new-password",
+  "wrong_password": "not-the-password",
+  "mismatched_password": "something-else-entirely",
+  "wrong_answers": ["wrong", "wrong", "wrong"],
+  "blank_username": "   ",
+  "blank_answers": ["  ", "  ", "  "],
+  "short_passwords": { "empty": "", "7 characters": "1234567" }
+}

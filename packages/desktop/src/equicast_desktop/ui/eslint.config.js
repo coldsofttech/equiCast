@@ -6,7 +6,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/test-report/**'] },
   js.configs.recommended,
   // Flags DOM XSS sinks such as innerHTML and insertAdjacentHTML, and common unsafe patterns.
   noUnsanitized.configs.recommended,

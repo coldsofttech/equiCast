@@ -1,0 +1,38 @@
+name: Desktop end-to-end tests
+
+# Manual runs only for now.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: desktop e2e
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Build the front end
+        uses: ./.github/actions/run-ui-npm
+        with:
+          command: npm run build
+      - name: Install Chromium
+        run: uv run --no-sync playwright install chromium
+      - name: Run the tests
+        run: >-
+          uv run --no-sync pytest packages/desktop/tests/e2e -m e2e --no-cov
+          --tracing retain-on-failure --screenshot only-on-failure
+      - name: Upload the report, traces and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-e2e-results
+          path: |
+            test-report/
+            test-results/
+          if-no-files-found: ignore

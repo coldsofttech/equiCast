@@ -6,7 +6,6 @@ import { RecoveryAnswers } from '../../components/RecoveryAnswers/RecoveryAnswer
 import { useLogin } from '../../hooks/useLogin.js';
 import { SettingsIcon } from '../../../../icons/glyphs/glyphs.jsx';
 import { PasswordInput } from '../../../../shared/components/PasswordInput/PasswordInput.jsx';
-import { RecoveryQuestions } from '../../../../shared/components/RecoveryQuestions/RecoveryQuestions.jsx';
 import { ThemeMenu } from '../../../../shared/components/ThemeMenu/ThemeMenu.jsx';
 import config from '../../../../config/config.json';
 
@@ -23,7 +22,6 @@ import config from '../../../../config/config.json';
 export function Login({ onSignedIn, theme, onThemeChange, onOpenSettings, notice }) {
   const login = useLogin(onSignedIn, notice);
   const { mode, creating, recovering, picking, awaitingPick, verified, username } = login;
-  const onQuestions = creating && login.questionsStep;
 
   if (mode === null && !login.error) return null;
 
@@ -73,7 +71,7 @@ export function Login({ onSignedIn, theme, onThemeChange, onOpenSettings, notice
               username={username}
               onPick={login.pick}
             />
-          ) : onQuestions ? null : (
+          ) : (
             <label>
               Username
               <span className="login-field">
@@ -87,7 +85,7 @@ export function Login({ onSignedIn, theme, onThemeChange, onOpenSettings, notice
               </span>
             </label>
           )}
-          {!awaitingPick && !onQuestions && !(recovering && !verified) && (
+          {!awaitingPick && !(recovering && !verified) && (
             <label>
               {recovering ? 'New password' : 'Password'}
               <PasswordInput
@@ -112,38 +110,14 @@ export function Login({ onSignedIn, theme, onThemeChange, onOpenSettings, notice
               />
             </label>
           )}
-          {onQuestions && login.sets.length > 0 && (
-            <RecoveryQuestions
-              sets={login.sets}
-              value={login.choices}
-              onChange={login.setChoices}
-            />
-          )}
-          {(login.error || login.setsError) && (
+          {login.error && (
             <p className="login-error" role="alert">
-              {login.error || login.setsError}
+              {login.error}
             </p>
           )}
           {!awaitingPick && (
-            <button
-              type="submit"
-              className="login-submit"
-              disabled={login.busy || mode === null || (onQuestions && login.sets.length === 0)}
-            >
-              {creating
-                ? onQuestions
-                  ? 'Create account'
-                  : 'Continue'
-                : recovering
-                  ? verified
-                    ? 'Reset password'
-                    : 'Verify answers'
-                  : 'Continue'}
-            </button>
-          )}
-          {onQuestions && (
-            <button type="button" className="profile-link" onClick={login.backToCredentials}>
-              Back
+            <button type="submit" className="login-submit" disabled={login.busy || mode === null}>
+              {recovering ? (verified ? 'Reset password' : 'Verify answers') : 'Continue'}
             </button>
           )}
           {!creating && !recovering && username && (

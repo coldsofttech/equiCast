@@ -62,3 +62,10 @@ wheelhouse/
 
 # Node (the desktop front end); its build output is covered by dist/ above
 node_modules/
+
+# Playwright traces and screenshots
+test-results/
+test-report/
+
+# Vitest cache
+.vitest/

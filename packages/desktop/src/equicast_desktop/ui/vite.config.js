@@ -54,6 +54,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.js'],
+    reporters: ['default', ['html', { singleFile: true }]],
+    outputFile: { html: 'test-report/index.html' },
     include: ['src/**/*.test.{js,jsx}'],
     coverage: {
       provider: 'v8',

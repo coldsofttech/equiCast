@@ -41,6 +41,14 @@ npm run coverage                     # with coverage
 
 Both suites require 80% coverage.
 
+## Test reports
+
+Every pytest run writes a self-contained HTML report to `test-report/desktop.html`, under the folder you run it from, and prints the 25 slowest tests. Sort the report by duration to find the rest. A later run, such as the integration tests, overwrites it.
+
+`npm test` writes `test-report/index.html` in the front end folder, with the time each test took.
+
+CI uploads `pytest-report-desktop-*` artifacts (unit tests on Python 3.14, integration tests on 3.15, the only version they run on) and `vitest-report`.
+
 ## Writing tests
 
 - Python: put a test in `unit/` unless it starts real processes or opens the window. Use `tmp_path`

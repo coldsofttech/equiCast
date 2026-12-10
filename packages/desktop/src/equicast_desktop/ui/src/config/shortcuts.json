@@ -30,6 +30,18 @@
     "detail": "Opens this page."
   },
   {
+    "id": "back",
+    "keys": ["Alt", "←"],
+    "action": "Go back",
+    "detail": "Returns to the page you came from."
+  },
+  {
+    "id": "next",
+    "keys": ["Alt", "→"],
+    "action": "Go forward",
+    "detail": "Returns to the page you went back from."
+  },
+  {
     "id": "close",
     "keys": ["Esc"],
     "action": "Close a dialog",
@@ -38,6 +50,7 @@
   {
     "id": "results",
     "keys": ["↑", "↓"],
+    "either": true,
     "action": "Move through search results",
     "detail": "Moves between the search box and its results. Press Enter on a result to open it."
   }

@@ -1,0 +1,11 @@
+[
+  ["Ctrl + K", "Search tickers", "Opens the search from any page. Press it again to close."],
+  ["Ctrl + Shift + K", "Screener", "Opens the Screener. When you are already there, it moves to the ticker box."],
+  ["Ctrl + Shift + A", "All accounts", "Opens the page listing all your accounts."],
+  ["Ctrl + Shift + H", "Dashboard", "Opens the Dashboard, your home page."],
+  ["F1", "Help", "Opens this page."],
+  ["Alt + ←", "Go back", "Returns to the page you came from."],
+  ["Alt + →", "Go forward", "Returns to the page you went back from."],
+  ["Esc", "Close a dialog", "Closes the search or any dialog, such as Create account."],
+  ["↑ / ↓", "Move through search results", "Moves between the search box and its results. Press Enter on a result to open it."]
+]

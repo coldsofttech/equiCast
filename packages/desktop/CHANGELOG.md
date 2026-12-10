@@ -4,8 +4,25 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- Help now shows the arrow keys as either key, not both pressed together.
+- Balances are shown again after signing in, instead of staying hidden from the last account.
+- Profile no longer shows a saved message after you edit security answers or remove your photo.
+
+### Changed
+
+- An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
+- Every instrument type now has its own coloured badge, not only stocks and ETFs, and badges are easier to read in the light theme.
+- The app window now opens at 1280×720.
+- A new account is saved as soon as you choose a username and password; security questions are asked next, until you answer them.
+
 ### Added
 
+- Back and Next arrows on every page that has somewhere to go, also on Alt+Left and Alt+Right.
+- Browser tests of Settings, Help, keyboard shortcuts, sample file imports, hidden balances and password fields, some using live market data.
+- HTML test reports with test timings, from local runs and as CI downloads.
+- Browser tests of the UI, including profile settings, run on demand, with a plain-English report of what passed and failed.
 - The equiCast desktop app for Windows: a native window for managing your investments, with everything kept on your own computer. Needs Python 3.14 or newer when installed as a package.
 - A Windows setup and a portable zip, with their checksums.
 - A `--no-window` mode that only serves the app, so you can use it in a browser.

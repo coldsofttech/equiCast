@@ -2,13 +2,13 @@ import './Help.css';
 import { shortcuts } from '../../../../utils/shortcuts.js';
 import { useOutOfView } from '../../../screener/hooks/useOutOfView.js';
 
-/** @param {{ keys: string[] }} props */
-function Keys({ keys }) {
+/** @param {{ keys: string[], either?: boolean }} props `either` marks keys that are alternatives. */
+function Keys({ keys, either = false }) {
   return (
     <span className="help-keys">
       {keys.map((key, index) => (
         <span key={key}>
-          {index > 0 && <span aria-hidden="true"> + </span>}
+          {index > 0 && <span aria-hidden="true">{either ? ' / ' : ' + '}</span>}
           <kbd className="help-key">{key}</kbd>
         </span>
       ))}
@@ -45,10 +45,10 @@ export function Help() {
             </tr>
           </thead>
           <tbody>
-            {shortcuts.map(({ id, keys, action, detail }) => (
+            {shortcuts.map(({ id, keys, either, action, detail }) => (
               <tr key={id}>
                 <td>
-                  <Keys keys={keys} />
+                  <Keys keys={keys} either={either} />
                 </td>
                 <td>
                   <strong>{action}</strong>

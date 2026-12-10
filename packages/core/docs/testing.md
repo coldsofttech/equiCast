@@ -28,6 +28,12 @@ uv run pytest -n auto                                       # all unit tests, in
 
 The root `pyproject.toml` requires 80% coverage across all packages, so a run of a few tests fails on coverage unless you pass `--no-cov`.
 
+## Test reports
+
+Every pytest run writes a self-contained HTML report to `test-report/core.html`, under the folder you run it from, and prints the 25 slowest tests. Sort the report by duration to find the rest. A later run, such as the integration tests, overwrites it.
+
+CI uploads the reports of the Python 3.14 runs as `pytest-report-<package>-<unit|int>-<os>-<version>` artifacts.
+
 ## Parallel runs
 
 `pytest-xdist` is a development dependency. Add `-n auto` to spread tests across CPU cores; CI does this for both unit and integration tests. Tests must not depend on each other or on shared state such as fixed ports or fixed file paths, because they can run in any order and in different processes. Use pytest's `tmp_path` for files.

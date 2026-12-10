@@ -2,7 +2,20 @@ import './InstrumentLabel.css';
 import { useState } from 'react';
 import config from '../../../config/config.json';
 
-const TYPE_LABELS = new Map([['equity', 'Stock']]);
+// Types arrive as codes (MUTUALFUND) or names (Mutual Fund), so both are matched without spaces.
+const TYPE_LABELS = new Map([
+  ['equity', 'Stock'],
+  ['mutualfund', 'Fund'],
+  ['index', 'Index'],
+  ['currency', 'Currency'],
+  ['future', 'Futures'],
+  ['cryptocurrency', 'Cryptocurrency'],
+]);
+// Spellings that share one colour.
+const TYPE_STYLES = new Map([
+  ['mutualfund', 'fund'],
+  ['futures', 'future'],
+]);
 const ICON_SIZE = config.glyphs.size;
 
 const CHART = ['M3 3v18h18', 'M7 15l4-4 3 3 5-6'];
@@ -94,9 +107,10 @@ export function InstrumentIcon({ url, symbol, type }) {
  */
 export function TypeBadge({ type }) {
   if (!type) return null;
+  const key = type.toLowerCase().replace(/[^a-z]/g, '');
   return (
-    <span className={`type-badge type-badge-${type.toLowerCase()}`}>
-      {TYPE_LABELS.get(type.toLowerCase()) ?? type}
+    <span className={`type-badge type-badge-${TYPE_STYLES.get(key) ?? key}`}>
+      {TYPE_LABELS.get(key) ?? type}
     </span>
   );
 }

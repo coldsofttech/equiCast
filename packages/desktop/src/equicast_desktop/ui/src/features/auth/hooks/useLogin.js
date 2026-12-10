@@ -7,8 +7,6 @@ import {
   resetPassword,
   verifyRecovery,
 } from '../../../api/auth/index.js';
-import { emptyChoices } from '../../../shared/components/RecoveryQuestions/RecoveryQuestions.jsx';
-import { useRecoveryQuestions } from '../../../hooks/useRecoveryQuestions.js';
 import config from '../../../config/config.json';
 
 /** Fewer accounts than this are shown as profile tiles; more use the username field. */
@@ -29,15 +27,11 @@ export function useLogin(onSignedIn, initialNotice = '') {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(initialNotice);
-  const [choices, setChoices] = useState(emptyChoices);
   const [prompt, setPrompt] = useState([]);
   const [answers, setAnswers] = useState(emptyAnswers);
   const [confirm, setConfirm] = useState('');
   // Resetting a password has two steps: the answers, then the new password.
   const [verified, setVerified] = useState(false);
-  // Creating an account has two steps: username and password, then the security questions.
-  const [questionsStep, setQuestionsStep] = useState(false);
-  const { sets, error: setsError } = useRecoveryQuestions();
 
   useEffect(() => {
     let active = true;
@@ -70,10 +64,6 @@ export function useLogin(onSignedIn, initialNotice = '') {
       setError('The new passwords do not match');
       return;
     }
-    if (mode === 'create' && !questionsStep) {
-      setQuestionsStep(true);
-      return;
-    }
     setBusy(true);
     try {
       if (mode === 'recover' && !verified) {
@@ -92,9 +82,7 @@ export function useLogin(onSignedIn, initialNotice = '') {
         return;
       }
       const user =
-        mode === 'signin'
-          ? await login(username, password)
-          : await register(username, password, choices);
+        mode === 'signin' ? await login(username, password) : await register(username, password);
       onSignedIn(user);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -110,16 +98,9 @@ export function useLogin(onSignedIn, initialNotice = '') {
     setPassword('');
     setConfirm('');
     setAnswers(emptyAnswers());
-    setChoices(emptyChoices());
     setVerified(false);
-    setQuestionsStep(false);
     setError('');
     setNotice('');
-  }
-
-  function backToCredentials() {
-    setQuestionsStep(false);
-    setError('');
   }
 
   async function forgot() {
@@ -161,8 +142,6 @@ export function useLogin(onSignedIn, initialNotice = '') {
     picking,
     awaitingPick: picking && !username,
     verified,
-    questionsStep,
-    backToCredentials,
     accounts,
     pictures,
     username,
@@ -171,14 +150,10 @@ export function useLogin(onSignedIn, initialNotice = '') {
     setPassword,
     confirm,
     setConfirm,
-    choices,
-    setChoices,
     prompt,
     answers,
     setAnswers,
-    sets,
     error,
-    setsError,
     notice,
     busy,
     submit,

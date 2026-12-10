@@ -14,8 +14,8 @@ icon_file = "equicast.ico"
 
 # The size the window opens at, in pixels.
 [window]
-width = 1024
-height = 768
+width = 1280
+height = 720
 
 # The loading screen shown while the app starts; its title is the app title.
 [loading]
