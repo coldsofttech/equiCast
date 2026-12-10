@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.e2e.data import load
+from tests.e2e.fixtures.throttle import wait_for_turn
 from tests.e2e.flows.importing import create_investment_account, import_file
-from tests.e2e.flows.search import LIVE_TIMEOUT, go_to, skip_if_unavailable
+from tests.e2e.flows.search import SLOW_TIMEOUT, go_to, skip_if_unavailable
 from tests.e2e.flows.settings import (
     SETTINGS,
     change,
@@ -24,6 +25,8 @@ if TYPE_CHECKING:
 pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("pause_after_test")]
 
 _STOCK = load("market")["stock"]
+# The least time between two live calls, in seconds, across every worker.
+_PAUSE = 5.0
 _OTHER = {"average_cost": "per_transaction", "per_transaction": "average_cost"}
 
 
@@ -39,12 +42,20 @@ def test_a_holding_without_shares_can_be_added_under_either_type(page: Page, kin
     page.get_by_role("button", name="Add Holding").click()
     form = page.get_by_role("dialog", name="Add holding")
     form.get_by_role("searchbox").fill(_STOCK)
+    wait_for_turn(_PAUSE)
     form.get_by_role("searchbox").press("Enter")
     found = form.get_by_role("button").filter(has_text=_STOCK).first
-    expect(found).to_be_visible(timeout=LIVE_TIMEOUT)
+    expect(found).to_be_visible(timeout=SLOW_TIMEOUT)
     skip_if_unavailable(page)
-    found.click()
-    expect(page.locator(".holding-position").filter(has_text=_STOCK)).to_be_visible()
+    wait_for_turn(_PAUSE)
+    # The screen says nothing when saving fails, so the answer itself is checked.
+    with page.expect_response(
+        lambda r: r.request.method == "POST" and r.url.endswith("/holdings"), timeout=SLOW_TIMEOUT
+    ) as saved:
+        found.click()
+    assert saved.value.ok, f"{saved.value.status}: {saved.value.text()}"
+    held = page.locator(".holding-position").filter(has_text=_STOCK)
+    expect(held).to_be_visible(timeout=SLOW_TIMEOUT)
 
     change(page, {"Transaction type": _OTHER[kind]})
 

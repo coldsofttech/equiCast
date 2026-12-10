@@ -6,13 +6,16 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tests.e2e.flows.search import LIVE_TIMEOUT, go_to
+from tests.e2e.fixtures.throttle import wait_for_turn
+from tests.e2e.flows.search import LIVE_TIMEOUT, SLOW_TIMEOUT, go_to, skip_if_unavailable
 
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
 # The sample exports shared with the core and api tests.
 _FIXTURES = Path(__file__).resolve().parents[5] / "tests" / "fixtures" / "imports"
+# The least time between two files being read, in seconds, as each looks its symbols up live.
+_PAUSE = 5.0
 
 
 def create_investment_account(page: Page, name: str = "ISA") -> str:
@@ -51,12 +54,13 @@ def choose_file(page: Page, content: str, source: str = "Generic") -> None:
     go_to(page, "/import")
     button = page.get_by_role("button", name="Import…")
     # A failed check records what the page showed; a failed click does not.
-    expect(button).to_be_visible()
+    expect(button).to_be_visible(timeout=SLOW_TIMEOUT)
     button.click()
     with page.expect_file_chooser() as chooser:
         page.get_by_role("list", name="File types").get_by_role("button").filter(
             has_text=source
         ).click()
+    wait_for_turn(_PAUSE)
     chooser.value.set_files(
         files={"name": "positions.csv", "mimeType": "text/csv", "buffer": content.encode()}
     )
@@ -65,7 +69,11 @@ def choose_file(page: Page, content: str, source: str = "Generic") -> None:
 def expect_review(page: Page) -> None:
     from playwright.sync_api import expect
 
-    expect(page.locator("#import-review-title")).to_be_visible(timeout=LIVE_TIMEOUT)
+    title = page.locator("#import-review-title")
+    answer = title.or_(page.get_by_role("alert")).first
+    expect(answer).to_be_visible(timeout=LIVE_TIMEOUT)
+    skip_if_unavailable(page)
+    expect(title).to_be_visible()
 
 
 def open_sections(page: Page) -> None:
@@ -81,7 +89,15 @@ def commit(page: Page) -> None:
     button = page.get_by_role("button", name=re.compile(r"^Import \d+"))
     expect(button).to_be_enabled(timeout=LIVE_TIMEOUT)
     button.click()
-    expect(page.locator("#account-title")).to_be_visible(timeout=LIVE_TIMEOUT)
+    expect(page.locator("#account-title")).to_be_visible(timeout=SLOW_TIMEOUT)
+
+
+def expect_shares(page: Page, ticker: str, shares: int) -> None:
+    from playwright.sync_api import expect
+
+    row = page.locator(".holding-position").filter(has_text=ticker)
+    expected = re.compile(rf"(?<![\d.,]){shares} shares? ·")
+    expect(row).to_contain_text(expected, timeout=LIVE_TIMEOUT)
 
 
 def import_file(page: Page, content: str, pie: str | None = None, source: str = "Generic") -> None:
