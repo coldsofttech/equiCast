@@ -5,7 +5,7 @@ built in, so there is no server to set up, and your data stays on your own compu
 
 ## What it does
 
-- **Dashboard**: your net worth, and each account's value and profit or loss.
+- **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists.
 - **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
   rebalance, and move holdings between them.
 - **Performance**: value over time against what you invested, sector, asset and market cap

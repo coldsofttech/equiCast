@@ -8,7 +8,7 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { useDragOrder } from '../../hooks/useDragOrder.js';
 import { useTableView } from '../../hooks/useTableView.js';
-import { useWatchlistRows } from '../../hooks/useWatchlistRows.js';
+import { useWatchlistRows } from '../../../../hooks/useWatchlistRows.js';
 import { TableFilter } from '../TableControls/TableFilter.jsx';
 import { TablePager } from '../TableControls/TablePager.jsx';
 import { WatchlistTable } from './WatchlistTable.jsx';
@@ -16,7 +16,7 @@ import { WatchlistTable } from './WatchlistTable.jsx';
 /**
  * The open watchlist: its heading with the filter and actions, then the table and pages.
  * @param {object} props
- * @param {import('../../hooks/useWatchlists.js').Watchlist} props.list
+ * @param {import('../../../../hooks/useWatchlists.js').Watchlist} props.list
  * @param {import('react').ReactNode} props.heading The list's name and description.
  * @param {import('react').ReactNode} props.actions What can be done with the list.
  * @param {() => void} props.onChanged Called when symbols were removed.

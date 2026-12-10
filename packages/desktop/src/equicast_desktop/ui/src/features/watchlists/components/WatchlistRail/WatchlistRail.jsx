@@ -14,7 +14,7 @@ const { routes } = config.dock;
 /**
  * The built-in lists, then the user's own, which can be rearranged.
  * @param {object} props
- * @param {import('../../hooks/useWatchlists.js').Watchlist[]} props.lists
+ * @param {import('../../../../hooks/useWatchlists.js').Watchlist[]} props.lists
  * @param {number | undefined} props.selected
  * @param {{ key: string, item_count: number | null }[]} [props.builtIns]
  * @param {string} [props.selectedBuiltIn]

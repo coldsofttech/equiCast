@@ -20,7 +20,7 @@ import { WatchlistForm } from '../../components/WatchlistForm/WatchlistForm.jsx'
 import { WatchlistRail } from '../../components/WatchlistRail/WatchlistRail.jsx';
 import { WatchlistPanel } from '../../components/WatchlistTable/WatchlistPanel.jsx';
 import { useBuiltIns } from '../../hooks/useBuiltIns.js';
-import { useWatchlists } from '../../hooks/useWatchlists.js';
+import { useWatchlists } from '../../../../hooks/useWatchlists.js';
 import { BUILT_INS } from '../../utils/builtIns.js';
 
 const { routes } = config.dock;

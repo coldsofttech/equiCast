@@ -5,7 +5,7 @@ import { BsPencil, BsPinAngle, BsPinAngleFill, BsPlusLg, BsStar, BsTrash } from 
  * What can be done with the open watchlist. The default one cannot be deleted; deleting any
  * other asks to be confirmed.
  * @param {object} props
- * @param {import('../../hooks/useWatchlists.js').Watchlist} props.list
+ * @param {import('../../../../hooks/useWatchlists.js').Watchlist} props.list
  * @param {() => void} props.onAdd
  * @param {() => void} props.onRename
  * @param {() => void} props.onDefault

@@ -7,7 +7,7 @@ import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
-import { useRefreshTick } from '../../hooks/useRefreshTick.js';
+import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 
 /**
  * @typedef {{ id: number, name: string, description: string, icon: string, account_type: string, vendor: string,

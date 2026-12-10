@@ -1,3 +1,4 @@
+import '../../../../styles/watchlistTable.css';
 import './WatchlistTable.css';
 import config from '../../../../config/config.json';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';

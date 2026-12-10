@@ -54,6 +54,13 @@
     "detail": "Returns to the page you went back from."
   },
   {
+    "id": "reorder",
+    "keys": ["↑", "↓"],
+    "either": true,
+    "action": "Reorder watchlists",
+    "detail": "With a drag grip focused, moves that watchlist or instrument up or down."
+  },
+  {
     "id": "close",
     "keys": ["Esc"],
     "action": "Close a dialog",

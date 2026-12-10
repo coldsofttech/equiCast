@@ -1,5 +1,5 @@
-import config from '../../../../config/config.json';
-import { profitClass } from '../../../../utils/profit.js';
+import config from '../../../config/config.json';
+import { profitClass } from '../../../utils/profit.js';
 
 const PERCENT_DECIMALS = config.format.percentDecimals;
 

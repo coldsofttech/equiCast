@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../config/config.json';
 
 const RETRY_MS = config.polling.pricesRetryMs;
 

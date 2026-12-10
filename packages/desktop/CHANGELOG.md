@@ -22,6 +22,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Help lists the arrow keys that reorder watchlists and their instruments.
+- The Dashboard shows your pinned watchlists, with the first five instruments of the one you choose.
 - Watchlists page (Ctrl+Shift+W): your own lists of instruments showing type, price and trend; drag to reorder; built-in lists (your holdings and movers, global markets, winners and losers, 52-week high and low, dividend yield, ex-dividend soon), each with its count; follow from a ticker page or Screener result with the star (Ctrl+D on a ticker page); add instruments by searching. The default list can't be deleted.
 - Back and Next arrows on every page that has somewhere to go, also on Alt+Left and Alt+Right.
 - Browser tests of Settings, Help, keyboard shortcuts, file imports and their history, hidden balances and password fields, some using live market data.

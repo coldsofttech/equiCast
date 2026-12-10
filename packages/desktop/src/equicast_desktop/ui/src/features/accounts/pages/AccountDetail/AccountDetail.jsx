@@ -26,7 +26,7 @@ import { useAccountSummary } from '../../hooks/useAccountSummary.js';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
 import { accountStats, accountSummaryItems, combineHoldings } from '../../utils/accountSummary.js';
 import { useImportFile } from '../../hooks/useImportFile.js';
-import { useRefreshTick } from '../../hooks/useRefreshTick.js';
+import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';

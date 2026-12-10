@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { useTableView } from '../../hooks/useTableView.js';
-import { useWatchlistRows } from '../../hooks/useWatchlistRows.js';
+import { useWatchlistRows } from '../../../../hooks/useWatchlistRows.js';
 import { BUILT_INS, rankColumn } from '../../utils/builtIns.js';
 import { AccountSelect } from '../BuiltInFilters/AccountSelect.jsx';
 import { PeriodSwitch } from '../BuiltInFilters/PeriodSwitch.jsx';

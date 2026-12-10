@@ -8,9 +8,9 @@ import {
   TypeBadge,
 } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { formatMoneyCompact } from '../../../../utils/format.js';
-import { formatFigure } from '../../utils/figures.js';
+import { formatFigure } from '../../../../utils/figures.js';
 import { NoteCell } from '../NoteCell/NoteCell.jsx';
-import { PercentCell } from './PercentCell.jsx';
+import { PercentCell } from '../../../../shared/components/PercentCell/PercentCell.jsx';
 
 const { routes } = config.dock;
 const PERCENT_DECIMALS = config.format.percentDecimals;

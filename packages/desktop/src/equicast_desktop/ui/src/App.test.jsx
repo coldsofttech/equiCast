@@ -15,6 +15,7 @@ function mockApi({ registered }) {
       else if (path.endsWith('/status')) body = { registered };
       else if (path.endsWith('/recovery/questions')) body = { sets: [] };
       else if (/\/users\/me\/accounts$/.test(path)) body = [];
+      else if (/\/users\/me\/watchlists$/.test(path)) body = [];
       else if (/\/users\/me\/recovery$/.test(path)) body = { questions: [1, 2, 3] };
       return new Response(JSON.stringify(body), { status: 200 });
     }),

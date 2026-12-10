@@ -1,5 +1,5 @@
-import config from '../../../config/config.json';
-import { formatPrice } from '../../../utils/format.js';
+import config from '../config/config.json';
+import { formatPrice } from '../utils/format.js';
 
 const { fineBelow, fineDecimals } = config.watchlists;
 const PRICE_DECIMALS = config.format.priceDecimals;

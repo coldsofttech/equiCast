@@ -2,7 +2,7 @@ import { SummaryStrip } from '../../../../shared/components/SummaryStrip/Summary
 import { PieHeading } from '../../components/PieHeading/PieHeading.jsx';
 import { PieHighlights } from '../../components/PieHighlights/PieHighlights.jsx';
 import { usePieSummary } from '../../hooks/usePieSummary.js';
-import { useRefreshTick } from '../../hooks/useRefreshTick.js';
+import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { pieStats, pieSummaryItems } from '../../utils/pieSummary.js';
 import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';

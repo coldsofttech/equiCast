@@ -3,9 +3,9 @@ import {
   getBuiltInQuotes,
   getWatchlistItems,
   getWatchlistQuotes,
-} from '../../../api/watchlists/index.js';
-import config from '../../../config/config.json';
-import { mergeRows } from '../utils/rows.js';
+} from '../api/watchlists/index.js';
+import config from '../config/config.json';
+import { mergeRows } from '../utils/watchlistRows.js';
 
 const { pendingRetryMs, pendingRetries } = config.watchlists;
 
@@ -17,7 +17,7 @@ const { pendingRetryMs, pendingRetries } = config.watchlists;
 export function useWatchlistRows(id) {
   const [state, setState] = useState({
     id: /** @type {number | string | undefined} */ (undefined),
-    rows: /** @type {import('../utils/rows.js').Row[]} */ ([]),
+    rows: /** @type {import('../utils/watchlistRows.js').Row[]} */ ([]),
     error: '',
   });
   const [version, setVersion] = useState(0);

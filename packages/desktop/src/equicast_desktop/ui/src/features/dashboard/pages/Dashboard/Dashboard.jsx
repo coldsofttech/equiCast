@@ -7,11 +7,13 @@ import { Icon } from '../../../../icons/Icon.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
+import { PinnedWatchlist } from '../../components/PinnedWatchlist/PinnedWatchlist.jsx';
 
 /**
  * @typedef {{ id: number, name: string, icon: string, account_type: string, value: number,
  *   profit: number, profit_pct: number, holdings_count: number, pies_count: number }} Account
- * @typedef {{ id: number, currency?: string, first_name?: string, last_name?: string, username?: string }} User
+ * @typedef {{ id: number, currency?: string, first_name?: string, last_name?: string, username?: string,
+ *   live_refresh_minutes?: number }} User
  */
 
 const { defaultCurrency, mask, shortMask } = config.format;
@@ -122,6 +124,8 @@ export function Dashboard({ user, balancesHidden = false }) {
             </ul>
           )}
         </section>
+
+        <PinnedWatchlist refreshMinutes={user.live_refresh_minutes} />
 
         <section aria-labelledby="goals-title">
           <h2 id="goals-title" className="section-title">

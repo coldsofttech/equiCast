@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listWatchlists } from '../../../api/watchlists/index.js';
+import { listWatchlists } from '../api/watchlists/index.js';
 
 /** @typedef {{ id: number, name: string, description: string, icon: string | null, is_default: boolean,
  *   pinned: boolean, item_count: number }} Watchlist */
