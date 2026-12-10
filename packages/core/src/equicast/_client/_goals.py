@@ -40,6 +40,7 @@ class Goals:
         custom_purpose: str = "",
         description: str = "",
         sources: Iterable[GoalSource] = (),
+        icon: str | None = None,
     ) -> Goal:
         """Create a goal."""
         return self._store._create(
@@ -51,6 +52,7 @@ class Goals:
             custom_purpose,
             description,
             sources,
+            icon,
         )
 
     def update(
@@ -62,6 +64,7 @@ class Goals:
         target_date: str | None = None,
         custom_purpose: str = "",
         description: str = "",
+        icon: str | None = None,
     ) -> Goal:
         """Change a goal's details."""
         return self._store._change(
@@ -73,6 +76,7 @@ class Goals:
             target_date,
             custom_purpose,
             description,
+            icon,
         )
 
     def set_sources(self, goal_id: int, sources: Iterable[GoalSource]) -> Goal:

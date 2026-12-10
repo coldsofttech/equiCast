@@ -97,3 +97,10 @@ def test_invalid_goals_are_refused(
     client: TestClient, account: int, changes: dict[str, Any], status: int
 ) -> None:
     assert _add(client, account, **changes).status_code == status
+
+
+def test_the_icon_is_kept_until_cleared(client: TestClient, account: int) -> None:
+    goal = _add(client, account, icon="bs:BsHouse").json()
+    kept = client.patch(f"{URL}/{goal['id']}", json={"name": "Home"}).json()
+    cleared = client.patch(f"{URL}/{goal['id']}", json={"icon": None}).json()
+    assert (goal["icon"], kept["icon"], cleared["icon"]) == ("bs:BsHouse", "bs:BsHouse", None)

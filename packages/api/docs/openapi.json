@@ -862,6 +862,19 @@
             ],
             "title": "Description"
           },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null to clear it.",
+            "title": "Icon"
+          },
           "name": {
             "anyOf": [
               {
@@ -943,6 +956,21 @@
             "maxLength": 500,
             "title": "Description",
             "type": "string"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              "bs:BsHouse"
+            ],
+            "title": "Icon"
           },
           "name": {
             "examples": [
@@ -1076,6 +1104,17 @@
             "title": "Description",
             "type": "string"
           },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -1164,6 +1203,7 @@
           "purpose",
           "custom_purpose",
           "description",
+          "icon",
           "target_amount",
           "target_date",
           "status",

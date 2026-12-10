@@ -20,6 +20,12 @@ goal = session.goals.add(
 `buy_home`, `buy_car`, `holiday`, `emergency_fund`, `retirement`, `education`, `wedding` and
 `other`, which needs a `custom_purpose`.
 
+## Icon
+
+`add` and `update` take an optional `icon`, a name of up to 100 characters that is stored with the
+goal for your application to display. It defaults to `None`. `update` replaces all the details, so
+pass the current `icon` again to keep it.
+
 ## Sources
 
 Each source is an account or a pie, with a share:

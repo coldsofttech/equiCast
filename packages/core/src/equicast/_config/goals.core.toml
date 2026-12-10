@@ -4,6 +4,7 @@
 name = 80
 description = 500
 custom_purpose = 40
+icon = 100
 
 [choices]
 purposes = [

@@ -36,6 +36,7 @@ class Goal:
     created_at: str
     updated_at: str
     sources: tuple[GoalSource, ...] = ()
+    icon: str | None = None
 
 
 @dataclass(frozen=True)

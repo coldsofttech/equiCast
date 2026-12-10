@@ -25,6 +25,7 @@ class _GoalRow(NamedTuple):
     purpose: str
     custom_purpose: str
     description: str
+    icon: str | None
     target_amount: float
     target_date: str | None
     status: str

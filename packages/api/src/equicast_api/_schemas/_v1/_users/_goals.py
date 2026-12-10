@@ -46,6 +46,7 @@ class GoalDetails(BaseModel):
     custom_purpose: str = Field(default="", max_length=40, description="Needed for 'other'.")
     description: str = Field(default="", max_length=500, description="Optional notes.")
     sources: list[GoalSourceDetails] = Field(default_factory=list, max_length=500)
+    icon: str | None = Field(default=None, max_length=100, examples=["bs:BsHouse"])
 
 
 class GoalChanges(BaseModel):
@@ -57,6 +58,7 @@ class GoalChanges(BaseModel):
     target_date: date | None = Field(default=None, description="Null to clear it.")
     custom_purpose: str | None = Field(default=None, max_length=40)
     description: str | None = Field(default=None, max_length=500)
+    icon: str | None = Field(default=None, max_length=100, description="Null to clear it.")
 
 
 class GoalOrder(BaseModel):
@@ -88,6 +90,7 @@ class GoalResponse(BaseModel):
     purpose: GoalPurpose
     custom_purpose: str
     description: str
+    icon: str | None
     target_amount: float
     target_date: date | None
     status: GoalStatus

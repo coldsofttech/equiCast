@@ -19,6 +19,7 @@ class GoalTable(Base):
     purpose: Mapped[str]
     custom_purpose: Mapped[str] = mapped_column(default="", server_default="")
     description: Mapped[str] = mapped_column(default="", server_default="")
+    icon: Mapped[str | None]
     target_amount: Mapped[float]
     target_date: Mapped[str | None]
     status: Mapped[str] = mapped_column(default="active", server_default="active")

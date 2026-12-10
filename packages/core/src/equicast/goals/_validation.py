@@ -39,6 +39,7 @@ def _validate(
     target_date: str | None,
     custom_purpose: str,
     description: str,
+    icon: str | None,
 ) -> dict[str, Any]:
     """Return the cleaned details, or raise ``ValidationError`` if any are invalid."""
     from datetime import date
@@ -49,10 +50,12 @@ def _validate(
     description = description.strip()
     custom_purpose = custom_purpose.strip() if purpose == "other" else ""
     target_date = (target_date or "").strip() or None
+    icon = (icon or "").strip() or None
     if not name:
         raise ValidationError("name must not be empty")
     _check_length("name", name, "name")
     _check_length("description", description, "description")
+    _check_length("icon", icon or "", "icon")
     if purpose not in _section("choices")["purposes"]:
         raise ValidationError("choose one of the goal purposes")
     if purpose == "other" and not custom_purpose:
@@ -70,6 +73,7 @@ def _validate(
         "purpose": purpose,
         "custom_purpose": custom_purpose,
         "description": description,
+        "icon": icon,
         "target_amount": float(target_amount),
         "target_date": target_date,
     }

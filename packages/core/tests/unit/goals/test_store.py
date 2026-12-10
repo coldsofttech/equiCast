@@ -79,3 +79,9 @@ def test_removing_an_accounts_pies_removes_both_kinds_of_source(money: SimpleNam
     money.pies.delete_for_account(money.account)
     assert money.store._get(1, whole.id).sources == ()
     assert money.store._get(1, part.id).sources == ()
+
+
+def test_a_goals_icon_is_kept_and_can_be_cleared(money: SimpleNamespace) -> None:
+    goal = _add(money, icon="bs:BsHouse")
+    assert goal.icon == "bs:BsHouse"
+    assert money.store._change(1, goal.id, "House", "buy_home", 5000).icon is None

@@ -75,6 +75,7 @@ class _GoalsPart(_WorthPart):
         custom_purpose: str = "",
         description: str = "",
         sources: Iterable[GoalSource] = (),
+        icon: str | None = None,
     ) -> Goal:
         """Add a goal after the user's others.
 
@@ -85,7 +86,9 @@ class _GoalsPart(_WorthPart):
         """
         from equicast.goals._validation import _validate
 
-        values = _validate(name, purpose, target_amount, target_date, custom_purpose, description)
+        values = _validate(
+            name, purpose, target_amount, target_date, custom_purpose, description, icon
+        )
         rows = self._source_rows(user_id, sources)
         now = _now()
         goal_id = self._goals._add(user_id, {**values, "created_at": now, "updated_at": now}, rows)
@@ -101,6 +104,7 @@ class _GoalsPart(_WorthPart):
         target_date: str | None = None,
         custom_purpose: str = "",
         description: str = "",
+        icon: str | None = None,
     ) -> Goal:
         """Store new details. A new target reopens an achieved goal, to be judged afresh.
 
@@ -111,7 +115,7 @@ class _GoalsPart(_WorthPart):
         from equicast.goals._validation import _validate
 
         values: dict[str, Any] = _validate(
-            name, purpose, target_amount, target_date, custom_purpose, description
+            name, purpose, target_amount, target_date, custom_purpose, description, icon
         )
         row = self._require(user_id, goal_id)
         if values["target_amount"] != row.target_amount:

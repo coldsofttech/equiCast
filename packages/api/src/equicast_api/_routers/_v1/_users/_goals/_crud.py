@@ -88,6 +88,7 @@ def create_goal(body: GoalDetails, session: CurrentSession, valuer: Valued) -> G
             body.custom_purpose,
             body.description,
             _sources(body.sources),
+            body.icon,
         )
     return _one(session, valuer, goal.id)
 
@@ -113,6 +114,7 @@ def update_goal(
             target_date,
             current.custom_purpose if body.custom_purpose is None else body.custom_purpose,
             current.description if body.description is None else body.description,
+            body.icon if "icon" in body.model_fields_set else current.icon,
         )
     return _one(session, valuer, goal_id)
 

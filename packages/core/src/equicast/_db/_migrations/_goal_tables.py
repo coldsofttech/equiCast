@@ -15,6 +15,7 @@ def _create() -> None:
         sa.Column("purpose", sa.String(), nullable=False),
         sa.Column("custom_purpose", sa.String(), nullable=False, server_default=""),
         sa.Column("description", sa.String(), nullable=False, server_default=""),
+        sa.Column("icon", sa.String(), nullable=True),
         sa.Column("target_amount", sa.Float(), nullable=False),
         sa.Column("target_date", sa.String(), nullable=True),
         sa.Column("status", sa.String(), nullable=False, server_default="active"),
