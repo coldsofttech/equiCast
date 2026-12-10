@@ -59,5 +59,5 @@ Names load when first used, so importing a package is cheap.
 
 ## Installation
 
-`equicast` needs Python 3.11.5 or newer. Inside the equiCast workspace, `uv sync` from the
+`equicast` needs Python 3.14 or newer. Inside the equiCast workspace, `uv sync` from the
 repository root installs it. The package is not published to PyPI.

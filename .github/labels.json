@@ -1,0 +1,12 @@
+[
+  {
+    "name": "isin-missing",
+    "color": "fbca04",
+    "description": "A holding has no ISIN; reported from the desktop app"
+  },
+  {
+    "name": "ticker-missing",
+    "color": "0e8a16",
+    "description": "A ticker the app could not find; requested from search or the Screener"
+  }
+]

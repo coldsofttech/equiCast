@@ -39,6 +39,8 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 "packages/*/tests/**" = ["S101", "S105", "S106", "S603"]  # assert, subprocess and fake passwords are fine in tests
 "packages/*/scripts/**" = ["T201"]  # scripts print their results
 "packages/*/tools/**" = ["T201"]  # tools print their results
+"automations/**" = ["T201"]  # automations print to the workflow log
+"automations/tests/**" = ["S101"]
 
 [tool.mypy]
 strict = true
@@ -47,6 +49,7 @@ mypy_path = "packages/core/src:packages/api/src:packages/desktop/src"
 files = [
   "packages/core/src",
   "packages/core/tests",
+  "automations",
 ]
 
 [tool.pytest.ini_options]

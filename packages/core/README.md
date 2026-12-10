@@ -80,6 +80,9 @@ anything that starts with an underscore.
 
 - [Python guide](docs/guides/python.md)
 - [Architecture](docs/architecture.md)
+- [Integrations](docs/integrations.md)
+- [Community lists](docs/community.md)
+- [Screener](docs/screener.md)
 - [Development](docs/development.md)
 - [Testing](docs/testing.md)
 - [Security](docs/security.md)

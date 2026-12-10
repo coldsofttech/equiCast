@@ -61,7 +61,7 @@ jobs:
           [ "$core" = true ] && packages+=('"core"')
           [ "$api" = true ] && packages+=('"api"')
           echo "packages=[$(IFS=,; echo "${packages[*]}")]" >> "$GITHUB_OUTPUT"
-          if has '^[^/]+$|^(\.github|docs|scripts|tests|brand)/'; then
+          if has '^[^/]+$|^(\.github|automations|docs|pages|scripts|tests|brand)/'; then
             echo "repo=true" >> "$GITHUB_OUTPUT"
           else
             echo "repo=false" >> "$GITHUB_OUTPUT"
@@ -367,6 +367,12 @@ jobs:
         env:
           SKIP: pytest-core # covered by the test jobs across all Python versions
         run: git ls-files -z . ':(exclude)packages' | xargs -0 uvx pre-commit run --files
+      - name: Check the automations
+        run: |
+          uv run ruff check automations
+          uv run ruff format --check automations
+          uv run mypy automations
+          uv run python -m pytest automations/tests --no-cov
 
   # Single required status check for the branch ruleset. Jobs skipped by the path filter pass.
   ci:
