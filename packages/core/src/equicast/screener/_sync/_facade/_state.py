@@ -46,6 +46,7 @@ class _State:
         self._listings = listings or _all_listings
         self._clock = clock
         self._lock = threading.Lock()
+        self._looking: set[str] = set()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._stopping = False

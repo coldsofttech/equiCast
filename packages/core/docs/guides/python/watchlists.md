@@ -35,6 +35,18 @@ for item in watchlists.items(tech.id):
 - `remove_items` changes nothing if any symbol is not in the list.
 - `reorder_items(id, symbols)` takes every symbol in the list once.
 
+## Figures
+
+`equicast.watchlists.watchlist_quotes` returns price, changes, market cap, P/E, yield, 52-week
+range and a weekly trend for many symbols. Prices come from one bulk request per batch. The trend,
+changes and 52-week range come from the Screener's stored charts, so they are weekly values, and
+are empty (`history_pending`) until a chart has been downloaded.
+
+For a refresh to cover watched symbols whatever the saved scope, give `ScreenerSync` the scope
+`with_tickers(scope, equicast.watched_symbols(guid))`, using `with_tickers` from
+`equicast.screener`. `ScreenerSync.look_up(symbols)` fetches new ones straight away. A symbol the
+Screener does not list has no chart.
+
 ## Errors
 
 `WatchlistExistsError`, `UnknownWatchlistError`, `UnknownWatchlistItemError`,

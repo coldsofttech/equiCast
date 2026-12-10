@@ -1,6 +1,6 @@
 # equicast-api
 
-The HTTP API of equiCast. It serves accounts, holdings, pies, settings, logs and market data
+The HTTP API of equiCast. It serves accounts, holdings, pies, watchlists, settings, logs and market data
 (the Screener and instruments) over a versioned REST interface, so a client never needs to know how
 equiCast stores or fetches anything. It runs on its own, and the same routes are mounted inside the
 equiCast window.
@@ -8,7 +8,7 @@ equiCast window.
 ## What it does
 
 - **One API for the whole app**: sign-in and account recovery, users and their accounts, holdings,
-  pies, ISIN lookups, settings, logs, and market search, prices, news and Screener data.
+  pies, watchlists, ISIN lookups, settings, logs, and market search, prices, news and Screener data.
 - **Closed by default**: requests need an API key in the `X-API-Key` header, and the API refuses
   to start without a key unless authentication is switched off on purpose.
 - **Sign in once**: `POST /api/v1/auth/login` returns a token, sent as `Authorization: Bearer` on

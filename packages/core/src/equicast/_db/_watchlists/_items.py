@@ -138,3 +138,18 @@ class _ItemsPart(_ListsPart):
         session.execute(
             update(WatchlistTable).where(WatchlistTable.id == watchlist_id).values(updated_at=now)
         )
+
+    def _symbols_of_guid(self, guid: str) -> list[str]:
+        """Return every symbol on any watchlist of the user with this GUID, sorted."""
+        from sqlalchemy import select
+
+        from equicast._db.models import UserTable, WatchlistItemTable, WatchlistTable
+
+        query = (
+            select(WatchlistItemTable.symbol)
+            .join(WatchlistTable, WatchlistTable.id == WatchlistItemTable.watchlist_id)
+            .join(UserTable, UserTable.id == WatchlistTable.user_id)
+            .where(UserTable.guid == guid)
+        )
+        with self._database.session() as session:
+            return sorted({symbol.upper() for symbol in session.scalars(query)})

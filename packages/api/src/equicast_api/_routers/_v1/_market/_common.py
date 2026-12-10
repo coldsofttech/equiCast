@@ -71,9 +71,18 @@ def screener_sync_for(guid: str) -> ScreenerSync:
                 website=market.lookup_website,
                 fund_facts=market.lookup_fund_facts,
                 history=market.lookup_history,
-                scope=lambda: _current_scope(get_equicast().screener_scope(guid), store),
+                scope=lambda: _refresh_scope(guid, store),
             )
         return _SYNCS[guid]
+
+
+def _refresh_scope(guid: str, store: ScreenerStore) -> Scope:
+    """Return what a refresh looks up: the user's scope and every symbol they watch."""
+    from equicast.screener import with_tickers
+
+    equicast = get_equicast()
+    scope = _current_scope(equicast.screener_scope(guid), store)
+    return with_tickers(scope, equicast.watched_symbols(guid))
 
 
 def _current_scope(saved: Scope | None, store: ScreenerStore) -> Scope:

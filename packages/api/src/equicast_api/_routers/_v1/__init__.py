@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from equicast_api._routers._v1 import _auth, _logs, _market, _settings, _users, _whoami
-from equicast_api._routers._v1._users import _isin, _ticker_mappings
+from equicast_api._routers._v1._users import _isin, _ticker_mappings, _watchlists
 from equicast_api._routers._v1._users._accounts import (
     _account_allocation,
     _account_history,
@@ -34,6 +34,7 @@ router.include_router(_account_allocation.router)
 router.include_router(_pies.router)
 router.include_router(_pie_history.router)
 router.include_router(_pie_allocation.router)
+router.include_router(_watchlists.router)
 router.include_router(_market.router, prefix="/users/me")
 router.include_router(_market.public_router)
 router.include_router(_whoami.router)
