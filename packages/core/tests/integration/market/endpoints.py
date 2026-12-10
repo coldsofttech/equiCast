@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 QUERY1 = "https://query1.finance.yahoo.com"
 
 
-def raw_json(world: "World", url: str, params: dict[str, Any]) -> dict[str, Any]:
+def raw_json(world: World, url: str, params: dict[str, Any]) -> dict[str, Any]:
     """Serve the three Yahoo endpoints the bulk loaders call directly."""
     path = url.removeprefix(QUERY1)
     if path.startswith("/v7/finance/quote"):

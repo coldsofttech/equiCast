@@ -15,7 +15,7 @@ A guess is a suggestion. It is saved only once the user confirms an import.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING
 
 from equicast._config import _catalog as catalog
 
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from equicast._db._ticker_mappings import TickerMappingRow
 
 #: Looks symbols up for a query, best match first; it may raise when the vendor cannot be reached.
-_Search: TypeAlias = "Callable[[str], list[str]]"
+type _Search = "Callable[[str], list[str]]"
 
 #: Where a symbol came from.
 _SAVED, _ISIN, _TICKER, _NONE = "saved", "isin", "ticker", "none"

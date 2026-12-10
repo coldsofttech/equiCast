@@ -1,0 +1,4 @@
+[screener]
+default_type = "EQUITY"
+fund_type = "ETF"
+default_sort = "market_cap"

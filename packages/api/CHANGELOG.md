@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to `equicast-api` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- The equiCast API as a standalone package that installs from the single `equicast` package, with health and readiness checks.
+- Settings read from `EQUICAST_API_*` environment variables or a `.env` file, plus TOML config files for the Screener defaults.
+- API key protection that can be switched off, errors reported as problem details, and problems written to the equiCast log files.
+- Sign-in that returns a token for the signed-in user's routes under `/api/v1/users/me/...`. Sessions expire after 30 idle minutes and end on sign out, account deletion, and password change or reset.
+- Profile, password change and a forgotten password reset with security questions.
+- Settings for currency, transaction type, tax details, the market data vendor and the log level, and a way to delete your account with its market and Screener data.
+- Investment accounts, holdings found by ticker search, ISIN overrides and a search across them, with values, profit or loss and profit % in your currency.
+- Account value history, summary, sector, asset class, market cap and growth endpoints, counting holdings and pies together.
+- Pies with target percentages that total 100%, and moving holdings between a pie and its account. Pie analytics cover realised profit, growth, allocation, and value and invested amount over time.
+- Transactions per holding, account and pie: list a page at a time, add, change and delete, with shares held and realised profit or loss on each trade.
+- An instrument close endpoint returning the close on a given day with the exchange rate to another currency.
+- Market data for each holding and instrument: price chart with key events, growth, rating, statistics, about, news and dividends, with pages suited to funds, indexes and futures.
+- The Screener: filters, sorting and paging for every security type, ready-made chips, refresh progress and a reset. Each user has their own Screener data and scope.
+- File imports for positions, trades and Trading 212 exports: preview (again if needed), commit, list confirmed imports with their holdings and trades, and manage saved ticker mappings.
+- A `scripts/local.py` helper that switches the equicast packages between PyPI and local checkouts for testing before release.

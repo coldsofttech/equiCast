@@ -2,6 +2,11 @@ name: Dependency review
 
 on:
   pull_request:
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - packages/core/pyproject.toml
+      - packages/api/pyproject.toml
 
 permissions:
   contents: read

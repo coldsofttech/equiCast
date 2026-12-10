@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from equicast.integrations import AveragePriceRow, TradeRow
-
-_Row = TypeVar("_Row", AveragePriceRow, TradeRow)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -155,9 +153,11 @@ def _with_symbols(
     return mapped
 
 
-def _by_destination(rows: Iterable[_Row], destinations: Mapping[str, int]) -> dict[int, list[_Row]]:
+def _by_destination[Row: (AveragePriceRow, TradeRow)](
+    rows: Iterable[Row], destinations: Mapping[str, int]
+) -> dict[int, list[Row]]:
     """Group rows by the pie they go into (``0`` for the account), by their symbol."""
-    groups: dict[int, list[_Row]] = {}
+    groups: dict[int, list[Row]] = {}
     for row in rows:
         groups.setdefault(destinations.get(row.ticker.upper(), 0), []).append(row)
     return groups

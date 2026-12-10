@@ -8,11 +8,12 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 | Package | What it does |
 | --- | --- |
+| `packages/api` | The HTTP API: a thin FastAPI layer that checks input, signs users in and calls `equicast`. It holds no business logic. See its [architecture](../packages/api/docs/architecture.md). |
 | `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. See its [architecture](../packages/core/docs/architecture.md). |
 
 ## How the packages fit together
 
-The application talks to `core`, which owns the user's own data and builds on the other packages. `equicast.market` supplies data, `core` turns price histories into growth and risk figures (`equicast.metrics`), `equicast.screener` keeps a local copy to search, and `equicast.integrations` reads broker files. The vendor is only ever reached through `equicast.market`.
+The application talks to `core`, either directly or over HTTP through `api`, a thin layer that depends only on `equicast` (`core` never imports `api`). `core` owns the user's own data and builds on the other packages. `equicast.market` supplies data, `core` turns price histories into growth and risk figures (`equicast.metrics`), `equicast.screener` keeps a local copy to search, and `equicast.integrations` reads broker files. The vendor is only ever reached through `equicast.market`.
 
 ```mermaid
 flowchart LR
@@ -26,6 +27,8 @@ flowchart LR
     C <--> U[(user database)]
     C -->|screens and searches| S
     A[application] --> C
+    A -->|HTTP| P[equicast api]
+    P -->|calls| C
 ```
 
 ## Workflows

@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from functools import cache
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from threading import Lock
 
-_T = TypeVar("_T")
 
 _last_call: float | None = None
 
@@ -39,7 +38,7 @@ def _wait_for_slot() -> None:
     _last_call = time.monotonic()
 
 
-def _one_at_a_time(method: Callable[..., _T]) -> Callable[..., _T]:
+def _one_at_a_time[T](method: Callable[..., T]) -> Callable[..., T]:
     """Make a provider method wait for other Yahoo Finance requests, throttled and retried.
 
     Requests start at least a second apart. A failed request is retried with exponential
@@ -48,7 +47,7 @@ def _one_at_a_time(method: Callable[..., _T]) -> Callable[..., _T]:
     from functools import wraps
 
     @wraps(method)
-    def wrapper(*args: Any, **kwargs: Any) -> _T:
+    def wrapper(*args: Any, **kwargs: Any) -> T:
         import random
         import time
 

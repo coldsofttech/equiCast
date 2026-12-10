@@ -6,7 +6,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
-- The core library behind equiCast, which never prints or exits so any front end can reuse it. Works with Python 3.11.5 and newer.
+- The core library behind equiCast, which never prints or exits so any front end can reuse it. Works with Python 3.14 and newer.
 - Sign-in with a local user database, with each user's data kept on their own computer, and profiles with a name, username and picture.
 - Password changes that refuse a password you used before, and a forgotten password reset with security questions.
 - Settings for currency, transaction type and tax details, and a way to delete your account.

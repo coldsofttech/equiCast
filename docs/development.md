@@ -5,11 +5,14 @@
 The repository is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/): one lock file and virtual environment for every package.
 
 ```text
+packages/api/          the equicast-api package: the HTTP API (src, tests, scripts, docs)
 packages/core/         the equicast package (src, tests, scripts, docs)
 pyproject.toml     workspace members, dev dependencies and tool configuration
 uv.lock            locked dependencies (commit this file)
 .python-version    Python version used for development
 ```
+
+`equicast-api` depends on `equicast` through the workspace, so both are installed together by `uv sync`.
 
 Each package's `pyproject.toml` holds its metadata and its own tool settings, so tools also work when run from that folder. To add a package, list it under `[tool.uv.workspace]` and extend the ruff, mypy and pytest paths in the root `pyproject.toml`. Then add it to CI (see below).
 
@@ -29,8 +32,11 @@ uv run pytest -m integration --no-cov   # integration tests only
 uv run ruff check .        # lint
 uv run ruff format .       # format
 uv run mypy                # type check
-uv build --package equicast   # build sdist and wheel
+uv build --package equicast       # build sdist and wheel
+uv build --package equicast-api   # build the API package
 ```
+
+The root `pyproject.toml` points ruff, mypy and pytest at `packages/core`. For `packages/api`, run the tools from its folder so its own settings apply (for example `cd packages/api && uv run pytest`).
 
 Integration tests live under a package's `tests/integration/`. They are left out of the default run and the pre-commit hook, and run in CI.
 
@@ -42,11 +48,11 @@ To add a package to CI, add it to each `package` matrix and add its `pytest-<nam
 
 ## Releasing
 
-Only `equicast` is published to PyPI, as compiled wheels that bundle the other three packages. The others are not released on their own.
+Only `equicast` is published to PyPI, as compiled wheels that bundle the other three packages. The others are not released on their own. `equicast-api` is not part of the release workflow yet.
 
 1. Bump `__version__` in each package's `__init__.py` and update the changelogs. The packages share one release tag, so their versions must match.
 2. Publish a GitHub release tagged `v<version>`. The release workflow fails if the tag differs from any package's version, then builds the compiled `equicast` wheels (Linux x86-64 and ARM, Windows, macOS Intel and Apple silicon; Python 3.11 to 3.15), publishes them to PyPI and attaches them to the release.
 
 Publishing uses PyPI trusted publishing from the `core` environment, which needs approving in the repository settings.
 
-For the package, see its development guide: [core](../packages/core/docs/development.md).
+For each package, see its development guide: [core](../packages/core/docs/development.md) and [api](../packages/api/docs/development.md).

@@ -34,7 +34,7 @@ The wheels are compiled for Windows, Linux and macOS and already include everyth
 so nothing else needs installing. To work on the code, run
 `uv sync` from the repository root.
 
-It needs Python 3.11.5 or newer.
+It needs Python 3.14 or newer.
 
 ## Use it
 

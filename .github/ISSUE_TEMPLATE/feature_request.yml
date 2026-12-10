@@ -8,6 +8,7 @@ body:
       label: Which part is this for?
       options:
         - Core package (equicast)
+        - API package (equicast-api)
         - Not sure
     validations:
       required: true

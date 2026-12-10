@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from .world import World
 
 
-def fake_module(world: "World") -> types.ModuleType:
+def fake_module(world: World) -> types.ModuleType:
     root = types.ModuleType("yfinance")
 
     class Ticker:
