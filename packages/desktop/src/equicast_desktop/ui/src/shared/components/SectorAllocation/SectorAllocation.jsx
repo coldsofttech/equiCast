@@ -46,8 +46,9 @@ function Row({ name, percent, selected = false, light = false, onSelect }) {
  * @param {{name: string, percent: number, industries?: {name: string, percent: number}[]}[]} props.sectors
  *   In the order to show them.
  * @param {string} [props.title]
+ * @param {import('react').ReactNode} [props.footer] Shown under the bars.
  */
-export function SectorAllocation({ sectors, title = 'Sector allocation' }) {
+export function SectorAllocation({ sectors, title = 'Sector allocation', footer }) {
   const [selected, setSelected] = useState('');
   const drill = sectors.some((sector) => sector.industries?.length);
   const open = sectors.find((sector) => sector.name === selected);
@@ -81,6 +82,7 @@ export function SectorAllocation({ sectors, title = 'Sector allocation' }) {
           </p>
         )}
       </div>
+      {footer}
     </section>
   );
 }

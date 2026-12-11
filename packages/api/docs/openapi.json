@@ -619,6 +619,51 @@
         "title": "CommunityRefreshResponse",
         "type": "object"
       },
+      "CoverageResponse": {
+        "description": "How much of the value is classified, each from 0 to 100.",
+        "properties": {
+          "direct": {
+            "description": "In sectors through shares held.",
+            "examples": [
+              40.0
+            ],
+            "title": "Direct",
+            "type": "number"
+          },
+          "funds": {
+            "description": "In sectors through funds.",
+            "examples": [
+              45.0
+            ],
+            "title": "Funds",
+            "type": "number"
+          },
+          "non_equity": {
+            "description": "Fixed income, cash and other assets.",
+            "examples": [
+              10.0
+            ],
+            "title": "Non Equity",
+            "type": "number"
+          },
+          "unclassified": {
+            "description": "Priced but not classified.",
+            "examples": [
+              5.0
+            ],
+            "title": "Unclassified",
+            "type": "number"
+          }
+        },
+        "required": [
+          "direct",
+          "funds",
+          "non_equity",
+          "unclassified"
+        ],
+        "title": "CoverageResponse",
+        "type": "object"
+      },
       "Credentials": {
         "properties": {
           "password": {
@@ -5459,10 +5504,22 @@
         "type": "object"
       },
       "SectorAllocationResponse": {
-        "description": "The total value spread across sectors, largest first.",
+        "description": "The total value spread across sectors, with what is not in a sector kept apart.",
         "properties": {
+          "buckets": {
+            "description": "`Fixed income`, `Cash` and `Other assets`, as shares of the total.",
+            "items": {
+              "$ref": "#/components/schemas/WeightResponse"
+            },
+            "title": "Buckets",
+            "type": "array"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/CoverageResponse",
+            "description": "How much of the value is classified."
+          },
           "sectors": {
-            "description": "Each sector, largest first.",
+            "description": "Each sector, largest first, as a share of the value classified into sectors.",
             "items": {
               "$ref": "#/components/schemas/SectorWeightResponse"
             },
@@ -5476,11 +5533,22 @@
             ],
             "title": "Total",
             "type": "number"
+          },
+          "unclassified": {
+            "description": "What could not be classified.",
+            "items": {
+              "$ref": "#/components/schemas/UnclassifiedResponse"
+            },
+            "title": "Unclassified",
+            "type": "array"
           }
         },
         "required": [
           "total",
-          "sectors"
+          "sectors",
+          "buckets",
+          "unclassified",
+          "coverage"
         ],
         "title": "SectorAllocationResponse",
         "type": "object"
@@ -5497,7 +5565,7 @@
             "type": "array"
           },
           "name": {
-            "description": "The sector or industry, or `Other` when unknown.",
+            "description": "The group, such as a sector or industry.",
             "examples": [
               "Technology"
             ],
@@ -6500,6 +6568,49 @@
         "title": "TransactionWrite",
         "type": "object"
       },
+      "UnclassifiedResponse": {
+        "description": "A holding, or part of one, that could not be classified.",
+        "properties": {
+          "reason": {
+            "description": "`no_price`, `no_data` or `unavailable`.",
+            "examples": [
+              "no_data"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "symbol": {
+            "description": "Ticker.",
+            "examples": [
+              "VOO"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it is worth, or `null` when it has no price.",
+            "examples": [
+              120.5
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "symbol",
+          "value",
+          "reason"
+        ],
+        "title": "UnclassifiedResponse",
+        "type": "object"
+      },
       "UserResponse": {
         "properties": {
           "currency": {
@@ -7024,7 +7135,7 @@
         "description": "One slice of the total.",
         "properties": {
           "name": {
-            "description": "The sector or industry, or `Other` when unknown.",
+            "description": "The group, such as a sector or industry.",
             "examples": [
               "Technology"
             ],
@@ -9607,7 +9718,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/sector-allocation": {
       "get": {
-        "description": "Return the pie's current value spread across sectors, and each sector's industries.\n\nA holding with no known price is left out, and one the market has no sector for counts under\n`Other`. If the vendor cannot be reached, every holding counts under `Other`.",
+        "description": "Return the pie's current value spread across sectors, and each sector's industries.\n\nETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.\nSector percentages are of the value classified into sectors. Bonds, cash, crypto and\ncommodities are in `buckets`. What cannot be classified is listed in `unclassified` with a\nreason, and `coverage` says how much of the value is in each.",
         "operationId": "get_pie_sector_allocation_api_v1_users_me_accounts__account_id__pies__pie_id__sector_allocation_get",
         "parameters": [
           {
@@ -10093,7 +10204,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/sector-allocation": {
       "get": {
-        "description": "Return the account's current value spread across sectors, and each sector's industries.\n\nA holding with no known price is left out, and one the market has no sector for counts under\n`Other`. If the vendor cannot be reached, every holding counts under `Other`.",
+        "description": "Return the account's current value spread across sectors, and each sector's industries.\n\nETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.\nSector percentages are of the value classified into sectors. Bonds, cash, crypto and\ncommodities are in `buckets`. What cannot be classified is listed in `unclassified` with a\nreason, and `coverage` says how much of the value is in each.",
         "operationId": "get_account_sector_allocation_api_v1_users_me_accounts__account_id__sector_allocation_get",
         "parameters": [
           {

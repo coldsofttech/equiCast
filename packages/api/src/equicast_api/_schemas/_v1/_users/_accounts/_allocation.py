@@ -7,7 +7,7 @@ class WeightResponse(BaseModel):
     """One slice of the total."""
 
     name: str = Field(
-        description="The sector or industry, or `Other` when unknown.", examples=["Technology"]
+        description="The group, such as a sector or industry.", examples=["Technology"]
     )
     value: float = Field(description="What it is worth, in the user's currency.", examples=[532.77])
     percent: float = Field(description="Its share of the total, from 0 to 100.", examples=[100.0])
@@ -28,10 +28,36 @@ class SectorWeightResponse(WeightResponse):
     industries: list[WeightResponse] = Field(description="Its industries, largest first.")
 
 
+class UnclassifiedResponse(BaseModel):
+    """A holding, or part of one, that could not be classified."""
+
+    symbol: str = Field(description="Ticker.", examples=["VOO"])
+    value: float | None = Field(
+        description="What it is worth, or `null` when it has no price.", examples=[120.5]
+    )
+    reason: str = Field(description="`no_price`, `no_data` or `unavailable`.", examples=["no_data"])
+
+
+class CoverageResponse(BaseModel):
+    """How much of the value is classified, each from 0 to 100."""
+
+    direct: float = Field(description="In sectors through shares held.", examples=[40.0])
+    funds: float = Field(description="In sectors through funds.", examples=[45.0])
+    non_equity: float = Field(description="Fixed income, cash and other assets.", examples=[10.0])
+    unclassified: float = Field(description="Priced but not classified.", examples=[5.0])
+
+
 class SectorAllocationResponse(BaseModel):
-    """The total value spread across sectors, largest first."""
+    """The total value spread across sectors, with what is not in a sector kept apart."""
 
     total: float = Field(
         description="What everything counted is worth, in the user's currency.", examples=[532.77]
     )
-    sectors: list[SectorWeightResponse] = Field(description="Each sector, largest first.")
+    sectors: list[SectorWeightResponse] = Field(
+        description="Each sector, largest first, as a share of the value classified into sectors."
+    )
+    buckets: list[WeightResponse] = Field(
+        description="`Fixed income`, `Cash` and `Other assets`, as shares of the total."
+    )
+    unclassified: list[UnclassifiedResponse] = Field(description="What could not be classified.")
+    coverage: CoverageResponse = Field(description="How much of the value is classified.")

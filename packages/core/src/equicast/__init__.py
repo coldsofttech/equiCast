@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from equicast._classes import asset_class, cap_band, cap_bands
     from equicast._client import EquiCast, Session
     from equicast._db import default_db_path
+    from equicast._diversification import Coverage, Diversification, Unclassified, diversify
     from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
     from equicast._logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, setup_logging
     from equicast._ticker_mapping import TickerMapper
@@ -87,7 +88,9 @@ __all__ = [
     "CommunityFundFamilies",
     "CommunityIndexProviders",
     "CommunityTickers",
+    "Coverage",
     "DatabaseError",
+    "Diversification",
     "DuplicateImportError",
     "EquiCast",
     "EquiCastError",
@@ -119,6 +122,7 @@ __all__ = [
     "TooManyAttemptsError",
     "Transaction",
     "TransactionPage",
+    "Unclassified",
     "UnknownAccountError",
     "UnknownGoalError",
     "UnknownHoldingError",
@@ -147,6 +151,7 @@ __all__ = [
     "cap_band",
     "cap_bands",
     "default_db_path",
+    "diversify",
     "report_url",
     "setup_logging",
     "total_of",

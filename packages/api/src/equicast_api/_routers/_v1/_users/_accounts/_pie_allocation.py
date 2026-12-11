@@ -3,23 +3,26 @@
 
 from typing import TYPE_CHECKING, Any
 
-from equicast import SectorWeight, Weight, by_group, by_sector
+from equicast import by_group
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._ids import AccountId, PieId
 from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._users._accounts._sector_allocation import (
+    _sector_allocation,
+    _weight,
+)
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1 import (
     AllocationResponse,
     CagrResponse,
     SectorAllocationResponse,
-    SectorWeightResponse,
     WeightResponse,
 )
 from equicast_api._sessions import CurrentSession
 
 if TYPE_CHECKING:
-    from equicast import MarketSearch, Session, Valuer
+    from equicast import MarketSearch, Session, Valuer, Weight
 
 router = APIRouter(prefix="/users/me/accounts/{account_id}/pies/{pie_id}", tags=["pies"])
 
@@ -32,24 +35,22 @@ def _weight(weight: Weight) -> WeightResponse:
     return WeightResponse(name=weight.name, value=weight.value, percent=weight.percent)
 
 
-def _sector(sector: SectorWeight) -> SectorWeightResponse:
-    return SectorWeightResponse(
-        name=sector.name,
-        value=sector.value,
-        percent=sector.percent,
-        industries=[_weight(industry) for industry in sector.industries],
-    )
-
-
-def _values(session: Session, account_id: int, pie_id: int, valued: Valuer) -> dict[str, float]:
-    """Return what each priced holding of the pie is worth, in the user's currency."""
+def _positions(
+    session: Session, account_id: int, pie_id: int, valued: Valuer
+) -> dict[str, float | None]:
+    """Return what each holding of the pie is worth, ``None`` where it has no price."""
     from equicast import NotFoundError
 
     try:
         holdings = session.pies.holdings(account_id, pie_id, valued.price)
     except NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return {h.symbol: h.value for h in holdings if h.value}
+    return {h.symbol: h.value for h in holdings}
+
+
+def _values(session: Session, account_id: int, pie_id: int, valued: Valuer) -> dict[str, float]:
+    """Return what each priced holding of the pie is worth, in the user's currency."""
+    return {s: v for s, v in _positions(session, account_id, pie_id, valued).items() if v}
 
 
 def _response(weights: list[Weight]) -> AllocationResponse:
@@ -68,20 +69,12 @@ def get_pie_sector_allocation(
 ) -> SectorAllocationResponse:
     """Return the pie's current value spread across sectors, and each sector's industries.
 
-    A holding with no known price is left out, and one the market has no sector for counts under
-    `Other`. If the vendor cannot be reached, every holding counts under `Other`.
+    ETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.
+    Sector percentages are of the value classified into sectors. Bonds, cash, crypto and
+    commodities are in `buckets`. What cannot be classified is listed in `unclassified` with a
+    reason, and `coverage` says how much of the value is in each.
     """
-    from equicast.errors import MarketDataError
-
-    values = _values(session, account_id, pie_id, valued)
-    try:
-        classes = {s.symbol: (s.sector, s.industry) for s in market.snapshots(list(values))}
-    except MarketDataError, ValueError:
-        classes = {}
-    sectors = by_sector(values, classes)
-    return SectorAllocationResponse(
-        total=sum(s.value for s in sectors), sectors=[_sector(s) for s in sectors]
-    )
+    return _sector_allocation(_positions(session, account_id, pie_id, valued), market)
 
 
 @router.get("/asset-allocation", summary="Get a pie's asset allocation", responses=ERRORS)

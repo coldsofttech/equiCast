@@ -4,6 +4,10 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- New `diversify` looks through ETFs and mutual funds into sectors, keeping non-equity and unclassified value apart.
+
 ### Added
 
 - What ETFs and mutual funds hold: top holdings, sector weights and asset allocation.

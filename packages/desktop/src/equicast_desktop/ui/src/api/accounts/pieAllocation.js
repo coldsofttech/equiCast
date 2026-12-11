@@ -4,13 +4,17 @@ import { request } from '../core/api.js';
 /**
  * @typedef {{name: string, value: number, percent: number}} Weight
  * @typedef {Weight & {industries: Weight[]}} SectorWeight
+ * @typedef {{symbol: string, value: number | null, reason: string}} Unclassified
+ * @typedef {{direct: number, funds: number, non_equity: number, unclassified: number}} Coverage
+ * @typedef {{total: number, sectors: SectorWeight[], buckets?: Weight[],
+ *   unclassified?: Unclassified[], coverage?: Coverage}} SectorAllocationData
  */
 
 /**
  * The pie's current value spread across sectors and their industries, in the user's currency.
  * @param {number} accountId
  * @param {number} pieId
- * @returns {Promise<{total: number, sectors: SectorWeight[]}>}
+ * @returns {Promise<SectorAllocationData>}
  */
 export const getPieSectorAllocation = (accountId, pieId) =>
   request(`/users/me/accounts/${accountId}/pies/${pieId}/sector-allocation`);

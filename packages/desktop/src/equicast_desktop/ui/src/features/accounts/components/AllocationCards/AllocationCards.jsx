@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
 import { HoldingsHeatmap } from '../../../../shared/components/HoldingsHeatmap/HoldingsHeatmap.jsx';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
+import { hasCoverageNotes, SectorCoverage } from '../SectorCoverage/SectorCoverage.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').Weight} Weight */
-/** @typedef {import('../../../../api/accounts/pieAllocation.js').SectorWeight} SectorWeight */
+/** @typedef {import('../../../../api/accounts/pieAllocation.js').SectorAllocationData} SectorData */
 
 /**
  * How a pie's or an account's value is spread: by sector, then asset class beside market cap, then
@@ -15,7 +16,7 @@ import { SectorAllocation } from '../../../../shared/components/SectorAllocation
  * @param {string} props.scope Tells the growth card apart, such as `pie-3`.
  * @param {string} props.subject What the cards describe, such as `pie`, for the growth note.
  * @param {{
- *   sectors: () => Promise<{sectors: SectorWeight[]}>,
+ *   sectors: () => Promise<SectorData>,
  *   assets: () => Promise<{items: Weight[]}>,
  *   caps: () => Promise<{items: Weight[]}>,
  *   cagr: () => Promise<{cagr: Record<number, number | null>}>,
@@ -32,7 +33,7 @@ export function AllocationCards({
   instruments = {},
   money = String,
 }) {
-  const [sectors, setSectors] = useState(/** @type {SectorWeight[]} */ ([]));
+  const [breakdown, setBreakdown] = useState(/** @type {SectorData} */ ({ total: 0, sectors: [] }));
   const [assets, setAssets] = useState(/** @type {Weight[]} */ ([]));
   const [caps, setCaps] = useState(/** @type {Weight[]} */ ([]));
 
@@ -46,7 +47,7 @@ export function AllocationCards({
      */
     const load = (request, set, empty) =>
       request.then((value) => current && set(value)).catch(() => current && set(empty));
-    load(loaders.sectors(), (a) => setSectors(a.sectors), { sectors: [] });
+    load(loaders.sectors(), setBreakdown, { total: 0, sectors: [] });
     load(loaders.assets(), (a) => setAssets(a.items), { items: [] });
     load(loaders.caps(), (a) => setCaps(a.items), { items: [] });
     return () => {
@@ -56,7 +57,12 @@ export function AllocationCards({
 
   return (
     <>
-      {sectors.length > 0 && <SectorAllocation sectors={sectors} />}
+      {(breakdown.sectors.length > 0 || hasCoverageNotes(breakdown)) && (
+        <SectorAllocation
+          sectors={breakdown.sectors}
+          footer={<SectorCoverage data={breakdown} money={money} />}
+        />
+      )}
       {(assets.length > 0 || caps.length > 0) && (
         <div className="pie-allocations__row">
           {assets.length > 0 && <SectorAllocation title="Asset allocation" sectors={assets} />}

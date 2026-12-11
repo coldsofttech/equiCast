@@ -107,8 +107,10 @@ _EXPORTS = {
     ),
     "equicast_api._schemas._v1._users._accounts._allocation": (
         "AllocationResponse",
+        "CoverageResponse",
         "SectorAllocationResponse",
         "SectorWeightResponse",
+        "UnclassifiedResponse",
         "WeightResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._pie_history": (

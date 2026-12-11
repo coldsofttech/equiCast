@@ -6,7 +6,7 @@ both adding up."""
 
 from typing import TYPE_CHECKING, Any
 
-from equicast import by_group, by_sector
+from equicast import by_group
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._ids import AccountId
@@ -14,9 +14,9 @@ from equicast_api._routers._v1._market._common import Market
 from equicast_api._routers._v1._users._accounts._pie_allocation import (
     _quote_type,
     _response,
-    _sector,
     _usd,
 )
+from equicast_api._routers._v1._users._accounts._sector_allocation import _sector_allocation
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1 import AllocationResponse, CagrResponse, SectorAllocationResponse
 from equicast_api._sessions import CurrentSession
@@ -31,8 +31,10 @@ ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
-def _account_values(session: Session, account_id: int, valued: Valuer) -> dict[str, float]:
-    """Return what each priced holding of the account is worth, in the user's currency."""
+def _account_positions(
+    session: Session, account_id: int, valued: Valuer
+) -> dict[str, float | None]:
+    """Return what each holding of the account is worth, ``None`` where it has no price."""
     from equicast import NotFoundError, UnknownAccountError
 
     try:
@@ -45,14 +47,20 @@ def _account_values(session: Session, account_id: int, valued: Valuer) -> dict[s
     except (UnknownAccountError, NotFoundError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     valued.warm([h.ticker for h in direct] + [p.symbol for p in in_pies])
-    values: dict[str, float] = {}
+    values: dict[str, float | None] = {}
     positions = [(h.ticker, valued.value(h).value) for h in direct] + [
         (p.symbol, p.value) for p in in_pies
     ]
     for symbol, value in positions:
-        if value:
-            values[symbol.upper()] = values.get(symbol.upper(), 0.0) + value
+        key = symbol.upper()
+        held = values.get(key)
+        values[key] = held if value is None else (held or 0.0) + value
     return values
+
+
+def _account_values(session: Session, account_id: int, valued: Valuer) -> dict[str, float]:
+    """Return what each priced holding of the account is worth, in the user's currency."""
+    return {s: v for s, v in _account_positions(session, account_id, valued).items() if v}
 
 
 @router.get("/sector-allocation", summary="Get an account's sector allocation", responses=ERRORS)
@@ -64,20 +72,12 @@ def get_account_sector_allocation(
 ) -> SectorAllocationResponse:
     """Return the account's current value spread across sectors, and each sector's industries.
 
-    A holding with no known price is left out, and one the market has no sector for counts under
-    `Other`. If the vendor cannot be reached, every holding counts under `Other`.
+    ETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.
+    Sector percentages are of the value classified into sectors. Bonds, cash, crypto and
+    commodities are in `buckets`. What cannot be classified is listed in `unclassified` with a
+    reason, and `coverage` says how much of the value is in each.
     """
-    from equicast.errors import MarketDataError
-
-    values = _account_values(session, account_id, valued)
-    try:
-        classes = {s.symbol.upper(): (s.sector, s.industry) for s in market.snapshots(list(values))}
-    except MarketDataError, ValueError:
-        classes = {}
-    sectors = by_sector(values, classes)
-    return SectorAllocationResponse(
-        total=sum(s.value for s in sectors), sectors=[_sector(s) for s in sectors]
-    )
+    return _sector_allocation(_account_positions(session, account_id, valued), market)
 
 
 @router.get("/asset-allocation", summary="Get an account's asset allocation", responses=ERRORS)

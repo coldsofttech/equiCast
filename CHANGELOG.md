@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Sector allocation now includes what your funds hold, instead of counting them as "Other".
+
 Changes to the packages are in their own changelogs: [core](packages/core/CHANGELOG.md),
 [API](packages/api/CHANGELOG.md) and [desktop](packages/desktop/CHANGELOG.md).
 

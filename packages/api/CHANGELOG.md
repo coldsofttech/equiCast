@@ -4,6 +4,10 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
+
 ### Added
 
 - Endpoint for the top holdings, sector weights and asset allocation of ETFs and mutual funds.

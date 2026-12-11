@@ -15,6 +15,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Changed
 
+- Sector allocation now includes what your funds hold, with a short note under the chart for the rest.
 - Editing an account opens in a centred window instead of a side panel.
 - Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.
 - Dashboard account cards use the same font as the rest of the app, and show a loading spinner like watchlists and goals.

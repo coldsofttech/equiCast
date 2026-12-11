@@ -66,6 +66,7 @@ _EXPORTS = {
         "by_sector",
         "weighted_rates",
     ),
+    "equicast._diversification": ("Coverage", "Diversification", "Unclassified", "diversify"),
     "equicast._classes": ("asset_class", "cap_band", "cap_bands"),
     "equicast.pies": ("PieHistory",),
     "equicast._ticker_mapping": ("TickerMapper",),

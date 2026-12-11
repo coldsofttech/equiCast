@@ -131,8 +131,10 @@ if TYPE_CHECKING:
     )
     from equicast_api._schemas._v1._users._accounts._allocation import (
         AllocationResponse as AllocationResponse,
+        CoverageResponse as CoverageResponse,
         SectorAllocationResponse as SectorAllocationResponse,
         SectorWeightResponse as SectorWeightResponse,
+        UnclassifiedResponse as UnclassifiedResponse,
         WeightResponse as WeightResponse,
     )
     from equicast_api._schemas._v1._users._accounts._pie_history import (

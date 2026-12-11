@@ -68,6 +68,46 @@ weighted_rates({"MSFT": 1200.0}, {"MSFT": {1: 0.12, 5: 0.18}}, minimum=0.5)  # {
 | `asset_class(quote_type)` | `EQUITY` gives `Stocks`; unknown gives `Unknown` |
 | `cap_bands()`, `cap_band(market_cap_usd)` | Market cap band names (largest first, then `Unknown`) and the band for a value |
 
+## Looking through funds
+
+`diversify` splits what is held into the sectors it is really in, looking inside ETFs and mutual
+funds.
+
+```python
+from equicast import diversify
+
+values = {"MSFT": 1200.0, "VWRL.L": 800.0, "XYZ": None}  # None: no known price
+result = diversify(values, market)
+for sector in result.sectors:
+    print(sector.name, sector.percent)
+print(result.buckets, result.unclassified, result.coverage)
+```
+
+| Name | Fields or use |
+|---|---|
+| `diversify(values, market)` | `values` maps symbol to its worth; `market` is a `MarketSearch`. Vendor failures never raise |
+| `Diversification` | `total`, `sectors`, `buckets`, `unclassified`, `coverage` |
+| `Unclassified` | `symbol`, `value` (`None` without a price), `reason` |
+| `Coverage` | `direct`, `funds`, `non_equity`, `unclassified`, each a percentage of `total` |
+
+The reason is `no_price`, `no_data` or `unavailable` (the vendor could not be reached).
+
+How holdings are classified:
+
+| Holding | Counts as |
+|---|---|
+| Share with a sector | That sector and industry |
+| ETF or mutual fund | Its sector weights applied to its stock part, with the industry `Via funds`; bonds, cash and other to their buckets |
+| Crypto and futures | `Other assets` |
+| Currency | `Cash` |
+
+- Sector percentages are of the value classified into sectors. Bucket percentages are of `total`.
+- The sectors, buckets and unclassified values add up to `total`.
+- A fund whose sector or asset weights total under 100% puts the rest in `Other assets`; over 100%,
+  they are scaled down.
+- A fund with sector weights but no asset allocation counts as all stock.
+- A symbol worth nothing is left out.
+
 ## Value over time
 
 ```python
