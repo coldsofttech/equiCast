@@ -50,6 +50,10 @@ if holdings:
 `equicast.market.SectorWeight` is a fund's sector split. It is not the `SectorWeight` used in
 [valuation and allocation](valuation.md).
 
+Sector and industry names are Yahoo Finance's own, in its Morningstar-style scheme, not GICS. A
+fund's sectors are mapped to the same names as stock sectors, so both appear under one label in a
+chart. A sector Yahoo adds that is not mapped is kept under a readable name and logged once.
+
 ## Events
 
 `events(symbol)` returns a list of `MarketEvent`, which is one of three kinds:

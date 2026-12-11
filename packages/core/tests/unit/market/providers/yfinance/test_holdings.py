@@ -81,3 +81,23 @@ def test_a_failure_is_a_market_data_error(monkeypatch: pytest.MonkeyPatch) -> No
     _answer(monkeypatch, OSError("offline"))
     with pytest.raises(MarketDataError):
         _load_fund_holdings("VOO")
+
+
+def test_fund_sectors_use_the_stock_sector_labels() -> None:
+    from equicast.market._settings import _FUND_SECTORS
+    from equicast.market.providers.yfinance._holdings import _sector_weights
+
+    found = {sector.sector for sector in _sector_weights(dict.fromkeys(_FUND_SECTORS, 0.1))}
+    assert found == set(_FUND_SECTORS.values())
+    assert {"Real Estate", "Consumer Cyclical", "Financial Services"} <= found
+
+
+def test_an_unknown_sector_is_kept_and_logged_once(caplog: pytest.LogCaptureFixture) -> None:
+    from equicast.market.providers.yfinance import _holdings
+
+    _holdings._UNKNOWN_SECTORS.discard("space_mining")
+    with caplog.at_level("WARNING", logger="equicast.market"):
+        first = _holdings._sector_weights({"space_mining": 0.2})
+        _holdings._sector_weights({"space_mining": 0.3})
+    assert [sector.sector for sector in first] == ["Space Mining"]
+    assert len([r for r in caplog.records if "space_mining" in r.getMessage()]) == 1

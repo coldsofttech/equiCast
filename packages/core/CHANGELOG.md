@@ -6,6 +6,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Changed
 
+- A fund sector Yahoo Finance adds that equiCast does not know is kept under a readable name and logged once.
 - New `diversify` looks through ETFs and mutual funds into sectors, keeping non-equity and unclassified value apart.
 
 ### Added
