@@ -12,11 +12,14 @@ if TYPE_CHECKING:
     from equicast.market._cache import CachedProvider
     from equicast.market._icons import domain_of
     from equicast.market._models import (
+        AssetAllocation,
         CompanyProfile,
         Dividend,
         EarningsEvent,
         Fundamentals,
         FundFacts,
+        FundHolding,
+        FundHoldings,
         Instrument,
         InstrumentDetails,
         IntradayBar,
@@ -27,6 +30,7 @@ if TYPE_CHECKING:
         PriceBar,
         Quote,
         RatingEvent,
+        SectorWeight,
         Snapshot,
         SplitEvent,
     )
@@ -37,12 +41,15 @@ if TYPE_CHECKING:
     from equicast.market.providers import Provider, create_provider
 
 __all__ = [
+    "AssetAllocation",
     "CacheTtls",
     "CachedProvider",
     "CompanyProfile",
     "Dividend",
     "EarningsEvent",
     "FundFacts",
+    "FundHolding",
+    "FundHoldings",
     "Fundamentals",
     "Instrument",
     "InstrumentDetails",
@@ -60,6 +67,7 @@ __all__ = [
     "Quote",
     "RatingEvent",
     "ResolvedIsin",
+    "SectorWeight",
     "Snapshot",
     "SplitEvent",
     "TickerMapper",
@@ -70,6 +78,10 @@ __all__ = [
 ]
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
+    "AssetAllocation": "equicast.market._models",
+    "FundHolding": "equicast.market._models",
+    "FundHoldings": "equicast.market._models",
+    "SectorWeight": "equicast.market._models",
     "CacheTtls": "equicast.market._settings",
     "CachedProvider": "equicast.market._cache",
     "CompanyProfile": "equicast.market._models",

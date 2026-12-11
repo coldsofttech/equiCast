@@ -22,6 +22,7 @@ _QUOTE_PATH: str = _YFINANCE["quote_path"]
 _EARNINGS_LIMIT: int = _YFINANCE["earnings_limit"]
 _MUTUAL_FUND: str = _YFINANCE["mutual_fund"]
 _FUND_TYPES: frozenset[str] = frozenset(_YFINANCE["fund_types"])
+_FUND_SECTORS: dict[str, str] = _YFINANCE["fund_sectors"]
 _MIN_INTERVAL_SECONDS: float = _YFINANCE["min_interval_seconds"]
 _MAX_RETRIES: int = _YFINANCE["max_retries"]
 _BASE_DELAY_SECONDS: float = _YFINANCE["base_delay_seconds"]
@@ -60,4 +61,5 @@ class CacheTtls:
     dividends: float = _TTL["dividends"]
     market_open: float = _TTL["market_open"]
     ex_dividend: float = _TTL["ex_dividend"]
+    fund_holdings: float = _TTL["fund_holdings"]
     icon: float = _TTL["icon"]

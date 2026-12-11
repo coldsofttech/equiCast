@@ -7,7 +7,6 @@ import { pieStats, pieSummaryItems } from '../../utils/pieSummary.js';
 import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';
 import { useEffect, useRef, useState } from 'react';
-import { BsBoxArrowInDown, BsBoxArrowUp, BsPencil } from 'react-icons/bs';
 import { Link, useParams } from 'react-router-dom';
 import { profitClass } from '../../../../utils/profit.js';
 import {
@@ -37,6 +36,8 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
 import { PieActivity } from '../../components/PieActivity/PieActivity.jsx';
 import { PieValueChart } from '../../components/PieValueChart/PieValueChart.jsx';
+import { PieActions } from '../../components/PieActions/PieActions.jsx';
+import { EditPieModal } from '../../components/EditPieModal/EditPieModal.jsx';
 
 /**
  * @typedef {{ id: number, name: string, description: string, icon: string }} Pie
@@ -83,6 +84,7 @@ export function PieDetail({ user, balancesHidden = false }) {
   const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState(false);
   const [version, setVersion] = useState(0);
+  const [renaming, setRenaming] = useState(false);
   const [moving, setMoving] = useState(/** @type {'import' | 'export' | null} */ (null));
   const [moveOptions, setMoveOptions] = useState(
     /** @type {{ symbol: string, quantity: number }[]} */ ([]),
@@ -98,6 +100,7 @@ export function PieDetail({ user, balancesHidden = false }) {
     setHoldings([]);
     setLoadError('');
     setEditing(false);
+    setRenaming(false);
     setMoving(null);
     setMoveError('');
   }
@@ -261,35 +264,12 @@ export function PieDetail({ user, balancesHidden = false }) {
         money={money}
         actions={
           !editing && (
-            <div className="account-actions">
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Import"
-                title="Import"
-                onClick={() => openMove('import')}
-              >
-                <BsBoxArrowInDown aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Export"
-                title="Export"
-                onClick={() => openMove('export')}
-              >
-                <BsBoxArrowUp aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Edit allocations"
-                title="Edit allocations"
-                onClick={() => setEditing(true)}
-              >
-                <BsPencil aria-hidden="true" />
-              </button>
-            </div>
+            <PieActions
+              onImport={() => openMove('import')}
+              onExport={() => openMove('export')}
+              onEditAllocations={() => setEditing(true)}
+              onEditPie={() => setRenaming(true)}
+            />
           )
         }
       />
@@ -404,6 +384,14 @@ export function PieDetail({ user, balancesHidden = false }) {
         currency={currency}
         balancesHidden={balancesHidden}
         onChanged={() => setVersion((was) => was + 1)}
+      />
+
+      <EditPieModal
+        open={renaming}
+        accountId={accountId}
+        pie={pie}
+        onClose={() => setRenaming(false)}
+        onSaved={setPie}
       />
 
       <Drawer

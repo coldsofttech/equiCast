@@ -19,10 +19,13 @@ from equicast.market._models import (
 
 def test_all_lists_every_public_name() -> None:
     assert sorted(models.__all__) == [
+        "AssetAllocation",
         "CompanyProfile",
         "Dividend",
         "EarningsEvent",
         "FundFacts",
+        "FundHolding",
+        "FundHoldings",
         "Fundamentals",
         "Instrument",
         "InstrumentDetails",
@@ -34,6 +37,7 @@ def test_all_lists_every_public_name() -> None:
         "PriceBar",
         "Quote",
         "RatingEvent",
+        "SectorWeight",
         "Snapshot",
         "SplitEvent",
     ]

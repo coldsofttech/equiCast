@@ -38,3 +38,17 @@ quote_fields = [
     "sector",
     "industry",
 ]
+
+# Yahoo's fund sector keys, under the names it gives a company's sector.
+[yfinance.fund_sectors]
+basic_materials = "Basic Materials"
+communication_services = "Communication Services"
+consumer_cyclical = "Consumer Cyclical"
+consumer_defensive = "Consumer Defensive"
+energy = "Energy"
+financial_services = "Financial Services"
+healthcare = "Healthcare"
+industrials = "Industrials"
+realestate = "Real Estate"
+technology = "Technology"
+utilities = "Utilities"

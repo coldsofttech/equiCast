@@ -6,6 +6,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- Endpoint for the top holdings, sector weights and asset allocation of ETFs and mutual funds.
 - Goals endpoints: manage goals and what funds them, with progress, filters and achievement.
 - Built-in watchlists report their row cap, and a new endpoint counts each one.
 - HTML test reports with test timings, from local runs and as CI downloads.

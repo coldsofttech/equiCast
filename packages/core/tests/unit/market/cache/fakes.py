@@ -72,6 +72,9 @@ class FakeProvider:
     def dividends(self, symbol: str) -> list[Dividend]:
         return self._call("dividends", symbol) or []
 
+    def fund_holdings(self, symbol: str) -> Any:
+        return self._call("fund_holdings", symbol)
+
     def ex_dividend(self, symbol: str) -> str:
         return self._call("ex_dividend", symbol) or ""
 

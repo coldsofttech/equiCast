@@ -7,16 +7,18 @@ const NAME_MAX = config.accounts.nameMaxLength;
 const DESCRIPTION_MAX = config.accounts.descriptionMaxLength;
 
 /**
- * The form shown in the Add Pie drawer. It is mounted only while the drawer is open.
+ * The form shown in the Add Pie and Edit pie drawers. It is mounted only while the drawer is open.
  * @param {object} props
  * @param {string} props.submitLabel
+ * @param {{name: string, description: string, icon: string | null}} [props.initial] The pie being
+ *   edited; the form starts empty without it.
  * @param {(values: {name: string, description: string, icon: string | null}) => Promise<void>} props.onSubmit
  */
-export function PieForm({ submitLabel, onSubmit }) {
+export function PieForm({ submitLabel, initial, onSubmit }) {
   const iconLabelId = useId();
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [icon, setIcon] = useState('');
+  const [name, setName] = useState(initial?.name || '');
+  const [description, setDescription] = useState(initial?.description || '');
+  const [icon, setIcon] = useState(initial?.icon || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 

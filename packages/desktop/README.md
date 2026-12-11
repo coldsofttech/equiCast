@@ -7,11 +7,13 @@ built in, so there is no server to set up, and your data stays on your own compu
 
 - **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists, and your first three active goals. Accounts, Watchlist and Goals each have a See all link and an add button. As you scroll, your net worth and total gain stay in a bar at the top.
 - **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
-  rebalance, and move holdings between them.
+  rebalance, and move holdings between them. Rename a pie or change its description and icon from
+  its page.
 - **Performance**: value over time against what you invested, sector, asset and market cap
   allocation, growth over 1 to 10 years and a holdings heatmap.
 - **Instrument pages**: price chart, key figures, news and dividends in your currency, found with
-  ticker search (Ctrl+K).
+  ticker search (Ctrl+K). ETF and mutual fund pages also show the top 10 holdings, sector weights
+  and asset allocation, where Yahoo Finance has them.
 - **Transactions**: add, edit and filter your trades, and see the profit or loss of each sale.
 - **Imports**: bring in positions and trades from CSV or Trading 212 exports, and review them before
   anything is saved.

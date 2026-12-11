@@ -28,6 +28,7 @@ equiCast comes in two editions:
 - Import positions and trades from a CSV file or a Trading 212 export, and review the problems
 - Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
   history, dividends, news and company profiles
+- See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
 - Measure growth and risk, and see what your holdings are worth in your currency
 - Screen a local copy of market figures for known securities
 
