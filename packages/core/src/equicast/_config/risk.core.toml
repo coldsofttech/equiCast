@@ -1,0 +1,162 @@
+# Risk levels. A level comes from past price behaviour and the kind of instrument: it is not a
+# regulated risk indicator and not advice. Percentages are yearly volatility and worst fall.
+
+not_rated = "Not rated"
+
+[[levels]]
+level = 1
+name = "Minimal"
+description = "Cash, bank deposits, government bills and money-market funds."
+[[levels]]
+level = 2
+name = "Very low"
+description = "Short-term government and high-grade bond funds."
+[[levels]]
+level = 3
+name = "Low"
+description = "Investment-grade and government bond funds, cautious multi-asset funds."
+[[levels]]
+level = 4
+name = "Moderate"
+description = "Balanced funds, low-volatility or defensive equity funds."
+[[levels]]
+level = 5
+name = "Elevated"
+description = "Broad share index funds and large stable companies."
+[[levels]]
+level = 6
+name = "High"
+description = "Individual shares, sector funds, small companies and emerging markets."
+[[levels]]
+level = 7
+name = "Very high"
+description = "Crypto, leveraged or inverse funds, futures and speculative micro-caps."
+
+# The six boundaries between the seven levels, in percent. A figure on a boundary takes the higher
+# level. These start from the UCITS synthetic risk indicator guidelines: verify them.
+[volatility]
+upper_bounds = [0.5, 2.0, 5.0, 10.0, 15.0, 25.0]
+
+# The worst fall in the window. To be verified against real data. When its level is at least
+# `raise_when_above` steps over the volatility level, the level goes up by `raise_by`.
+[drawdown]
+upper_bounds = [1.0, 5.0, 10.0, 20.0, 35.0, 55.0]
+raise_when_above = 2
+raise_by = 1
+
+[history]
+frequency = "weekly"
+window_years = 5
+min_weeks = 52  # with less, the typical level is shown and marked as limited data
+
+[portfolio]
+min_coverage_percent = 80  # of value rated, below which a pie or account is Not rated
+
+# Permitted and typical levels. An anchor without levels is measured only.
+[anchors.cash]
+label = "Cash and money market"
+typical = 1
+lowest = 1
+highest = 2
+[anchors.short_bonds]
+label = "Short-term government or high-grade bonds"
+typical = 2
+lowest = 2
+highest = 3
+[anchors.core_bonds]
+label = "Government and core bonds"
+typical = 3
+lowest = 2
+highest = 5
+[anchors.risky_bonds]
+label = "High-yield, emerging-market or long corporate bonds"
+typical = 5
+lowest = 4
+highest = 6
+[anchors.allocation]
+label = "Allocation funds"
+typical = 4
+lowest = 3
+highest = 6
+[anchors.broad_equity]
+label = "Broad equity funds"
+typical = 5
+lowest = 4
+highest = 7
+[anchors.narrow_equity]
+label = "Sector, thematic, small-company or emerging-market funds"
+typical = 6
+lowest = 5
+highest = 7
+[anchors.shares]
+label = "Individual shares"
+typical = 6
+lowest = 4
+highest = 7
+[anchors.speculative]
+label = "Crypto, futures, leveraged or inverse"
+typical = 7
+lowest = 7
+highest = 7
+[anchors.measured]
+label = "Measured only"
+
+# Yahoo quote types. `fixed` ones are decided before any keyword, `fallback` ones after them all.
+# Any other type no rule matches is measured only.
+[types.fixed]
+CRYPTOCURRENCY = "speculative"
+FUTURE = "speculative"
+[types.fallback]
+EQUITY = "shares"
+MONEYMARKET = "cash"
+
+# Keyword rules on the fund category (Yahoo/Morningstar names) and the instrument's name. Whole
+# words only, ignoring case and punctuation. The first rule that matches wins, so order matters.
+# `name_exclude` stops a name match.
+
+# Leveraged, inverse and crypto funds. "ultrashort" alone is not listed: it also names bond funds.
+[[rules]]
+anchor = "speculative"
+category = ["trading", "leveraged", "inverse", "digital assets", "digital asset", "crypto"]
+name = [
+    "leveraged", "inverse", "2x", "3x", "5x", "1x short", "daily short",
+    "ultrapro", "proshares ultra", "proshares ultrashort", "proshares short", "direxion daily",
+]
+name_exclude = ["short term"]
+
+[[rules]]
+anchor = "cash"
+category = ["money market", "ultrashort bond", "ultra short bond"]
+name = ["money market", "liquidity fund"]
+
+[[rules]]
+anchor = "risky_bonds"
+category = [
+    "high yield", "emerging markets bond", "emerging markets local currency bond",
+    "emerging market bond", "long term bond", "long term corporate bond",
+]
+
+[[rules]]
+anchor = "short_bonds"
+category = ["short government", "short term government", "short term bond", "short term corporate bond"]
+
+[[rules]]
+anchor = "core_bonds"
+category = ["government", "bond", "fixed income"]
+
+[[rules]]
+anchor = "allocation"
+category = ["allocation", "multi asset", "target date"]
+
+[[rules]]
+anchor = "narrow_equity"
+category = [
+    "sector equity", "technology", "health", "healthcare", "energy", "financial", "real estate",
+    "utilities", "natural resources", "precious metals", "commodities", "industrials",
+    "consumer cyclical", "consumer defensive", "communications", "infrastructure", "small",
+    "emerging", "china", "india", "latin america",
+]
+
+[[rules]]
+anchor = "broad_equity"
+category = ["equity", "stock", "large", "mid cap", "blend", "value", "growth"]

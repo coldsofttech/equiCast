@@ -28,6 +28,7 @@ _IMPORTS = "imports.core.toml"
 _FIGURES = "figures.core.toml"
 _SYNC = "sync.core.toml"
 _DIVERSIFICATION = "diversification.core.toml"
+_RISK = "risk.core.toml"
 
 
 @cache

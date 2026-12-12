@@ -1,0 +1,45 @@
+# Risk levels
+
+`equicast.risk` names seven risk levels and tells you which of them a kind of instrument may
+take. It does not rate your holdings, pies or accounts yet.
+
+A level describes past price behaviour. It is not a regulated risk indicator and not advice.
+
+```python
+from equicast.risk import risk_anchor, risk_config
+
+for level in risk_config().levels:
+    print(level.level, level.name, level.description)
+
+risk_anchor("ETF", "Large Blend").typical  # 5
+risk_anchor("ETF", name="ProShares UltraShort S&P500").fixed  # True
+```
+
+## The levels
+
+| Level | Name | Typically |
+|---|---|---|
+| 1 | Minimal | Cash, bank deposits, government bills and money-market funds |
+| 2 | Very low | Short-term government and high-grade bond funds |
+| 3 | Low | Investment-grade and government bond funds, cautious multi-asset funds |
+| 4 | Moderate | Balanced funds, low-volatility or defensive equity funds |
+| 5 | Elevated | Broad share index funds and large stable companies |
+| 6 | High | Individual shares, sector funds, small companies and emerging markets |
+| 7 | Very high | Crypto, leveraged or inverse funds, futures and speculative micro-caps |
+
+## What you can call
+
+| Name | What it gives you |
+|---|---|
+| `risk_config()` | The levels and the thresholds behind them, the same for every install |
+| `risk_anchor(quote_type, category="", name="")` | A `RiskAnchor`: the typical, lowest and highest level of that kind of instrument |
+
+`quote_type` and `category` are Yahoo Finance's, such as `"ETF"` and `"Large Blend"`. Leveraged,
+inverse, crypto and money-market instruments are recognised from the category or the name.
+`anchor.fixed` means the kind has a single level. `anchor.measured_only` means it has no limits,
+as for currencies, indexes and funds with no known category.
+
+`RiskRating` and `RiskSource` describe a rated result, for when rating arrives.
+
+The thresholds start from the UCITS synthetic risk indicator guidelines and still need to be
+verified against real data.

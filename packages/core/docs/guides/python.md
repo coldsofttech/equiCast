@@ -28,6 +28,7 @@ session.transactions.add(isa.id, "MSFT", "2024-03-01", "BUY", 3, 410.0)
 | [Sessions and users](python/session.md) | `EquiCast`, `Session`, registering, logging in, recovery, the profile and settings |
 | [Accounts and holdings](python/accounts.md) | `session.accounts`, `session.holdings` and `AccountHistory` |
 | [Pies](python/pies.md) | `session.pies`, allocations, drift and `PieHistory` |
+| [Risk levels](python/risk.md) | `equicast.risk`: the seven levels and the limits for each kind of instrument |
 | [Transactions](python/transactions.md) | `session.transactions`, pages, sides and sorting |
 | [Goals](python/goals.md) | `session.goals`, what funds a goal, progress and status |
 | [Watchlists](python/watchlists.md) | `session.watchlists`, items, built-in lists and quotes |
