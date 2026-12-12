@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "equicast",
+    "equicast-addon-api",
     "equicast-api",
     "equicast-desktop",
 ]
@@ -20,6 +21,7 @@ members = [
 [manifest.dependency-groups]
 dev = [
     { name = "equicast", editable = "packages/core" },
+    { name = "equicast-addon-api", editable = "packages/addon-api" },
     { name = "equicast-desktop", editable = "packages/desktop" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pandas-stubs" },
@@ -571,6 +573,32 @@ dev = [
 ]
 
 [[package]]
+name = "equicast-addon-api"
+source = { editable = "packages/addon-api" }
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-html" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "pytest-html", specifier = ">=4.1" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.17.4" },
+]
+
+[[package]]
 name = "equicast-api"
 source = { editable = "packages/api" }
 dependencies = [
@@ -617,6 +645,7 @@ name = "equicast-desktop"
 source = { editable = "packages/desktop" }
 dependencies = [
     { name = "cornea-shell", marker = "sys_platform == 'win32'" },
+    { name = "equicast-addon-api" },
     { name = "equicast-api" },
 ]
 
@@ -639,6 +668,7 @@ installer = [
 [package.metadata]
 requires-dist = [
     { name = "cornea-shell", marker = "sys_platform == 'win32'", specifier = ">=0.1.1" },
+    { name = "equicast-addon-api", editable = "packages/addon-api" },
     { name = "equicast-api", editable = "packages/api" },
 ]
 

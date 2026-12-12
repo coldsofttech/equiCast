@@ -18,6 +18,7 @@ updates:
       - /
       - /packages/core
       - /packages/api
+      - /packages/addon-api
       - /packages/desktop
     schedule:
       interval: monthly

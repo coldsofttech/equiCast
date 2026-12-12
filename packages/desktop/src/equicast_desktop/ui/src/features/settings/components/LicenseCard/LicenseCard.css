@@ -1,0 +1,256 @@
+.license-badge {
+  padding: 0.15rem 0.7rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.license-badge-on {
+  color: var(--accent);
+  background: var(--chip-bg);
+  border-color: var(--accent);
+}
+
+.license-note,
+.license-request p {
+  margin: 0;
+}
+
+.license-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.license-tile {
+  padding: 1rem 1.25rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.license-tile dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.license-tile dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.35rem 0 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.license-tile-note {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* One column per tab: the shared login tab bar has a fixed two. */
+.login-tabs.license-tabs {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-template-columns: none;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.login-tabs.license-tabs button {
+  padding: 0.5rem 1.25rem;
+}
+
+.license-tabpanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.license-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.license-table th,
+.license-table td {
+  padding: 0.75rem 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.license-table thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.license-table tbody th {
+  font-weight: 500;
+}
+
+.license-table td:last-child,
+.license-table thead th:last-child {
+  text-align: right;
+}
+
+.license-activate {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+@media (max-width: 960px) {
+  .license-activate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* `.profile-card label` stacks and mutes labels; this one is the file drop area. */
+.profile-card .license-drop {
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.profile-card .license-drop:hover,
+.license-drop:focus-within {
+  border-color: var(--accent);
+}
+
+.license-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.license-request__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.75rem;
+}
+
+.license-types label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.license-paste {
+  display: grid;
+  justify-items: start;
+  justify-self: stretch;
+  gap: 0.5rem;
+}
+
+.license-paste textarea {
+  box-sizing: border-box;
+  justify-self: stretch;
+  padding: 0.6rem 0.75rem;
+  color: var(--text);
+  font-family: monospace;
+  resize: vertical;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.license-paste button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.license-types {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.profile-card .license-types label {
+  padding: 0.35rem 1.1rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.profile-card .license-types label:has(input:checked) {
+  color: var(--accent);
+  font-weight: 700;
+  background: var(--chip-bg);
+}
+
+.license-result {
+  display: grid;
+  justify-self: stretch;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.license-device {
+  justify-self: stretch;
+  padding: 0.6rem 0.75rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.license-status:empty {
+  display: none;
+}
+
+/* Spans the card and matches the tiles above, so both share their edges. */
+.license-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.license-plan__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.license-plan ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.license-plan li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.license-plan li svg {
+  flex: none;
+  color: var(--accent);
+}

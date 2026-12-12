@@ -254,6 +254,22 @@
     "answerCount": 3,
     "answerMaxLength": 100
   },
+  "license": {
+    "fileExtension": ".eclic",
+    "maxFileBytes": 10000,
+    "plans": {
+      "validity": { "trial": "14 days", "pro": "1 year" },
+      "features": [
+        { "feature": "Accounts, pies and holdings", "free": true },
+        { "feature": "Watchlists, Screener and goals", "free": true },
+        { "feature": "Sector, asset and market cap allocation", "free": true },
+        { "feature": "Sector concentration label and group count", "free": true },
+        { "feature": "Holdings behind each sector", "free": false },
+        { "feature": "Concentration measures: largest, effective number and top 3", "free": false },
+        { "feature": "Industry allocation", "free": false }
+      ]
+    }
+  },
   "profile": {
     "pictureSize": 256,
     "pictureTypes": ["image/png", "image/jpeg", "image/webp"],

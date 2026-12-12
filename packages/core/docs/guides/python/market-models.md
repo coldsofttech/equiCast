@@ -29,7 +29,8 @@ figure is never mistaken for zero.
 ## Fund holdings
 
 `fund_holdings(symbol)` says what an ETF or mutual fund holds. It returns `None` for anything that
-isn't a fund, or one the vendor has no figures for.
+isn't a fund, or one the vendor has no figures for. `as_of` is the date the vendor says the figures
+were taken, or `None`.
 
 ```python
 holdings = provider.fund_holdings("VOO")
@@ -49,6 +50,10 @@ if holdings:
 
 `equicast.market.SectorWeight` is a fund's sector split. It is not the `SectorWeight` used in
 [valuation and allocation](valuation.md).
+
+Sector and industry names are Yahoo Finance's own, in its Morningstar-style scheme, not GICS. A
+fund's sectors are mapped to the same names as stock sectors, so both appear under one label in a
+chart. A sector Yahoo adds that is not mapped is kept under a readable name and logged once.
 
 ## Events
 

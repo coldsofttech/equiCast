@@ -4,29 +4,16 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
-### Fixed
-
-- Adding a transaction from a pie shows the exchange rate field for holdings in another currency.
-- A holding with no shares shows its account and transactions again, so you can add the first one.
-- The CAGR card is hidden when there is not enough price history.
-- Help now shows the arrow keys as either key, not both pressed together.
-- Balances are shown again after signing in, instead of staying hidden from the last account.
-- Profile no longer shows a saved message after you edit security answers or remove your photo.
-
-### Changed
-
-- Editing an account opens in a centred window instead of a side panel.
-- Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.
-- Dashboard account cards use the same font as the rest of the app, and show a loading spinner like watchlists and goals.
-- An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
-- Account and pie pages show the value chart and CAGR only once you own shares.
-- Watchlists show the app's loading screen while they load.
-- Every instrument type now has its own coloured badge, not only stocks and ETFs, and badges are easier to read in the light theme.
-- The app window now opens at 1280×720.
-- A new account is saved as soon as you choose a username and password; security questions are asked next, until you answer them.
-
 ### Added
 
+- Add a Trial or Pro license, or get your device ID to request one, in App settings.
+- See what Trial and Pro include, and compare them with Free.
+- Activate a license by choosing its `.eclic` file, or by pasting the key.
+- The installed app loads add-ons from an `addons` folder.
+- Locked Pro features show a clearer banner with a Manage license button.
+- Sector charts show how concentrated your sectors are, with a Well spread, Moderate or Concentrated label. Industry breakdowns need Pro.
+- With Pro, clicking a sector shows the holdings behind it, and a new card breaks down industries.
+- Sector cards show how much is classified, when fund data was fetched, and loading and error states.
 - Edit a pie's name, description and icon from the pie page.
 - ETF and mutual fund pages show their top holdings, sector weights and asset allocation.
 - Goals: a Goals page (Ctrl+Shift+G) and detail pages, a Dashboard widget, and funded goals shown on accounts and pies.
@@ -57,3 +44,25 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - Imports of positions, trades and Trading 212 exports, with a downloadable template, a review step to match symbols and choose accounts or pies, duplicate detection, saved ticker mappings and a history of imports.
 - A Screener for each security type with filters, ready-made chips, sorting, charts, growth, your own scope and refresh settings, and a guide to its scope rules.
 - A log viewer in the app.
+
+### Changed
+
+- Sector allocation now includes what your funds hold, with a short note under the chart for the rest.
+- Editing an account opens in a centred window instead of a side panel.
+- Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.
+- Dashboard account cards use the same font as the rest of the app, and show a loading spinner like watchlists and goals.
+- An account with no holdings, direct or in a pie, and an empty pie no longer show an empty value chart, CAGR or transactions.
+- Account and pie pages show the value chart and CAGR only once you own shares.
+- Watchlists show the app's loading screen while they load.
+- Every instrument type now has its own coloured badge, not only stocks and ETFs, and badges are easier to read in the light theme.
+- The app window now opens at 1280×720.
+- A new account is saved as soon as you choose a username and password; security questions are asked next, until you answer them.
+
+### Fixed
+
+- Adding a transaction from a pie shows the exchange rate field for holdings in another currency.
+- A holding with no shares shows its account and transactions again, so you can add the first one.
+- The CAGR card is hidden when there is not enough price history.
+- Help now shows the arrow keys as either key, not both pressed together.
+- Balances are shown again after signing in, instead of staying hidden from the last account.
+- Profile no longer shows a saved message after you edit security answers or remove your photo.

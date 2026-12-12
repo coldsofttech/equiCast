@@ -1,0 +1,53 @@
+.industry-allocation__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.industry-allocation__header p {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.industry-allocation__header label {
+  color: var(--muted);
+}
+
+.industry-allocation__select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.industry-allocation__select select {
+  min-width: 11rem;
+  padding: 0.45rem 2.2rem 0.45rem 0.9rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.industry-allocation__select select:hover,
+.industry-allocation__select select:focus-visible {
+  border-color: var(--accent);
+}
+
+.industry-allocation__select option {
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* Clicks on the arrow reach the list behind it. */
+.industry-allocation__select svg {
+  position: absolute;
+  right: 0.85rem;
+  color: var(--muted);
+  pointer-events: none;
+}

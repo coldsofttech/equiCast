@@ -8,12 +8,18 @@ if TYPE_CHECKING:
     from equicast.market import AssetAllocation, FundHolding, FundHoldings, SectorWeight
 
 
+_UNKNOWN_SECTORS: set[str] = set()  # keys already logged, so each is reported once
+
+
 def _load_fund_holdings(symbol: str) -> FundHoldings | None:
     """Return a fund's holdings, sectors and asset classes, or ``None`` if Yahoo has none.
 
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
+    from dataclasses import replace
+    from datetime import date
+
     import yfinance  # type: ignore[import-untyped]
     from yfinance.exceptions import YFDataException  # type: ignore[import-untyped]
 
@@ -31,7 +37,8 @@ def _load_fund_holdings(symbol: str) -> FundHoldings | None:
         return None  # not a fund, or one Yahoo has no data for
     except Exception as exc:
         raise MarketDataError("could not load the fund holdings from Yahoo Finance") from exc
-    return None if found == FundHoldings() else found
+    # Yahoo gives no date for these figures, so they are dated by when they were fetched.
+    return None if found == FundHoldings() else replace(found, as_of=date.today())
 
 
 def _percent(fraction: Any) -> float:
@@ -64,13 +71,25 @@ def _top_holdings(table: Any) -> tuple[FundHolding, ...]:
     return tuple(sorted(found, key=lambda holding: holding.weight, reverse=True))
 
 
+def _sector_name(key: str) -> str:
+    """Return the app's name for a Yahoo sector key; an unknown key is kept and logged once."""
+    from equicast.market._logs import _logger
+    from equicast.market._settings import _FUND_SECTORS
+
+    if (name := _FUND_SECTORS.get(key)) is not None:
+        return name
+    if key not in _UNKNOWN_SECTORS:
+        _UNKNOWN_SECTORS.add(key)
+        _logger.warning("unknown fund sector %r from Yahoo Finance; keeping it as is", key)
+    return key.replace("_", " ").title()
+
+
 def _sector_weights(weightings: Any) -> tuple[SectorWeight, ...]:
     """Return the sectors the fund has money in, largest first, under the app's names."""
     from equicast.market import SectorWeight
-    from equicast.market._settings import _FUND_SECTORS
 
     found = [
-        SectorWeight(_FUND_SECTORS.get(key) or key.replace("_", " ").title(), weight)
+        SectorWeight(_sector_name(key), weight)
         for key, fraction in (weightings or {}).items()
         if (weight := _percent(fraction))
     ]

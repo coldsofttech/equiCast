@@ -8,6 +8,7 @@ equiCast is a [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspa
 
 | Package | What it does |
 | --- | --- |
+| `packages/addon-api` | The contract between equiCast and licensed add-ons: base errors and licensing adapters. See its [architecture](../packages/addon-api/docs/architecture.md). |
 | `packages/api` | The HTTP API: a thin FastAPI layer that checks input, signs users in and calls `equicast`. It holds no business logic. See its [architecture](../packages/api/docs/architecture.md). |
 | `packages/core` | The application core: users, accounts, pies, holdings, transactions, imports and valuation, stored in a local SQLite file. See its [architecture](../packages/core/docs/architecture.md). |
 | `packages/desktop` | The Windows app: a native window serving the React front end and the API from one local server. It holds no business logic. See its [architecture](../packages/desktop/docs/architecture.md). |

@@ -32,6 +32,16 @@ def _app_info() -> dict[str, str]:
     return {"name": _TITLE, "version": __version__}
 
 
+def _use_installed_addons() -> None:
+    """In the installed app, also load add-ons from ``addons/``, beside ``lib/``."""
+    if getattr(sys, "frozen", False):
+        from pathlib import Path
+
+        from equicast import use_addons_dir
+
+        use_addons_dir(Path(sys.executable).parent / "addons")
+
+
 def _build_shell(api: _Api, *, dev: bool = False, window: bool = True) -> Shell:
     """Build the Cornea shell.
 
@@ -100,6 +110,7 @@ def _run_ui(
 
     from equicast_api import embedded_api
 
+    _use_installed_addons()
     with embedded_api() as api:
         shell = _build_shell(api, dev=dev, window=window)
         if on_ready is None:

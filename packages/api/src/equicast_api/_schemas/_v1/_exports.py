@@ -105,10 +105,18 @@ _EXPORTS = {
         "ImportRunTradeResponse",
         "ImportTradeResponse",
     ),
+    "equicast_api._schemas._v1._users._accounts._concentration": ("ConcentrationResponse",),
+    "equicast_api._schemas._v1._users._accounts._insights": (
+        "ContributionResponse",
+        "SectorContributorsResponse",
+    ),
     "equicast_api._schemas._v1._users._accounts._allocation": (
         "AllocationResponse",
+        "CoverageResponse",
+        "IndustrySectionResponse",
         "SectorAllocationResponse",
         "SectorWeightResponse",
+        "UnclassifiedResponse",
         "WeightResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._pie_history": (

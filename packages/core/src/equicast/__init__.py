@@ -1,5 +1,7 @@
 """Accounts, pies, holdings, imports and market search. It never prints or exits."""
 
+# ruff: noqa: F405 - the error types come from a star import, for type checkers only
+
 from __future__ import annotations
 
 from importlib import import_module
@@ -10,11 +12,33 @@ from equicast._exports import _EXPORTS
 __version__ = "0.1.0"
 
 if TYPE_CHECKING:
+    from equicast._addons import diversification_insights, use_addons_dir
     from equicast._allocation import SectorWeight, Weight, by_group, by_sector, weighted_rates
     from equicast._classes import asset_class, cap_band, cap_bands
     from equicast._client import EquiCast, Session
     from equicast._db import default_db_path
+    from equicast._diversification import (
+        Concentration,
+        Contribution,
+        Coverage,
+        Diversification,
+        Unclassified,
+        concentrate,
+        diversify,
+        label_for,
+        rounded_percents,
+    )
     from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
+    from equicast._license import (
+        LicensedFeature,
+        LicenseInfo,
+        LicenseRequest,
+        LicenseType,
+        license_status,
+        remove_license,
+        request_license,
+        set_license,
+    )
     from equicast._logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, setup_logging
     from equicast._ticker_mapping import TickerMapper
     from equicast._valuation import Valuation, Valuer, total_of
@@ -24,37 +48,7 @@ if TYPE_CHECKING:
         CommunityIndexProviders,
         CommunityTickers,
     )
-    from equicast.errors import (
-        AccountExistsError,
-        AlreadyExistsError,
-        AuthenticationError,
-        DatabaseError,
-        DuplicateImportError,
-        EquiCastError,
-        HoldingExistsError,
-        InvalidCredentialsError,
-        NotFoundError,
-        NotLoggedInError,
-        PieExistsError,
-        PieHoldingInUseError,
-        PieNotEmptyError,
-        RecoveryNotSetError,
-        TooManyAttemptsError,
-        UnknownAccountError,
-        UnknownGoalError,
-        UnknownHoldingError,
-        UnknownImportError,
-        UnknownPieError,
-        UnknownTickerMappingError,
-        UnknownUserError,
-        UnknownWatchlistError,
-        UnknownWatchlistItemError,
-        UserExistsError,
-        ValidationError,
-        WatchlistDefaultError,
-        WatchlistExistsError,
-        WatchlistPinLimitError,
-    )
+    from equicast.errors import *  # noqa: F403
     from equicast.market import MarketSearch
     from equicast.models import (
         Account,
@@ -87,7 +81,11 @@ __all__ = [
     "CommunityFundFamilies",
     "CommunityIndexProviders",
     "CommunityTickers",
+    "Concentration",
+    "Contribution",
+    "Coverage",
     "DatabaseError",
+    "Diversification",
     "DuplicateImportError",
     "EquiCast",
     "EquiCastError",
@@ -101,8 +99,14 @@ __all__ = [
     "InvalidCredentialsError",
     "IsinSource",
     "IsinStore",
+    "LicenseError",
+    "LicenseInfo",
+    "LicenseRequest",
+    "LicenseType",
+    "LicensedFeature",
     "MarketSearch",
     "MarketSettings",
+    "NoAddonsError",
     "NotFoundError",
     "NotLoggedInError",
     "Pie",
@@ -119,6 +123,7 @@ __all__ = [
     "TooManyAttemptsError",
     "Transaction",
     "TransactionPage",
+    "Unclassified",
     "UnknownAccountError",
     "UnknownGoalError",
     "UnknownHoldingError",
@@ -146,10 +151,20 @@ __all__ = [
     "by_sector",
     "cap_band",
     "cap_bands",
+    "concentrate",
     "default_db_path",
+    "diversification_insights",
+    "diversify",
+    "label_for",
+    "license_status",
+    "remove_license",
     "report_url",
+    "request_license",
+    "rounded_percents",
+    "set_license",
     "setup_logging",
     "total_of",
+    "use_addons_dir",
     "weighted_rates",
 ]
 

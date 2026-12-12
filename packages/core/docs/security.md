@@ -37,6 +37,11 @@ The importers read files the user chooses, which may be malformed or hand-edited
 - **No credentials.** The package asks for no keys or passwords and stores none.
 - **The cache holds public market data only.** The optional disk cache (the `cache` extra) is off unless installed and used, and keeps no account data.
 
+## Add-ons and licenses
+
+- **Add-ons run as part of equiCast.** They are found among the installed packages, and in any folder passed to `use_addons_dir`, so only pass a folder you trust.
+- **The license stays on the device.** It is kept in `license.json` beside the default database. Asking for one only builds a message with this device's ID; equiCast sends nothing.
+
 ## Screener
 
 The screener keeps a local SQLite copy of public market figures and refreshes it in the background through the market package. It holds no account data, and database access goes through SQLAlchemy, as in core.

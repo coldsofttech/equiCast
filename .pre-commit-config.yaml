@@ -42,6 +42,15 @@ repos:
         name: ruff format (core)
         files: ^packages/core/
       - id: ruff-check
+        alias: ruff-check-addon-api
+        name: ruff check (addon-api)
+        args: [--fix]
+        files: ^packages/addon-api/
+      - id: ruff-format
+        alias: ruff-format-addon-api
+        name: ruff format (addon-api)
+        files: ^packages/addon-api/
+      - id: ruff-check
         alias: ruff-check-api
         name: ruff check (api)
         args: [--fix]
@@ -80,6 +89,12 @@ repos:
         language: system
         files: ^packages/core/.*\.py$
         pass_filenames: false
+      - id: mypy-addon-api
+        name: mypy (addon-api)
+        entry: uv run --directory packages/addon-api mypy
+        language: system
+        files: ^packages/addon-api/(src|tests)/.*\.py$
+        pass_filenames: false
       - id: mypy-api
         name: mypy (api)
         entry: uv run --directory packages/api mypy
@@ -112,6 +127,12 @@ repos:
         entry: uv run pytest -c packages/core/pyproject.toml packages/core/tests -n auto
         language: system
         files: ^packages/core/.*\.py$
+        pass_filenames: false
+      - id: pytest-addon-api
+        name: pytest (addon-api)
+        entry: uv run pytest -c packages/addon-api/pyproject.toml packages/addon-api/tests -n auto
+        language: system
+        files: ^packages/addon-api/.*\.py$
         pass_filenames: false
       - id: pytest-api
         name: pytest (api)

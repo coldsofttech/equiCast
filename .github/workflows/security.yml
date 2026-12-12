@@ -31,6 +31,7 @@ jobs:
     outputs:
       core: ${{ steps.filter.outputs.core }}
       api: ${{ steps.filter.outputs.api }}
+      addon-api: ${{ steps.filter.outputs.addon-api }}
       desktop: ${{ steps.filter.outputs.desktop }}
       repo: ${{ steps.filter.outputs.repo }}
     steps:
@@ -47,7 +48,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$EVENT" != "pull_request" ] || [ "$RUN_ALL" = true ]; then
-            { echo "core=true"; echo "api=true"; echo "desktop=true"; echo "repo=true"; } >> "$GITHUB_OUTPUT"
+            { echo "core=true"; echo "api=true"; echo "addon-api=true"; echo "desktop=true"; echo "repo=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
@@ -56,6 +57,7 @@ jobs:
           {
             echo "core=$(check "^packages/core/|$shared")"
             echo "api=$(check "^packages/api/|$shared")"
+            echo "addon-api=$(check "^packages/addon-api/|$shared")"
             echo "desktop=$(check "^packages/desktop/|$shared")"
             echo "repo=$(check '^(\.github/|[^/]+$|(docs|scripts)/)')"
           } >> "$GITHUB_OUTPUT"
@@ -99,6 +101,26 @@ jobs:
           path: packages/api
           configs: p/python p/owasp-top-ten
           category: semgrep-api
+
+  addon-api-semgrep:
+    name: addon-api semgrep
+    needs: changes
+    if: needs.changes.outputs.addon-api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Semgrep
+        uses: ./.github/actions/semgrep
+        with:
+          path: packages/addon-api
+          configs: p/python p/owasp-top-ten
+          category: semgrep-addon-api
 
   desktop-semgrep:
     name: desktop semgrep

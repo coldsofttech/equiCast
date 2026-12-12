@@ -7,13 +7,16 @@ title = "equiCast"
 publisher = "ColdSoft Technologies"
 # Our own distributions, built as Nuitka wheels, and where their sources are. The sources are only
 # scanned for imports: a binary hides them and the type stubs leave out lazy imports.
-compiled = ["equicast", "equicast-api", "equicast-desktop"]
-sources = ["packages/core/src", "packages/api/src", "packages/desktop/src"]
+compiled = ["equicast-addon-api", "equicast", "equicast-api", "equicast-desktop"]
+sources = ["packages/addon-api/src", "packages/core/src", "packages/api/src", "packages/desktop/src"]
 metadata = [
-    "equicast", "equicast-api", "equicast-desktop", "cornea-shell", "pywebview", "fastapi",
+    "equicast-addon-api", "equicast", "equicast-api", "equicast-desktop", "cornea-shell", "pywebview", "fastapi",
     "starlette", "uvicorn", "pydantic", "pydantic-settings",
 ]
-hidden-imports = ["sqlite3"]
+# The add-ons in addons/ are not scanned, so what they import is listed here.
+hidden-imports = [
+    "sqlite3", "equicast_addon_api", "base64", "hashlib", "json", "subprocess", "uuid", "winreg",
+]
 excludes = ["tkinter", "pytest", "setuptools", "pkg_resources", "mypy", "hypothesis", "werkzeug"]
 collect = [
     "cornea", "webview", "clr_loader", "pythonnet", "proxy_tools", "bottle", "uvicorn", "fastapi",
