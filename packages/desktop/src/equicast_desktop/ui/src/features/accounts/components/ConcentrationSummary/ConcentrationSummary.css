@@ -1,0 +1,37 @@
+.concentration-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  font-size: 0.85rem;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.concentration-summary__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.concentration-summary__title {
+  min-width: 5.5rem;
+  font-weight: 600;
+}
+
+.concentration-summary__label {
+  padding: 0.1rem 0.6rem;
+  font-weight: 600;
+  background: var(--chip-bg);
+  border-radius: 999px;
+}
+
+.concentration-summary__label--good {
+  color: var(--positive, #1a7f37);
+}
+
+.concentration-summary__label--high {
+  color: var(--negative, #cf222e);
+}

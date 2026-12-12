@@ -6,8 +6,11 @@ import { request } from '../core/api.js';
  * @typedef {Weight & {industries: Weight[]}} SectorWeight
  * @typedef {{symbol: string, value: number | null, reason: string}} Unclassified
  * @typedef {{direct: number, funds: number, non_equity: number, unclassified: number}} Coverage
+ * @typedef {{groups: number, largest: number, largest_name: string, coverage: number,
+ *   label: string | null, effective_number?: number | null, top3_share?: number | null}} Concentration
  * @typedef {{total: number, sectors: SectorWeight[], buckets?: Weight[],
- *   unclassified?: Unclassified[], coverage?: Coverage}} SectorAllocationData
+ *   unclassified?: Unclassified[], coverage?: Coverage, sector_concentration?: Concentration,
+ *   industry_concentration?: Concentration}} SectorAllocationData
  */
 
 /**

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- See how concentrated your sectors and industries are, with a Well spread, Moderate or Concentrated label. The label is guidance, not advice.
+
 ### Changed
 
 - Sector allocation now includes what your funds hold, instead of counting them as "Other".

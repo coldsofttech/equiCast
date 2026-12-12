@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, cast
+
 import pytest
 
 from equicast import diversify
@@ -10,37 +14,50 @@ from equicast.market import (
     Snapshot,
 )
 
+if TYPE_CHECKING:
+    from equicast.market import MarketSearch
+
 
 class _Market:
-    def __init__(self, kinds, funds=None, sectors=None, down=False):
+    def __init__(
+        self,
+        kinds: dict[str, str],
+        funds: dict[str, FundHoldings] | None = None,
+        sectors: dict[str, str] | None = None,
+        down: bool = False,
+    ) -> None:
         self.kinds, self.funds, self.down = kinds, funds or {}, down
         self.sectors = sectors or {}
 
-    def _check(self):
+    def _check(self) -> None:
         if self.down:
             raise MarketDataError("down")
 
-    def snapshots(self, symbols):
+    def snapshots(self, symbols: list[str]) -> list[Snapshot]:
         self._check()
         return [Snapshot(s, sector=self.sectors[s]) for s in symbols if s in self.sectors]
 
-    def details(self, symbol):
+    def details(self, symbol: str) -> InstrumentDetails | None:
         self._check()
         kind = self.kinds.get(symbol)
         return InstrumentDetails(symbol=symbol, quote_type=kind) if kind else None
 
-    def fund_holdings(self, symbol):
+    def fund_holdings(self, symbol: str) -> FundHoldings | None:
         return self.funds.get(symbol)
 
 
-def _fund(allocation, *sectors):
+def _fund(allocation: AssetAllocation, *sectors: tuple[str, float]) -> FundHoldings:
     return FundHoldings(
         sector_weights=tuple(SectorWeight(n, w) for n, w in sectors),
         asset_allocation=allocation,
     )
 
 
-def _split(result):
+def _run(values: dict[str, float | None], market: _Market) -> Any:
+    return diversify(values, cast("MarketSearch", market))
+
+
+def _split(result: Any) -> tuple[dict[str, Any], dict[str, Any], dict[str, str]]:
     return (
         {s.name: pytest.approx(s.value) for s in result.sectors},
         {b.name: pytest.approx(b.value) for b in result.buckets},
@@ -48,14 +65,14 @@ def _split(result):
     )
 
 
-def _reconciles(result):
+def _reconciles(result: Any) -> None:
     parts = [*result.sectors, *result.buckets, *result.unclassified]
     assert sum(p.value or 0 for p in parts) == pytest.approx(result.total)
 
 
-def test_stock():
+def test_stock() -> None:
     market = _Market({"AAPL": "EQUITY"}, sectors={"AAPL": "Technology"})
-    result = diversify({"AAPL": 100.0}, market)
+    result = _run({"AAPL": 100.0}, market)
     assert _split(result) == ({"Technology": 100}, {}, {})
     assert result.coverage.direct == pytest.approx(100)
     _reconciles(result)
@@ -78,14 +95,14 @@ def test_stock():
     ],
     ids=["equity", "bond", "mixed"],
 )
-def test_fund(fund, sectors, buckets):
-    result = diversify({"F": 100.0}, _Market({"F": "ETF"}, {"F": fund}))
+def test_fund(fund: FundHoldings, sectors: dict[str, float], buckets: dict[str, float]) -> None:
+    result = _run({"F": 100.0}, _Market({"F": "ETF"}, {"F": fund}))
     assert _split(result) == (sectors, buckets, {})
     _reconciles(result)
 
 
-def test_crypto():
-    result = diversify({"BTC-USD": 10.0}, _Market({"BTC-USD": "CRYPTOCURRENCY"}))
+def test_crypto() -> None:
+    result = _run({"BTC-USD": 10.0}, _Market({"BTC-USD": "CRYPTOCURRENCY"}))
     assert _split(result) == ({}, {"Other assets": 10}, {})
 
 
@@ -98,7 +115,7 @@ def test_crypto():
         ({"X": 10.0}, _Market({"X": "EQUITY"}, down=True), "unavailable"),
     ],
 )
-def test_unclassified(values, market, reason):
-    result = diversify(values, market)
+def test_unclassified(values: dict[str, float | None], market: _Market, reason: str) -> None:
+    result = _run(values, market)
     assert _split(result) == ({}, {}, {"X": reason})
     _reconciles(result)

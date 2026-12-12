@@ -75,7 +75,10 @@ def get_account_sector_allocation(
     ETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.
     Sector percentages are of the value classified into sectors. Bonds, cash, crypto and
     commodities are in `buckets`. What cannot be classified is listed in `unclassified` with a
-    reason, and `coverage` says how much of the value is in each.
+    reason, and `coverage` says how much of the value is in each. `sector_concentration` and
+    `industry_concentration` give the largest weight, the group count and a Well spread,
+    Moderate or Concentrated label (guidance only); with the Pro add-on they also give the
+    effective number and the top-3 share. `rounded_percent` is `percent` rounded to add up to 100.
     """
     return _sector_allocation(_account_positions(session, account_id, valued), market)
 

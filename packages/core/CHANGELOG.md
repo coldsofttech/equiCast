@@ -11,6 +11,9 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
+- How concentrated sectors and industries are: the largest weight, number of groups and coverage, with a Well spread, Moderate or Concentrated label whose thresholds are guidance and set in a configuration file.
+- Percentages rounded for display so they still add up to 100%.
+- Add-ons installed next to equiCast can now supply extra concentration measures.
 - What ETFs and mutual funds hold: top holdings, sector weights and asset allocation.
 - Goals: targets funded by shares of accounts and pies, with progress and automatic achievement.
 - HTML test reports with test timings, from local runs and as CI downloads.

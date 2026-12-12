@@ -129,6 +129,9 @@ if TYPE_CHECKING:
         ImportRunTradeResponse as ImportRunTradeResponse,
         ImportTradeResponse as ImportTradeResponse,
     )
+    from equicast_api._schemas._v1._users._accounts._concentration import (
+        ConcentrationResponse as ConcentrationResponse,
+    )
     from equicast_api._schemas._v1._users._accounts._allocation import (
         AllocationResponse as AllocationResponse,
         CoverageResponse as CoverageResponse,

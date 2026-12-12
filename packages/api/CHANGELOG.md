@@ -10,6 +10,8 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- Sector allocation reports how concentrated sectors and industries are, with a Well spread, Moderate or Concentrated label, and the effective number and top-3 share with the Pro add-on.
+- Sector and industry percentages come with a rounded value that adds up to 100.
 - Endpoint for the top holdings, sector weights and asset allocation of ETFs and mutual funds.
 - Goals endpoints: manage goals and what funds them, with progress, filters and achievement.
 - Built-in watchlists report their row cap, and a new endpoint counts each one.

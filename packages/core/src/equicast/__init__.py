@@ -14,7 +14,18 @@ if TYPE_CHECKING:
     from equicast._classes import asset_class, cap_band, cap_bands
     from equicast._client import EquiCast, Session
     from equicast._db import default_db_path
-    from equicast._diversification import Coverage, Diversification, Unclassified, diversify
+    from equicast._addons import concentration_measures
+    from equicast._diversification import (
+        Concentration,
+        Coverage,
+        Diversification,
+        Unclassified,
+        concentrate,
+        diversify,
+        industry_weights,
+        label_for,
+        rounded_percents,
+    )
     from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
     from equicast._logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, setup_logging
     from equicast._ticker_mapping import TickerMapper
@@ -88,6 +99,7 @@ __all__ = [
     "CommunityFundFamilies",
     "CommunityIndexProviders",
     "CommunityTickers",
+    "Concentration",
     "Coverage",
     "DatabaseError",
     "Diversification",
@@ -150,8 +162,13 @@ __all__ = [
     "by_sector",
     "cap_band",
     "cap_bands",
+    "concentrate",
+    "concentration_measures",
     "default_db_path",
     "diversify",
+    "industry_weights",
+    "label_for",
+    "rounded_percents",
     "report_url",
     "setup_logging",
     "total_of",

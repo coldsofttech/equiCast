@@ -4,6 +4,10 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- Sector charts show how concentrated your sectors and industries are, with a Well spread, Moderate or Concentrated label.
+
 ### Fixed
 
 - Adding a transaction from a pie shows the exchange rate field for holdings in another currency.

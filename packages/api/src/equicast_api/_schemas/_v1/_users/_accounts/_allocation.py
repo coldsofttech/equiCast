@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from equicast_api._schemas._v1._users._accounts._concentration import ConcentrationResponse
+
 
 class WeightResponse(BaseModel):
     """One slice of the total."""
@@ -11,6 +13,11 @@ class WeightResponse(BaseModel):
     )
     value: float = Field(description="What it is worth, in the user's currency.", examples=[532.77])
     percent: float = Field(description="Its share of the total, from 0 to 100.", examples=[100.0])
+    rounded_percent: float | None = Field(
+        default=None,
+        description="`percent` rounded for display, so the shown shares total 100.",
+        examples=[100.0],
+    )
 
 
 class AllocationResponse(BaseModel):
@@ -61,3 +68,9 @@ class SectorAllocationResponse(BaseModel):
     )
     unclassified: list[UnclassifiedResponse] = Field(description="What could not be classified.")
     coverage: CoverageResponse = Field(description="How much of the value is classified.")
+    sector_concentration: ConcentrationResponse = Field(
+        description="How concentrated the sectors are, with a label that is guidance only."
+    )
+    industry_concentration: ConcentrationResponse = Field(
+        description="How concentrated the industries of directly held stocks are."
+    )

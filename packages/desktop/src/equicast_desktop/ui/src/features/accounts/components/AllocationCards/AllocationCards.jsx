@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
 import { HoldingsHeatmap } from '../../../../shared/components/HoldingsHeatmap/HoldingsHeatmap.jsx';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
+import { ConcentrationSummary } from '../ConcentrationSummary/ConcentrationSummary.jsx';
 import { hasCoverageNotes, SectorCoverage } from '../SectorCoverage/SectorCoverage.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').Weight} Weight */
@@ -60,7 +61,12 @@ export function AllocationCards({
       {(breakdown.sectors.length > 0 || hasCoverageNotes(breakdown)) && (
         <SectorAllocation
           sectors={breakdown.sectors}
-          footer={<SectorCoverage data={breakdown} money={money} />}
+          footer={
+            <>
+              <ConcentrationSummary data={breakdown} />
+              <SectorCoverage data={breakdown} money={money} />
+            </>
+          }
         />
       )}
       {(assets.length > 0 || caps.length > 0) && (

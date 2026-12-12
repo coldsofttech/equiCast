@@ -17,7 +17,6 @@ from equicast_api._schemas._v1 import (
     AllocationResponse,
     CagrResponse,
     SectorAllocationResponse,
-    WeightResponse,
 )
 from equicast_api._sessions import CurrentSession
 
@@ -29,10 +28,6 @@ router = APIRouter(prefix="/users/me/accounts/{account_id}/pies/{pie_id}", tags=
 ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No such account or pie."},
 }
-
-
-def _weight(weight: Weight) -> WeightResponse:
-    return WeightResponse(name=weight.name, value=weight.value, percent=weight.percent)
 
 
 def _positions(
@@ -72,7 +67,10 @@ def get_pie_sector_allocation(
     ETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.
     Sector percentages are of the value classified into sectors. Bonds, cash, crypto and
     commodities are in `buckets`. What cannot be classified is listed in `unclassified` with a
-    reason, and `coverage` says how much of the value is in each.
+    reason, and `coverage` says how much of the value is in each. `sector_concentration` and
+    `industry_concentration` give the largest weight, the group count and a Well spread,
+    Moderate or Concentrated label (guidance only); with the Pro add-on they also give the
+    effective number and the top-3 share. `rounded_percent` is `percent` rounded to add up to 100.
     """
     return _sector_allocation(_positions(session, account_id, pie_id, valued), market)
 

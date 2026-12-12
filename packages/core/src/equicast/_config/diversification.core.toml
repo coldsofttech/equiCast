@@ -1,0 +1,15 @@
+# The label on how concentrated a portfolio is. These are guidance, not advice: they describe how
+# spread the money is, not whether it suits you. A weight is a percentage of the classified value.
+[label]
+well_spread_max_largest = 25   # Well spread: the largest group is below this, and ...
+well_spread_min_groups = 6     # ... there are at least this many groups
+concentrated_min_largest = 40  # Concentrated: the largest group is at least this, or ...
+concentrated_max_groups = 3    # ... there are fewer groups than this
+
+[names]
+well_spread = "Well spread"
+moderate = "Moderate"
+concentrated = "Concentrated"
+
+[display]
+digits = 1  # decimal places of a displayed percentage

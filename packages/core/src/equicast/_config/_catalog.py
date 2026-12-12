@@ -27,6 +27,7 @@ _PATHS = "paths.core.toml"
 _IMPORTS = "imports.core.toml"
 _FIGURES = "figures.core.toml"
 _SYNC = "sync.core.toml"
+_DIVERSIFICATION = "diversification.core.toml"
 
 
 @cache

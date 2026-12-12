@@ -29,7 +29,8 @@ equiCast comes in two editions:
 - Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
   history, dividends, news and company profiles
 - See which sectors an account or pie is really in, looking inside funds, with bonds, cash and
-  anything unclassified shown separately
+  anything unclassified shown separately, with a Well spread, Moderate or Concentrated label
+  (guidance only; Pro adds the effective number and top-3 share)
 - See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
 - Measure growth and risk, and see what your holdings are worth in your currency
 - Screen a local copy of market figures for known securities
