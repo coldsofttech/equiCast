@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from equicast._diversification import Diversification
+    from equicast.risk import PortfolioRisk
 
 _GROUP = "equicast.addons"
 
@@ -47,6 +48,21 @@ def _load_addons() -> dict[str, Any]:
             except Exception:  # noqa: S112 - a broken add-on is treated as not installed
                 continue
     return found
+
+
+def risk_insights(found: PortfolioRisk) -> dict[str, Any] | None:
+    """Return the Pro insights on ``found``, or ``None`` without a licensed add-on.
+
+    The ``risk`` add-on provides ``analyse(found)``, returning a dictionary with the
+    ``composition`` by level and the biggest ``contributors``.
+    """
+    addon = _load_addons().get("risk")
+    if addon is None:
+        return None
+    try:
+        return dict(addon.analyse(found))
+    except Exception:
+        return None
 
 
 def diversification_insights(found: Diversification) -> dict[str, Any] | None:

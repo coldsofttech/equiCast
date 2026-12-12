@@ -53,7 +53,14 @@ FEATURES = {
     "equicast.metrics": ["CAGR", "BuySellPressure"],
     "equicast.models": ["TickerMappingRow", "User", "Scope", "Quote"],
     "equicast.pies": ["Point", "build_value_series", "day_change"],
-    "equicast.risk": ["RiskRating", "rate_holding", "risk_anchor", "risk_config"],
+    "equicast.risk": [
+        "RiskRating",
+        "rate_holding",
+        "rate_portfolio",
+        "risk_anchor",
+        "risk_config",
+        "risk_insights",
+    ],
     "equicast.screener": [
         "ScreenerStore",
         "ScreenerSync",
