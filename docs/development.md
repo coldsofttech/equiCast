@@ -43,7 +43,7 @@ Integration tests live under a package's `tests/integration/`. They are left out
 
 ## CI
 
-[ci.yml](../.github/workflows/ci.yml) runs lint, tests, integration tests, a build and a compiled build once per package, using a `package` matrix. The desktop app is Windows only, so it has its own `desktop` jobs: Python and front-end lint and tests, then the compiled wheels, the setup and an install and uninstall check. Tests run on every supported Python version on Linux, and on the oldest one on Windows and macOS. The `repo lint` job checks everything outside `packages/`, and `ci` is the single required check.
+[ci.yml](../.github/workflows/ci.yml) works out what changed and calls two reusable workflows. [ci-packages.yml](../.github/workflows/ci-packages.yml) runs lint, tests, integration tests, a build and a compiled build once per package, using a `package` matrix; [ci-desktop.yml](../.github/workflows/ci-desktop.yml) runs the desktop jobs. The desktop app is Windows only, so it has its own jobs: Python and front-end lint and tests, then the compiled wheels, the setup and an install and uninstall check. Tests run on every supported Python version on Linux, and on the oldest one on Windows and macOS. The `repo lint` job checks everything outside `packages/`, and `ci` is the single required check.
 
 To add a package to CI, add it to each `package` matrix and add its `pytest-<name>` hook to the `SKIP` list of `repo lint`.
 

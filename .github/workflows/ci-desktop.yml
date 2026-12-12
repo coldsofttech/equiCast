@@ -1,0 +1,159 @@
+name: CI desktop
+
+# The desktop app is Windows only, so it has its own jobs rather than a place in the package matrix.
+# Called by ci.yml when the app or something it depends on changed.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-lint:
+    name: desktop lint
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Ruff check
+        run: uv run ruff check packages/desktop
+      - name: Ruff format
+        run: uv run ruff format --check packages/desktop
+      - name: Mypy
+        working-directory: packages/desktop
+        run: uv run mypy
+      - name: Run pre-commit hooks
+        shell: bash
+        env:
+          SKIP: pytest-desktop,eslint,prettier # run by the desktop test and npm jobs
+        run: git ls-files -z packages/desktop | xargs -0 uvx pre-commit run --files
+
+  desktop-lint-npm:
+    name: desktop lint (npm)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Lint and check formatting
+        uses: ./.github/actions/run-ui-npm
+        with:
+          command: npm run lint && npm run format:check
+
+  desktop-test:
+    name: desktop test (${{ matrix.python-version }})
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14", "3.15"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: desktop
+          python-version: ${{ matrix.python-version }}
+          upload-report: ${{ matrix.python-version == '3.14' }}
+
+  desktop-test-npm:
+    name: desktop test (npm)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run the front end tests
+        uses: ./.github/actions/run-ui-npm
+        with:
+          command: npm test
+      - name: Upload the test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vitest-report
+          path: packages/desktop/src/equicast_desktop/ui/test-report/
+          if-no-files-found: ignore
+
+  desktop-build-npm:
+    name: desktop build (npm)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the front end
+        uses: ./.github/actions/run-ui-npm
+        with:
+          command: npm run build
+          upload-dist: "true"
+
+  # The window needs the built front end.
+  desktop-int-test:
+    name: desktop int-test
+    needs: desktop-build-npm
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Download the front end build
+        uses: actions/download-artifact@v8
+        with:
+          name: ui-dist
+          path: packages/desktop/src/equicast_desktop/ui/dist/
+      - name: Run integration tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: desktop
+          python-version: "3.15"
+          integration: "true"
+          upload-report: "true"
+
+  # The compiled wheels, the frozen app and its setup, built the same way as for a release.
+  desktop-package:
+    name: desktop package (wheels and setup)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+          cache: npm
+          cache-dependency-path: packages/desktop/src/equicast_desktop/ui/package-lock.json
+      - name: Install NSIS
+        uses: ./.github/actions/install-nsis
+      - name: Build the app and the setup
+        run: python packages/desktop/scripts/build.py --setup
+      - name: Check the wheels hold binaries and stubs, not sources
+        shell: bash
+        run: |
+          python - <<'PY'
+          import glob
+          import re
+          import zipfile
+
+          for package in ("equicast_api", "equicast_desktop"):
+              (wheel,) = glob.glob(f"dist/{package}-*.whl")
+              names = zipfile.ZipFile(wheel).namelist()
+              assert any(re.fullmatch(rf"{package}\..*\.(so|pyd)", n) for n in names), f"{package}: no binary"
+              assert f"{package}/__init__.pyi" in names, f"{package}: no stubs"
+              sources = [n for n in names if n.startswith(package) and n.endswith(".py")]
+              assert not sources, f"{package}: .py sources in the wheel: {sources}"
+              if package == "equicast_desktop":
+                  assert f"{package}/assets/index.html" in names, "the window wheel has no front end"
+          PY
+      - name: Install and uninstall the setup
+        uses: ./.github/actions/test-setup

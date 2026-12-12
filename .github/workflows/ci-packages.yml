@@ -1,0 +1,139 @@
+name: CI packages
+
+# Lint, tests, integration tests and builds, once per package under packages/ except the desktop app.
+# Called by ci.yml, which works out the packages that changed.
+on:
+  workflow_call:
+    inputs:
+      packages:
+        description: JSON list of the package folders to check.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ${{ matrix.package }} lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.packages) }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+      - name: Lint
+        uses: ./.github/actions/lint-python
+        with:
+          path: packages/${{ matrix.package }}
+      - name: Check dependency licenses
+        if: matrix.package == 'core'
+        # text-unidecode (test only, via pytest-playwright) is also offered under the Artistic License.
+        run: uv run --with pip-licenses pip-licenses --from=mixed --partial-match --fail-on="GPL" --ignore-packages text-unidecode --format=plain
+
+  # Every Python version on Linux; the oldest one on Windows and macOS (Apple silicon).
+  test:
+    name: ${{ matrix.package }} test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.packages) }}
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.14", "3.15"]
+        exclude:
+          - { os: windows-latest, python-version: "3.15" }
+          - { os: macos-latest, python-version: "3.15" }
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: ${{ matrix.package }}
+          python-version: ${{ matrix.python-version }}
+          upload-report: ${{ matrix.python-version == '3.14' }}
+
+  int-test:
+    name: ${{ matrix.package }} int-test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.packages) }}
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.14", "3.15"]
+        exclude:
+          - { os: windows-latest, python-version: "3.15" }
+          - { os: macos-latest, python-version: "3.15" }
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Run integration tests
+        uses: ./.github/actions/run-pytest
+        with:
+          package: ${{ matrix.package }}
+          python-version: ${{ matrix.python-version }}
+          integration: "true"
+          upload-report: ${{ matrix.python-version == '3.14' }}
+
+  build:
+    name: ${{ matrix.package }} build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.packages) }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Build the package
+        run: uv build --package ${{ matrix.package == 'core' && 'equicast' || format('equicast-{0}', matrix.package) }}
+      - name: Check the package metadata
+        run: uvx twine check --strict dist/*
+
+  # The compiled (.pyd/.so) wheel, smoke tested as configured in the package's pyproject.toml. The core
+  # wheel also bundles the other four packages, so it is checked for all of them.
+  build-compiled:
+    name: ${{ matrix.package }} build (compiled)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(inputs.packages) }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the compiled wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        with:
+          package-dir: packages/${{ matrix.package }}
+          output-dir: dist
+      - name: Check the core wheel bundles every package, with stubs and no sources
+        if: matrix.package == 'core'
+        run: |
+          for wheel in dist/*.whl; do
+            echo "Checking $wheel"
+            unzip -l "$wheel" > wheel.txt
+            for name in equicast; do
+              grep -qE " ${name}\.[^/]*\.(so|pyd)$" wheel.txt || { echo "no compiled $name"; exit 1; }
+              grep -qE " ${name}/__init__\.pyi$" wheel.txt || { echo "no stubs for $name"; exit 1; }
+            done
+            # Alembic runs migrations from files, so those are the only .py files allowed.
+            if grep -E "\.py$" wheel.txt | grep -vE "_migrations/(env|versions/[0-9]+_[^/]*)\.py$"; then
+              echo "the compiled wheel must not hold .py sources"; exit 1
+            fi
+          done
