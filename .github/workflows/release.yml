@@ -7,7 +7,9 @@ name: Release
 # publishing (no stored tokens) and attached to the release.
 #
 # The tag must match the version of every package under packages/, because the wheel bundles them
-# all and its smoke test checks they share one version.
+# all and its smoke test checks they share one version. The exception is equicast-addon-api, which is
+# versioned on its own: once the `add-on` environment is approved, its pure Python wheel is attached to
+# the release for add-on builds. It is not published to PyPI.
 #
 # The same release also builds the Windows desktop app: compiled wheels frozen into a portable zip and
 # a setup. After everything is built, the `desktop` environment is approved and they are attached to
@@ -155,3 +157,40 @@ jobs:
         with:
           pattern: desktop-app
           checksums: SHA256SUMS-desktop.txt
+
+  addon-api-build:
+    name: addon-api build
+    needs: check-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Build the package
+        run: uv build --package equicast-addon-api --wheel
+      - name: Upload the distribution file
+        uses: actions/upload-artifact@v7
+        with:
+          name: addon-api
+          path: dist/*.whl
+
+  addon-api-attach:
+    name: addon-api attach to the release
+    needs: addon-api-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: add-on
+    permissions:
+      contents: write # attach files to the release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Attach the file to the release
+        uses: ./.github/actions/attach-release-files
+        with:
+          pattern: addon-api
+          checksums: SHA256SUMS-addon-api.txt

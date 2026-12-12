@@ -14,6 +14,7 @@ One uv workspace holds the packages under `packages/`, each with its own `src/`,
 | --- | --- |
 | `core` | The `equicast` library, including market data from Yahoo Finance and the Screener |
 | `api` | The `equicast-api` HTTP API over the library |
+| `addon-api` | The `equicast-addon-api` package that licensed add-ons are built against |
 | `desktop` | The `equicast-desktop` Windows app: window, React front end and installer |
 
 Repository docs are in `docs/`, and the changelog is the root `CHANGELOG.md`.

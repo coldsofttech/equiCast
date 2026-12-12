@@ -1,15 +1,18 @@
 # Workspace root: not published itself. The distributions live in packages/ (core -> equicast,
-# api -> equicast-api, desktop -> equicast-desktop).
+# api -> equicast-api, desktop -> equicast-desktop,
+# addon-api -> equicast-addon-api).
 [tool.uv.workspace]
-members = ["packages/api", "packages/core", "packages/desktop"]
+members = ["packages/addon-api", "packages/api", "packages/core", "packages/desktop"]
 
 [tool.uv.sources]
 equicast = { workspace = true }
+equicast-addon-api = { workspace = true }
 equicast-desktop = { workspace = true }
 
 [dependency-groups]
 dev = [
   "equicast",
+  "equicast-addon-api",
   "equicast-desktop",
   "mypy>=1.13",
   "pandas-stubs",
@@ -24,6 +27,8 @@ dev = [
 [tool.ruff]
 line-length = 100
 src = [
+  "packages/addon-api/src",
+  "packages/addon-api/tests",
   "packages/core/src",
   "packages/api/src",
   "packages/desktop/src",
@@ -46,7 +51,7 @@ select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
 [tool.mypy]
 strict = true
 explicit_package_bases = true
-mypy_path = "packages/core/src:packages/api/src:packages/desktop/src"
+mypy_path = "packages/addon-api/src:packages/core/src:packages/api/src:packages/desktop/src"
 files = [
   "packages/core/src",
   "packages/core/tests",

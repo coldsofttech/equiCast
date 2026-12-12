@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=1.13"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "equicast-addon-api"
+dynamic = ["version"]
+description = "The add-on API of equiCast: base errors and licensing adapters for licensed add-ons."
+readme = "README.md"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "coldsofttech" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/coldsofttech/equiCast"
+Issues = "https://github.com/coldsofttech/equiCast/issues"
+Changelog = "https://github.com/coldsofttech/equiCast/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "equicast_addon_api.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+# Compiled (.pyd/.so) wheels, checked in CI. A release attaches the pure Python wheel instead.
+# PYD_BUILD=1 makes setup.py compile the package with Nuitka.
+[tool.cibuildwheel]
+build = "cp314-* cp315-*"
+environment = { PYD_BUILD = "1" }
+test-command = "python -c \"import equicast_addon_api\""
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.13",
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "pytest-html>=4.1",
+  "pytest-xdist>=3.6",
+  "ruff>=0.17.4",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PT", "RUF", "S", "SIM", "T20", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]  # asserts, fake tokens and subprocesses in tests
+
+[tool.mypy]
+strict = true
+explicit_package_bases = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+# Running pytest from this folder tests and measures only this package.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not integration' --import-mode=importlib --strict-markers --cov=equicast_addon_api --cov-report=term-missing --cov-fail-under=80 --html=test-report/addon-api.html --self-contained-html --durations=25"
+markers = ["integration: slower end-to-end tests, run in CI but not by default or in pre-commit"]
+
+[tool.coverage.run]
+branch = true

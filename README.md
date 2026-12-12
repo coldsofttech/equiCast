@@ -81,6 +81,11 @@ is not on PyPI. You can also run or build it from source.
 - [Desktop guide](packages/desktop/docs/guide/README.md): coming soon
 - [Desktop installer](packages/desktop/docs/installer.md): building the setup yourself
 
+## Add-ons
+
+Licensed add-ons are built against `equicast-addon-api`, attached to each release. equiCast does not
+load licences yet. See the [Add-on API](packages/addon-api/docs/architecture.md).
+
 ## Learn more
 
 - [Documentation](docs/README.md): how the project is built, tested and released

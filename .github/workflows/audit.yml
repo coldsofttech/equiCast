@@ -15,6 +15,7 @@ on:
       - pyproject.toml
       - packages/core/pyproject.toml
       - packages/api/pyproject.toml
+      - packages/addon-api/pyproject.toml
       - packages/desktop/pyproject.toml
       - packages/desktop/src/equicast_desktop/ui/package.json
       - packages/desktop/src/equicast_desktop/ui/package-lock.json

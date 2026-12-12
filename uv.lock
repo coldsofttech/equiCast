@@ -13,6 +13,7 @@ resolution-markers = [
 [manifest]
 members = [
     "equicast",
+    "equicast-addon-api",
     "equicast-api",
     "equicast-desktop",
 ]
@@ -20,6 +21,7 @@ members = [
 [manifest.dependency-groups]
 dev = [
     { name = "equicast", editable = "packages/core" },
+    { name = "equicast-addon-api", editable = "packages/addon-api" },
     { name = "equicast-desktop", editable = "packages/desktop" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "pandas-stubs" },
@@ -563,6 +565,32 @@ requires-dist = [
 dev = [
     { name = "mypy", specifier = ">=1.13" },
     { name = "pandas-stubs" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=6.0" },
+    { name = "pytest-html", specifier = ">=4.1" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.17.4" },
+]
+
+[[package]]
+name = "equicast-addon-api"
+source = { editable = "packages/addon-api" }
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-html" },
+    { name = "pytest-xdist" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
     { name = "pytest", specifier = ">=8.3" },
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "pytest-html", specifier = ">=4.1" },

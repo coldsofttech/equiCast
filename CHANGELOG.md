@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Added
 
 - See how concentrated your sectors and industries are, with a Well spread, Moderate or Concentrated label. The label is guidance, not advice.
+- A new `equicast-addon-api` package that licensed add-ons are built against.
 
 ### Changed
 

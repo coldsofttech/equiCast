@@ -44,7 +44,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$EVENT" != "pull_request" ] || [ "$RUN_ALL" = true ]; then
-            { echo 'packages=["core","api"]'; echo "desktop=true"; echo "repo=true"; } >> "$GITHUB_OUTPUT"
+            { echo 'packages=["core","api","addon-api"]'; echo "desktop=true"; echo "repo=true"; } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")
@@ -60,6 +60,7 @@ jobs:
           packages=()
           [ "$core" = true ] && packages+=('"core"')
           [ "$api" = true ] && packages+=('"api"')
+          if has "^packages/addon-api/|$shared"; then packages+=('"addon-api"'); fi
           echo "packages=[$(IFS=,; echo "${packages[*]}")]" >> "$GITHUB_OUTPUT"
           if has '^[^/]+$|^(\.github|automations|docs|pages|scripts|tests|brand)/'; then
             echo "repo=true" >> "$GITHUB_OUTPUT"
