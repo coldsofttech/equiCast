@@ -83,7 +83,11 @@ class RiskConfig:
 
 @dataclass(frozen=True)
 class RiskRating:
-    """The risk level of a holding, pie or account. ``level`` is ``None`` when not rated."""
+    """The risk level of a holding, pie or account. ``level`` is ``None`` when not rated.
+
+    ``volatility`` (yearly) and ``max_drawdown`` (worst fall) are in percent. ``anchored`` means
+    the permitted range moved the measured level.
+    """
 
     level: int | None
     name: str

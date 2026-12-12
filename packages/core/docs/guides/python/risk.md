@@ -1,18 +1,20 @@
 # Risk levels
 
-`equicast.risk` names seven risk levels and tells you which of them a kind of instrument may
-take. It does not rate your holdings, pies or accounts yet.
+`equicast.risk` rates a holding on seven risk levels. It does not rate pies or accounts yet.
 
 A level describes past price behaviour. It is not a regulated risk indicator and not advice.
 
 ```python
-from equicast.risk import risk_anchor, risk_config
+from equicast.risk import rate_holding, risk_anchor, risk_config
 
 for level in risk_config().levels:
     print(level.level, level.name, level.description)
 
 risk_anchor("ETF", "Large Blend").typical  # 5
 risk_anchor("ETF", name="ProShares UltraShort S&P500").fixed  # True
+
+rating = rate_holding(bars, "EQUITY", beta=1.1)  # bars: a list of equicast.market.PriceBar
+print(rating.name, rating.level, rating.volatility)
 ```
 
 ## The levels
@@ -31,6 +33,7 @@ risk_anchor("ETF", name="ProShares UltraShort S&P500").fixed  # True
 
 | Name | What it gives you |
 |---|---|
+| `rate_holding(bars, quote_type, category="", name="", beta=None)` | A `RiskRating` for one holding |
 | `risk_config()` | The levels and the thresholds behind them, the same for every install |
 | `risk_anchor(quote_type, category="", name="")` | A `RiskAnchor`: the typical, lowest and highest level of that kind of instrument |
 
@@ -39,7 +42,20 @@ inverse, crypto and money-market instruments are recognised from the category or
 `anchor.fixed` means the kind has a single level. `anchor.measured_only` means it has no limits,
 as for currencies, indexes and funds with no known category.
 
-`RiskRating` and `RiskSource` describe a rated result, for when rating arrives.
+## How a holding is rated
+
+- Weekly price changes over up to five years, in the instrument's own currency, so exchange rate
+  movements are not counted.
+- The level comes from the yearly volatility. It goes up by one when the worst fall points two or
+  more levels higher, and is then kept within the range permitted for the kind of instrument.
+  Crypto, futures and leveraged or inverse funds are always level 7.
+- With under a year of history you get the typical level of that kind, with `limited_data` set.
+- **Not rated** (`level` is `None`) when there are no prices, or the history is short and the
+  kind has no typical level.
+
+`rating.source` says what decided the level (a `RiskSource`) and `rating.anchored` that the
+permitted range moved it. `volatility` and `max_drawdown` are percentages. `beta` is only passed
+through.
 
 The thresholds start from the UCITS synthetic risk indicator guidelines and still need to be
 verified against real data.

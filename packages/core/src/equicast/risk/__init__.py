@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         RiskRule,
         RiskSource,
     )
+    from equicast.risk._rating import rate_holding
 
 __all__ = [
     "RiskAnchor",
@@ -25,6 +26,7 @@ __all__ = [
     "RiskRating",
     "RiskRule",
     "RiskSource",
+    "rate_holding",
     "risk_anchor",
     "risk_config",
 ]
@@ -36,6 +38,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "RiskRating": "equicast.risk._models",
     "RiskRule": "equicast.risk._models",
     "RiskSource": "equicast.risk._models",
+    "rate_holding": "equicast.risk._rating",
     "risk_anchor": "equicast.risk._anchors",
     "risk_config": "equicast.risk._config",
 }
