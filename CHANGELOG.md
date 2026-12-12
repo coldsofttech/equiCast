@@ -6,7 +6,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- See how concentrated your sectors and industries are, with a Well spread, Moderate or Concentrated label. The label is guidance, not advice.
+- Unlock Pro features with a Trial or Pro license for your computer, from App settings.
+- See how concentrated your sectors are, with a Well spread, Moderate or Concentrated label. The label is guidance, not advice. Industry breakdowns need Pro.
+- With Pro, open a sector to see what is in it, and see your industries on their own card.
+- Fund data shows when it was fetched, and is flagged when it may be out of date.
 - A new `equicast-addon-api` package that licensed add-ons are built against.
 
 ### Changed

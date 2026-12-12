@@ -86,11 +86,15 @@ print(result.buckets, result.unclassified, result.coverage)
 | Name | Fields or use |
 |---|---|
 | `diversify(values, market)` | `values` maps symbol to its worth; `market` is a `MarketSearch`. Vendor failures never raise |
-| `Diversification` | `total`, `sectors`, `buckets`, `unclassified`, `coverage` |
+| `Diversification` | `total`, `sectors`, `buckets`, `unclassified`, `coverage`, `contributions`, `as_of`, `stale` |
+| `Contribution` | `symbol`, `sector`, `industry`, `value`, `via_fund`: what one holding puts into one sector. `symbol` is the fund itself when `via_fund`, and `industry` is then empty |
 | `Unclassified` | `symbol`, `value` (`None` without a price), `reason` |
 | `Coverage` | `direct`, `funds`, `non_equity`, `unclassified`, each a percentage of `total` |
 
 The reason is `no_price`, `no_data` or `unavailable` (the vendor could not be reached).
+
+`as_of` is the date of the oldest fund figures used, or `None` if no date is known. `stale` is `True`
+when that date is more than 90 days old.
 
 How holdings are classified:
 
@@ -107,6 +111,32 @@ How holdings are classified:
   they are scaled down.
 - A fund with sector weights but no asset allocation counts as all stock.
 - A symbol worth nothing is left out.
+
+## Concentration
+
+```python
+from equicast import concentrate, rounded_percents
+
+measure = concentrate(result)  # result from diversify
+print(measure.label, measure.groups, measure.largest_name, measure.largest, measure.coverage)
+shown = rounded_percents([sector.percent for sector in result.sectors])
+```
+
+| Name | Fields or use |
+|---|---|
+| `concentrate(found)` | `Concentration` of the sectors. Non-equity and unclassified value are left out |
+| `Concentration` | `groups`, `largest`, `largest_name`, `coverage` (percentage of `total` the sectors cover), `label` (`None` without sectors) |
+| `label_for(largest, groups)` | The label for a largest weight and a number of groups, or `None` for no groups |
+| `rounded_percents(percents, digits=None)` | Rounds for display so the values still add up to their total. `digits` defaults to 1 |
+
+| Label | When |
+|---|---|
+| `Concentrated` | The largest is 40% or more, or there are fewer than 3 groups |
+| `Well spread` | The largest is under 25% and there are at least 6 groups |
+| `Moderate` | Anything else |
+
+The labels are guidance, not advice. Pro add-ons can supply more:
+[Add-ons and licensing](licensing.md).
 
 ## Value over time
 

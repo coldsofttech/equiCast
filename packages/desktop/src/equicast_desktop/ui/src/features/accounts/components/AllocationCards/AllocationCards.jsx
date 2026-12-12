@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
 import { HoldingsHeatmap } from '../../../../shared/components/HoldingsHeatmap/HoldingsHeatmap.jsx';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
-import { ConcentrationSummary } from '../ConcentrationSummary/ConcentrationSummary.jsx';
-import { hasCoverageNotes, SectorCoverage } from '../SectorCoverage/SectorCoverage.jsx';
+import { SectorBreakdown } from '../SectorBreakdown/SectorBreakdown.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').Weight} Weight */
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').SectorAllocationData} SectorData */
@@ -34,7 +33,6 @@ export function AllocationCards({
   instruments = {},
   money = String,
 }) {
-  const [breakdown, setBreakdown] = useState(/** @type {SectorData} */ ({ total: 0, sectors: [] }));
   const [assets, setAssets] = useState(/** @type {Weight[]} */ ([]));
   const [caps, setCaps] = useState(/** @type {Weight[]} */ ([]));
 
@@ -48,7 +46,6 @@ export function AllocationCards({
      */
     const load = (request, set, empty) =>
       request.then((value) => current && set(value)).catch(() => current && set(empty));
-    load(loaders.sectors(), setBreakdown, { total: 0, sectors: [] });
     load(loaders.assets(), (a) => setAssets(a.items), { items: [] });
     load(loaders.caps(), (a) => setCaps(a.items), { items: [] });
     return () => {
@@ -58,17 +55,7 @@ export function AllocationCards({
 
   return (
     <>
-      {(breakdown.sectors.length > 0 || hasCoverageNotes(breakdown)) && (
-        <SectorAllocation
-          sectors={breakdown.sectors}
-          footer={
-            <>
-              <ConcentrationSummary data={breakdown} />
-              <SectorCoverage data={breakdown} money={money} />
-            </>
-          }
-        />
-      )}
+      <SectorBreakdown load={loaders.sectors} money={money} />
       {(assets.length > 0 || caps.length > 0) && (
         <div className="pie-allocations__row">
           {assets.length > 0 && <SectorAllocation title="Asset allocation" sectors={assets} />}

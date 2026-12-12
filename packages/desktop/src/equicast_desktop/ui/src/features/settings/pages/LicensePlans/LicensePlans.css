@@ -1,0 +1,37 @@
+.license-plans {
+  overflow-x: auto;
+}
+
+.license-plans table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.license-plans th,
+.license-plans td {
+  padding: 0.8rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.license-plans thead th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.license-plans th:first-child {
+  text-align: left;
+}
+
+.license-plans tbody th {
+  font-weight: 500;
+}
+
+.license-plans td {
+  color: var(--muted);
+}
+
+.license-plans td.license-plans__yes {
+  color: var(--accent);
+}

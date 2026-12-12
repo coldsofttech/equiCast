@@ -4,6 +4,11 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Licensing
+
+- Set, remove, check and request a Trial or Pro license for the Pro add-ons.
+- Add-ons can also be loaded from an add-ons folder, after those installed with pip.
+
 ### Changed
 
 - A fund sector Yahoo Finance adds that equiCast does not know is kept under a readable name and logged once.
@@ -11,9 +16,10 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
-- How concentrated sectors and industries are: the largest weight, number of groups and coverage, with a Well spread, Moderate or Concentrated label whose thresholds are guidance and set in a configuration file.
+- How concentrated sectors are: the number of groups and coverage, with a Well spread, Moderate or Concentrated label whose thresholds are guidance and set in a configuration file.
 - Percentages rounded for display so they still add up to 100%.
-- Add-ons installed next to equiCast can now supply extra concentration measures.
+- A licensed add-on can now supply Pro diversification insights, from what each holding puts into each sector.
+- Fund data and sector look-through say when the figures were fetched, and flag old ones.
 - What ETFs and mutual funds hold: top holdings, sector weights and asset allocation.
 - Goals: targets funded by shares of accounts and pies, with progress and automatic achievement.
 - HTML test reports with test timings, from local runs and as CI downloads.

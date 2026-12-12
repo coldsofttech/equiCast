@@ -30,10 +30,46 @@ equiCast comes in two editions:
   history, dividends, news and company profiles
 - See which sectors an account or pie is really in, looking inside funds, with bonds, cash and
   anything unclassified shown separately, with a Well spread, Moderate or Concentrated label
-  (guidance only; Pro adds the effective number and top-3 share)
+  (guidance only; Pro adds the concentration measures, the holdings behind each sector and
+  the industry breakdown), and the date fund data was fetched
 - See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
 - Measure growth and risk, and see what your holdings are worth in your currency
 - Screen a local copy of market figures for known securities
+
+## Pro
+
+equiCast is free to use. Pro add-ons give deeper diversification insights, and a Trial or Pro
+license for your computer unlocks them.
+
+### Compare plans
+
+| Feature | Free | Trial | Pro |
+| --- | :---: | :---: | :---: |
+| Accounts, pies and holdings | ✅ | ✅ | ✅ |
+| Watchlists, Screener and goals | ✅ | ✅ | ✅ |
+| Sector, asset and market cap allocation | ✅ | ✅ | ✅ |
+| Sector concentration label and group count | ✅ | ✅ | ✅ |
+| Holdings behind each sector | — | ✅ | ✅ |
+| Concentration measures: largest, effective number and top 3 | — | ✅ | ✅ |
+| Industry allocation | — | ✅ | ✅ |
+| **Valid for** | No expiry | 14 days | 1 year |
+
+In the desktop app, the same table is under **App settings**, **License**: select **Show more**
+under the Trial or Pro choice.
+
+### Get a license
+
+You need the Pro add-ons to activate a license. You can request one before installing them.
+
+1. Open **App settings** from the dock and go to **License**.
+2. Choose **Trial** or **Pro**, select **Generate device ID** and email it to the address shown.
+3. Select **Choose license file** and pick the `.eclic` file you get back, or paste its key.
+
+A key works only on the computer it was issued for. Locked Pro features unlock once the key is
+active, and lock again if it expires or you remove it.
+
+Using the Python package? See
+[Add-ons and licensing](packages/core/docs/guides/python/licensing.md).
 
 ## equiCast for Python
 
@@ -83,8 +119,8 @@ is not on PyPI. You can also run or build it from source.
 
 ## Add-ons
 
-Licensed add-ons are built against `equicast-addon-api`, attached to each release. equiCast does not
-load licences yet. See the [Add-on API](packages/addon-api/docs/architecture.md).
+Licensed add-ons are built against `equicast-addon-api`, attached to each release. See the
+[Add-on API](packages/addon-api/docs/architecture.md).
 
 ## Learn more
 

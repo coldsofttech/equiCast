@@ -1,0 +1,12 @@
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: middle;
+  padding: 0.1rem 0.5rem;
+  color: var(--accent-contrast);
+  font-weight: 700;
+  font-size: 0.75rem;
+  background: var(--accent);
+  border-radius: 999px;
+}

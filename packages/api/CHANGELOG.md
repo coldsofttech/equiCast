@@ -4,13 +4,19 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Licensing
+
+- Endpoints to check, install, remove and request a license.
+
 ### Changed
 
 - Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
 
 ### Added
 
-- Sector allocation reports how concentrated sectors and industries are, with a Well spread, Moderate or Concentrated label, and the effective number and top-3 share with the Pro add-on.
+- Sector allocation reports how concentrated sectors are, with a Well spread, Moderate or Concentrated label.
+- With the Pro add-on, sector allocation adds the concentration measures, the holdings behind each sector and the industry section; without it, it says these are locked.
+- Sector allocation says when its fund data was fetched and whether it may be out of date.
 - Sector and industry percentages come with a rounded value that adds up to 100.
 - Endpoint for the top holdings, sector weights and asset allocation of ETFs and mutual funds.
 - Goals endpoints: manage goals and what funds them, with progress, filters and achievement.

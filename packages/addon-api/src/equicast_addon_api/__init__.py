@@ -6,7 +6,7 @@ from equicast_addon_api._licensing import Licensing
 from equicast_addon_api._settings import JsonSettings
 from equicast_addon_api._source import LicensingSource
 
-__version__ = "1.0.0"
+__version__ = "0.1.0"
 __all__ = [
     "AddonError",
     "AddonLicenseError",

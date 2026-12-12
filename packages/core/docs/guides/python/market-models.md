@@ -29,7 +29,8 @@ figure is never mistaken for zero.
 ## Fund holdings
 
 `fund_holdings(symbol)` says what an ETF or mutual fund holds. It returns `None` for anything that
-isn't a fund, or one the vendor has no figures for.
+isn't a fund, or one the vendor has no figures for. `as_of` is the date the vendor says the figures
+were taken, or `None`.
 
 ```python
 holdings = provider.fund_holdings("VOO")

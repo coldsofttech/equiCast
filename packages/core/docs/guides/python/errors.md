@@ -18,7 +18,8 @@ except EquiCastError as problem:
 
 | Base | Subclasses |
 |---|---|
-| `EquiCastError` | `ValidationError` (also a `ValueError`), `DatabaseError`, `PieHoldingInUseError`, `PieNotEmptyError`, `WatchlistPinLimitError`, `WatchlistDefaultError` |
+| `EquiCastError` | `ValidationError` (also a `ValueError`), `DatabaseError`, `PieHoldingInUseError`, `PieNotEmptyError`, `WatchlistPinLimitError`, `WatchlistDefaultError`, `NoAddonsError` |
+| `ValidationError` | `LicenseError` |
 | `NotFoundError` | `UnknownUserError`, `UnknownAccountError`, `UnknownHoldingError`, `UnknownPieError`, `UnknownImportError`, `UnknownTickerMappingError`, `UnknownGoalError`, `UnknownWatchlistError`, `UnknownWatchlistItemError`, `RecoveryNotSetError` |
 | `AlreadyExistsError` | `UserExistsError`, `AccountExistsError`, `HoldingExistsError`, `PieExistsError`, `WatchlistExistsError`, `DuplicateImportError` |
 | `AuthenticationError` | `InvalidCredentialsError`, `TooManyAttemptsError`, `NotLoggedInError` |

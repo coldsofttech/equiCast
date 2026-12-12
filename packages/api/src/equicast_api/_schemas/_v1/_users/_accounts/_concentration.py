@@ -7,8 +7,14 @@ class ConcentrationResponse(BaseModel):
     """How concentrated one kind of group is. The label is guidance, not advice."""
 
     groups: int = Field(description="How many groups there are.", examples=[8])
-    largest: float = Field(description="The largest group's share, from 0 to 100.", examples=[31.2])
-    largest_name: str = Field(description="The largest group.", examples=["Technology"])
+    largest: float | None = Field(
+        default=None,
+        description="Pro: the largest group's share, from 0 to 100.",
+        examples=[31.2],
+    )
+    largest_name: str | None = Field(
+        default=None, description="Pro: the largest group.", examples=["Technology"]
+    )
     coverage: float = Field(
         description="How much of the total value the groups cover, from 0 to 100.", examples=[85.0]
     )

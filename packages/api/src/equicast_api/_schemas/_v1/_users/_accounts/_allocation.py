@@ -1,8 +1,13 @@
 """How a pie's or an account's value is spread across sectors and industries."""
 
+import datetime
+
 from pydantic import BaseModel, Field
 
 from equicast_api._schemas._v1._users._accounts._concentration import ConcentrationResponse
+from equicast_api._schemas._v1._users._accounts._insights import (
+    SectorContributorsResponse,
+)
 
 
 class WeightResponse(BaseModel):
@@ -54,13 +59,24 @@ class CoverageResponse(BaseModel):
     unclassified: float = Field(description="Priced but not classified.", examples=[5.0])
 
 
+class IndustrySectionResponse(BaseModel):
+    """The industries of directly held stocks, sector by sector."""
+
+    concentration: ConcentrationResponse = Field(
+        description="How concentrated the industries are. `coverage` is the share held directly."
+    )
+    sectors: list[SectorWeightResponse] = Field(
+        description="Each sector with its industries, re-based to 100 within the sector."
+    )
+
+
 class SectorAllocationResponse(BaseModel):
     """The total value spread across sectors, with what is not in a sector kept apart."""
 
     total: float = Field(
         description="What everything counted is worth, in the user's currency.", examples=[532.77]
     )
-    sectors: list[SectorWeightResponse] = Field(
+    sectors: list[WeightResponse] = Field(
         description="Each sector, largest first, as a share of the value classified into sectors."
     )
     buckets: list[WeightResponse] = Field(
@@ -71,6 +87,18 @@ class SectorAllocationResponse(BaseModel):
     sector_concentration: ConcentrationResponse = Field(
         description="How concentrated the sectors are, with a label that is guidance only."
     )
-    industry_concentration: ConcentrationResponse = Field(
-        description="How concentrated the industries of directly held stocks are."
+    as_of: datetime.date | None = Field(
+        default=None,
+        description="When the oldest fund figures used were fetched; `null` without funds.",
+        examples=["2026-09-30"],
+    )
+    stale: bool = Field(default=False, description="Whether those fund figures may be out of date.")
+    pro_locked: bool = Field(
+        description="Whether the Pro fields are withheld, as no licensed add-on supplies them."
+    )
+    contributors: list[SectorContributorsResponse] | None = Field(
+        default=None, description="Pro: the holdings behind each sector; `null` when locked."
+    )
+    industries: IndustrySectionResponse | None = Field(
+        default=None, description="Pro: the industry section; `null` when locked."
     )

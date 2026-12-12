@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from datetime import date
+
     from equicast._allocation import SectorWeight, Weight
 
 
@@ -33,6 +35,21 @@ class Coverage:
 
 
 @dataclass(frozen=True)
+class Contribution:
+    """What one holding puts into one sector.
+
+    ``symbol`` is the holding itself, so a fund's symbol when ``via_fund``. ``industry`` is empty
+    via a fund, as a fund's holdings carry none.
+    """
+
+    symbol: str
+    sector: str
+    industry: str
+    value: float
+    via_fund: bool
+
+
+@dataclass(frozen=True)
 class Diversification:
     """Priced value split into sectors, non-equity buckets and what could not be classified.
 
@@ -45,3 +62,6 @@ class Diversification:
     buckets: list[Weight]
     unclassified: list[Unclassified]
     coverage: Coverage
+    contributions: list[Contribution] = field(default_factory=list)
+    as_of: date | None = None  # the oldest fund figures used
+    stale: bool = False

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import replace
+from datetime import date, timedelta
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -119,3 +121,17 @@ def test_unclassified(values: dict[str, float | None], market: _Market, reason: 
     result = _run(values, market)
     assert _split(result) == ({}, {}, {"X": reason})
     _reconciles(result)
+
+
+@pytest.mark.parametrize(("age", "stale"), [(1, False), (91, True)])
+def test_fund_figures_are_dated_by_the_oldest(age: int, stale: bool) -> None:
+    old = date.today() - timedelta(days=age)
+    fund = _fund(AssetAllocation(stocks=100), ("Technology", 100))
+    funds = {"NEW": replace(fund, as_of=date.today()), "OLD": replace(fund, as_of=old)}
+    result = _run({"NEW": 1.0, "OLD": 1.0}, _Market({"NEW": "ETF", "OLD": "ETF"}, funds))
+    assert (result.as_of, result.stale) == (old, stale)
+
+
+def test_stocks_alone_have_no_fund_date() -> None:
+    result = _run({"AAPL": 1.0}, _Market({"AAPL": "EQUITY"}, sectors={"AAPL": "Technology"}))
+    assert (result.as_of, result.stale) == (None, False)

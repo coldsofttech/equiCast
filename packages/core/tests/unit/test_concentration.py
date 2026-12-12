@@ -8,7 +8,7 @@ from equicast import (
     SectorWeight,
     Weight,
     concentrate,
-    concentration_measures,
+    diversification_insights,
     label_for,
     rounded_percents,
 )
@@ -29,19 +29,19 @@ def _found(sectors: dict[str, float]) -> Diversification:
 
 
 def test_one_sector_is_fully_concentrated() -> None:
-    sectors, _ = concentrate(_found({"Tech": 10.0}))
+    sectors = concentrate(_found({"Tech": 10.0}))
     assert (sectors.groups, sectors.largest, sectors.label) == (1, 100.0, "Concentrated")
 
 
 def test_ten_equal_sectors_are_well_spread() -> None:
-    sectors, _ = concentrate(_found({f"S{i}": 1.0 for i in range(10)}))
+    sectors = concentrate(_found({f"S{i}": 1.0 for i in range(10)}))
     assert sectors.groups == 10
     assert sectors.largest == pytest.approx(10.0)
     assert sectors.label == "Well spread"
 
 
 def test_even_split_of_two_is_concentrated_by_group_count() -> None:
-    sectors, _ = concentrate(_found({"A": 1.0, "B": 1.0}))
+    sectors = concentrate(_found({"A": 1.0, "B": 1.0}))
     assert (sectors.largest, sectors.label) == (50.0, "Concentrated")
 
 
@@ -75,10 +75,5 @@ def test_rounded_percents_add_up() -> None:
     assert rounded_percents([33.34, 33.33, 33.33], 0) == [34.0, 33.0, 33.0]
 
 
-def test_industries_count_direct_holdings() -> None:
-    _, industries = concentrate(_found({"Tech": 1.0}))
-    assert industries.groups == 1
-
-
-def test_measures_absent_without_addon() -> None:
-    assert concentration_measures([50.0, 50.0]) is None
+def test_insights_absent_without_addon() -> None:
+    assert diversification_insights(_found({"Tech": 1.0})) is None

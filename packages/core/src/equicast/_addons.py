@@ -1,39 +1,64 @@
-"""Find add-ons installed next to equiCast, by the ``equicast.addons`` entry-point group."""
+"""Find add-ons installed next to equiCast, by the ``equicast.addons`` entry-point group.
+
+Add-ons installed with pip are found first. An add-ons folder, holding unpacked packages with
+their metadata, is searched after them.
+"""
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from equicast._diversification import Diversification
 
 _GROUP = "equicast.addons"
 
 
-def _addon(name: str) -> Any | None:
-    """Return the add-on registered under ``name``, or ``None`` if it is missing or unusable.
+def use_addons_dir(path: Path) -> None:
+    """Also look for add-ons in ``path``, after those installed with pip.
 
-    An add-on is a class taking one ``host`` argument. A missing, broken or unlicensed add-on
-    must never break equiCast, so every failure to load it counts as absent.
+    Only pass a folder you trust: the code in it runs as part of equiCast. A missing folder is
+    ignored.
+    """
+    import sys
+
+    folder = str(path)
+    if path.is_dir() and folder not in sys.path:
+        sys.path.append(folder)
+
+
+def _load_addons() -> dict[str, Any]:
+    """Return every installed add-on by name. One that fails to load counts as absent.
+
+    An add-on is a class taking one ``host`` argument. A broken add-on must never break
+    equiCast.
     """
     from importlib.metadata import entry_points
 
+    from equicast._license._host import _Host
+
+    found: dict[str, Any] = {}
     for point in entry_points(group=_GROUP):
-        if point.name == name:
+        if point.name not in found:
             try:
-                return point.load()(None)
-            except Exception:
-                return None
-    return None
+                found[point.name] = point.load()(_Host())
+            except Exception:  # noqa: S112 - a broken add-on is treated as not installed
+                continue
+    return found
 
 
-def concentration_measures(percents: list[float]) -> dict[str, float] | None:
-    """Return the Pro concentration measures of ``percents``, or ``None`` without a licensed add-on.
+def diversification_insights(found: Diversification) -> dict[str, Any] | None:
+    """Return the Pro insights on ``found``, or ``None`` without a licensed add-on.
 
-    The ``diversification`` add-on provides ``concentration_measures(percents)``, returning
-    ``effective_number`` and ``top3_share``.
+    The ``diversification`` add-on provides ``analyse(found)``, returning a dictionary with the
+    ``sectors`` measures, the ``contributors`` per sector and the ``industries`` section.
     """
-    addon = _addon("diversification")
-    if addon is None or not percents:
+    addon = _load_addons().get("diversification")
+    if addon is None:
         return None
     try:
-        return dict(addon.concentration_measures(percents))
+        return dict(addon.analyse(found))
     except Exception:
         return None

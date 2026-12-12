@@ -36,7 +36,7 @@ The add-on build reads these names, so changing them needs a new major version:
 
 ```toml
 [host]
-api                = "equicast-addon-api>=1,<2"
+api                = "equicast-addon-api>=0.1,<2"
 error_base         = "equicast_addon_api:AddonError"
 license_error_base = "equicast_addon_api:AddonLicenseError"
 host_adapter       = "equicast_addon_api:host_licensing"

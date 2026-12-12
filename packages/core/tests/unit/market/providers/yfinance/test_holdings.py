@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import TYPE_CHECKING
 
 import pytest
@@ -57,7 +58,7 @@ def test_weights_are_percentages_largest_first(monkeypatch: pytest.MonkeyPatch) 
         SectorWeight("Technology", 40.0),
         SectorWeight("Real Estate", 2.0),
     )
-    assert found.as_of is None
+    assert found.as_of == date.today()
 
 
 def test_a_bond_fund_has_only_an_allocation(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -65,7 +66,7 @@ def test_a_bond_fund_has_only_an_allocation(monkeypatch: pytest.MonkeyPatch) -> 
     classes["otherPosition"] = 0.02
     _answer(monkeypatch, _Data(classes=classes))
     assert _load_fund_holdings("BND") == FundHoldings(
-        asset_allocation=AssetAllocation(bonds=90.0, cash=5.0, other=5.0)
+        asset_allocation=AssetAllocation(bonds=90.0, cash=5.0, other=5.0), as_of=date.today()
     )
 
 

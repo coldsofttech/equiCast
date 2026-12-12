@@ -1,11 +1,21 @@
 import '../Settings/Settings.css';
+import { useState } from 'react';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
+import { LicenseCard } from '../../components/LicenseCard/LicenseCard.jsx';
 import { LoggingCard } from '../../components/LoggingCard/LoggingCard.jsx';
 import { ResetCacheCard } from '../../components/ResetCacheCard/ResetCacheCard.jsx';
+import { LicensePlans } from '../LicensePlans/LicensePlans.jsx';
 
-/** What belongs to this computer rather than to an account: the community ISIN list, the cache and the logs. */
-/** @param {{ onBack?: () => void }} props */
-export function GlobalSettings({ onBack }) {
+/** What belongs to this computer rather than to an account: the community ISIN list, the cache, the license and the logs. */
+/**
+ * @param {object} props
+ * @param {() => void} [props.onBack] Given before sign-in, when there is no dock to go back with.
+ * @param {() => void} [props.onShowPlans] Opens the plans elsewhere; without it they open here.
+ */
+export function GlobalSettings({ onBack, onShowPlans }) {
+  // Before sign-in there is no router, so the plans are held here.
+  const [plansOpen, setPlansOpen] = useState(false);
+  if (plansOpen) return <LicensePlans onBack={() => setPlansOpen(false)} />;
   return (
     <section className="profile" aria-labelledby="global-settings-title">
       <h2 id="global-settings-title" className="eyebrow">
@@ -25,6 +35,7 @@ export function GlobalSettings({ onBack }) {
           <CommunityIsinCard />
           <ResetCacheCard />
         </div>
+        <LicenseCard onShowPlans={onShowPlans ?? (() => setPlansOpen(true))} />
         <LoggingCard />
       </div>
     </section>

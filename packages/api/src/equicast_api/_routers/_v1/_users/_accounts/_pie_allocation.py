@@ -62,15 +62,19 @@ def get_pie_sector_allocation(
     market: Market,
     valued: Valued,
 ) -> SectorAllocationResponse:
-    """Return the pie's current value spread across sectors, and each sector's industries.
+    """Return the pie's current value spread across sectors.
 
-    ETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.
-    Sector percentages are of the value classified into sectors. Bonds, cash, crypto and
-    commodities are in `buckets`. What cannot be classified is listed in `unclassified` with a
-    reason, and `coverage` says how much of the value is in each. `sector_concentration` and
-    `industry_concentration` give the largest weight, the group count and a Well spread,
-    Moderate or Concentrated label (guidance only); with the Pro add-on they also give the
-    effective number and the top-3 share. `rounded_percent` is `percent` rounded to add up to 100.
+    ETFs and mutual funds are spread by what they hold. Sector percentages are of the value
+    classified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be
+    classified is listed in `unclassified` with a reason, and `coverage` says how much of the value
+    is in each. `sector_concentration` gives the group count and a Well spread, Moderate or
+    Concentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.
+
+    Pro, with a licensed add-on: the largest sector, effective number and top-3 share in
+    `sector_concentration`, the holdings behind each sector in `contributors`, and the
+    `industries` section. Without it `pro_locked` is true and these are `null`.
+
+    `as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.
     """
     return _sector_allocation(_positions(session, account_id, pie_id, valued), market)
 

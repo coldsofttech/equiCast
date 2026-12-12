@@ -645,6 +645,7 @@ name = "equicast-desktop"
 source = { editable = "packages/desktop" }
 dependencies = [
     { name = "cornea-shell", marker = "sys_platform == 'win32'" },
+    { name = "equicast-addon-api" },
     { name = "equicast-api" },
 ]
 
@@ -667,6 +668,7 @@ installer = [
 [package.metadata]
 requires-dist = [
     { name = "cornea-shell", marker = "sys_platform == 'win32'", specifier = ">=0.1.1" },
+    { name = "equicast-addon-api", editable = "packages/addon-api" },
     { name = "equicast-api", editable = "packages/api" },
 ]
 

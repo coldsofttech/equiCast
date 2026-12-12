@@ -4,9 +4,19 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
+### Licensing
+
+- Add a Trial or Pro license, or get your device ID to request one, in App settings.
+- See what Trial and Pro include, and compare them with Free.
+- Activate a license by choosing its `.eclic` file, or by pasting the key.
+- The installed app loads add-ons from an `addons` folder.
+- Locked Pro features show a clearer banner with a Manage license button.
+
 ### Added
 
-- Sector charts show how concentrated your sectors and industries are, with a Well spread, Moderate or Concentrated label.
+- Sector charts show how concentrated your sectors are, with a Well spread, Moderate or Concentrated label. Industry breakdowns need Pro.
+- With Pro, clicking a sector shows the holdings behind it, and a new card breaks down industries.
+- Sector cards show how much is classified, when fund data was fetched, and loading and error states.
 
 ### Fixed
 

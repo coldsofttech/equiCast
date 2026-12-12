@@ -23,6 +23,7 @@ if TYPE_CHECKING:
         UnknownImportError,
         UnknownTickerMappingError,
     )
+    from equicast.errors._license import LicenseError, NoAddonsError
     from equicast.errors._market import MarketDataError, RateLimitError
     from equicast.errors._metrics import MetricsError, MetricsInputError
     from equicast.errors._pies import (
@@ -77,9 +78,11 @@ __all__ = [
     "InvalidSortError",
     "InvalidThreadsError",
     "InvalidTypeError",
+    "LicenseError",
     "MarketDataError",
     "MetricsError",
     "MetricsInputError",
+    "NoAddonsError",
     "NotFoundError",
     "NotLoggedInError",
     "PieExistsError",
@@ -125,6 +128,8 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "InvalidSortError": "equicast.errors._screener",
     "InvalidThreadsError": "equicast.errors._screener",
     "InvalidTypeError": "equicast.errors._screener",
+    "LicenseError": "equicast.errors._license",
+    "NoAddonsError": "equicast.errors._license",
     "MarketDataError": "equicast.errors._market",
     "MetricsError": "equicast.errors._metrics",
     "MetricsInputError": "equicast.errors._metrics",

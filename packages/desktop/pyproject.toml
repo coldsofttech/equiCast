@@ -19,6 +19,7 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
+  "equicast-addon-api>=0.1.0",
   "equicast-api>=0.1.0",
   "cornea-shell>=0.1.1 ; sys_platform == 'win32'",
 ]

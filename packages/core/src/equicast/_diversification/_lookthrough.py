@@ -4,9 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from equicast._diversification._models import Coverage, Diversification, Unclassified
+from equicast._diversification._models import (
+    Contribution,
+    Coverage,
+    Diversification,
+    Unclassified,
+)
 
 if TYPE_CHECKING:
+    from datetime import date
+
     from equicast.market import FundHoldings, MarketSearch, Snapshot
 
 _FIXED_INCOME = "Fixed income"
@@ -27,10 +34,16 @@ class _Tally:
         self.unclassified: list[Unclassified] = []
         self.direct = 0.0
         self.funds = 0.0
+        self.contributions: list[Contribution] = []
+        self.dates: list[date] = []  # when each fund's figures were taken
 
-    def sector(self, key: str, sector: str, industry: str, value: float) -> None:
-        self.parts[key] = value
-        self.classes[key] = (sector, industry)
+    def sector(
+        self, symbol: str, sector: str, industry: str, value: float, *, via_fund: bool = False
+    ) -> None:
+        key = f"{symbol}|{sector}" if via_fund else symbol
+        self.parts[key] = self.parts.get(key, 0.0) + value
+        self.classes[key] = (sector, _VIA_FUNDS if via_fund else industry)
+        self.contributions.append(Contribution(symbol, sector, industry, value, via_fund))
 
     def bucket(self, name: str, value: float) -> None:
         if value > 0:
@@ -67,7 +80,7 @@ def _add_fund(tally: _Tally, symbol: str, value: float, fund: FundHoldings) -> N
     spread = max(sum(w.weight for w in weights), 100.0)
     for weight in weights:
         part = equity * weight.weight / spread
-        tally.sector(f"{symbol}|{weight.sector}", weight.sector, _VIA_FUNDS, part)
+        tally.sector(symbol, weight.sector, "", part, via_fund=True)
         tally.funds += part
     tally.bucket(_OTHER_ASSETS, equity * (spread - sum(w.weight for w in weights)) / spread)
 
@@ -91,6 +104,8 @@ def _add(
             if fund is None:
                 tally.unknown(symbol, value, "no_data")
             else:
+                if fund.as_of:
+                    tally.dates.append(fund.as_of)
                 _add_fund(tally, symbol, value, fund)
         elif kind == "EQUITY" and snapshots is None:
             tally.unknown(symbol, value, "unavailable")
@@ -103,6 +118,18 @@ def _add(
         tally.unknown(symbol, value, "unavailable")
     except ValueError:
         tally.unknown(symbol, value, "no_data")
+
+
+def _is_stale(as_of: date | None) -> bool:
+    """Return whether fund figures taken on ``as_of`` are older than the configuration allows."""
+    if as_of is None:
+        return False
+    from datetime import date
+
+    from equicast._config import _catalog as catalog
+
+    rule = catalog._section("freshness", catalog._DIVERSIFICATION)
+    return (date.today() - as_of).days > int(rule["fund_stale_after_days"])
 
 
 def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversification:
@@ -131,6 +158,7 @@ def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversif
     share = 100 / total if total > 0 else 0.0
     non_equity = sum(tally.buckets.values())
     unclassified = sum(u.value or 0.0 for u in tally.unclassified)
+    as_of = min(tally.dates, default=None)
     return Diversification(
         total=total,
         sectors=by_sector(tally.parts, tally.classes),
@@ -146,4 +174,7 @@ def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversif
             non_equity=non_equity * share,
             unclassified=unclassified * share,
         ),
+        contributions=tally.contributions,
+        as_of=as_of,
+        stale=_is_stale(as_of),
     )

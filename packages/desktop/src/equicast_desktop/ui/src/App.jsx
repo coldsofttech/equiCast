@@ -10,6 +10,8 @@ import { PieDetail } from './features/accounts/pages/PieDetail/PieDetail.jsx';
 import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
 import { Help } from './features/help/pages/Help/Help.jsx';
 import { GlobalSettings } from './features/settings/pages/GlobalSettings/GlobalSettings.jsx';
+import { LicensePlans } from './features/settings/pages/LicensePlans/LicensePlans.jsx';
+import { SignedInSettings } from './features/settings/pages/SignedInSettings/SignedInSettings.jsx';
 import { Goals } from './features/goals/pages/Goals/Goals.jsx';
 import { GoalDetail } from './features/goals/pages/GoalDetail/GoalDetail.jsx';
 import { Dashboard } from './features/dashboard/pages/Dashboard/Dashboard.jsx';
@@ -133,7 +135,8 @@ export function App() {
             <Route path="/watchlists" element={<Watchlists />} />
             <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
             <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />
-            <Route path="/app-settings" element={<GlobalSettings />} />
+            <Route path="/app-settings" element={<SignedInSettings />} />
+            <Route path="/app-settings/plans" element={<LicensePlans />} />
             <Route
               path="/profile"
               element={

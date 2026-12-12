@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
-import pytest
-
 import equicast
+import pytest
 from equicast import Coverage, Diversification, SectorWeight, Weight
+
 from equicast_api._routers._v1._users._accounts._sector_allocation import _sector_allocation
 
 
@@ -22,33 +22,74 @@ def _answer(monkeypatch: pytest.MonkeyPatch) -> Any:
     return _sector_allocation({}, None)  # type: ignore[arg-type]
 
 
-def test_free_measures_and_label(monkeypatch: pytest.MonkeyPatch) -> None:
+_PRO = {
+    "sectors": {
+        "effective_number": 1.9,
+        "largest": 60.0,
+        "largest_name": "Tech",
+        "top3_share": 100.0,
+    },
+    "contributors": [
+        {
+            "sector": "Tech",
+            "contributors": [
+                {"symbol": "MSFT", "value": 60.0, "percent": 100.0, "via_fund": False}
+            ],
+        }
+    ],
+    "industries": {
+        "groups": 1,
+        "effective_number": 1.0,
+        "largest": 100.0,
+        "largest_name": "Software",
+        "top3_share": 100.0,
+        "sectors": [
+            {
+                "name": "Tech",
+                "value": 60.0,
+                "percent": 100.0,
+                "industries": [{"name": "Software", "value": 60.0, "percent": 100.0}],
+            }
+        ],
+    },
+}
+
+
+def _license(monkeypatch: pytest.MonkeyPatch, data: dict[str, Any] | None) -> None:
+    monkeypatch.setattr(equicast, "diversification_insights", lambda found: data)
+
+
+def test_free_answer_withholds_the_pro_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    _license(monkeypatch, None)
     answer = _answer(monkeypatch)
     concentration = answer.sector_concentration
-    assert (concentration.groups, concentration.largest, concentration.label) == (
-        2,
-        60.0,
-        "Concentrated",
-    )
-    assert answer.industry_concentration.groups == 2
+    assert (concentration.groups, concentration.label) == (2, "Concentrated")
+    assert (concentration.largest, concentration.largest_name) == (None, None)
+    assert (concentration.effective_number, concentration.top3_share) == (None, None)
+    assert answer.pro_locked
+    assert answer.contributors is None
+    assert answer.industries is None
+    assert "industries" not in answer.sectors[0].model_dump()
 
 
-def test_pro_measures_absent_without_addon(monkeypatch: pytest.MonkeyPatch) -> None:
-    concentration = _answer(monkeypatch).sector_concentration
-    assert concentration.effective_number is None
-    assert concentration.top3_share is None
+def test_pro_fields_come_from_addon(monkeypatch: pytest.MonkeyPatch) -> None:
+    _license(monkeypatch, _PRO)
+    answer = _answer(monkeypatch)
+    assert not answer.pro_locked
+    assert answer.sector_concentration.largest == 60.0
+    assert answer.contributors is not None
+    assert answer.contributors[0].contributors[0].symbol == "MSFT"
+    assert answer.industries is not None
+    assert answer.industries.concentration.label == "Concentrated"
+    assert answer.industries.sectors[0].industries[0].rounded_percent == 100.0
 
 
-def test_pro_measures_come_from_addon(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(
-        equicast,
-        "concentration_measures",
-        lambda percents: {"effective_number": 1.9, "top3_share": 100.0},
-    )
-    concentration = _answer(monkeypatch).sector_concentration
-    assert (concentration.effective_number, concentration.top3_share) == (1.9, 100.0)
+def test_an_answer_of_another_shape_is_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
+    _license(monkeypatch, {"sectors": {}})
+    assert _answer(monkeypatch).pro_locked
 
 
 def test_rounded_percents_total_100(monkeypatch: pytest.MonkeyPatch) -> None:
+    _license(monkeypatch, None)
     sectors = _answer(monkeypatch).sectors
-    assert sum(s.rounded_percent for s in sectors) == pytest.approx(100.0)
+    assert sum(s.rounded_percent or 0.0 for s in sectors) == pytest.approx(100.0)

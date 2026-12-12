@@ -77,7 +77,7 @@ button.sector-allocation__row:hover,
   font-size: 0.9rem;
 }
 
-.sector-allocation__industries {
+.sector-allocation__detail {
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
 }
@@ -89,9 +89,14 @@ button.sector-allocation__row:hover,
     align-items: start;
   }
 
-  .sector-allocation__body--split .sector-allocation__industries {
+  .sector-allocation__body--split .sector-allocation__detail {
     padding: 0 0 0 2rem;
     border-top: 0;
     border-left: 1px solid var(--border);
   }
+}
+
+.sector-allocation__note {
+  color: var(--muted);
+  font-size: 0.8rem;
 }

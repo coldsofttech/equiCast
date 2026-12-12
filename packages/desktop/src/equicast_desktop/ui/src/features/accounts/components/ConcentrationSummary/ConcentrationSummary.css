@@ -1,19 +1,11 @@
 .concentration-summary {
   display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0.75rem 0 0;
-  font-size: 0.85rem;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.concentration-summary__row {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
+  padding: 0.75rem 0 0;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
 }
 
 .concentration-summary__title {
@@ -34,4 +26,48 @@
 
 .concentration-summary__label--high {
   color: var(--negative, #cf222e);
+}
+
+.concentration-summary__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration-summary__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.8rem;
+  background: var(--chip-bg);
+  border-radius: 999px;
+}
+
+.concentration-summary__chip::before {
+  width: 0.4rem;
+  height: 0.4rem;
+  content: '';
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+/* The Pro badge takes the place of the dot. */
+.concentration-summary__chip--pro {
+  padding-left: 0.25rem;
+}
+
+.concentration-summary__chip--pro::before {
+  content: none;
+}
+
+.concentration-summary__name {
+  color: var(--muted);
+}
+
+.concentration-summary__value {
+  font-weight: 600;
 }

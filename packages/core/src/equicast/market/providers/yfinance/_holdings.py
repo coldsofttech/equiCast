@@ -17,6 +17,9 @@ def _load_fund_holdings(symbol: str) -> FundHoldings | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
+    from dataclasses import replace
+    from datetime import date
+
     import yfinance  # type: ignore[import-untyped]
     from yfinance.exceptions import YFDataException  # type: ignore[import-untyped]
 
@@ -34,7 +37,8 @@ def _load_fund_holdings(symbol: str) -> FundHoldings | None:
         return None  # not a fund, or one Yahoo has no data for
     except Exception as exc:
         raise MarketDataError("could not load the fund holdings from Yahoo Finance") from exc
-    return None if found == FundHoldings() else found
+    # Yahoo gives no date for these figures, so they are dated by when they were fetched.
+    return None if found == FundHoldings() else replace(found, as_of=date.today())
 
 
 def _percent(fraction: Any) -> float:
