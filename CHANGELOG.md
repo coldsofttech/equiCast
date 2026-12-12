@@ -11,16 +11,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - With Pro, open a sector to see what is in it, and see your industries on their own card.
 - Fund data shows when it was fetched, and is flagged when it may be out of date.
 - A new `equicast-addon-api` package that licensed add-ons are built against.
-
-### Changed
-
-- Sector allocation now includes what your funds hold, instead of counting them as "Other".
-
-Changes to the packages are in their own changelogs: [core](packages/core/CHANGELOG.md),
-[API](packages/api/CHANGELOG.md) and [desktop](packages/desktop/CHANGELOG.md).
-
-### Added
-
 - One repository for the library, the HTTP API and the Windows desktop app, released together under the Apache License 2.0.
 - Automated linting, tests and builds on every change, including the Windows setup being installed and uninstalled.
 - A check that flags breaking changes to the HTTP API.
@@ -30,3 +20,10 @@ Changes to the packages are in their own changelogs: [core](packages/core/CHANGE
 - The equiCast logo, app and tray icons, installer images and social preview, in dark and light.
 - Guides to the repository's architecture and development, with contributing, support, security and conduct policies.
 - Sample import files shared by the tests.
+
+### Changed
+
+- Sector allocation now includes what your funds hold, instead of counting them as "Other".
+
+Changes to the packages are in their own changelogs: [core](packages/core/CHANGELOG.md),
+[API](packages/api/CHANGELOG.md) and [desktop](packages/desktop/CHANGELOG.md).

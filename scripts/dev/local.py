@@ -48,7 +48,7 @@ def _uv(*args: str | Path, cwd: Path) -> None:
     if uv is None:
         raise SystemExit("uv is not installed or not on PATH.")
     command = [uv, *(str(arg) for arg in args)]
-    print(f"> uv {' '.join(command[1:])}", flush=True)
+    print(f"> uv {' '.join(command[1:])}", flush=True)  # noqa: T201 - show each command
     code = subprocess.run(command, cwd=cwd, check=False).returncode  # noqa: S603
     if code:
         raise SystemExit(code)

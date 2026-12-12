@@ -7,3 +7,7 @@ All notable changes to `equicast-addon-api` are documented here. The format foll
 ### Added
 
 - First version of the add-on API: base errors, licensing adapters and a settings file readable only by its owner.
+
+### Security
+
+- An environment variable can no longer redirect the Windows programs that protect the settings file.
