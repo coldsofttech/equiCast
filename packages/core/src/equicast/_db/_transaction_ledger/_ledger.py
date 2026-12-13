@@ -66,6 +66,32 @@ class _TransactionLedger(_ReadingPart):
         if recorded is None:
             self._open_opening(session, account_id, ticker, pie_id)
 
+    def _move(self, session: Session, row: TransactionTable, pie_id: int) -> None:
+        """Move a trade to a pie, or to the account itself when ``pie_id`` is 0."""
+        import uuid
+
+        from sqlalchemy import select
+
+        from equicast._db.models import TransactionTable
+        from equicast._imports import _OPENING_KEY
+
+        self._keep_opening(session, row.account_id, row.ticker, pie_id)
+        key = row.dedup_key.split(":", 1)[1] if row.pie_id else row.dedup_key
+        prefix = f"pie{pie_id}:" if pie_id else ""
+        taken = session.scalar(
+            select(TransactionTable.id)
+            .where(
+                TransactionTable.account_id == row.account_id,
+                TransactionTable.dedup_key == f"{prefix}{key}",
+            )
+            .limit(1)
+        )
+        # A position has one opening balance, so a moved one becomes an ordinary trade.
+        if key == _OPENING_KEY or taken is not None:
+            key = f"manual:{uuid.uuid4().hex}"
+        row.dedup_key, row.pie_id = f"{prefix}{key}", pie_id
+        session.flush()
+
     @staticmethod
     def _recompute(session: Session, account_id: int, ticker: str, pie_id: int) -> None:
         """Rebuild a position's quantity and average price from its live trades.
@@ -79,6 +105,7 @@ class _TransactionLedger(_ReadingPart):
         from equicast.errors import ValidationError
 
         quantity = average = 0.0
+        currency = ""
         for t in session.scalars(
             select(TransactionTable)
             .where(
@@ -90,6 +117,7 @@ class _TransactionLedger(_ReadingPart):
             .order_by(TransactionTable.trade_date, TransactionTable.id)
         ):
             cost = t.price if t.cost_price is None else t.cost_price
+            currency = t.currency or currency
             if t.side == "BUY":
                 average = (quantity * average + t.quantity * cost) / (quantity + t.quantity)
                 quantity += t.quantity
@@ -108,6 +136,17 @@ class _TransactionLedger(_ReadingPart):
             )
             if holding is not None:
                 holding.quantity, holding.average_price = quantity, average
+            elif quantity > 0:
+                # Without a holding the trades would be kept but counted nowhere.
+                session.add(
+                    HoldingTable(
+                        account_id=account_id,
+                        ticker=ticker,
+                        quantity=quantity,
+                        average_price=average,
+                        currency=currency,
+                    )
+                )
             return
         pie_holding = session.scalar(
             select(PieHoldingTable)

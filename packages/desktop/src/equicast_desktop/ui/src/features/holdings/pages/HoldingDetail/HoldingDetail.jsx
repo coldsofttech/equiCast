@@ -1,7 +1,7 @@
 import './HoldingDetail.css';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { getInstrument, getMarketStatus } from '../../../../api/instruments/index.js';
+import { getInstrument, getMarketStatus, useLiveQuote } from '../../../../api/instruments/index.js';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
 import { normalise } from '../../../../charts/price/helpers/compareTypes.js';
 import { PriceChart } from '../../../../charts/price/PriceChart.jsx';
@@ -20,7 +20,7 @@ import { Transactions } from '../../../../shared/components/Transactions/Transac
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
-import { useLiveQuote } from '../../../../api/instruments/index.js';
+import { chartAverage } from '../../utils/chartAverage.js';
 
 /**
  * @typedef {object} Instrument
@@ -136,7 +136,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         name={instrument.name}
         instrumentType={instrument.quote_type}
         livePrice={live?.price}
-        averagePrice={owned ? (owned.baseAveragePrice ?? owned.averagePrice) : null}
+        averagePrice={chartAverage(owned, live?.currency)}
         currency={live?.currency}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
         defaultPeriod={user?.default_period ?? 'MAX'}

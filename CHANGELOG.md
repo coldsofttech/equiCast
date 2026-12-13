@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Trades can be put in a pie, or moved out of one, and are no longer lost when saved outside the pie.
+- Manually added trades on pence-priced holdings are now costed in pounds, not 100 times too high.
+
 ### Added
 
 - See each holding's risk level beside its stats, with the figures and reason behind it.

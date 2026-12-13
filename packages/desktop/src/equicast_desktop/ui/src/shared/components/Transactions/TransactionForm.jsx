@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { getClose, getLiveQuote } from '../../../api/instruments/instruments.js';
+import { getClose } from '../../../api/instruments/instruments.js';
 import { SymbolSearch } from '../SymbolSearch/SymbolSearch.jsx';
+import { PieSelect } from './PieSelect.jsx';
+import { useMarketCurrency } from './useMarketCurrency.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -21,6 +23,7 @@ export const needsRate = (currency, userCurrency) =>
  * @param {string} [props.currency] The instrument's currency.
  * @param {{ symbol: string, currency?: string }[]} [props.choices] Holdings to pick, or any symbol found by search.
  * @param {{ id: number, name: string }[]} [props.pies] The pies a trade can go in, besides the account.
+ * @param {number} [props.defaultPie] The pie a new trade starts on; 0 for the account.
  * @param {string} props.userCurrency
  * @param {(values: import('../../../api/accounts/transactions.js').TransactionValues, symbol: string, found?: import('../SymbolSearch/SymbolSearch.jsx').SearchItem) => Promise<void>} props.onSubmit
  */
@@ -30,6 +33,7 @@ export function TransactionForm({
   currency = '',
   choices,
   pies,
+  defaultPie,
   userCurrency,
   onSubmit,
 }) {
@@ -37,11 +41,10 @@ export function TransactionForm({
   const [found, setFound] = useState(
     /** @type {import('../SymbolSearch/SymbolSearch.jsx').SearchItem | undefined} */ (undefined),
   );
-  const [pieId, setPieId] = useState(0);
+  const [chosenPie, setPieId] = useState(/** @type {number | null} */ (null));
+  const pieId = chosenPie ?? trade?.pie_id ?? defaultPie ?? 0;
   const chosen = choices?.find((choice) => choice.symbol === picked);
-  const [looked, setLooked] = useState({ symbol: '', currency: '' });
   const known = chosen?.currency || currency;
-  const market = trade ? currency : known || (looked.symbol === picked ? looked.currency : '');
   const [date, setDate] = useState(trade && !trade.opening ? trade.trade_date : today());
   const [side, setSide] = useState(trade?.side ?? 'BUY');
   const [quantity, setQuantity] = useState(trade ? String(trade.quantity) : '');
@@ -49,42 +52,27 @@ export function TransactionForm({
   const [rate, setRate] = useState(trade?.fx_rate ? String(trade.fx_rate) : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const rated = needsRate(trade?.currency ?? market, userCurrency);
-
   const latest = useRef({ date, pickDate });
   useEffect(() => {
     latest.current = { date, pickDate };
   });
 
-  // A symbol that isn't held has no known currency, so ask the market for it.
-  useEffect(() => {
-    if (trade || !picked || known) return undefined;
-    let current = true;
-    getLiveQuote(picked, 5)
-      .then((quote) => {
-        if (!current) return;
-        const found = quote?.currency ?? '';
-        setLooked({ symbol: picked, currency: found });
-        if (needsRate(found, userCurrency)) latest.current.pickDate(latest.current.date, found);
-      })
-      .catch(() => {
-        // Without a currency the rate field stays hidden, as before.
-      });
-    return () => {
-      current = false;
-    };
-  }, [trade, picked, known, userCurrency]);
+  const market = useMarketCurrency(picked, known, trade?.currency, (found) => {
+    if (trade || !needsRate(found, userCurrency)) return;
+    latest.current.pickDate(latest.current.date, found);
+  });
+  const rated = needsRate(market, userCurrency);
 
   /** Fill the price and rate with that day's close; a failed lookup leaves them as typed. */
   async function pickDate(/** @type {string} */ day, /** @type {string} */ inCurrency = market) {
     setDate(day);
     if (!day) return;
-    const withRate = needsRate(trade?.currency ?? inCurrency, userCurrency);
+    const withRate = needsRate(trade?.currency || inCurrency, userCurrency);
     try {
       const found = await getClose(
         picked,
         day,
-        trade?.currency ?? inCurrency,
+        trade?.currency || inCurrency,
         withRate ? userCurrency : '',
       );
       if (found.close != null) setPrice(String(found.close));
@@ -111,7 +99,7 @@ export function TransactionForm({
           quantity: Number(quantity),
           price: Number(price),
           fx_rate: rated && rate ? Number(rate) : null,
-          ...(pies && !trade ? { pie_id: pieId } : {}),
+          ...(pies ? { pie_id: pieId } : {}),
         },
         picked,
         found,
@@ -150,21 +138,7 @@ export function TransactionForm({
           )}
         </label>
       )}
-      {pies && !trade && (
-        <label>
-          <span>Pie {required}</span>
-          <span className="login-field">
-            <select value={pieId} onChange={(e) => setPieId(Number(e.target.value))}>
-              <option value={0}>Account (no pie)</option>
-              {pies.map((pie) => (
-                <option key={pie.id} value={pie.id}>
-                  {pie.name}
-                </option>
-              ))}
-            </select>
-          </span>
-        </label>
-      )}
+      {pies && <PieSelect pies={pies} value={pieId} onChange={setPieId} />}
       <label>
         <span>Date {required}</span>
         <span className="login-field">

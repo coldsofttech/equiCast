@@ -1,5 +1,6 @@
 import './RiskComposition.css';
 import { percentText } from '../../../../utils/percent.js';
+import { ProBadge } from '../ProBadge/ProBadge.jsx';
 
 /**
  * The value at each risk level as one stacked bar with its legend.
@@ -13,6 +14,9 @@ export function RiskComposition({ rows }) {
   );
   return (
     <div className="risk-composition">
+      <h3>
+        Value by risk level <ProBadge />
+      </h3>
       <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
         {shown.map(({ level, percent }, index) => (
           <rect

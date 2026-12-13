@@ -15,8 +15,13 @@ for trade in page.items:
 
 | Method | Returns |
 |---|---|
-| `add(account_id, ticker, trade_date, side, quantity, price, fx_rate=None, pie_id=0)` | `int`, the new id |
-| `update(account_id, ticker, trade_id, trade_date, side, quantity, price, fx_rate=None)` | `None` |
+| `add(account_id, ticker, trade_date, side, quantity, price, fx_rate=None, pie_id=0, currency=None)` | `int`, the new id |
+| `update(account_id, ticker, trade_id, trade_date, side, quantity, price, fx_rate=None, currency=None, pie_id=None)` | `None` |
+
+`price` is in the currency the listing quotes: pass `currency="GBp"` for a price in pence. Without
+it, the holding's stored currency is used.
+
+`pie_id` on `update` moves the trade to that pie, or to the account when 0.
 | `delete(account_id, ticker, trade_id)` | `None` |
 | `for_holding(account_id, ticker, page=1, size=5, side=None, sort="date", ascending=False)` | `TransactionPage` |
 | `for_scope(account_id, pie_id=None, page=1, size=5, side=None, sort="date", ascending=False)` | `TransactionPage`: a pie's trades, or the account's and its pies' |

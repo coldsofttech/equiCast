@@ -45,4 +45,6 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Fixed
 
+- Changing a transaction accepts `pie_id` to move it, and a trade is no longer left out of the holdings.
+- A transaction price is read in the listing's currency, so a `GBp` price is costed in pounds.
 - The compiled build includes its settings files, so it starts correctly.

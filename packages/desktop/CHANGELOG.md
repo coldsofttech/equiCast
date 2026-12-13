@@ -6,6 +6,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Pro markers now follow your license: an open lock during a trial, and none with Pro.
 - See the risk of a pie or account in its header, and choose in Settings between one level and the value by level (Pro).
 - See each holding's risk level in its header, with the figures and reason behind it.
 - Add a Trial or Pro license, or get your device ID to request one, in App settings.
@@ -62,6 +63,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Fixed
 
+- A holding's transaction forms let you choose the account or a pie, including when editing.
+- Trades on pence-priced holdings show the right average price, invested amount and profit or loss, and the chart draws the average in pence.
 - Adding a transaction from a pie shows the exchange rate field for holdings in another currency.
 - A holding with no shares shows its account and transactions again, so you can add the first one.
 - The CAGR card is hidden when there is not enough price history.

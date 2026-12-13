@@ -21,6 +21,14 @@ requires = ["pyproject.toml"]
 profile = "python"
 description = "Schemathesis cache"
 
+# HTML test reports from pytest and Vitest. The next test run writes them again.
+[[rule]]
+id = "custom.test-report"
+paths = ["test-report/"]
+requires = ["pyproject.toml"]
+profile = "python"
+description = "HTML test reports"
+
 # The frozen app's build folder from packages/desktop/scripts/build.py. It is rebuilt on the next
 # build.
 [[rule]]

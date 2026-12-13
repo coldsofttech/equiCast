@@ -77,3 +77,8 @@
   background: var(--muted);
   opacity: 0.5;
 }
+
+.risk-composition h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}

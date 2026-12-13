@@ -10,3 +10,10 @@
   background: var(--accent);
   border-radius: 999px;
 }
+
+/* A plain open lock, so a row of chips does not compete with its figures. */
+.pro-badge--icon {
+  padding: 0 0 0 0.4rem;
+  color: var(--accent);
+  background: none;
+}
