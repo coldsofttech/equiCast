@@ -1,8 +1,9 @@
 .risk {
   --risk-colour: var(--muted);
   position: relative;
-  margin-right: auto;
-  margin-left: 0.75rem;
+  z-index: 6;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .risk[data-group='low'] {
@@ -21,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.3rem 0.7rem;
+  padding: 0.1rem 0.7rem;
   border: 1px solid var(--risk-colour);
   border-radius: 999px;
   background: var(--chip-bg);
@@ -53,10 +54,4 @@
   background: transparent;
   font-size: 0.7rem;
   font-weight: 700;
-}
-
-/* Lift the card above the ones after it while the details are open. */
-.stats-card:has(.risk-chip[aria-expanded='true']) {
-  position: relative;
-  z-index: 5;
 }

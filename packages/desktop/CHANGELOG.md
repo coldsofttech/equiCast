@@ -6,7 +6,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
-- See each holding's risk level beside its stats, with the figures and reason behind it.
+- See the risk of a pie or account in its header, and choose in Settings between one level and the value by level (Pro).
+- See each holding's risk level in its header, with the figures and reason behind it.
 - Add a Trial or Pro license, or get your device ID to request one, in App settings.
 - See what Trial and Pro include, and compare them with Free.
 - Activate a license by choosing its `.eclic` file, or by pasting the key.

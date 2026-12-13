@@ -4,7 +4,6 @@ import { getStats } from '../../../../api/instruments/index.js';
 import { RangeBar } from '../../../../charts/price/RangeBar.jsx';
 import { normalise } from '../../../../charts/price/helpers/compareTypes.js';
 import { moneyFormatter, statsSections } from '../../utils/statsSections.js';
-import { RiskChip } from '../RiskChip/RiskChip.jsx';
 
 /** @typedef {import('../../utils/statsSections.js').Stats} Stats */
 
@@ -59,7 +58,6 @@ function StatsBody({ symbol, type }) {
         <h2 id="stats-title" className="cagr-title">
           Stats
         </h2>
-        {stats?.risk && <RiskChip risk={stats.risk} />}
         {tabs.length > 0 && (
           <button
             type="button"

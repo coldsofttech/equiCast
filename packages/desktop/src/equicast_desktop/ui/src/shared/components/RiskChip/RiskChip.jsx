@@ -1,6 +1,6 @@
 import './RiskChip.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../config/config.json';
 import { RiskDetails } from '../RiskDetails/RiskDetails.jsx';
 
 const { levels, lowUpTo, mediumUpTo } = config.risk;
@@ -15,9 +15,10 @@ function group(level) {
 /**
  * The risk level of one instrument as a chip that opens the figures behind it.
  *
- * @param {{ risk: import('../RiskDetails/RiskDetails.jsx').Risk }} props
+ * @param {{ risk: import('../RiskDetails/RiskDetails.jsx').Risk,
+ *   children?: import('react').ReactNode }} props `children` adds to the details.
  */
-export function RiskChip({ risk }) {
+export function RiskChip({ risk, children }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const buttonRef = useRef(/** @type {HTMLButtonElement | null} */ (null));
@@ -73,7 +74,11 @@ export function RiskChip({ risk }) {
           </span>
         )}
       </button>
-      {open && <RiskDetails id={panelId} risk={risk} />}
+      {open && (
+        <RiskDetails id={panelId} risk={risk}>
+          {children}
+        </RiskDetails>
+      )}
     </div>
   );
 }

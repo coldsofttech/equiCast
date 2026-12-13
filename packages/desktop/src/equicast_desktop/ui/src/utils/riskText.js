@@ -14,10 +14,31 @@ const REASONS = new Map(
 /** @param {string} reason */
 export const riskReason = (reason) => REASONS.get(reason) ?? 'Worked out from past prices.';
 
+const UNRATED = new Map(
+  Object.entries({
+    no_history: 'No price history.',
+    limited_history: 'Too little price history.',
+    no_price: 'No price.',
+    no_exchange_rate: 'No exchange rate.',
+  }),
+);
+
+/** @param {string} reason */
+export const unratedReason = (reason) => UNRATED.get(reason) ?? 'Could not be measured.';
+
+/** @param {string} day An ISO date. */
+export const dayText = (day) =>
+  new Date(day).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
 /**
  * The levels allowed for an instrument's kind, or an empty string when the kind is unknown.
  *
- * @param {import('../components/RiskDetails/RiskDetails.jsx').Risk} risk
+ * @param {import('../shared/components/RiskDetails/RiskDetails.jsx').Risk} risk
  */
 export function typeRange({ type_label: label, lowest_level: low, highest_level: high }) {
   if (!label) return '';

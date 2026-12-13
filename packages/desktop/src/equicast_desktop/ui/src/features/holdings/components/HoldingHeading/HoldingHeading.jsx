@@ -1,4 +1,5 @@
 import { TypeBadge } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { RiskChip } from '../../../../shared/components/RiskChip/RiskChip.jsx';
 import { WatchStar } from '../../../../shared/components/WatchStar/WatchStar.jsx';
 import { AccountChip } from '../AccountChip/AccountChip.jsx';
 import { HoldingLogo } from '../HoldingLogo/HoldingLogo.jsx';
@@ -21,6 +22,7 @@ import { LivePrice } from '../LivePrice/LivePrice.jsx';
  *   accounts: any[],
  *   account?: { id: number } | null,
  *   onPick: (id: any) => void,
+ *   risk?: import('../../../../shared/components/RiskDetails/RiskDetails.jsx').Risk | null,
  *   live?: any,
  * }} props
  */
@@ -32,6 +34,7 @@ export function HoldingHeading({
   accounts,
   account,
   onPick,
+  risk,
   live,
 }) {
   return (
@@ -55,6 +58,7 @@ export function HoldingHeading({
             )}
             {instrument.exchange && <span className="chip">{instrument.exchange}</span>}
             <TypeBadge type={instrument.quote_type} />
+            {risk && <RiskChip key={instrument.symbol} risk={risk} />}
             {instrument.tax_domicile && <span className="chip">{instrument.tax_domicile}</span>}
             {showIsin && (
               <IsinCard

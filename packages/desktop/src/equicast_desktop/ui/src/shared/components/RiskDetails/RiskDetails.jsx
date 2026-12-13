@@ -1,7 +1,7 @@
 import './RiskDetails.css';
-import legal from '../../../../content/legal.json';
-import { ratio } from '../../../../utils/format.js';
-import { riskReason, typeRange, windowText } from '../../utils/riskText.js';
+import legal from '../../../content/legal.json';
+import { ratio } from '../../../utils/format.js';
+import { riskReason, typeRange, windowText } from '../../../utils/riskText.js';
 
 /**
  * @typedef {object} Risk
@@ -22,9 +22,9 @@ import { riskReason, typeRange, windowText } from '../../utils/riskText.js';
 /**
  * Why an instrument has its risk level, and the figures it comes from.
  *
- * @param {{ id: string, risk: Risk }} props
+ * @param {{ id: string, risk: Risk, children?: import('react').ReactNode }} props
  */
-export function RiskDetails({ id, risk }) {
+export function RiskDetails({ id, risk, children }) {
   const figures = [
     ['Volatility', risk.volatility, (v) => `${v.toFixed(1)}% a year`],
     ['5-year maximum drawdown', risk.drawdown, (v) => `${v.toFixed(1)}%`],
@@ -34,7 +34,12 @@ export function RiskDetails({ id, risk }) {
   const range = typeRange(risk);
 
   return (
-    <div id={id} className="risk-panel" role="group" aria-label="Risk details">
+    <div
+      id={id}
+      className={children ? 'risk-panel risk-panel--wide' : 'risk-panel'}
+      role="group"
+      aria-label="Risk details"
+    >
       <p className="risk-title">
         {risk.level == null ? risk.name : `${risk.name} risk (level ${risk.level})`}
       </p>
@@ -53,6 +58,7 @@ export function RiskDetails({ id, risk }) {
       <p className="risk-why">{risk.level == null ? 'Why not rated' : 'Why this level'}</p>
       <p>{riskReason(risk.reason)}</p>
       {range && <p>{range}</p>}
+      {children}
       <p className="risk-disclaimer">{legal.disclaimers.risk}</p>
     </div>
   );

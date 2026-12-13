@@ -3,38 +3,14 @@ import { useEffect, useState } from 'react';
 import config from '../../../../config/config.json';
 import { settingsOptions } from '../../../../api/settings/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
+import { RiskViewSelect } from '../../components/RiskViewSelect/RiskViewSelect.jsx';
+import { Select } from '../../components/Select/Select.jsx';
 
 // JSON arrays are typed string[][], so the pairs are asserted here.
 const PROVIDERS = /** @type {Option[]} */ (config.settings.providers);
 
 /** @typedef {[string, string]} Option */
 /** @typedef {{ id: number, [key: string]: any }} User */
-
-/**
- * @param {{
- *   label: string,
- *   value: string,
- *   options: Option[],
- *   onChange: import('react').ChangeEventHandler<HTMLSelectElement>,
- *   disabled?: boolean,
- * }} props
- */
-function Select({ label, value, options, onChange, disabled = false }) {
-  return (
-    <label>
-      {label}
-      <span className="login-field">
-        <select value={value} onChange={onChange} disabled={disabled}>
-          {options.map(([id, text]) => (
-            <option key={id} value={id}>
-              {text}
-            </option>
-          ))}
-        </select>
-      </span>
-    </label>
-  );
-}
 
 /**
  * Default currency, cost method and tax details, and market data choices.
@@ -50,6 +26,7 @@ export function Settings({ user, onSaved }) {
     user.default_period ?? config.settings.defaultPeriod,
   );
   const [liveMinutes, setLiveMinutes] = useState(String(user.live_refresh_minutes ?? 5));
+  const [riskView, setRiskView] = useState(user.risk_view ?? 'single');
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
   const [taxBands, setTaxBands] = useState(/** @type {any[]} */ ([]));
@@ -120,6 +97,7 @@ export function Settings({ user, onSaved }) {
         live_refresh_minutes: Number(liveMinutes),
         default_period: defaultPeriod,
         market_provider: provider,
+        risk_view: riskView,
       });
       onSaved(updated);
       setSaved(true);
@@ -175,6 +153,7 @@ export function Settings({ user, onSaved }) {
                   onChange={edit(setIncomeTaxBand)}
                 />
               </div>
+              <RiskViewSelect value={riskView} onChange={edit(setRiskView)} />
             </div>
 
             <div className="profile-card" role="group" aria-labelledby="market-title">

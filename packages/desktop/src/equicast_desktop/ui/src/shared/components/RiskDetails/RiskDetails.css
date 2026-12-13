@@ -12,6 +12,13 @@
   font-size: 0.85rem;
 }
 
+.risk-panel--wide {
+  width: min(30rem, 85vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  white-space: normal;
+}
+
 .risk-panel p {
   margin: 0 0 0.6rem;
 }

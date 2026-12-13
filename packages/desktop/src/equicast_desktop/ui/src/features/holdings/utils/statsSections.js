@@ -30,7 +30,7 @@ import { oneDecimal, percent, ratio } from '../../../utils/format.js';
  * @property {number | null} [debt_to_equity]
  * @property {number | null} [sharpe_ratio]
  * @property {number | null} [max_drawdown]
- * @property {import('../components/RiskDetails/RiskDetails.jsx').Risk | null} [risk]
+ * @property {import('../../../shared/components/RiskDetails/RiskDetails.jsx').Risk | null} [risk]
  */
 
 /** A labelled figure and how to show it: [label, value, format]. @typedef {[string, any, (value: any) => string]} Stat */
