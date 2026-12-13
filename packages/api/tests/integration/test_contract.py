@@ -20,7 +20,7 @@ def test_documented_requests_never_cause_server_errors(base_url: str, client: ht
         "not_a_server_error",
         "--max-examples",
         "25",
-        # Some requests look a symbol up at the market provider, which can take over the 10 s default.
+        # Some requests look a symbol up at the market provider, which can exceed the 10 s default.
         "--request-timeout",
         "60",
         "--header",
