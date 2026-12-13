@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from equicast_api._routers._v1 import (
+    _addons,
     _auth,
     _license,
     _logs,
@@ -27,6 +28,7 @@ from equicast_api._routers._v1._users._accounts import (
 )
 
 router = APIRouter(tags=["v1"])
+router.include_router(_addons.router)
 router.include_router(_auth.router)
 router.include_router(_users.router)
 router.include_router(_settings.router)

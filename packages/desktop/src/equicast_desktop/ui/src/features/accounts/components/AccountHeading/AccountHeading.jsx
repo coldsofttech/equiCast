@@ -44,9 +44,11 @@ export function AccountHeading({
             <h1 id="account-title" className="page-title">
               {account.name}
             </h1>
-            <span className="chip">{account.account_type}</span>
-            {account.vendor && <span className="chip">{account.vendor}</span>}
-            {risk}
+            <div className="pie-badges">
+              <span className="chip">{account.account_type}</span>
+              {account.vendor && <span className="chip">{account.vendor}</span>}
+              {risk}
+            </div>
             {account.description && <p className="muted">{account.description}</p>}
           </div>
         </div>

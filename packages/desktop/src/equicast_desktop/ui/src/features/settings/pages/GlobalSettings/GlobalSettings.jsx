@@ -1,5 +1,6 @@
 import '../Settings/Settings.css';
 import { useState } from 'react';
+import { AddonSlot } from '../../../../shared/components/AddonSlot/AddonSlot.jsx';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
 import { LicenseCard } from '../../components/LicenseCard/LicenseCard.jsx';
 import { LoggingCard } from '../../components/LoggingCard/LoggingCard.jsx';
@@ -15,6 +16,7 @@ import { LicensePlans } from '../LicensePlans/LicensePlans.jsx';
 export function GlobalSettings({ onBack, onShowPlans }) {
   // Before sign-in there is no router, so the plans are held here.
   const [plansOpen, setPlansOpen] = useState(false);
+  const [addonProps] = useState({});
   if (plansOpen) return <LicensePlans onBack={() => setPlansOpen(false)} />;
   return (
     <section className="profile" aria-labelledby="global-settings-title">
@@ -37,6 +39,7 @@ export function GlobalSettings({ onBack, onShowPlans }) {
         </div>
         <LicenseCard onShowPlans={onShowPlans ?? (() => setPlansOpen(true))} />
         <LoggingCard />
+        <AddonSlot slot="settings" props={addonProps} />
       </div>
     </section>
   );

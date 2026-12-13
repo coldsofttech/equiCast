@@ -1,7 +1,7 @@
 import './ConcentrationSummary.css';
 import { percentText } from '../../../../utils/percent.js';
 import { useLicenseType } from '../../../../hooks/useLicenseType.js';
-import { ProBadge } from '../ProBadge/ProBadge.jsx';
+import { ProBadge } from '../../../../shared/components/ProBadge/ProBadge.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').Concentration} Concentration */
 

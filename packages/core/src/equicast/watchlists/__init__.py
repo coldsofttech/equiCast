@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
+    from equicast._addons import ex_dividends_soon
     from equicast.watchlists._builtins._rank import rank_quotes
-    from equicast.watchlists._builtins._select import ex_dividends_soon, screener_picks
+    from equicast.watchlists._builtins._select import screener_picks
     from equicast.watchlists._builtins._settings import builtin_limit, market_symbols
     from equicast.watchlists._held import HeldInstrument
     from equicast.watchlists._quote import WatchlistQuote
@@ -28,7 +29,7 @@ __all__ = [
 _EXPORTS: dict[str, str | tuple[str, str]] = {
     "HeldInstrument": "equicast.watchlists._held",
     "WatchlistQuote": "equicast.watchlists._quote",
-    "ex_dividends_soon": "equicast.watchlists._builtins._select",
+    "ex_dividends_soon": "equicast._addons",
     "market_symbols": "equicast.watchlists._builtins._settings",
     "builtin_limit": "equicast.watchlists._builtins._settings",
     "rank_quotes": "equicast.watchlists._builtins._rank",

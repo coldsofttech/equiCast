@@ -16,10 +16,10 @@ const CHANGE_COLUMNS = new Map([
 
 /**
  * `periods` marks a list ranked by change, `byAccount` one that can be narrowed to an account and
- * `column` the figure a list is ranked by.
+ * `column` the figure a list is ranked by. `pro` marks a list that needs Pro.
  *
  * @typedef {{ name: string, description: string, empty: string, periods?: boolean,
- *   byAccount?: boolean, column?: string }} BuiltIn
+ *   byAccount?: boolean, column?: string, pro?: boolean }} BuiltIn
  */
 export const BUILT_INS = new Map(
   /** @type {[string, BuiltIn][]} */ ([
@@ -102,6 +102,7 @@ export const BUILT_INS = new Map(
         description: 'Your holdings with a declared ex-dividend date in the next 30 days.',
         empty: 'None of your holdings has a declared date coming up.',
         column: 'ex_dividend_date',
+        pro: true,
       },
     ],
   ]),

@@ -4,7 +4,7 @@ import { percentText } from '../../../../utils/percent.js';
 import { useSectorBreakdown } from '../../hooks/useSectorBreakdown.js';
 import { ConcentrationSummary } from '../ConcentrationSummary/ConcentrationSummary.jsx';
 import { IndustryAllocation } from '../IndustryAllocation/IndustryAllocation.jsx';
-import { ProNote } from '../ProNote/ProNote.jsx';
+import { ProNote } from '../../../../shared/components/ProNote/ProNote.jsx';
 import { SectorCoverage } from '../SectorCoverage/SectorCoverage.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').SectorAllocationData} SectorData */
@@ -29,18 +29,21 @@ function Footer({ data, money }) {
   const { coverage, as_of: asOf, stale, pro_locked: locked } = data;
   return (
     <>
-      <ConcentrationSummary title="Sectors" data={data.sector_concentration} />
-      {coverage && data.total > 0 && (
-        <p className="sector-breakdown__note">
-          {percentText(coverage.direct + coverage.funds)} of your value is classified into sectors.
-        </p>
-      )}
-      <SectorCoverage data={data} money={money} />
-      {asOf && (
-        <p className="sector-breakdown__note">
-          Fund data fetched {asOf}.{stale && ' It may be out of date.'}
-        </p>
-      )}
+      <div className="sector-breakdown__summary">
+        <ConcentrationSummary title="Sectors" data={data.sector_concentration} />
+        {coverage && data.total > 0 && (
+          <p className="sector-breakdown__note">
+            {percentText(coverage.direct + coverage.funds)} of your value is classified into
+            sectors.
+          </p>
+        )}
+        <SectorCoverage data={data} money={money} />
+        {asOf && (
+          <p className="sector-breakdown__note sector-breakdown__as-of">
+            Fund data fetched {asOf}.{stale && ' It may be out of date.'}
+          </p>
+        )}
+      </div>
       {locked && <ProNote>concentration measures and what is in each sector.</ProNote>}
     </>
   );
@@ -71,7 +74,6 @@ export function SectorBreakdown({ load, money }) {
     <>
       <SectorAllocation
         sectors={withDetails(data)}
-        money={money}
         footer={
           empty ? (
             <p className="sector-breakdown__note">No holdings to break down yet.</p>

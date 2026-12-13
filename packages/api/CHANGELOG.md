@@ -4,12 +4,18 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ## [Unreleased]
 
+- Endpoints to check for Pro index comparison and get an index history to compare with.
+- Sector allocation contributors now include each holding's full name.
+
+- Endpoints to list and serve add-on screens, and to get the Pro heatmap figures.
+
 ### Licensing
 
 - Endpoints to check, install, remove and request a license.
 
 ### Changed
 
+- The `ex-dividend` built-in watchlist needs Pro: it is marked `pro_locked` and its figures are refused without it.
 - Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
 
 ### Added

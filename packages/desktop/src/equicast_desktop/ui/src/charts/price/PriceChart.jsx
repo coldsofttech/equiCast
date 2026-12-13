@@ -20,6 +20,7 @@ import {
   stampLabel,
   intradayInterval,
 } from './helpers/priceSeries.js';
+import { useCompare } from './helpers/useCompare.js';
 import { useEvents, useHistory, useIntraday } from './helpers/usePriceData.js';
 
 const { maxPoints: MAX_POINTS, maxCandles: MAX_CANDLES } = config.charts.price;
@@ -54,8 +55,7 @@ export function PriceChart({
   const { bars, error } = useHistory(symbol);
   const [mode, setMode] = useState('Line');
   const [chosenPeriod, setPeriod] = useState(defaultPeriod);
-  const [compare, setCompare] = useState(/** @type {{ symbol: string } | null} */ (null));
-  const { bars: compareBars, error: compareError } = useHistory(compare?.symbol ?? '');
+  const { compare, setCompare, compareBars, compareError } = useCompare(symbol, instrumentType);
   const [hover, setHover] = useState(/** @type {number | null} */ (null));
   const [showEvents, setShowEvents] = useState(false);
   const [kinds, setKinds] = useState(() => new Set(EVENT_KINDS.map((kind) => kind.type)));
@@ -77,11 +77,10 @@ export function PriceChart({
   const periods = useMemo(() => (bars ? ['1D', ...availablePeriods(bars)] : []), [bars]);
   const period = periods.length > 0 && !periods.includes(chosenPeriod) ? 'MAX' : chosenPeriod;
 
-  // A new instrument starts without a comparison or hover, and a changed view closes the popover.
+  // A new instrument starts without a hover, and a changed view closes the popover.
   const [prevSymbol, setPrevSymbol] = useState(symbol);
   if (prevSymbol !== symbol) {
     setPrevSymbol(symbol);
-    setCompare(null);
     setHover(null);
   }
   const viewKey = [symbol, period, eventsOn, kinds, mode, compare];

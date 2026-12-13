@@ -35,6 +35,7 @@ class _Tally:
         self.direct = 0.0
         self.funds = 0.0
         self.contributions: list[Contribution] = []
+        self.names: dict[str, str] = {}
         self.dates: list[date] = []  # when each fund's figures were taken
 
     def sector(
@@ -96,6 +97,8 @@ def _add(
 
     try:
         details = market.details(symbol)
+        if details and details.name:
+            tally.names[symbol] = details.name
         kind = details.quote_type.upper() if details else ""
         if kind in _NON_EQUITY:
             tally.bucket(_NON_EQUITY[kind], value)
@@ -175,6 +178,7 @@ def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversif
             unclassified=unclassified * share,
         ),
         contributions=tally.contributions,
+        names=tally.names,
         as_of=as_of,
         stale=_is_stale(as_of),
     )

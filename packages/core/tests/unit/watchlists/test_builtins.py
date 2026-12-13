@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from datetime import date
 from types import SimpleNamespace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+import equicast._addons as addons
 from equicast.errors import MarketDataError
 from equicast.watchlists import WatchlistQuote, ex_dividends_soon, market_symbols, rank_quotes
 from equicast.watchlists._builtins._rank import _pick_movers, _pick_near
+
+if TYPE_CHECKING:
+    import pytest
 
 
 def _row(symbol: str, price: float | None, *trend: float) -> Any:
@@ -42,16 +46,25 @@ def test_quotes_without_a_change_go_last() -> None:
     assert [q.symbol for q in rank_quotes(quotes, "day", True)] == ["LOW", "HIGH", "NONE"]
 
 
-def test_only_declared_dates_in_the_coming_days_count() -> None:
-    dates = {"SOON": "2026-12-20", "PAST": "2026-12-01", "LATER": "2027-03-01", "NONE": ""}
+def test_ex_dividend_dates_need_the_addon(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(addons, "_load_addons", dict)
+    assert ex_dividends_soon(["AAPL"], lambda _: "", date(2026, 12, 10)) is None
 
+
+def test_the_addon_is_given_a_lookup_that_leaves_out_what_the_vendor_cannot_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     def ex_dividend(symbol: str) -> str:
         if symbol == "DOWN":
             raise MarketDataError("down")
-        return dates[symbol]
+        return "2026-12-20"
 
-    found = ex_dividends_soon([*dates, "DOWN"], ex_dividend, date(2026, 12, 10))
-    assert found == {"SOON": "2026-12-20"}
+    addon = SimpleNamespace(
+        ex_dividends_soon=lambda symbols, lookup, today: {s: lookup(s) for s in symbols}
+    )
+    monkeypatch.setattr(addons, "_load_addons", lambda: {"watchlists": addon})
+    found = ex_dividends_soon(["SOON", "DOWN"], ex_dividend, date(2026, 12, 10))
+    assert found == {"SOON": "2026-12-20", "DOWN": ""}
 
 
 def test_global_markets_come_with_their_kinds() -> None:

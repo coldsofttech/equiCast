@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
 import { searchMarket } from '../../../api/instruments/index.js';
+import { useBenchmark } from '../../../hooks/useBenchmark.js';
 import { InstrumentLabel } from '../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
-import { comparable } from './compareTypes.js';
+import { ProBadge } from '../../../shared/components/ProBadge/ProBadge.jsx';
+import { comparable, needsBenchmark } from './compareTypes.js';
 
 /**
  * A search box that picks a second instrument to compare against.
@@ -15,6 +17,7 @@ export function CompareSearch({ instrumentType, onPick }) {
   /** @type {[any[] | null, (results: any[] | null) => void]} */
   const [results, setResults] = useState(/** @type {any[] | null} */ (null));
   const [error, setError] = useState('');
+  const benchmark = useBenchmark();
 
   /** @param {import('react').FormEvent} event */
   async function search(event) {
@@ -72,20 +75,25 @@ export function CompareSearch({ instrumentType, onPick }) {
       {results && (
         <ul className="chart-compare-menu" aria-label="Comparison results">
           {results.length === 0 && <li className="muted">No matches found.</li>}
-          {results.map((item) => (
-            <li key={`${item.symbol}-${item.exchange}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  onPick(item);
-                  setResults(null);
-                  setQuery('');
-                }}
-              >
-                <InstrumentLabel instrument={item} />
-              </button>
-            </li>
-          ))}
+          {results.map((item) => {
+            const pro = needsBenchmark(instrumentType, item.instrument_type);
+            return (
+              <li key={`${item.symbol}-${item.exchange}`}>
+                <button
+                  type="button"
+                  disabled={pro && !benchmark}
+                  onClick={() => {
+                    onPick(item);
+                    setResults(null);
+                    setQuery('');
+                  }}
+                >
+                  <InstrumentLabel instrument={item} />
+                  {pro && <ProBadge locked={!benchmark} />}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </form>

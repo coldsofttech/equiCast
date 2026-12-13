@@ -6,6 +6,7 @@ import { listAccounts } from '../../../../api/accounts/index.js';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
+import { Logo } from '../../../../shared/components/Logo/Logo.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
@@ -72,7 +73,7 @@ export function Dashboard({ user, balancesHidden = false }) {
 
   return (
     <>
-      <CompactBar headingRef={headingRef} name="Dashboard">
+      <CompactBar headingRef={headingRef} name={<Logo size={config.logo.compactSize} />}>
         {loaded && !loadError && (
           <>
             <strong>
@@ -87,6 +88,9 @@ export function Dashboard({ user, balancesHidden = false }) {
         )}
       </CompactBar>
       <section ref={headingRef} className="hero" aria-labelledby="dashboard-title">
+        <div className="hero-brand">
+          <Logo />
+        </div>
         <h2 id="dashboard-title" className="eyebrow">
           Dashboard
         </h2>

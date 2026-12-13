@@ -1,6 +1,8 @@
 import './HoldingsHeatmap.css';
 import { useMemo } from 'react';
+import { balanceTiles } from './balanceTiles.js';
 import { buildTiles } from './buildTiles.js';
+import { LockedControls } from './LockedControls.jsx';
 import { treemap } from './treemap.js';
 
 /** @typedef {import('./buildTiles.js').Tile} Tile */
@@ -46,8 +48,9 @@ function tooltip(tile, money) {
 }
 
 /**
- * A treemap of a pie's holdings: each tile's area is its share of the value and its colour the
- * total return since purchase. Small holdings are merged into one Other tile.
+ * A treemap of a pie's largest holdings: each tile's area follows the square root of its value and
+ * its colour the total return since purchase. The remaining holdings are merged into one Other
+ * tile.
  * @param {object} props
  * @param {import('./buildTiles.js').HeatmapHolding[]} props.holdings
  * @param {Record<string, {name: string, icon_url: string}>} props.instruments
@@ -56,16 +59,17 @@ function tooltip(tile, money) {
  */
 export function HoldingsHeatmap({ holdings, instruments, money, title = 'Holdings heatmap' }) {
   const rects = useMemo(
-    () => treemap(buildTiles(holdings, instruments), WIDTH, HEIGHT),
+    () => treemap(balanceTiles(buildTiles(holdings, instruments)), WIDTH, HEIGHT),
     [holdings, instruments],
   );
   if (rects.length === 0) return null;
   return (
     <section className="holdings-heatmap-card profile-card" aria-label={title}>
       <h3 className="sector-allocation__title">{title}</h3>
+      <LockedControls />
       <div className="holdings-heatmap">
         {rects.map((rect) => {
-          const { item: tile } = rect;
+          const { tile } = rect.item;
           const level = detail(rect);
           return (
             <div
@@ -102,7 +106,7 @@ export function HoldingsHeatmap({ holdings, instruments, money, title = 'Holding
         <span>-{FULL_COLOR_AT}%</span>
         <span className="holdings-heatmap__scale" aria-hidden="true" />
         <span>+{FULL_COLOR_AT}%</span>
-        <span>Total return · tile size is share of value</span>
+        <span>Total return · tile size follows the square root of value</span>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
  *
  * @param {object} props
  * @param {import('react').RefObject<HTMLElement | null>} props.headingRef The page heading.
- * @param {string} props.name What is open.
+ * @param {import('react').ReactNode} props.name What is open, or the brand.
  * @param {import('react').ReactNode} [props.icon]
  * @param {import('react').ReactNode} [props.children] Figures, at the far end.
  */

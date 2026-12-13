@@ -1,7 +1,7 @@
 import './AllocationCards.css';
 import { useEffect, useState } from 'react';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
-import { HoldingsHeatmap } from '../../../../shared/components/HoldingsHeatmap/HoldingsHeatmap.jsx';
+import { HeatmapSection } from '../../../../shared/components/HoldingsHeatmap/HeatmapSection.jsx';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
 import { SectorBreakdown } from '../SectorBreakdown/SectorBreakdown.jsx';
 
@@ -69,7 +69,7 @@ export function AllocationCards({
           note={`Compound annual growth rate over each trailing window, price return excluding dividends, blending each holding of the ${subject} by its current value.`}
         />
       )}
-      <HoldingsHeatmap holdings={holdings} instruments={instruments} money={money} />
+      <HeatmapSection holdings={holdings} instruments={instruments} money={money} />
     </>
   );
 }

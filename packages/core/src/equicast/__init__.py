@@ -12,6 +12,9 @@ from equicast._exports import _EXPORTS
 __version__ = "0.1.0"
 
 if TYPE_CHECKING:
+    from equicast._addon_benchmark import benchmark_available, benchmark_history
+    from equicast._addon_heatmap import heatmap_insights
+    from equicast._addon_ui import AddonUi, addon_ui, addon_ui_file
     from equicast._addons import diversification_insights, use_addons_dir
     from equicast._allocation import SectorWeight, Weight, by_group, by_sector, weighted_rates
     from equicast._classes import asset_class, cap_band, cap_bands
@@ -76,6 +79,7 @@ __all__ = [
     "Account",
     "AccountExistsError",
     "AccountHistory",
+    "AddonUi",
     "AlreadyExistsError",
     "AuthenticationError",
     "CommunityFundFamilies",
@@ -146,7 +150,11 @@ __all__ = [
     "Weight",
     "Workspace",
     "__version__",
+    "addon_ui",
+    "addon_ui_file",
     "asset_class",
+    "benchmark_available",
+    "benchmark_history",
     "by_group",
     "by_sector",
     "cap_band",
@@ -155,6 +163,7 @@ __all__ = [
     "default_db_path",
     "diversification_insights",
     "diversify",
+    "heatmap_insights",
     "label_for",
     "license_status",
     "remove_license",

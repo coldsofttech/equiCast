@@ -75,6 +75,9 @@ def _insights(
         contributors = [
             SectorContributorsResponse.model_validate(row) for row in data["contributors"]
         ]
+        for sector in contributors:
+            for held in sector.contributors:
+                held.name = found.names.get(held.symbol, "")[:200]
         return measures, contributors, _industries(data["industries"], found.coverage.direct)
     except KeyError, TypeError, ValueError:
         # An add-on that answers in another shape must not break the free answer.

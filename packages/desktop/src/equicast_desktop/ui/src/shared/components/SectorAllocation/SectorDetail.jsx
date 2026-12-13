@@ -5,9 +5,8 @@ import { BarRow } from './BarRow.jsx';
  * What is in one sector: the holdings behind it, then its industries.
  * @param {object} props
  * @param {import('./SectorAllocation.jsx').Group} props.sector
- * @param {(amount: number) => string} props.money
  */
-export function SectorDetail({ sector, money }) {
+export function SectorDetail({ sector }) {
   const { name, contributors = [], industries = [] } = sector;
   const shares = roundedPercents(contributors.map(({ value }) => value));
   return (
@@ -18,8 +17,9 @@ export function SectorDetail({ sector, money }) {
           {contributors.map((held, index) => (
             <BarRow
               key={`${held.symbol}-${held.via_fund}`}
-              name={held.symbol}
-              note={`${held.via_fund ? 'fund' : 'direct'} · ${money(held.value)}`}
+              name={held.name || held.symbol}
+              ticker={held.name ? held.symbol : undefined}
+              chip={held.via_fund ? 'fund' : 'direct'}
               percent={held.percent}
               shown={shares.at(index)}
               light

@@ -5,8 +5,8 @@
 
 It expects ``equiCast-Premium`` and ``equiCast-Entitlements`` next to this repository, or their
 locations in ``EQUICAST_PREMIUM_PATH`` and ``EQUICAST_ENTITLEMENTS_PATH``. Building needs a C
-compiler and access to the private repositories they depend on. ``uv sync`` removes what this
-installs, so run it again afterwards.
+compiler, Node for the add-on screens, and access to the private repositories they depend on.
+``uv sync`` removes what this installs, so run it again afterwards.
 """
 
 from __future__ import annotations
@@ -19,7 +19,13 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 _BUNDLE = "equicast-bundle-pro"
-_ADDONS = ("equicast-addon-diversification", "equicast-addon-risk")
+_ADDONS = (
+    "equicast-addon-benchmark",
+    "equicast-addon-diversification",
+    "equicast-addon-heatmap",
+    "equicast-addon-risk",
+    "equicast-addon-watchlists",
+)
 _RUNTIME = "equicast-entitlements"
 
 
@@ -54,6 +60,22 @@ def _uv(*args: str | Path, cwd: Path) -> None:
         raise SystemExit(code)
 
 
+def _build_screens(premium: Path) -> None:
+    """Build the ``ui/`` folder of each add-on that has one, so its wheel carries the screen."""
+    import shutil
+    import subprocess
+
+    for package in sorted(premium.glob("packages/add-ons/*/*/ui/package.json")):
+        npm = shutil.which("npm")
+        if npm is None:
+            raise SystemExit("npm is not installed or not on PATH; the add-on screens need Node.")
+        for args in (("ci", "--no-audit", "--no-fund"), ("run", "build")):
+            print(f"> npm {' '.join(args)}  ({package.parent.parent.name})", flush=True)  # noqa: T201
+            code = subprocess.run([npm, *args], cwd=package.parent, check=False).returncode  # noqa: S603
+            if code:
+                raise SystemExit(code)
+
+
 def _build(wheels: Path) -> None:
     """Build the licensing runtime, the add-ons and the bundle into ``wheels``."""
     premium = _checkout("equiCast-Premium", "EQUICAST_PREMIUM_PATH")
@@ -64,6 +86,7 @@ def _build(wheels: Path) -> None:
         for old in wheels.glob(f"{name.replace('-', '_')}-*.whl"):
             old.unlink()
     _uv("build", "--wheel", entitlements / "runtime", "--out-dir", wheels, cwd=entitlements)
+    _build_screens(premium)
     _build_premium(premium, wheels)
 
 

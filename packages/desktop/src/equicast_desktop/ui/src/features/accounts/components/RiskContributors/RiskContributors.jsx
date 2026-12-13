@@ -1,5 +1,5 @@
 import { percentText } from '../../../../utils/percent.js';
-import { ProBadge } from '../ProBadge/ProBadge.jsx';
+import { ProBadge } from '../../../../shared/components/ProBadge/ProBadge.jsx';
 
 /**
  * The holdings adding most to the volatility.

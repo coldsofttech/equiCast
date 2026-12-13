@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from logging import LogRecord
 
     from cornea import Shell
     from fastapi import APIRouter, FastAPI
@@ -40,6 +41,22 @@ def _use_installed_addons() -> None:
         from equicast import use_addons_dir
 
         use_addons_dir(Path(sys.executable).parent / "addons")
+
+
+def _keep_log_record(record: LogRecord) -> bool:
+    """Drop ``asyncio``'s error for a connection the webview reset while it was closing."""
+    error = record.exc_info[1] if record.exc_info else None
+    return not (
+        isinstance(error, ConnectionResetError) and "_call_connection_lost" in record.getMessage()
+    )
+
+
+def _quiet_connection_reset() -> None:
+    """Filter the harmless error Windows' event loop logs as the window closes."""
+    import logging
+
+    # Adding the same function again has no effect.
+    logging.getLogger("asyncio").addFilter(_keep_log_record)
 
 
 def _build_shell(api: _Api, *, dev: bool = False, window: bool = True) -> Shell:
@@ -80,7 +97,12 @@ def _build_shell(api: _Api, *, dev: bool = False, window: bool = True) -> Shell:
         source,
         routers=[api.router],
         security=security,
-        window=Window(title=config._TITLE, size=config._WINDOW_SIZE, icon=icon) if window else None,
+        window=(
+            # Downloads let the app save files, such as an exported picture; Windows asks where.
+            Window(title=config._TITLE, size=config._WINDOW_SIZE, icon=icon, downloads=True)
+            if window
+            else None
+        ),
         identity=App(id=config._APP_ID),
         loading=Loading(title=config._TITLE, **config._LOADING),
     )
@@ -111,6 +133,11 @@ def _run_ui(
     from equicast_api import embedded_api
 
     _use_installed_addons()
+    _quiet_connection_reset()
+    if window:
+        from equicast_desktop._downloads import _hide_download_popup
+
+        _hide_download_popup()
     with embedded_api() as api:
         shell = _build_shell(api, dev=dev, window=window)
         if on_ready is None:

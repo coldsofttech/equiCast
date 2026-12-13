@@ -115,7 +115,12 @@
   cursor: pointer;
 }
 
-.chart-compare-menu button:hover {
+.chart-compare-menu button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chart-compare-menu button:hover:not(:disabled) {
   background: rgba(127, 127, 127, 0.16);
 }
 

@@ -73,3 +73,23 @@ See [Desktop installer](../packages/desktop/docs/installer.md).
 | `release.yml` | GitHub release published | Checks the tag, publishes `equicast` to PyPI and attaches the desktop setup and zip to the release, each after approval. |
 
 Shared steps are composite actions under `.github/actions/`.
+
+## Add-on screens
+
+An installed add-on can bring its own screen into the desktop app. The app never scans folders in
+the browser: Python finds the add-on, checks its license and serves its files.
+
+1. The add-on has a `ui()` method returning `contract`, `folder`, `script`, `style` (optional) and
+   `slots`. It raises when it is not licensed.
+2. `GET /api/v1/addons/ui` lists the licensed screens, and `GET /api/v1/addons/ui/{name}/{path}`
+   serves their scripts and stylesheets.
+3. The script is an ES module exporting `contract` and
+   `mount(element, {slot, props})`, which returns `{update(props), unmount()}`.
+4. It bundles its own copy of React and any other library, and has no inline scripts or styles.
+
+The current contract is `1`; an add-on built for another is ignored.
+
+| Slot | Where | Props |
+| --- | --- | --- |
+| `holdings-heatmap` | Replaces the holdings heatmap of a pie or account | `holdings`, `instruments`, `money`, `request` (calls the API as the app does), `tools` (`buildTiles`, `treemap`) |
+| `settings` | A card in App settings | none |

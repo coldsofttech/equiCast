@@ -1,13 +1,10 @@
-"""The members of the built-in lists that come from the Screener and the vendor."""
+"""The members of the built-in lists that come from the Screener."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
-    from datetime import date
-
     from equicast.screener import ScreenerStore
 
 
@@ -53,28 +50,3 @@ def screener_picks(store: ScreenerStore, key: str, period: str = "day") -> list[
         near, limit = _setting("near_percent"), int(_setting("near_rows"))
         return _pick_near(store.charted(floor), high, near, limit)
     return [row.symbol for row in page.rows]
-
-
-def ex_dividends_soon(
-    symbols: Iterable[str], ex_dividend: Callable[[str], str], today: date
-) -> dict[str, str]:
-    """Return the symbols going ex-dividend within the coming days, soonest first, with the date.
-
-    Only declared dates count. A symbol the vendor cannot answer for is left out.
-    """
-    from datetime import timedelta
-
-    from equicast.errors import MarketDataError
-    from equicast.watchlists._builtins._settings import _setting
-
-    first = today.isoformat()
-    last = (today + timedelta(days=int(_setting("ex_dividend_days")))).isoformat()
-    found: list[tuple[str, str]] = []
-    for symbol in symbols:
-        try:
-            day = ex_dividend(symbol)
-        except MarketDataError:
-            continue
-        if day and first <= day <= last:
-            found.append((day, symbol))
-    return {symbol: day for day, symbol in sorted(found)}

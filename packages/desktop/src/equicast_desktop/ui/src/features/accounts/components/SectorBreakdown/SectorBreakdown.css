@@ -3,3 +3,43 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/* Small screens stack the parts as though the wrapper was not there. */
+.sector-breakdown__summary {
+  display: contents;
+}
+
+/* Big screens: concentration and coverage share a line, as do the two notes under them. */
+@media (min-width: 1400px) {
+  .sector-breakdown__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem 2rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .sector-breakdown__summary > .concentration-summary,
+  .sector-breakdown__summary > .sector-coverage {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .sector-breakdown__summary > .concentration-summary {
+    grid-area: 1 / 1;
+  }
+
+  .sector-breakdown__summary > .sector-coverage {
+    grid-area: 1 / 2;
+  }
+
+  .sector-breakdown__summary > .sector-breakdown__note {
+    grid-area: 2 / 1;
+  }
+
+  .sector-breakdown__summary > .sector-breakdown__as-of {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}

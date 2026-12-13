@@ -96,7 +96,25 @@ button.sector-allocation__row:hover,
   }
 }
 
-.sector-allocation__note {
+.sector-allocation__row--held {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 3.5rem;
+}
+
+.sector-allocation__held {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.sector-allocation__ticker {
   color: var(--muted);
   font-size: 0.8rem;
+}
+
+.sector-allocation__chip {
+  padding: 0.05rem 0.55rem;
+  font-size: 0.75rem;
+  background: var(--chip-bg);
+  border-radius: 999px;
 }

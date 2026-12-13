@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LicenseContext } from '../../../../hooks/useLicenseType.js';
+import { LicenseContext } from '../../../hooks/useLicenseType.js';
 import { ProBadge } from './ProBadge.jsx';
 
 const show = (type, badge) =>

@@ -6,7 +6,7 @@ import { SectorDetail } from './SectorDetail.jsx';
 /**
  * @typedef {{name: string, percent: number, rounded_percent?: number | null,
  *   industries?: {name: string, percent: number, rounded_percent?: number | null}[],
- *   contributors?: {symbol: string, value: number, percent: number, via_fund: boolean}[]}} Group
+ *   contributors?: {symbol: string, name?: string, value: number, percent: number, via_fund: boolean}[]}} Group
  */
 
 /** @param {Group} group */
@@ -19,20 +19,11 @@ const canOpen = (group) => Boolean(group.industries?.length || group.contributor
  * @param {Group[]} props.sectors In the order to show them.
  * @param {string} [props.title]
  * @param {import('react').ReactNode} [props.badge] Shown beside the title.
- * @param {(amount: number) => string} [props.money]
  * @param {import('react').ReactNode} [props.header] Shown above the bars.
  * @param {import('react').ReactNode} [props.footer] Shown under the bars.
  */
-export function SectorAllocation({
-  sectors,
-  title = 'Sector allocation',
-  money = String,
-  badge,
-  header,
-  footer,
-}) {
+export function SectorAllocation({ sectors, title = 'Sector allocation', badge, header, footer }) {
   const [selected, setSelected] = useState('');
-  const drill = sectors.some(canOpen);
   const open = sectors.find((sector) => sector.name === selected && canOpen(sector));
   return (
     <section className="sector-allocation profile-card" aria-label={title}>
@@ -50,6 +41,7 @@ export function SectorAllocation({
               percent={sector.percent}
               shown={sector.rounded_percent}
               selected={sector.name === selected}
+              title={canOpen(sector) ? 'Click a sector to see what is in it.' : undefined}
               onSelect={
                 canOpen(sector)
                   ? () => setSelected(sector.name === selected ? '' : sector.name)
@@ -58,13 +50,7 @@ export function SectorAllocation({
             />
           ))}
         </div>
-        {!drill ? null : open ? (
-          <SectorDetail sector={open} money={money} />
-        ) : (
-          <p className="sector-allocation__hint sector-allocation__detail">
-            Click a sector to see what is in it.
-          </p>
-        )}
+        {open && <SectorDetail sector={open} />}
       </div>
       {footer}
     </section>

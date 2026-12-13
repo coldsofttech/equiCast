@@ -55,7 +55,7 @@ members:
 |---|---|
 | `market_symbols()` | Global markets: major indices, currency pairs and commodity futures, each with its instrument type |
 | `screener_picks(store, key, period="day")` | The symbols of `winners`, `losers`, `high`, `low` (near the 52-week high or low) or `yield` |
-| `ex_dividends_soon(symbols, ex_dividend, today)` | The symbols going ex-dividend in the next 30 days, soonest first, with the date |
+| `ex_dividends_soon(symbols, ex_dividend, today)` | Pro: the symbols going ex-dividend soon, soonest first, with the date, or `None` without a licensed add-on |
 | `rank_quotes(quotes, period, falling=False)` | Quotes ordered by their change over `day`, `1w`, `1m` or `1y` |
 | `builtin_limit(key)` | The most rows a list holds, or `None` if it is not capped |
 

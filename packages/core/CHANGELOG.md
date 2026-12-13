@@ -4,6 +4,12 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Trial and Pro license requests now go to a new contact email address.
+- Add-ons can unlock comparing a holding, pie or account with a market index.
+- Sector diversification reports each holding's full name.
+
+- Add-ons can bring their own screens, and supply Pro heatmap figures.
+
 - Users can store how pie and account risk is shown: one level or by composition.
 
 ### Licensing
@@ -13,6 +19,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Changed
 
+- `ex_dividends_soon` needs the Pro add-on, and returns `None` without it.
 - A fund sector Yahoo Finance adds that equiCast does not know is kept under a readable name and logged once.
 - New `diversify` looks through ETFs and mutual funds into sectors, keeping non-equity and unclassified value apart.
 
