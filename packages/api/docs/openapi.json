@@ -4727,6 +4727,21 @@
             ],
             "title": "Drawdown"
           },
+          "highest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: highest level its kind allows. Null when measured only.",
+            "examples": [
+              7
+            ],
+            "title": "Highest Level"
+          },
           "level": {
             "anyOf": [
               {
@@ -4747,6 +4762,21 @@
             "description": "Too little history to measure.",
             "title": "Limited Data",
             "type": "boolean"
+          },
+          "lowest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: lowest level its kind allows. Null when measured only.",
+            "examples": [
+              4
+            ],
+            "title": "Lowest Level"
           },
           "name": {
             "description": "The level's name, or the not rated name.",
@@ -4783,6 +4813,21 @@
             "description": "Value of the priced holdings, in the user's currency.",
             "title": "Total",
             "type": "number"
+          },
+          "type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: the kind of instrument it is rated as.",
+            "examples": [
+              "Individual shares"
+            ],
+            "title": "Type Label"
           },
           "unrated": {
             "description": "Holdings left out of the level, with why.",
@@ -5494,6 +5539,21 @@
             ],
             "title": "Drawdown"
           },
+          "highest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: highest level its kind allows. Null when measured only.",
+            "examples": [
+              7
+            ],
+            "title": "Highest Level"
+          },
           "level": {
             "anyOf": [
               {
@@ -5514,6 +5574,21 @@
             "description": "Too little history to measure.",
             "title": "Limited Data",
             "type": "boolean"
+          },
+          "lowest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: lowest level its kind allows. Null when measured only.",
+            "examples": [
+              4
+            ],
+            "title": "Lowest Level"
           },
           "name": {
             "description": "The level's name, or the not rated name.",
@@ -5540,6 +5615,21 @@
             ],
             "title": "Reason",
             "type": "string"
+          },
+          "type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: the kind of instrument it is rated as.",
+            "examples": [
+              "Individual shares"
+            ],
+            "title": "Type Label"
           },
           "volatility": {
             "anyOf": [

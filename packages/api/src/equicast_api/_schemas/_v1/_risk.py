@@ -51,6 +51,21 @@ class RiskResponse(BaseModel):
         default=False,
         description="The range allowed for this kind of instrument moved the measured level.",
     )
+    type_label: str | None = Field(
+        default=None,
+        description="Holdings only: the kind of instrument it is rated as.",
+        examples=["Individual shares"],
+    )
+    lowest_level: int | None = Field(
+        default=None,
+        description="Holdings only: lowest level its kind allows. Null when measured only.",
+        examples=[4],
+    )
+    highest_level: int | None = Field(
+        default=None,
+        description="Holdings only: highest level its kind allows. Null when measured only.",
+        examples=[7],
+    )
 
 
 class UnratedHoldingResponse(BaseModel):

@@ -52,6 +52,9 @@ def _risk_response(rating: RiskRating) -> RiskResponse:
         reason=reason,
         limited_data=rating.limited_data,
         anchored=rating.anchored,
+        type_label=rating.type_label,
+        lowest_level=rating.lowest_level,
+        highest_level=rating.highest_level,
     )
 
 

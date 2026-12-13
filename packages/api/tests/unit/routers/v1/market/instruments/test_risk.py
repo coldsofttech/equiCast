@@ -32,6 +32,8 @@ def test_risk_has_a_level_and_its_figures(client: TestClient, market: Any) -> No
     assert body["level"] in range(1, 8)
     assert body["description"]
     assert body["beta"] == 1.2
+    assert body["type_label"] == "Individual shares"
+    assert (body["lowest_level"], body["highest_level"]) == (4, 7)
     assert body["window"]["start"] < body["window"]["end"]
     assert not body["limited_data"]
 
