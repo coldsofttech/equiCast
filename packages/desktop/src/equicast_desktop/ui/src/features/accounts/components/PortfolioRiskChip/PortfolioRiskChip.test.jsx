@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
+import { LicenseContext } from '../../../../hooks/useLicenseType.js';
 
 const api = vi.hoisted(() => ({ getAccountRisk: vi.fn(), getPieRisk: vi.fn() }));
 vi.mock('../../../../api/accounts/index.js', () => api);
@@ -57,6 +58,19 @@ describe('PortfolioRiskChip', () => {
     expect(screen.getByText('Microsoft')).toBeInTheDocument();
     expect(composition()).toHaveTextContent('Not rated10%');
     expect(api.getAccountRisk).toHaveBeenCalledWith(1);
+  });
+
+  it.each([
+    ['trial', 2],
+    ['pro', 0],
+  ])('marks the Pro parts with a %s license %i times', async (type, marks) => {
+    render(
+      <LicenseContext.Provider value={type}>
+        <Harness view="composition" />
+      </LicenseContext.Provider>,
+    );
+    await openPanel();
+    expect(screen.queryAllByText('Pro')).toHaveLength(marks);
   });
 
   it('says when it is not rated and what Pro would add', async () => {

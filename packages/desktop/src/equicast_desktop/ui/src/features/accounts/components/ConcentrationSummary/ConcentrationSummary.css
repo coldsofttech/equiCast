@@ -55,7 +55,7 @@
   border-radius: 50%;
 }
 
-/* The Pro badge takes the place of the dot. */
+/* The open lock takes the place of the dot. */
 .concentration-summary__chip--pro {
   padding-left: 0.25rem;
 }

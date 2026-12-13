@@ -1,5 +1,6 @@
 import './ConcentrationSummary.css';
 import { percentText } from '../../../../utils/percent.js';
+import { useLicenseType } from '../../../../hooks/useLicenseType.js';
 import { ProBadge } from '../ProBadge/ProBadge.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').Concentration} Concentration */
@@ -15,6 +16,7 @@ const TONES = { 'Well spread': 'good', Moderate: 'mid', Concentrated: 'high' };
  * @param {boolean} [props.badges] Whether to mark the Pro measures.
  */
 export function ConcentrationSummary({ title, data, badges = true }) {
+  const trial = useLicenseType() === 'trial';
   if (!data || data.groups === 0) return null;
   const measures = [
     data.largest != null && ['Largest', `${data.largest_name} ${percentText(data.largest)}`, true],
@@ -36,13 +38,13 @@ export function ConcentrationSummary({ title, data, badges = true }) {
       )}
       <ul className="concentration-summary__chips">
         {measures.map(([label, value, addon]) => {
-          const pro = addon && badges;
+          const pro = addon && badges && trial;
           return (
             <li
               key={label}
               className={`concentration-summary__chip${pro ? ' concentration-summary__chip--pro' : ''}`}
             >
-              {pro && <ProBadge />}
+              {pro && <ProBadge compact />}
               {pro && ' '}
               <span className="concentration-summary__name">{label}</span>{' '}
               <span className="concentration-summary__value">{value}</span>

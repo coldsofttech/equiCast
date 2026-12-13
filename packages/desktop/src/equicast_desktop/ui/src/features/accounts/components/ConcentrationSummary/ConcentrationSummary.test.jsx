@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { LicenseContext } from '../../../../hooks/useLicenseType.js';
 import { ConcentrationSummary } from './ConcentrationSummary.jsx';
 
 const sectors = {
@@ -23,7 +24,10 @@ describe('ConcentrationSummary', () => {
     expect(screen.queryByText(/Effective number/)).toBeNull();
   });
 
-  it('shows the Pro measures, marked as Pro, when the API supplies them', () => {
+  it.each([
+    ['trial', 3],
+    ['pro', 0],
+  ])('shows the Pro measures with a %s license, with %i open locks', (type, locks) => {
     const pro = {
       ...sectors,
       largest: 31.2,
@@ -31,13 +35,18 @@ describe('ConcentrationSummary', () => {
       effective_number: 3.456,
       top3_share: 80,
     };
-    render(<ConcentrationSummary title="Sectors" data={pro} />);
-    expect(chips()).toEqual([
-      ' Pro Largest Technology 31%',
+    render(
+      <LicenseContext.Provider value={type}>
+        <ConcentrationSummary title="Sectors" data={pro} />
+      </LicenseContext.Provider>,
+    );
+    expect(chips().map((chip) => chip.trim())).toEqual([
+      'Largest Technology 31%',
       'Groups 4',
-      ' Pro Effective number 3.5',
-      ' Pro Top 3 80%',
+      'Effective number 3.5',
+      'Top 3 80%',
     ]);
+    expect(screen.queryAllByRole('img')).toHaveLength(locks);
   });
 
   it('renders nothing without sector groups', () => {

@@ -24,7 +24,7 @@ export function IndustryAllocation({ data }) {
     return (
       <SectorAllocation
         title={TITLE}
-        badge={<ProBadge />}
+        badge={<ProBadge locked />}
         sectors={[]}
         footer={<ProNote>the industries of the stocks you hold directly.</ProNote>}
       />

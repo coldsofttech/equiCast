@@ -16,7 +16,7 @@ function openLicenseSettings() {
 export function ProNote({ children, compact = false }) {
   return (
     <div className="pro-note">
-      <ProBadge />
+      <ProBadge locked />
       <p className="pro-note__text">Available with Pro: {children}</p>
       {!compact && (
         <button type="button" className="pro-note__action" onClick={openLicenseSettings}>
