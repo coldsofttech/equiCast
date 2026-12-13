@@ -2,8 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-13
 
+- Installers can activate a licence with `equicast.exe --activate-license FILE`, and uninstalling asks whether to remove Pro add-ons too.
 - Compare a holding, pie or account against a market index with Pro; other comparisons stay free.
 - Installed add-ons can bring their own screens, and the holdings heatmap shows the Pro options, locked without them.
 - The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
@@ -16,6 +17,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Terms of use and a privacy statement; the desktop setup asks you to accept the terms.
 - See each holding's risk level beside its stats, with the figures and reason behind it.
 - The API gives a risk level from 1 to 7 for holdings, pies and accounts. Levels by composition and the biggest contributors need Pro.
 - Unlock Pro features with a Trial or Pro license for your computer, from App settings.

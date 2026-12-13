@@ -67,6 +67,6 @@ def test_setup_passes_the_settings_to_nsis(monkeypatch: pytest.MonkeyPatch, tmp_
     assert "/DINSTALL_DIR=ColdSoft Technologies\\equiCast" in commands[0]
 
 
-@pytest.mark.parametrize("key", ["nsi", "licence", "icon", "header-image", "welcome-image"])
+@pytest.mark.parametrize("key", ["nsi", "licence", "eula", "icon", "header-image", "welcome-image"])
 def test_installer_files_exist(key: str) -> None:
     assert (paths._ROOT / paths._settings()["setup"][key]).is_file()

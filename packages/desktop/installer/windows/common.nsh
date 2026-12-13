@@ -12,7 +12,8 @@
 ;   FILES_FILE      the Remove_files macro: the files setup installed, so only those are removed
 ;   UI_EXE          the program, e.g. "equicast.exe"
 ;   OUT_FILE        the installer to write
-;   PUBLISHER, URL, ICON_FILE (.ico), LICENSE_FILE   optional
+;   PUBLISHER, URL, ICON_FILE (.ico), LICENSE_FILE, AGREEMENT_FILE (shown instead of LICENSE_FILE)
+;                                                optional
 ;   SUPPORT_URL, UPDATE_URL   optional: the support page and the release notes (Apps & features)
 ;   INSTALL_DIR     folder under Program Files (or Programs for one user), e.g. "Vendor\Product";
 ;                   INSTALL_DIR_DEPTH is its number of parts, so the uninstaller can remove the
@@ -23,7 +24,8 @@
 ;   USER_DATA_DIR   optional: folder with settings and data; the uninstaller asks before removing it
 ;
 ; Silent use: setup.exe /S [/allusers | /currentuser] [/DESKTOP] [/D=C:\folder]
-;             uninstall.exe /S [/PURGE]   (/PURGE also removes USER_DATA_DIR)
+;             uninstall.exe /S [/PURGE]   (/PURGE also removes USER_DATA_DIR,
+;             /ADDONS also removes installed add-ons)
 
 !ifndef GUID
   !error "Pass /DGUID=... (the guid in installer/build.toml; build.py does)."
@@ -109,6 +111,7 @@ VIAddVersionKey "LegalCopyright" "${PUBLISHER}"
 !include LogicLib.nsh
 !include nsDialogs.nsh
 !include "${FILES_FILE}"
+!include "${__FILEDIR__}\addons.nsh"
 
 !insertmacro GetParameters
 !insertmacro GetOptions
@@ -135,7 +138,9 @@ Var CheckDesktop
 
 ; ---- pages ---------------------------------------------------------------------------------------
 !insertmacro MUI_PAGE_WELCOME
-!ifdef LICENSE_FILE
+!ifdef AGREEMENT_FILE
+  !insertmacro MUI_PAGE_LICENSE "${AGREEMENT_FILE}"
+!else ifdef LICENSE_FILE
   !insertmacro MUI_PAGE_LICENSE "${LICENSE_FILE}"
 !endif
 !insertmacro MULTIUSER_PAGE_INSTALLMODE
@@ -258,6 +263,7 @@ FunctionEnd
 ; Only what setup installed is removed, so a folder chosen by hand keeps anything else in it.
 Section "Uninstall"
   SetRegView 64
+  !insertmacro Remove_addons
   !insertmacro Remove_files
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\${UNINSTALLER}"

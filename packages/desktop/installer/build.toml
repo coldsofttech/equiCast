@@ -26,7 +26,7 @@ collect = [
 compile = [
     "cornea", "webview", "clr_loader", "pythonnet", "proxy_tools", "uvicorn", "fastapi",
     "starlette", "pydantic", "pydantic_core", "pydantic_settings", "anyio", "h11", "alembic",
-    "yfinance",
+    "yfinance", "curl_cffi", "tzdata",
 ]
 
 [setup]
@@ -37,6 +37,8 @@ install-dir = "ColdSoft Technologies/equiCast"
 start-menu-dir = "ColdSoft Technologies/equiCast"
 nsi = "packages/desktop/installer/windows/setup.nsi"
 licence = "LICENSE"
+# The end user licence agreement setup asks you to accept.
+eula = "packages/desktop/installer/EULA.txt"
 icon = "brand/dark/equicast.ico"
 header-image = "brand/dark/nsis/header.bmp"
 welcome-image = "brand/dark/nsis/welcome.bmp"

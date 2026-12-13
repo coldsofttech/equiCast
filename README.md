@@ -147,4 +147,7 @@ Licensed add-ons are built against `equicast-addon-api`, attached to each releas
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE). The desktop app also asks you to accept its
+[terms of use](https://coldsofttech.github.io/equiCast/terms.html). See the
+[privacy statement](https://coldsofttech.github.io/equiCast/privacy.html) for what stays on your
+computer.

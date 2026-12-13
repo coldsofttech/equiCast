@@ -2,8 +2,10 @@
 
 All notable changes to `equicast-desktop` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-13
 
+- `equicast.exe --activate-license FILE` checks and activates a licence file, and `--version` now prints from the installed app.
+- Uninstalling asks whether to also remove installed Pro add-ons.
 - Accounts and pies can be compared against a market index; this and comparing a holding with one need Pro.
 - Installed add-ons can bring their own screens to the heatmap and App settings; the Pro heatmap options show locked without them.
 - The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
@@ -11,6 +13,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Setup asks you to accept the end user licence agreement, also kept as `EULA.txt` in the app folder.
 - The Dashboard shows the equiCast logo and name, at the top right and in the bar that stays on screen when you scroll.
 - Pro markers now follow your license: an open lock during a trial, and none with Pro.
 - See the risk of a pie or account in its header, and choose in Settings between one level and the value by level (Pro).
