@@ -14,10 +14,26 @@ inputs:
   upload-report:
     description: Upload the HTML test report as an artifact ("true" or "false").
     default: "false"
+  coverage:
+    description: Measure unit test coverage and enforce the threshold ("true" or "false").
+    default: "true"
+  splits:
+    description: Number of groups the unit tests are split into.
+    default: "1"
+  group:
+    description: Which of those groups to run, starting at 1.
+    default: "1"
 
 runs:
   using: composite
   steps:
+    # Temp files on the runner's work drive, which is much faster than C: on Windows runners.
+    - name: Move temp files to the work drive
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+        echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
     - name: Set up uv
       uses: ./.github/actions/setup-uv
       with:
@@ -27,7 +43,9 @@ runs:
       shell: bash
       env:
         PACKAGE: ${{ inputs.package }}
-      run: uv run --no-sync pytest -n auto "packages/$PACKAGE/tests"
+        NO_COV: ${{ inputs.coverage == 'true' && '' || '--no-cov' }}
+        SPLIT: ${{ inputs.splits != '1' && format('--splits {0} --group {1}', inputs.splits, inputs.group) || '' }}
+      run: uv run --no-sync pytest -n auto "packages/$PACKAGE/tests" $NO_COV $SPLIT
     - name: Run integration tests
       if: inputs.integration == 'true'
       shell: bash
@@ -38,6 +56,6 @@ runs:
       if: ${{ !cancelled() && inputs.upload-report == 'true' }}
       uses: actions/upload-artifact@v7
       with:
-        name: pytest-report-${{ inputs.package }}-${{ inputs.integration == 'true' && 'int' || 'unit' }}-${{ runner.os }}-${{ inputs.python-version }}
+        name: pytest-report-${{ inputs.package }}-${{ inputs.integration == 'true' && 'int' || 'unit' }}-${{ runner.os }}-${{ inputs.python-version }}-${{ inputs.group }}
         path: test-report/
         if-no-files-found: ignore

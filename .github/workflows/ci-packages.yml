@@ -36,9 +36,10 @@ jobs:
         # text-unidecode (test only, via pytest-playwright) is also offered under the Artistic License.
         run: uv run --with pip-licenses pip-licenses --from=mixed --partial-match --fail-on="GPL" --ignore-packages text-unidecode --format=plain
 
-  # Every Python version on Linux; the oldest one on Windows and macOS (Apple silicon).
+  # Every Python version on Linux; the oldest one on Windows and macOS (Apple silicon). Windows is
+  # much slower, so the larger packages' tests are split into three jobs there.
   test:
-    name: ${{ matrix.package }} test (${{ matrix.os }}, ${{ matrix.python-version }})
+    name: ${{ matrix.package }} test (${{ matrix.os }}, ${{ matrix.python-version }}, ${{ matrix.group }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
@@ -47,9 +48,16 @@ jobs:
         package: ${{ fromJSON(inputs.packages) }}
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.14", "3.15"]
+        group: [1, 2, 3]
         exclude:
           - { os: windows-latest, python-version: "3.15" }
           - { os: macos-latest, python-version: "3.15" }
+          - { os: ubuntu-latest, group: 2 }
+          - { os: ubuntu-latest, group: 3 }
+          - { os: macos-latest, group: 2 }
+          - { os: macos-latest, group: 3 }
+          - { package: addon-api, group: 2 }
+          - { package: addon-api, group: 3 }
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -59,6 +67,10 @@ jobs:
           package: ${{ matrix.package }}
           python-version: ${{ matrix.python-version }}
           upload-report: ${{ matrix.python-version == '3.14' }}
+          splits: ${{ matrix.os == 'windows-latest' && matrix.package != 'addon-api' && '3' || '1' }}
+          group: ${{ matrix.group }}
+          # Coverage slows the tests down, so one job per package measures it.
+          coverage: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14' }}
 
   int-test:
     name: ${{ matrix.package }} int-test (${{ matrix.os }}, ${{ matrix.python-version }})

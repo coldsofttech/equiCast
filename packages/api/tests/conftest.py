@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -37,3 +38,18 @@ def _fresh_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[No
     _clear_caches()
     yield
     _clear_caches()
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _no_disk_sync() -> Iterator[None]:
+    """Don't wait for SQLite to reach the disk: test databases are thrown away, and it is slow
+    on Windows."""
+    from sqlalchemy import event
+    from sqlalchemy.engine import Engine
+
+    def _off(connection: Any, record: object) -> None:
+        connection.execute("PRAGMA synchronous=OFF")
+
+    event.listen(Engine, "connect", _off)
+    yield
+    event.remove(Engine, "connect", _off)
