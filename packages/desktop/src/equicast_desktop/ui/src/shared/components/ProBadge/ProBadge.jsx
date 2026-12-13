@@ -1,5 +1,5 @@
 import { BsLockFill, BsUnlockFill } from 'react-icons/bs';
-import { useLicenseType } from '../../../../hooks/useLicenseType.js';
+import { useLicenseType } from '../../../hooks/useLicenseType.js';
 import './ProBadge.css';
 
 const TRIAL_HINT = 'Pro, included in your trial';

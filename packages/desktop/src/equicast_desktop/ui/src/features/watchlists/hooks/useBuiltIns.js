@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getBuiltInCount, listBuiltInWatchlists } from '../../../api/watchlists/index.js';
 
-/** @typedef {{ key: string, item_count: number | null, limit: number | null }} BuiltIn */
+/**
+ * @typedef {{ key: string, item_count: number | null, limit: number | null,
+ *   pro_locked?: boolean }} BuiltIn
+ */
 
 /**
  * The built-in lists, with their counts filled in one at a time after they show. The page works
@@ -22,7 +25,7 @@ export function useBuiltIns() {
       const found = await listBuiltInWatchlists();
       if (!current || !found) return;
       setBuiltIns(found);
-      for (const { key } of found.filter((one) => one.item_count === null)) {
+      for (const { key } of found.filter((one) => one.item_count === null && !one.pro_locked)) {
         const counted = await getBuiltInCount(key).catch(() => null);
         if (!current) return;
         // The open list may have counted itself meanwhile; its rows are the better figure.

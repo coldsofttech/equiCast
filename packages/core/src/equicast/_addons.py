@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+    from datetime import date
     from pathlib import Path
 
     from equicast._diversification import Diversification
@@ -61,6 +63,32 @@ def risk_insights(found: PortfolioRisk) -> dict[str, Any] | None:
         return None
     try:
         return dict(addon.analyse(found))
+    except Exception:
+        return None
+
+
+def ex_dividends_soon(
+    symbols: Iterable[str], ex_dividend: Callable[[str], str], today: date
+) -> dict[str, str] | None:
+    """Return the symbols going ex-dividend soon, or ``None`` without a licensed add-on.
+
+    The symbols come soonest first, each with its date. The ``watchlists`` add-on provides
+    ``ex_dividends_soon(symbols, ex_dividend, today)``. A symbol the vendor cannot answer for is
+    left out. Pass no symbols to learn only whether the add-on is licensed.
+    """
+    from equicast.errors import MarketDataError
+
+    def known(symbol: str) -> str:
+        try:
+            return ex_dividend(symbol)
+        except MarketDataError:
+            return ""
+
+    addon = _load_addons().get("watchlists")
+    if addon is None:
+        return None
+    try:
+        return dict(addon.ex_dividends_soon(symbols, known, today))
     except Exception:
         return None
 

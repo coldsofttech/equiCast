@@ -126,3 +126,6 @@ class BuiltInResponse(BaseModel):
     limit: int | None = Field(
         description="The most rows it holds, where it is capped.", examples=[25]
     )
+    pro_locked: bool = Field(
+        default=False, description="True when the list needs a licensed add-on."
+    )

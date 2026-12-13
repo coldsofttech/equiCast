@@ -10,6 +10,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Changed
 
+- The `ex-dividend` built-in watchlist needs Pro: it is marked `pro_locked` and its figures are refused without it.
 - Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
 
 ### Added

@@ -4,8 +4,8 @@ import { BsChevronDown } from 'react-icons/bs';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
 import { percentText } from '../../../../utils/percent.js';
 import { ConcentrationSummary } from '../ConcentrationSummary/ConcentrationSummary.jsx';
-import { ProBadge } from '../ProBadge/ProBadge.jsx';
-import { ProNote } from '../ProNote/ProNote.jsx';
+import { ProBadge } from '../../../../shared/components/ProBadge/ProBadge.jsx';
+import { ProNote } from '../../../../shared/components/ProNote/ProNote.jsx';
 import { industryRows } from './industryRows.js';
 
 const TITLE = 'Industry allocation';

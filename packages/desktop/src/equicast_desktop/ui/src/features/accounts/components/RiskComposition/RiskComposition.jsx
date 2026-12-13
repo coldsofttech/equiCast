@@ -1,6 +1,6 @@
 import './RiskComposition.css';
 import { percentText } from '../../../../utils/percent.js';
-import { ProBadge } from '../ProBadge/ProBadge.jsx';
+import { ProBadge } from '../../../../shared/components/ProBadge/ProBadge.jsx';
 
 /**
  * The value at each risk level as one stacked bar with its legend.

@@ -50,6 +50,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Changed
 
+- The Ex-dividend soon watchlist is locked without Pro or a Trial.
 - Sector allocation now includes what your funds hold, with a short note under the chart for the rest.
 - Editing an account opens in a centred window instead of a side panel.
 - Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.

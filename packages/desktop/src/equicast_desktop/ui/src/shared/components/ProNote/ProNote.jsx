@@ -1,4 +1,4 @@
-import config from '../../../../config/config.json';
+import config from '../../../config/config.json';
 import { ProBadge } from '../ProBadge/ProBadge.jsx';
 import './ProNote.css';
 

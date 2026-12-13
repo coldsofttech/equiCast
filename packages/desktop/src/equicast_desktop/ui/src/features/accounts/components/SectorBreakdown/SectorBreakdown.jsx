@@ -4,7 +4,7 @@ import { percentText } from '../../../../utils/percent.js';
 import { useSectorBreakdown } from '../../hooks/useSectorBreakdown.js';
 import { ConcentrationSummary } from '../ConcentrationSummary/ConcentrationSummary.jsx';
 import { IndustryAllocation } from '../IndustryAllocation/IndustryAllocation.jsx';
-import { ProNote } from '../ProNote/ProNote.jsx';
+import { ProNote } from '../../../../shared/components/ProNote/ProNote.jsx';
 import { SectorCoverage } from '../SectorCoverage/SectorCoverage.jsx';
 
 /** @typedef {import('../../../../api/accounts/pieAllocation.js').SectorAllocationData} SectorData */

@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from equicast.market import Provider
-from fastapi import Header, Query
+from fastapi import Header, HTTPException, Query
 
 from equicast_api._routers._v1._market._common import Guid, Live, Market, Store, Sync, live_key
 from equicast_api._routers._v1._users._accounts._valuation import _quote_of
@@ -11,6 +11,7 @@ from equicast_api._routers._v1._users._watchlists._builtin_lists import (
     BuiltInKey,
     Period,
     _built_in,
+    _locked,
     _member_count,
     _Sources,
 )
@@ -30,14 +31,16 @@ def list_built_in(session: CurrentSession) -> list[BuiltInResponse]:
     """Return the built-in lists in order.
 
     ``item_count`` is given where it is known without working the list out; the count endpoint
-    gives the rest.
+    gives the rest. ``pro_locked`` marks a Pro list that no licensed add-on supplies.
     """
     from equicast.watchlists import builtin_limit, market_symbols
 
     held = len(session.watchlists.holdings())
     counts = {"holdings": held, "movers": held, "markets": len(market_symbols())}
     return [
-        BuiltInResponse(key=key, item_count=counts.get(key), limit=builtin_limit(key))
+        BuiltInResponse(
+            key=key, item_count=counts.get(key), limit=builtin_limit(key), pro_locked=_locked(key)
+        )
         for key in BuiltInKey
     ]
 
@@ -48,9 +51,12 @@ def count_built_in(
 ) -> BuiltInResponse:
     """Return how many securities a built-in list holds, without pricing them.
 
-    Winners and losers are counted over the day.
+    Winners and losers are counted over the day. A locked Pro list has no count.
     """
     from equicast.watchlists import builtin_limit
+
+    if _locked(key):
+        return BuiltInResponse(key=key, item_count=None, limit=builtin_limit(key), pro_locked=True)
 
     # Counting prices nothing, so there is no rate to give.
     sources = _Sources(session, market, store, sync, rate_of=lambda *_: None)
@@ -60,7 +66,9 @@ def count_built_in(
 
 
 @_router.get(
-    "/built-in/{key}/quotes", summary="Get a built-in list's figures", responses=_QUOTE_ERRORS
+    "/built-in/{key}/quotes",
+    summary="Get a built-in list's figures",
+    responses={**_QUOTE_ERRORS, 403: {"description": "The list is Pro and locked."}},
 )
 def built_in_figures(
     key: BuiltInKey,
@@ -84,7 +92,10 @@ def built_in_figures(
 
     Winners, losers, the year's high and low and the yields are chosen on the figures of the last
     Screener refresh. A symbol whose chart is not downloaded yet is marked ``history_pending``.
+    ``ex-dividend`` is Pro: without a licensed add-on it is refused.
     """
+    if _locked(key):
+        raise HTTPException(403, "This list is available with Pro.")
     rate_of = _quote_of(
         live, market, live_key(guid, x_market_provider), session.user.live_refresh_minutes
     )

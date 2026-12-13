@@ -8,6 +8,7 @@ import { Icon } from '../../../../icons/Icon.jsx';
 import { useDragOrder } from '../../../../hooks/useDragOrder.js';
 import { BUILT_INS } from '../../utils/builtIns.js';
 import { DragHandle } from '../../../../shared/components/DragHandle/DragHandle.jsx';
+import { ProBadge } from '../../../../shared/components/ProBadge/ProBadge.jsx';
 
 const { routes } = config.dock;
 
@@ -16,7 +17,7 @@ const { routes } = config.dock;
  * @param {object} props
  * @param {import('../../../../hooks/useWatchlists.js').Watchlist[]} props.lists
  * @param {number | undefined} props.selected
- * @param {{ key: string, item_count: number | null }[]} [props.builtIns]
+ * @param {{ key: string, item_count: number | null, pro_locked?: boolean }[]} [props.builtIns]
  * @param {string} [props.selectedBuiltIn]
  */
 export function WatchlistRail({ lists, selected, builtIns = [], selectedBuiltIn }) {
@@ -44,13 +45,14 @@ export function WatchlistRail({ lists, selected, builtIns = [], selectedBuiltIn 
               <BsChevronDown aria-hidden="true" />
             </summary>
             <ul>
-              {builtIns.map(({ key, item_count }) => (
+              {builtIns.map(({ key, item_count, pro_locked }) => (
                 <li key={key}>
                   <Link
                     to={`${routes.watchlists}/built-in/${key}`}
                     aria-current={key === selectedBuiltIn ? 'page' : undefined}
                   >
                     <span className="watchlist-rail-name">{BUILT_INS.get(key)?.name ?? key}</span>
+                    {BUILT_INS.get(key)?.pro && <ProBadge locked={pro_locked} compact />}
                     <span className="muted">{item_count}</span>
                   </Link>
                 </li>

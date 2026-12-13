@@ -89,11 +89,22 @@ def _member_count(key: BuiltInKey, sources: _Sources) -> int:
     if key in (BuiltInKey.HOLDINGS, BuiltInKey.MOVERS):
         return len(sources.session.watchlists.holdings())
     if key is BuiltInKey.EX_DIVIDEND:
-        return len(_ex_dividend_dates(sources, sources.session.watchlists.holdings()))
+        return len(_ex_dividend_dates(sources, sources.session.watchlists.holdings()) or {})
     return len(screener_picks(sources.store, key.value))
 
 
-def _ex_dividend_dates(sources: _Sources, held: list[HeldInstrument]) -> dict[str, str]:
+def _locked(key: BuiltInKey) -> bool:
+    """Whether the list is Pro and no licensed add-on supplies it."""
+    from datetime import UTC, datetime
+
+    from equicast.watchlists import ex_dividends_soon
+
+    if key is not BuiltInKey.EX_DIVIDEND:
+        return False
+    return ex_dividends_soon([], lambda _: "", datetime.now(UTC).date()) is None
+
+
+def _ex_dividend_dates(sources: _Sources, held: list[HeldInstrument]) -> dict[str, str] | None:
     from datetime import UTC, datetime
 
     from equicast.watchlists import ex_dividends_soon
@@ -133,7 +144,7 @@ def _markets(sources: _Sources) -> list[WatchlistQuote]:
 
 def _going_ex_dividend(sources: _Sources) -> list[WatchlistQuote]:
     held = sources.session.watchlists.holdings()
-    dates = _ex_dividend_dates(sources, held)
+    dates = _ex_dividend_dates(sources, held) or {}
     soon = [item for item in held if item.symbol in dates]
     found = {quote.symbol: quote for quote in _held_figures(sources, soon)}
     return [replace(found[symbol], ex_dividend_date=day) for symbol, day in dates.items()]

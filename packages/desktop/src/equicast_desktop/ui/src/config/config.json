@@ -268,7 +268,8 @@
         { "feature": "Risk composition by level and contributors", "free": false },
         { "feature": "Holdings behind each sector", "free": false },
         { "feature": "Concentration measures: largest, effective number and top 3", "free": false },
-        { "feature": "Industry allocation", "free": false }
+        { "feature": "Industry allocation", "free": false },
+        { "feature": "Ex-dividend soon built-in watchlist", "free": false }
       ]
     }
   },

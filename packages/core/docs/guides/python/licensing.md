@@ -59,6 +59,9 @@ The installed license is kept in `license.json`, in the folder of the default da
 `risk_insights(found)` adds the value by level and the biggest contributors to a pie or account
 risk; see [Risk levels](risk.md#how-a-pie-or-account-is-rated).
 
+`equicast.watchlists.ex_dividends_soon` needs the `watchlists` add-on; see
+[Watchlists](watchlists.md).
+
 ## Pro diversification insights
 
 ```python

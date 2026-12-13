@@ -46,8 +46,8 @@ equiCast comes in two editions:
 
 ## Pro
 
-equiCast is free to use. Pro add-ons give deeper diversification and risk insights, and a Trial
-or Pro license for your computer unlocks them.
+equiCast is free to use. Pro add-ons give deeper diversification and risk insights and the
+Ex-dividend soon watchlist, and a Trial or Pro license for your computer unlocks them.
 
 ### Compare plans
 
@@ -55,6 +55,7 @@ or Pro license for your computer unlocks them.
 | --- | :---: | :---: | :---: |
 | Accounts, pies and holdings | ✅ | ✅ | ✅ |
 | Watchlists, Screener and goals | ✅ | ✅ | ✅ |
+| Ex-dividend soon built-in watchlist | — | ✅ | ✅ |
 | Sector, asset and market cap allocation | ✅ | ✅ | ✅ |
 | Sector concentration label and group count | ✅ | ✅ | ✅ |
 | Risk level of a holding, pie and account | ✅ | ✅ | ✅ |

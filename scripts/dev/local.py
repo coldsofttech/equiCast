@@ -19,7 +19,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 _BUNDLE = "equicast-bundle-pro"
-_ADDONS = ("equicast-addon-diversification", "equicast-addon-risk")
+_ADDONS = (
+    "equicast-addon-diversification",
+    "equicast-addon-risk",
+    "equicast-addon-watchlists",
+)
 _RUNTIME = "equicast-entitlements"
 
 

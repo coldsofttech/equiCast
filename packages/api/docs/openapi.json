@@ -490,6 +490,12 @@
               25
             ],
             "title": "Limit"
+          },
+          "pro_locked": {
+            "default": false,
+            "description": "True when the list needs a licensed add-on.",
+            "title": "Pro Locked",
+            "type": "boolean"
           }
         },
         "required": [
@@ -16133,7 +16139,7 @@
     },
     "/api/v1/users/me/watchlists/built-in": {
       "get": {
-        "description": "Return the built-in lists in order.\n\n``item_count`` is given where it is known without working the list out; the count endpoint\ngives the rest.",
+        "description": "Return the built-in lists in order.\n\n``item_count`` is given where it is known without working the list out; the count endpoint\ngives the rest. ``pro_locked`` marks a Pro list that no licensed add-on supplies.",
         "operationId": "list_built_in_api_v1_users_me_watchlists_built_in_get",
         "responses": {
           "200": {
@@ -16165,7 +16171,7 @@
     },
     "/api/v1/users/me/watchlists/built-in/{key}/count": {
       "get": {
-        "description": "Return how many securities a built-in list holds, without pricing them.\n\nWinners and losers are counted over the day.",
+        "description": "Return how many securities a built-in list holds, without pricing them.\n\nWinners and losers are counted over the day. A locked Pro list has no count.",
         "operationId": "count_built_in_api_v1_users_me_watchlists_built_in__key__count_get",
         "parameters": [
           {
@@ -16224,7 +16230,7 @@
     },
     "/api/v1/users/me/watchlists/built-in/{key}/quotes": {
       "get": {
-        "description": "Return the latest figures of a built-in list's members, in the list's order.\n\nWinners, losers, the year's high and low and the yields are chosen on the figures of the last\nScreener refresh. A symbol whose chart is not downloaded yet is marked ``history_pending``.",
+        "description": "Return the latest figures of a built-in list's members, in the list's order.\n\nWinners, losers, the year's high and low and the yields are chosen on the figures of the last\nScreener refresh. A symbol whose chart is not downloaded yet is marked ``history_pending``.\n``ex-dividend`` is Pro: without a licensed add-on it is refused.",
         "operationId": "built_in_figures_api_v1_users_me_watchlists_built_in__key__quotes_get",
         "parameters": [
           {
@@ -16291,6 +16297,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "The list is Pro and locked."
           },
           "404": {
             "description": "No such watchlist or symbol."

@@ -19,3 +19,17 @@ it('shows the holdings with nothing to move or remove', async () => {
   expect(screen.queryByRole('button', { name: /Move|Remove/ })).not.toBeInTheDocument();
   expect(await axe(container)).toHaveNoViolations();
 });
+
+it('shows a locked Pro list without reading its contents', async () => {
+  const { container } = render(
+    <MemoryRouter>
+      <BuiltInPanel
+        builtIn="ex-dividend"
+        entry={{ key: 'ex-dividend', item_count: null, limit: null, pro_locked: true }}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText(/Available with Pro/)).toBeInTheDocument();
+  expect(api.getBuiltInQuotes).not.toHaveBeenCalledWith('ex-dividend');
+  expect(await axe(container)).toHaveNoViolations();
+});

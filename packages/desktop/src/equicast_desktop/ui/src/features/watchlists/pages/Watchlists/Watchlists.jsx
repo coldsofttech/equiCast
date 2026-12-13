@@ -127,7 +127,7 @@ export function Watchlists() {
               <BuiltInPanel
                 key={builtInKey}
                 builtIn={builtInKey}
-                limit={builtIn?.limit}
+                entry={builtIn}
                 onCount={setCount}
               />
             </div>
