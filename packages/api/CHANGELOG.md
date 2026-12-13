@@ -4,6 +4,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ## [0.1.0] - 2026-12-13
 
+- The API contract tests no longer fail when a market data lookup is slow.
 - Endpoints to check for Pro index comparison and get an index history to compare with.
 - Sector allocation contributors now include each holding's full name.
 
