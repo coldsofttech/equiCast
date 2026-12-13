@@ -54,6 +54,12 @@ class FakeMarket:
     def search(self, q: str, limit: int = 10) -> Any:
         return self._call("search", q, limit) or []
 
+    def snapshots(self, symbols: list[str]) -> Any:
+        return self._call("snapshots", symbols) or []
+
+    def lookup_fund_facts(self, symbol: str) -> Any:
+        return self._call("lookup_fund_facts", symbol)
+
     def quote(self, symbol: str) -> Any:
         return self._call("quote", symbol)
 

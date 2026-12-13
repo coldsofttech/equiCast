@@ -33,6 +33,8 @@ equiCast comes in two editions:
   (guidance only; Pro adds the concentration measures, the holdings behind each sector and
   the industry breakdown), and the date fund data was fetched
 - See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
+- See a risk level from 1 to 7 for each holding, pie and account through the API, from past price
+  movements (guidance only; Pro adds the levels by composition and the biggest contributors)
 - Measure growth and risk, and see what your holdings are worth in your currency
 - Screen a local copy of market figures for known securities
 
@@ -49,6 +51,8 @@ license for your computer unlocks them.
 | Watchlists, Screener and goals | ✅ | ✅ | ✅ |
 | Sector, asset and market cap allocation | ✅ | ✅ | ✅ |
 | Sector concentration label and group count | ✅ | ✅ | ✅ |
+| Risk level of a holding, pie and account | ✅ | ✅ | ✅ |
+| Risk composition by level and contributors | — | ✅ | ✅ |
 | Holdings behind each sector | — | ✅ | ✅ |
 | Concentration measures: largest, effective number and top 3 | — | ✅ | ✅ |
 | Industry allocation | — | ✅ | ✅ |

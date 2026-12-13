@@ -1,13 +1,31 @@
 """Key figures, growth and buy and sell pressure."""
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from fastapi import APIRouter, HTTPException, Path, status
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market
 from equicast_api._schemas._v1 import CagrResponse, PressureResponse, StatsResponse
 
+if TYPE_CHECKING:
+    from equicast import MarketSearch
+
+    from equicast_api._schemas._v1 import RiskResponse
+
 router = APIRouter()
+
+
+def _risk(market: MarketSearch, symbol: str, beta: float | None) -> RiskResponse | None:
+    """Return the risk level, or ``None`` rather than failing the other figures."""
+    from equicast.errors import MarketDataError
+
+    from equicast_api._routers._v1._risk_rating import _holding_risk
+
+    try:
+        details = market.details(symbol)
+        return None if details is None else _holding_risk(market, details, beta)
+    except MarketDataError, ValueError:
+        return None
 
 
 @router.get(
@@ -22,7 +40,7 @@ def get_instrument_stats(
     market: Market,
     symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
 ) -> StatsResponse:
-    """Return market cap, P/E, beta, volatility, dividend figures and the day and 52-week ranges."""
+    """Return market cap, P/E, beta, volatility, dividends, day/52-week ranges and risk level."""
     from equicast.errors import MarketDataError
 
     from equicast_api._schemas._v1 import RangeResponse
@@ -64,6 +82,7 @@ def get_instrument_stats(
         max_drawdown=found.max_drawdown,
         day=RangeResponse(low=found.day.low, high=found.day.high) if found.day else None,
         year=RangeResponse(low=found.year.low, high=found.year.high) if found.year else None,
+        risk=_risk(market, symbol, found.beta),
     )
 
 

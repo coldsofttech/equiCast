@@ -61,6 +61,7 @@ def test_stats_have_the_expected_figures() -> None:
         "max_drawdown",
         "day",
         "year",
+        "risk",
     ]
 
 
@@ -69,7 +70,8 @@ def test_stats_match_the_librarys_figures() -> None:
 
     from equicast.models import InstrumentStats
 
-    assert list(StatsResponse.model_fields) == [f.name for f in fields(InstrumentStats)]
+    figures = [f.name for f in fields(InstrumentStats)]
+    assert list(StatsResponse.model_fields) == [*figures, "risk"]  # rated by the API
 
 
 def test_stats_hold_two_ranges() -> None:

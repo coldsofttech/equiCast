@@ -14,6 +14,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- Risk level endpoints for an instrument, a pie and an account, and a `risk` field on an instrument's key figures. With the Pro add-on, pies and accounts add composition by level and contributors.
 - Sector allocation reports how concentrated sectors are, with a Well spread, Moderate or Concentrated label.
 - With the Pro add-on, sector allocation adds the concentration measures, the holdings behind each sector and the industry section; without it, it says these are locked.
 - Sector allocation says when its fund data was fetched and whether it may be out of date.

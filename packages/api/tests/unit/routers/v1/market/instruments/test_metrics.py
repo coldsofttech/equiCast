@@ -50,7 +50,8 @@ def test_stats_copy_every_figure(client: TestClient, market: Any) -> None:
     assert body["day"] == {"low": 98.0, "high": 102.0}
     assert body["year"] == {"low": 80.0, "high": 120.0}
     expected = InstrumentStats.__dataclass_fields__
-    assert set(body) == set(expected)
+    assert set(body) == {*expected, "risk"}
+    assert body["risk"] is None  # no details, so nothing to rate
     for name in expected:
         if name not in {"day", "year"}:
             assert body[name] == getattr(market.results["stats"], name), name

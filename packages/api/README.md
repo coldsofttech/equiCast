@@ -14,6 +14,8 @@ equiCast window.
 - **Sign in once**: `POST /api/v1/auth/login` returns a token, sent as `Authorization: Bearer` on
   the signed-in user's routes under `/api/v1/users/me`. It ends after 30 idle minutes, on sign-out,
   when the account is deleted, and for other sessions when the password changes.
+- **Risk levels**: each holding, pie and account gets a level from 1 to 7, worked out from past
+  price movements. It is guidance, not advice.
 - **Plain errors**: every error is a problem-details response (`application/problem+json`).
 - **A described contract**: the API is documented in `docs/openapi.json`, and `/docs` and `/redoc`
   can be switched on for local use.
