@@ -35,14 +35,16 @@ equiCast comes in two editions:
 - See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
 - See a risk level from 1 to 7 for each holding, pie and account through the API, from past price
   movements (guidance only; Pro adds the levels by composition and the biggest contributors)
-- Open the risk chip beside a holding's stats to see its level, figures and why it has that level
+- Open the risk chip in a holding's header to see its level, figures and why it has that level
+- See the risk of a pie or account in its header: one level, or the value by level (Pro), chosen in
+  Settings
 - Measure growth and risk, and see what your holdings are worth in your currency
 - Screen a local copy of market figures for known securities
 
 ## Pro
 
-equiCast is free to use. Pro add-ons give deeper diversification insights, and a Trial or Pro
-license for your computer unlocks them.
+equiCast is free to use. Pro add-ons give deeper diversification and risk insights, and a Trial
+or Pro license for your computer unlocks them.
 
 ### Compare plans
 
