@@ -1,0 +1,19 @@
+# Index providers and their websites, matched against an index's name (first match wins, so a
+# specific keyword goes before a general one).
+
+providers = [
+    { keyword = "sensex", website = "https://www.bseindia.com" },
+    { keyword = "s&p", website = "https://www.spglobal.com" },
+    { keyword = "dow jones", website = "https://www.spglobal.com" },
+    { keyword = "nasdaq", website = "https://www.nasdaq.com" },
+    { keyword = "russell", website = "https://www.lseg.com" },
+    { keyword = "ftse", website = "https://www.lseg.com" },
+    { keyword = "msci", website = "https://www.msci.com" },
+    { keyword = "cboe", website = "https://www.cboe.com" },
+    { keyword = "stoxx", website = "https://www.stoxx.com" },
+    { keyword = "dax", website = "https://www.deutsche-boerse.com" },
+    { keyword = "cac", website = "https://www.euronext.com" },
+    { keyword = "nikkei", website = "https://indexes.nikkei.co.jp" },
+    { keyword = "hang seng", website = "https://www.hsi.com.hk" },
+    { keyword = "nifty", website = "https://www.niftyindices.com" },
+]

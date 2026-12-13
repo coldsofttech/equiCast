@@ -1,82 +1,153 @@
 # equiCast
 
 [![CI](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/equiCast)](https://pypi.org/project/equiCast/)
-[![Python versions](https://img.shields.io/pypi/pyversions/equiCast)](https://pypi.org/project/equiCast/)
+[![Security](https://github.com/coldsofttech/equiCast/actions/workflows/security.yml/badge.svg)](https://github.com/coldsofttech/equiCast/actions/workflows/security.yml)
+[![PyPI](https://img.shields.io/pypi/v/equicast)](https://pypi.org/project/equicast/)
+[![Python](https://img.shields.io/badge/python-3.14%2B-blue)](https://www.python.org/downloads/)
+[![Library platforms](https://img.shields.io/badge/library-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](#equicast-for-python)
+[![Desktop platform](https://img.shields.io/badge/desktop-Windows-0078D6)](#equicast-desktop)
+[![Typed](https://img.shields.io/badge/typing-strict-blue)](https://mypy-lang.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![License](https://img.shields.io/github/license/coldsofttech/equiCast)](LICENSE)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-A ready-to-use starting point for public Python projects on GitHub. It includes a typed package layout, automated testing on Python 3.11 to 3.15, linting, one-step releases to PyPI, and the community and security files a public repository needs.
+Track and analyse your investments on your own computer: keep accounts, pies and holdings, import
+your trades, and look up prices and company information. Your data stays with you.
 
-## What you get
+equiCast comes in two editions:
 
-- A typed `src` package with tests and a coverage minimum
-- Fast, reproducible setup with [uv](https://docs.astral.sh/uv/)
-- Linting, formatting and type checking before every commit and in CI
-- Automated tests on Python 3.11 to 3.15 (Ubuntu) and 3.11 (Windows and macOS)
-- Publishing to PyPI when you create a GitHub release, with no stored tokens
-- Contribution, conduct, support and security-reporting guidelines
-- Issue forms, a pull request template and automated dependency updates
+| Edition | For | Runs on |
+| --- | --- | --- |
+| [equiCast for Python](#equicast-for-python) | Using it from your own code | Windows, Linux, macOS |
+| [equiCast Desktop](#equicast-desktop) | Using it as an app, with no code | Windows only |
 
-## Getting started
+## What you can do
 
-1. Click **Use this template** on GitHub and create your new repository.
-2. Run the **Init** workflow from the Actions tab and merge the pull request it opens. This fills in your owner and repository name.
-3. Rename the example package and set your project description. See the [development guide](docs/development.md).
-4. Add your contact details in `CODE_OF_CONDUCT.md`, delete `.github/workflows/init.yml`, and replace this description.
-5. Apply the repository protections by following the [setup guide](docs/repo-setup.md).
-6. Install dependencies and commit checks:
+- Create user accounts with a password, and reset a forgotten one with security questions
+- Keep investment accounts, pies and holdings, with target allocations and your trades,
+  and move a trade between an account and its pies
+- Enter trade prices as the market quotes them, such as pence for London shares, and see costs
+  and profit or loss in your currency
+- Import positions and trades from a CSV file or a Trading 212 export, and review the problems
+- Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
+  history, dividends, news and company profiles
+- See which sectors an account or pie is really in, looking inside funds, with bonds, cash and
+  anything unclassified shown separately, with a Well spread, Moderate or Concentrated label
+  (guidance only; Pro adds the concentration measures, the holdings behind each sector and
+  the industry breakdown), and the date fund data was fetched
+- See what an ETF or mutual fund holds: its largest holdings, sectors and asset allocation
+- See a risk level from 1 to 7 for each holding, pie and account through the API, from past price
+  movements (guidance only; Pro adds the levels by composition and the biggest contributors)
+- Open the risk chip in a holding's header to see its level, figures and why it has that level
+- See the risk of a pie or account in its header: one level, or the value by level (Pro), chosen in
+  Settings
+- Measure growth and risk, and see what your holdings are worth in your currency
+- Screen a local copy of market figures for known securities
 
-   ```bash
-   uv sync
-   uv run pre-commit install --hook-type pre-commit --hook-type post-commit
-   ```
+## Pro
 
-## Installation
+equiCast is free to use. Pro add-ons give deeper diversification and risk insights, more heatmap
+options, comparison against market indexes and the Ex-dividend soon watchlist, and a Trial or Pro license for your computer unlocks them.
 
-Requires Python 3.11 or newer.
+### Compare plans
 
-```bash
-pip install equiCast
+| Feature | Free | Trial | Pro |
+| --- | :---: | :---: | :---: |
+| Accounts, pies and holdings | ✅ | ✅ | ✅ |
+| Compare holdings, pies, accounts and indexes like for like | ✅ | ✅ | ✅ |
+| Compare a holding, pie or account against an index | — | ✅ | ✅ |
+| Watchlists, Screener and goals | ✅ | ✅ | ✅ |
+| Ex-dividend soon built-in watchlist | — | ✅ | ✅ |
+| Sector, asset and market cap allocation | ✅ | ✅ | ✅ |
+| Sector concentration label and group count | ✅ | ✅ | ✅ |
+| Risk level of a holding, pie and account | ✅ | ✅ | ✅ |
+| Risk composition by level and contributors | — | ✅ | ✅ |
+| Holdings behind each sector | — | ✅ | ✅ |
+| Concentration measures: largest, effective number and top 3 | — | ✅ | ✅ |
+| Industry allocation | — | ✅ | ✅ |
+| Holdings heatmap of your 30 largest holdings, with balanced tile sizes | ✅ | ✅ | ✅ |
+| Heatmap colour modes, period returns, grouping, expanding Other and image export | — | ✅ | ✅ |
+| **Valid for** | No expiry | 14 days | 1 year |
+
+In the desktop app, the same table is under **App settings**, **License**: select **Show more**
+under the Trial or Pro choice.
+
+### Get a license
+
+You need the Pro add-ons to activate a license. You can request one before installing them.
+
+1. Open **App settings** from the dock and go to **License**.
+2. Choose **Trial** or **Pro**, select **Generate device ID** and email it to the address shown.
+3. Select **Choose license file** and pick the `.eclic` file you get back, or paste its key.
+
+A key works only on the computer it was issued for. Locked Pro features unlock once the key is
+active, and lock again if it expires or you remove it.
+
+Using the Python package? See
+[Add-ons and licensing](packages/core/docs/guides/python/licensing.md).
+
+## equiCast for Python
+
+```sh
+pip install equicast
 ```
 
-Or with [uv](https://docs.astral.sh/uv/):
-
-```bash
-uv add equiCast
-```
-
-To install the latest development version from source:
-
-```bash
-pip install git+https://github.com/coldsofttech/equiCast.git
-```
-
-## Usage
+Needs Python 3.14 or newer on 64-bit Windows, Linux or macOS. The compiled build for your platform
+includes everything.
 
 ```python
-import example_package
+from pathlib import Path
 
-print(example_package.__version__)
+from equicast import EquiCast
+from equicast.market import MarketSearch, Provider
+
+ec = EquiCast(Path("equicast.db"))
+ec.register("alice", "a long password")
+session = ec.login("alice", "a long password")
+session.accounts.create("My ISA", "ISA")
+
+market = MarketSearch.for_provider(Provider.YAHOO_FINANCE, Path("cache"))
+print(market.search("microsoft"))  # instruments matching a ticker or name
+print(market.quote("MSFT"))  # the latest price, or None
 ```
 
-> After renaming the example package, update the import above. Once you have written your project's real API, replace this example with a short walkthrough of it.
+### Guides
 
-## Development
+- [Python guide](packages/core/docs/guides/python.md): start here
+- [Accounts](packages/core/docs/guides/python/accounts.md), [pies](packages/core/docs/guides/python/pies.md), [transactions](packages/core/docs/guides/python/transactions.md) and
+  [valuation](packages/core/docs/guides/python/valuation.md)
+- [Imports](packages/core/docs/guides/python/imports.md) and [broker files](packages/core/docs/guides/python/integrations.md)
+- [Market data](packages/core/docs/guides/python/market.md), [Screener](packages/core/docs/guides/python/screener.md) and [growth and risk](packages/core/docs/guides/python/metrics.md)
+- [Errors](packages/core/docs/guides/python/errors.md)
 
-```bash
-git clone https://github.com/coldsofttech/equiCast.git
-cd equiCast
-uv sync
-uv run pytest
-```
+## equiCast Desktop
 
-See the [development guide](docs/development.md) for linting, type checking and releasing.
+The same features in a native Windows window: a dashboard, account and pie pages with charts,
+a page for each instrument, imports and the Screener. There is no server to set up.
 
-## Contributing
+It comes as a Windows setup and a portable zip, for 64-bit Windows, attached to GitHub releases. It
+is not on PyPI. You can also run or build it from source.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security issues privately as described in [SECURITY.md](SECURITY.md).
+- [Desktop app](packages/desktop/README.md): features, installing and running from source
+- [Desktop guide](packages/desktop/docs/guide/README.md): coming soon
+- [Desktop installer](packages/desktop/docs/installer.md): building the setup yourself
+
+## Add-ons
+
+Licensed add-ons are built against `equicast-addon-api`, attached to each release. See the
+[Add-on API](packages/addon-api/docs/architecture.md).
+
+## Learn more
+
+- [Documentation](docs/README.md): how the project is built, tested and released
+- Changelogs: [project](CHANGELOG.md), [library](packages/core/CHANGELOG.md),
+  [desktop](packages/desktop/CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
+- [Report a problem](https://github.com/coldsofttech/equiCast/issues)
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE). The desktop app also asks you to accept its
+[terms of use](https://coldsofttech.github.io/equiCast/terms.html). See the
+[privacy statement](https://coldsofttech.github.io/equiCast/privacy.html) for what stays on your
+computer.

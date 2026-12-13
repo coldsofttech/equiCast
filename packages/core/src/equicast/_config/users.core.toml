@@ -1,0 +1,39 @@
+[picture]
+max_bytes = 1_000_000
+types = ["image/png", "image/jpeg", "image/webp"]
+
+[password]
+min_length = 8
+history = 3
+
+[security_answer]
+max_length = 100
+
+[password_reset]
+max_failures = 5
+lock_seconds = 300
+
+[question_sets]
+sets = [
+    [
+        "What was the name of your favourite childhood cartoon or TV show?",
+        "What was the name of your first video game or game console?",
+        "What was your favourite subject in school?",
+        "What was the title of the first book you remember loving?",
+        "What was your favourite childhood snack or dish?",
+    ],
+    [
+        "What was the name of the neighbourhood or village you grew up in?",
+        "What was the make and model of your first car or bike?",
+        "In which city or town did your parents meet?",
+        "What was the name of your first school?",
+        "What was the name of the first company you worked for?",
+    ],
+    [
+        "What was the name of your first pet?",
+        "What was the first song or album you bought?",
+        "What was the model of your first mobile phone?",
+        "What was the first sport you played?",
+        "What was the first musical instrument you tried to play?",
+    ],
+]

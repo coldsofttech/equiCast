@@ -1,0 +1,432 @@
+{
+  "theme": {
+    "storageKey": "equicast.theme",
+    "default": "dark"
+  },
+  "logging": {
+    "maxMessageLength": 2000,
+    "maxStackLength": 8000,
+    "repeatWindowSeconds": 5
+  },
+  "addons": {
+    "contract": 1,
+    "uiPath": "/addons/ui"
+  },
+  "benchmark": {
+    "path": "/market/benchmark"
+  },
+  "heatmap": {
+    "topHoldings": 30,
+    "minTileShare": 0.015
+  },
+  "api": {
+    "basePath": "/api/v1",
+    "unversionedPrefixes": ["/api/bridge"],
+    "marketProviderHeader": "X-Market-Provider",
+    "marketPrefix": "/market",
+    "publicMarketPaths": ["/market/icon", "/market/news-image"]
+  },
+  "polling": {
+    "screenerStatusMs": 2000,
+    "liveQuoteMs": 15000,
+    "pricesRetryMs": 3000
+  },
+  "format": {
+    "minorUnits": ["GBp", "GBX", "ZAc", "ILA", "KWF"],
+    "compactDigits": 1,
+    "priceDecimals": 2,
+    "smallPriceDecimals": 4,
+    "smallPriceBelow": 1,
+    "percentDecimals": 2,
+    "defaultCurrency": "GBP",
+    "currencyDisplay": "narrowSymbol",
+    "mask": "••••••",
+    "shortMask": "••••"
+  },
+  "time": {
+    "dayMs": 86400000,
+    "agoMaxDays": 14,
+    "weekDays": 6,
+    "morningUntilHour": 12,
+    "afternoonUntilHour": 18
+  },
+  "screener": {
+    "debounceMs": 400,
+    "pageSize": 25,
+    "scope": {
+      "debounceMs": 400,
+      "defaultLimit": 3000,
+      "fields": [
+        { "field": "type", "label": "Type" },
+        { "field": "region", "label": "Region" },
+        { "field": "exchange", "label": "Exchange" },
+        { "field": "sector", "label": "Sector", "needsDetails": true },
+        { "field": "industry", "label": "Industry", "needsDetails": true },
+        { "field": "tickers", "label": "Custom tickers" }
+      ]
+    },
+    "types": [
+      {
+        "code": "EQUITY",
+        "label": "Stocks",
+        "cap": "Market cap",
+        "valuation": true,
+        "beta": "5-year",
+        "growth": true,
+        "pe": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "ETF",
+        "label": "ETFs",
+        "cap": "Fund size",
+        "fund": true,
+        "beta": "3-year",
+        "growth": true,
+        "pe": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "MUTUALFUND",
+        "label": "Funds",
+        "cap": "Fund size",
+        "fund": true,
+        "beta": "3-year",
+        "growth": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "INDEX",
+        "label": "Indexes",
+        "region": true,
+        "growth": true,
+        "noPrice": true,
+        "volatility": true
+      },
+      {
+        "code": "CURRENCY",
+        "label": "Currencies",
+        "growth": true,
+        "volatility": true,
+        "pair": true
+      },
+      {
+        "code": "FUTURE",
+        "label": "Futures",
+        "region": true,
+        "exchange": true,
+        "growth": true,
+        "volume": true,
+        "categories": true,
+        "contracts": true
+      },
+      {
+        "code": "CRYPTOCURRENCY",
+        "label": "Crypto",
+        "cap": "Market cap",
+        "growth": true,
+        "volatility": true,
+        "volume": true,
+        "coins": true
+      }
+    ],
+    "currencies": [
+      "AUD",
+      "CAD",
+      "CHF",
+      "CNY",
+      "EUR",
+      "GBP",
+      "HKD",
+      "INR",
+      "JPY",
+      "NZD",
+      "SEK",
+      "SGD",
+      "USD"
+    ],
+    "sorts": {
+      "volume": "Avg volume",
+      "volatility": "Volatility",
+      "expiry": "Expiry",
+      "market_cap": "Size",
+      "price": "Price",
+      "change": "Day change",
+      "cagr": "1-year growth",
+      "symbol": "Ticker",
+      "name": "Name"
+    },
+    "defaultSorts": {
+      "sized": { "key": "market_cap", "ascending": false },
+      "unsized": { "key": "symbol", "ascending": true }
+    },
+    "emptyFilters": {
+      "type": "EQUITY",
+      "text": "",
+      "symbols": "",
+      "region": "",
+      "exchange": "",
+      "sector": "",
+      "industry": "",
+      "duplicates": "",
+      "marketCapMin": "",
+      "marketCapMax": "",
+      "baseCurrency": "",
+      "quoteCurrency": "",
+      "volumeMin": "",
+      "volume24hMin": "",
+      "supplyMin": "",
+      "expiresWithin": "",
+      "openInterestMin": "",
+      "priceMin": "",
+      "priceMax": "",
+      "peMax": "",
+      "yieldMin": "",
+      "cagrMin": "",
+      "changeMin": "",
+      "changeMax": "",
+      "betaMax": "",
+      "volatilityMax": "",
+      "expenseMax": "",
+      "fundFamily": "",
+      "fundCategory": "",
+      "fundAge": ""
+    },
+    "params": {
+      "text": "q",
+      "symbols": "symbols",
+      "region": "region",
+      "exchange": "exchange",
+      "sector": "sector",
+      "industry": "industry",
+      "duplicates": "include_duplicates",
+      "marketCapMin": "market_cap_min",
+      "marketCapMax": "market_cap_max",
+      "baseCurrency": "base_currency",
+      "quoteCurrency": "quote_currency",
+      "volumeMin": "volume_min",
+      "volume24hMin": "volume_24h_min",
+      "supplyMin": "circulating_supply_min",
+      "expiresWithin": "expires_within_days",
+      "openInterestMin": "open_interest_min",
+      "priceMin": "price_min",
+      "priceMax": "price_max",
+      "peMax": "pe_max",
+      "yieldMin": "dividend_yield_min",
+      "cagrMin": "cagr_min",
+      "changeMin": "change_min",
+      "changeMax": "change_max",
+      "betaMax": "beta_max",
+      "volatilityMax": "volatility_max",
+      "expenseMax": "expense_ratio_max",
+      "fundFamily": "fund_family",
+      "fundCategory": "fund_category",
+      "fundAge": "fund_age_min"
+    },
+    "chipLabels": {
+      "text": "“{value}”",
+      "symbols": "Selected list",
+      "duplicates": "Including other exchanges",
+      "marketCapMin": "Size ≥ {value}",
+      "marketCapMax": "Size ≤ {value}",
+      "baseCurrency": "Base {value}",
+      "quoteCurrency": "Quote {value}",
+      "volumeMin": "Volume ≥ {value}",
+      "volume24hMin": "24h volume ≥ {value}",
+      "supplyMin": "Supply ≥ {value}",
+      "expiresWithin": "Expires within {value} days",
+      "openInterestMin": "Open interest ≥ {value}",
+      "priceMin": "Price ≥ {value}",
+      "priceMax": "Price ≤ {value}",
+      "peMax": "P/E ≤ {value}",
+      "yieldMin": "Yield ≥ {value}%",
+      "cagrMin": "{years}-year growth ≥ {value}%",
+      "changeMin": "Day change ≥ {value}%",
+      "changeMax": "Day change ≤ {value}%",
+      "betaMax": "Beta ≤ {value}",
+      "volatilityMax": "Volatility ≤ {value}%",
+      "expenseMax": "Cost ≤ {value}%",
+      "fundAge": "Launched {value}+ years ago"
+    }
+  },
+  "layout": {
+    "wideQuery": "(min-width: 1100px)"
+  },
+  "login": {
+    "pickerLimit": 3
+  },
+  "recovery": {
+    "answerCount": 3,
+    "answerMaxLength": 100
+  },
+  "license": {
+    "fileExtension": ".eclic",
+    "maxFileBytes": 10000,
+    "plans": {
+      "validity": { "trial": "14 days", "pro": "1 year" },
+      "features": [
+        { "feature": "Accounts, pies and holdings", "free": true },
+        { "feature": "Compare holdings, pies, accounts and indexes like for like", "free": true },
+        { "feature": "Compare a holding, pie or account against an index", "free": false },
+        { "feature": "Watchlists, Screener and goals", "free": true },
+        { "feature": "Ex-dividend soon built-in watchlist", "free": false },
+        { "feature": "Sector, asset and market cap allocation", "free": true },
+        { "feature": "Sector concentration label and group count", "free": true },
+        { "feature": "Risk level of a holding, pie and account", "free": true },
+        { "feature": "Risk composition by level and contributors", "free": false },
+        { "feature": "Holdings behind each sector", "free": false },
+        { "feature": "Concentration measures: largest, effective number and top 3", "free": false },
+        { "feature": "Industry allocation", "free": false },
+        {
+          "feature": "Holdings heatmap of your 30 largest holdings, with balanced tile sizes",
+          "free": true
+        },
+        {
+          "feature": "Heatmap colour modes, period returns, grouping, expanding Other and image export",
+          "free": false
+        }
+      ]
+    }
+  },
+  "profile": {
+    "pictureSize": 256,
+    "pictureTypes": ["image/png", "image/jpeg", "image/webp"],
+    "passwordMinLength": 8
+  },
+  "goals": {
+    "nameMaxLength": 80,
+    "descriptionMaxLength": 500,
+    "customPurposeMaxLength": 40,
+    "dashboardCount": 3,
+    "refreshMinutes": 5,
+    "purposes": [
+      { "value": "buy_home", "label": "Buy a home" },
+      { "value": "buy_car", "label": "Buy a car" },
+      { "value": "holiday", "label": "Holiday" },
+      { "value": "emergency_fund", "label": "Emergency fund" },
+      { "value": "retirement", "label": "Retirement" },
+      { "value": "education", "label": "Education" },
+      { "value": "wedding", "label": "Wedding" },
+      { "value": "other", "label": "Other" }
+    ]
+  },
+  "watchlists": {
+    "nameMaxLength": 100,
+    "descriptionMaxLength": 500,
+    "noteMaxLength": 1000,
+    "columns": ["symbol", "instrument_type", "price", "trend"],
+    "fineBelow": 10,
+    "fineDecimals": 4,
+    "pageSize": 50,
+    "pendingRetryMs": 5000,
+    "pendingRetries": 12,
+    "dashboardRows": 5,
+    "dashboardListKey": "equicast.dashboard.watchlist"
+  },
+  "dock": {
+    "logoSize": 36,
+    "routes": {
+      "dashboard": "/dashboard",
+      "screener": "/screener",
+      "watchlists": "/watchlists",
+      "goals": "/goals",
+      "appSettings": "/app-settings",
+      "holdings": "/holdings",
+      "accounts": "/accounts",
+      "profile": "/profile",
+      "import": "/import",
+      "settings": "/settings",
+      "help": "/help"
+    }
+  },
+  "glyphs": {
+    "size": 20,
+    "strokeWidth": 2,
+    "futureGroups": {
+      "metal": ["GC", "MGC", "SI", "SIL", "HG", "PL", "PA"],
+      "energy": ["CL", "MCL", "BZ", "NG", "HO", "RB"],
+      "grain": ["ZW", "ZC", "ZS", "ZO", "ZR", "ZL", "ZM", "KE"]
+    }
+  },
+  "logo": {
+    "size": 38,
+    "compactSize": 28
+  },
+  "risk": {
+    "levels": 7,
+    "lowUpTo": 2,
+    "mediumUpTo": 5
+  },
+  "market": {
+    "intradayInterval": "1h"
+  },
+  "charts": {
+    "countMs": 900,
+    "cagr": {
+      "periods": [10, 5, 3, 2, 1]
+    },
+    "sparkline": {
+      "width": 80,
+      "height": 24,
+      "pad": 2
+    },
+    "pie": {
+      "size": 24,
+      "stroke": 12
+    },
+    "dividends": {
+      "tileMin": 200,
+      "tileGap": 16,
+      "minTiles": 3,
+      "modes": ["Per payment", "Per year"],
+      "periods": ["1Y", "2Y", "3Y", "5Y", "10Y"],
+      "defaultPeriod": "5Y"
+    },
+    "price": {
+      "ticks": 5,
+      "maxPoints": 360,
+      "maxCandles": 90,
+      "modes": ["Line", "Area", "Candles"],
+      "dayMs": 86400000,
+      "mergeGap": 16,
+      "eventKinds": [
+        { "type": "earnings", "label": "Earnings" },
+        { "type": "rating", "label": "Ratings" },
+        { "type": "split", "label": "Splits" }
+      ]
+    }
+  },
+  "accounts": {
+    "nameMaxLength": 100,
+    "descriptionMaxLength": 500
+  },
+  "holdings": {
+    "aboutLongDescription": 280,
+    "fundTopHoldings": 10,
+    "news": {
+      "tileMin": 230,
+      "tileGap": 16,
+      "minTiles": 2
+    }
+  },
+  "settings": {
+    "riskViews": [
+      ["single", "Single level"],
+      ["composition", "Composition"]
+    ],
+    "refreshModes": [
+      ["daily", "Daily, when the app first starts each day"],
+      ["weekly", "Weekly"],
+      ["manual", "Only when I ask"]
+    ],
+    "providers": [["yahoo_finance", "Yahoo Finance"]],
+    "defaultPeriod": "MAX",
+    "defaultLogLevel": "WARNING"
+  }
+}

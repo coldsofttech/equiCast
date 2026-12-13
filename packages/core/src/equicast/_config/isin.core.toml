@@ -1,0 +1,11 @@
+[isin]
+community_url = "https://coldsofttech.github.io/equiCast/isin-overrides.json"
+issues_url = "https://github.com/coldsofttech/equiCast/issues/new"
+issue_label = "isin-missing"
+config_dir = "Config"
+cache_file = "isin_overrides.json"
+report_template = "isin.md.tmpl"
+max_list_bytes = 2_000_000
+fetch_timeout = 10
+max_ticker_length = 20
+max_exchange_length = 20

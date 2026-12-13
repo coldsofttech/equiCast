@@ -1,0 +1,23 @@
+.segmented {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.segmented button {
+  padding: 0.35rem 0.8rem;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--chip-bg);
+  color: var(--accent);
+  font-weight: 600;
+}

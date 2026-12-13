@@ -1,0 +1,13 @@
+# Licensing of the Pro add-ons. Licenses are bound to one device and issued on request.
+[contact]
+email = "2sho5cq97@mozmail.com"  # where users send their device ID to ask for a license
+
+[files]
+settings = "license.json"  # holds the installed license, beside the database
+
+[types]
+trial = "Trial"
+pro = "Pro"
+
+[device]
+slug = "equicast"  # salts the device ID; must match the licensing runtime

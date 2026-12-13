@@ -1,0 +1,21 @@
+"""Liveness and readiness probes, used by monitors and load balancers."""
+
+from fastapi import APIRouter
+
+from equicast_api._schemas import HealthResponse, ReadyResponse
+
+router = APIRouter(tags=["health"])
+
+
+@router.get("/health", summary="Liveness probe")
+async def health() -> HealthResponse:
+    """Return 200 while the process is running."""
+    return HealthResponse()
+
+
+@router.get("/ready", summary="Readiness probe")
+async def ready() -> ReadyResponse:
+    """Return 200 when the service can take traffic. Add checks for your dependencies here."""
+    from equicast import __version__
+
+    return ReadyResponse(version=__version__)

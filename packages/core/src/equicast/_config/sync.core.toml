@@ -1,0 +1,56 @@
+[refresh]
+batch_size = 1000
+default_mode = "daily"
+default_threads = 0
+daily_days = 1
+weekly_days = 7
+
+[rate_limit]
+# Seconds to wait before each new try while the vendor is limiting requests.
+waits = [10, 30, 60, 120, 300]
+
+[database]
+# How long to wait for another writer to let go of the file.
+busy_timeout_seconds = 30
+
+[download]
+poll_seconds = 0.5
+
+[freshness]
+row_fresh_hours = 20
+fundamentals_fresh_days = 7
+cagr_fresh_days = 7
+profile_fresh_days = 30
+retry_unknown_days = 7
+
+[lookup]
+max_failures = 20
+chunk = 100
+# The types whose own details, such as beta, cost and family, are looked up.
+facts_types = ["EQUITY", "ETF", "MUTUALFUND"]
+
+[query]
+max_page_size = 100
+max_offset = 100_000
+
+[market_cap]
+max_usd = 10_000_000_000_000
+tolerance = 1.15
+min_turnover = 1e-9
+
+[profile]
+website_types = ["EQUITY", "ETF", "MUTUALFUND"]
+
+[scope]
+# The first scope of a user who has not chosen one: their country's largest securities.
+fields = ["type", "region", "exchange", "sector", "industry", "tickers"]
+default_limit = 3000
+fallback_region = "us"
+# Used to estimate a download until the speed of a real one has been measured.
+lookups_per_second = 4.0
+# Fewer lookups than this are too few to measure a speed from.
+min_measured = 20
+# The most years of growth history that can be asked for.
+max_growth_years = 10
+# The types a size limit applies to; the others always stay in a scope.
+limited_types = ["EQUITY", "ETF", "MUTUALFUND"]

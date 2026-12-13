@@ -1,0 +1,7 @@
+[
+  { "name": "Energy", "chip": true, "symbols": ["BZ=F", "CL=F", "NG=F"] },
+  { "name": "Metals", "chip": true, "symbols": ["GC=F", "HG=F", "PL=F", "SI=F"] },
+  { "name": "Agriculture", "chip": true, "symbols": ["KC=F", "SB=F", "ZC=F", "ZS=F", "ZW=F"] },
+  { "name": "Indices", "symbols": ["ES=F", "NQ=F", "RTY=F", "YM=F"] },
+  { "name": "Rates", "symbols": ["ZN=F"] }
+]

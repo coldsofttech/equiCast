@@ -1,0 +1,19 @@
+[defaults]
+# The trailing period for volatility, the Sharpe ratio, the drawdown and the price range.
+years = 1
+
+[growth]
+cagr_years = [1, 2, 3, 5, 10]
+
+[pressure]
+years = 1
+# The share of days in the window that must report volume.
+min_volume_share = 0.5
+
+[risk]
+trading_days_per_year = 252
+
+[dividend]
+# The fewest payments in a year that count as each frequency.
+monthly_payments = 10
+quarterly_payments = 3

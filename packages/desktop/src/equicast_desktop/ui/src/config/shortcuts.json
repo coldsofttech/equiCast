@@ -1,0 +1,82 @@
+[
+  {
+    "id": "search",
+    "keys": ["Ctrl", "K"],
+    "action": "Search tickers",
+    "detail": "Opens the search from any page. Press it again to close."
+  },
+  {
+    "id": "screener",
+    "keys": ["Ctrl", "Shift", "K"],
+    "action": "Screener",
+    "detail": "Opens the Screener. When you are already there, it moves to the ticker box."
+  },
+  {
+    "id": "watchlists",
+    "keys": ["Ctrl", "Shift", "W"],
+    "action": "Watchlists",
+    "detail": "Opens your watchlists."
+  },
+  {
+    "id": "goals",
+    "keys": ["Ctrl", "Shift", "G"],
+    "action": "Goals",
+    "detail": "Opens your goals."
+  },
+  {
+    "id": "watch",
+    "keys": ["Ctrl", "D"],
+    "action": "Watch an instrument",
+    "detail": "On an instrument's page, adds it to your default watchlist, or lets you choose lists."
+  },
+  {
+    "id": "accounts",
+    "keys": ["Ctrl", "Shift", "A"],
+    "action": "All accounts",
+    "detail": "Opens the page listing all your accounts."
+  },
+  {
+    "id": "dashboard",
+    "keys": ["Ctrl", "Shift", "H"],
+    "action": "Dashboard",
+    "detail": "Opens the Dashboard, your home page."
+  },
+  {
+    "id": "help",
+    "keys": ["F1"],
+    "action": "Help",
+    "detail": "Opens this page."
+  },
+  {
+    "id": "back",
+    "keys": ["Alt", "←"],
+    "action": "Go back",
+    "detail": "Returns to the page you came from."
+  },
+  {
+    "id": "next",
+    "keys": ["Alt", "→"],
+    "action": "Go forward",
+    "detail": "Returns to the page you went back from."
+  },
+  {
+    "id": "reorder",
+    "keys": ["↑", "↓"],
+    "either": true,
+    "action": "Reorder watchlists",
+    "detail": "With a drag grip focused, moves that watchlist or instrument up or down."
+  },
+  {
+    "id": "close",
+    "keys": ["Esc"],
+    "action": "Close a dialog",
+    "detail": "Closes the search or any dialog, such as Create account."
+  },
+  {
+    "id": "results",
+    "keys": ["↑", "↓"],
+    "either": true,
+    "action": "Move through search results",
+    "detail": "Moves between the search box and its results. Press Enter on a result to open it."
+  }
+]

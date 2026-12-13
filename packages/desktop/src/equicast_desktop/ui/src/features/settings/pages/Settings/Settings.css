@@ -1,0 +1,45 @@
+.settings-layout {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.settings-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Cards side by side share one height instead of each fitting its own content. */
+.settings-pair-even {
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .settings-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.settings-danger-title {
+  margin: 0;
+}
+
+.settings-main {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+}
+
+/* The layout's gap already spaces the cards, so drop the card's own top margin. */
+.settings-layout .profile-card {
+  margin-top: 0;
+}

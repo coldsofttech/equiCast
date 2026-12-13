@@ -1,0 +1,101 @@
+.pressure-card {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(34, 197, 94, 0.1), transparent 55%), var(--chip-bg);
+  animation: cagr-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+.pressure-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0.75rem 0 1rem;
+}
+
+.pressure-figures > span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.pressure-sellers,
+.pressure-buyers {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pressure-sellers {
+  color: #f87171;
+}
+
+.pressure-buyers {
+  color: #4ade80;
+}
+
+.pressure-side {
+  color: var(--muted, #8b93a7);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pressure-bar {
+  display: flex;
+  gap: 3px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.15);
+}
+
+.pressure-fill {
+  height: 100%;
+  transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pressure-fill-sellers {
+  border-radius: 999px 0 0 999px;
+  background: linear-gradient(90deg, #dc2626, #f87171);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+}
+
+.pressure-fill-buyers {
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, #4ade80, #16a34a);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressure-card {
+    animation: none;
+  }
+
+  .pressure-fill {
+    transition: none;
+  }
+}
+
+/* On wide windows the card would otherwise stretch; keep its type and bar compact. */
+@media (min-width: 1400px) {
+  .pressure-card {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .pressure-sellers,
+  .pressure-buyers {
+    font-size: 1.7rem;
+  }
+
+  .pressure-side {
+    font-size: 0.72rem;
+  }
+
+  .pressure-bar {
+    height: 12px;
+  }
+}

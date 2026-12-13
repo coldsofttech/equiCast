@@ -1,0 +1,66 @@
+/* The row takes over the title's margins so the controls centre on the text. */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 0 16px;
+}
+
+.section-heading .section-title {
+  margin: 0;
+}
+
+.section-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.section-heading-all,
+.section-heading-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.section-heading-all {
+  gap: 0.4rem;
+  padding: 0 0.85rem 0 1rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.section-heading-all:hover {
+  border-color: var(--accent);
+  background: var(--chip-bg);
+}
+
+.section-heading-add {
+  width: 2.25rem;
+  padding: 0;
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.section-heading-add:hover {
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-heading-all,
+  .section-heading-add {
+    transition: none;
+  }
+}

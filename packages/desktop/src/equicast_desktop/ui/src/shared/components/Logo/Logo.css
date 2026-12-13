@@ -1,0 +1,53 @@
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Colours follow brand/dark/logo-dark.svg and brand/light/logo-light.svg. */
+.logo-mark {
+  display: inline-grid;
+  flex: none;
+  border-radius: 23.3%;
+  background: #0b0e14;
+}
+
+.logo-mark__ring {
+  fill: none;
+  stroke: #7b8cff;
+  stroke-width: 6;
+}
+
+.logo-mark__bar-1 {
+  fill: #7b8cff;
+}
+
+.logo-mark__bar-2 {
+  fill: #a9b4ff;
+}
+
+.logo-mark__bar-3 {
+  fill: #5eead4;
+}
+
+:root[data-theme='light'] .logo-mark {
+  background: linear-gradient(135deg, #3f4fd0, #6577f0);
+}
+
+:root[data-theme='light'] .logo-mark__ring {
+  stroke: none;
+}
+
+:root[data-theme='light'] :is(.logo-mark__bar-1, .logo-mark__bar-2) {
+  fill: #fff;
+}
+
+.logo-text {
+  font-size: 1.5rem;
+}
+
+.logo-text strong {
+  color: var(--accent);
+  font-weight: 600;
+}

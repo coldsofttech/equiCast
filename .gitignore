@@ -23,20 +23,49 @@ desktop.ini
 *.bak
 
 # Claude Code local settings
-.claude/settings.local.json
+.claude/
+CLAUDE.local.md
 
 
 # Python
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 build/
+# The Screener listing tool's source, not build output
+!packages/core/tools/screener/build/
 dist/
 *.egg-info/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+.hypothesis/
 .coverage
 .coverage.*
 htmlcov/
 coverage.xml
+
+.temp/
+
+# Schemathesis run cache
+.schemathesis/
+.freeze/
+
+# Compiled packages: Nuitka build folders and in-place extension modules, cibuildwheel output
+*.build/
+*.dist/
+*.onefile-build/
+*.pyd
+*.so
+wheelhouse/
+
+# Node (the desktop front end); its build output is covered by dist/ above
+node_modules/
+
+# Playwright traces and screenshots
+test-results/
+test-report/
+
+# Vitest cache
+.vitest/

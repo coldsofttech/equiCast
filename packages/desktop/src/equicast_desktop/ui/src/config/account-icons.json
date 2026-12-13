@@ -1,0 +1,21 @@
+[
+  { "key": "bs:BsBank", "label": "Bank" },
+  { "key": "bs:BsPiggyBank", "label": "Piggy bank" },
+  { "key": "bs:BsWallet2", "label": "Wallet" },
+  { "key": "bs:BsCashStack", "label": "Cash" },
+  { "key": "bs:BsCoin", "label": "Coin" },
+  { "key": "bs:BsCreditCard", "label": "Card" },
+  { "key": "bs:BsSafe", "label": "Safe" },
+  { "key": "bs:BsGraphUp", "label": "Chart" },
+  { "key": "bs:BsGraphUpArrow", "label": "Growth" },
+  { "key": "bs:BsPieChart", "label": "Pie chart" },
+  { "key": "bs:BsBriefcase", "label": "Briefcase" },
+  { "key": "bs:BsBuilding", "label": "Building" },
+  { "key": "bs:BsHouse", "label": "House" },
+  { "key": "bs:BsPerson", "label": "Person" },
+  { "key": "bs:BsMortarboard", "label": "Education" },
+  { "key": "bs:BsHourglassSplit", "label": "Retirement" },
+  { "key": "bs:BsHeartPulse", "label": "Health" },
+  { "key": "bs:BsShield", "label": "Shield" },
+  { "key": "bs:BsBullseye", "label": "Target" }
+]

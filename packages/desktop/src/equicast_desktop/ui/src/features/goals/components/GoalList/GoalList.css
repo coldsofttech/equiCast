@@ -1,0 +1,29 @@
+/* The shared table gives its first column the spare room: here the goal's name takes it. */
+.watchlist-table.goal-table th:first-child {
+  width: auto;
+}
+
+.watchlist-table.goal-table th.goal-order {
+  width: 1%;
+}
+
+.goal-table .goal-progress {
+  min-width: 12rem;
+}
+
+/* The name's link is stretched over its row, so the whole row opens the goal. */
+.goal-table tbody tr {
+  position: relative;
+}
+
+.goal-table .watchlist-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* The drag handle stays above the stretched link. */
+.goal-table .drag-handle {
+  position: relative;
+  z-index: 1;
+}

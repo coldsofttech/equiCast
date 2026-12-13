@@ -1,0 +1,19 @@
+{
+  "type_labels": [
+    ["AAPL", "Stock"],
+    ["VOO", "ETF"],
+    ["VFIAX", "Fund"],
+    ["^GSPC", "Index"],
+    ["GBPUSD=X", "Currency"],
+    ["GC=F", "Futures"],
+    ["BTC-USD", "Cryptocurrency"]
+  ],
+  "stock": "AAPL",
+  "stock_search": "Apple",
+  "etf": "VOO",
+  "name_search": "Vanguard",
+  "name_search_finds": "VOO",
+  "special_symbols": ["^GSPC", "GBPUSD=X", "BTC-USD"],
+  "no_match": "somethingfake",
+  "blank_searches": { "empty": "", "spaces": "   " }
+}

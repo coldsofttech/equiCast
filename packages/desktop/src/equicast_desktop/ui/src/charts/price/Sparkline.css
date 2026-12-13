@@ -1,0 +1,27 @@
+.sparkline {
+  display: block;
+  margin-inline: auto;
+}
+
+.sparkline polyline {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sparkline-up {
+  stroke: var(--screener-up);
+}
+
+.sparkline-down {
+  stroke: var(--screener-down);
+}
+
+.sparkline-empty {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  stroke-linecap: round;
+  opacity: 0.3;
+}

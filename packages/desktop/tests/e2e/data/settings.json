@@ -1,0 +1,61 @@
+{
+  "defaults": {
+    "Default currency": "GBP",
+    "Transaction type": "average_cost",
+    "Tax residency": "UK",
+    "Income tax band": "basic",
+    "Provider": "yahoo_finance",
+    "News shown on holdings": "30",
+    "Default prices series": "MAX"
+  },
+  "default_minutes": "5",
+  "changed": {
+    "Default currency": "USD",
+    "Transaction type": "per_transaction",
+    "Income tax band": "higher",
+    "News shown on holdings": "7",
+    "Default prices series": "1Y"
+  },
+  "options": {
+    "Default currency": [
+      "£ GBP — British pound",
+      "$ USD — US dollar",
+      "€ EUR — Euro",
+      "₹ INR — Indian rupee"
+    ],
+    "Transaction type": ["Average cost", "Per-transaction"],
+    "Tax residency": ["UK"],
+    "Income tax band": ["Basic rate (20%)", "Higher rate (40%)", "Additional rate (45%)"],
+    "Provider": ["Yahoo Finance"],
+    "News shown on holdings": [
+      "Last 7 days",
+      "Last 14 days",
+      "Last 30 days",
+      "Last 60 days",
+      "Last 90 days"
+    ],
+    "Default prices series": [
+      "1D", "1W", "1M", "3M", "6M", "YTD", "1Y", "2Y", "3Y", "5Y", "10Y", "MAX"
+    ]
+  },
+  "valid_minutes": ["1", "60"],
+  "invalid_minutes": ["", "0", "-1", "1.5", "61"],
+  "positions_csv": "ticker,no_of_shares,average_price,currency\nAAPL,10,150,USD\n",
+  "trades_csv": "date,ticker,type,no_of_shares,price_native,currency\n2024-01-15,AAPL,BUY,10,150,USD\n2024-03-04,AAPL,SELL,4,170,USD\n",
+  "missing_column": {
+    "average_cost": ["ticker,no_of_shares\nAAPL,10\n", "average_price"],
+    "per_transaction": ["date,ticker,type,no_of_shares\n2024-01-15,AAPL,BUY,10\n", "price_native"]
+  },
+  "bad_positions": [
+    [",5,100", "ticker is missing"],
+    ["MSFT,abc,100", "no_of_shares"],
+    ["VOO,5,-1", "average_price"]
+  ],
+  "bad_trades": [
+    ["15/01/2024,AAPL,BUY,1,150", "is not YYYY-MM-DD"],
+    ["2024-01-16,AAPL,HOLD,1,150", "type must be BUY or SELL"],
+    ["2024-01-17,,BUY,1,150", "ticker is missing"],
+    ["2024-01-18,AAPL,BUY,abc,150", "no_of_shares"],
+    ["2024-02-01,AAPL,SELL,50,160", "but only"]
+  ]
+}

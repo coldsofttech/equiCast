@@ -1,6 +1,19 @@
 name: Release
 
-# Publishes to PyPI when a GitHub release is published, using trusted publishing (no stored tokens).
+# Runs when a GitHub release is published with a tag vX.Y.Z. It builds the equicast library as
+# compiled wheels with cibuildwheel, one per OS, architecture and Python version, with no sdist and
+# so no .py sources. The wheel holds the whole library, so only `equicast` is released. Once the `core`
+# environment is approved (Settings > Environments), the wheels are published to PyPI with trusted
+# publishing (no stored tokens) and attached to the release.
+#
+# The tag must match the version of every package under packages/, because the wheel bundles them
+# all and its smoke test checks they share one version. The exception is equicast-addon-api, which is
+# versioned on its own: once the `add-on` environment is approved, its pure Python wheel is attached to
+# the release for add-on builds. It is not published to PyPI.
+#
+# The same release also builds the Windows desktop app: compiled wheels frozen into a portable zip and
+# a setup. After everything is built, the `desktop` environment is approved and they are attached to
+# the release with SHA256SUMS-desktop.txt. Nothing of the desktop app is published to PyPI.
 on:
   release:
     types: [published]
@@ -8,35 +21,176 @@ on:
 permissions:
   contents: read
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - name: Check tag matches package version
-        env:
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          version="$(uv version --short)"
-          [ "$TAG" = "v$version" ] || { echo "Tag $TAG does not match version $version"; exit 1; }
-      - run: uv build
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dist
-          path: dist/
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
-  publish:
-    needs: build
+jobs:
+  check-tag:
+    name: ${{ matrix.package }} check tag
+    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: pypi
-    permissions:
-      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [equicast, equicast-api, equicast-desktop]
     steps:
-      - uses: actions/download-artifact@v8
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Check the tag
+        uses: ./.github/actions/check-release-tag
         with:
-          name: dist
+          package: ${{ matrix.package }}
+          prefix: v
+
+  # One job per OS and Python version, so the wheels build in parallel.
+  core-build:
+    name: core build (${{ matrix.os }}, cp${{ matrix.python }})
+    needs: check-tag
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
+        python: ["314", "315"]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the compiled wheel
+        uses: pypa/cibuildwheel@v4.3.5
+        env:
+          CIBW_BUILD: cp${{ matrix.python }}-*
+        with:
+          package-dir: packages/core
+          output-dir: dist
+      - name: Upload the distribution files
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.os }}-cp${{ matrix.python }}
+          path: dist/*.whl
+
+  core-publish:
+    name: core publish (PyPI)
+    needs: core-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: core
+    permissions:
+      contents: write # attach files to the release
+      id-token: write # PyPI trusted publishing
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Download the distribution files
+        uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          merge-multiple: true
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Attach the files to the release
+        uses: ./.github/actions/attach-release-files
+        with:
+          pattern: dist-*
+
+  desktop-build:
+    name: desktop build (app and setup)
+    needs: check-tag
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+      - name: Install NSIS
+        uses: ./.github/actions/install-nsis
+      - name: Prepare the signing key
+        shell: bash
+        env:
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+        run: |
+          if [ -z "$PASSWORD" ] || [ -z "$PFX_BASE64" ]; then echo "No signing secrets: building unsigned."; exit 0; fi
+          echo "$PFX_BASE64" | base64 -d > "$RUNNER_TEMP/signing.pfx"
+          echo "SIGN_PFX=$RUNNER_TEMP/signing.pfx" >> "$GITHUB_ENV"
+          echo "SIGN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: Build the app and the setup
+        run: python packages/desktop/scripts/build.py --setup
+      - name: Install and uninstall the setup
+        uses: ./.github/actions/test-setup
+      - name: Remove the signing key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/signing.pfx"
+      - name: Upload the portable app and the setup
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-app
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+          if-no-files-found: error
+
+  desktop-attach:
+    name: desktop attach to the release
+    needs: desktop-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: desktop
+    permissions:
+      contents: write # attach files to the release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Attach the files to the release
+        uses: ./.github/actions/attach-release-files
+        with:
+          pattern: desktop-app
+          checksums: SHA256SUMS-desktop.txt
+
+  addon-api-build:
+    name: addon-api build
+    needs: check-tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Set up uv
+        uses: ./.github/actions/setup-uv
+        with:
+          sync: "false"
+      - name: Build the package
+        run: uv build --package equicast-addon-api --wheel
+      - name: Upload the distribution file
+        uses: actions/upload-artifact@v7
+        with:
+          name: addon-api
+          path: dist/*.whl
+
+  addon-api-attach:
+    name: addon-api attach to the release
+    needs: addon-api-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: add-on
+    permissions:
+      contents: write # attach files to the release
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Attach the file to the release
+        uses: ./.github/actions/attach-release-files
+        with:
+          pattern: addon-api
+          checksums: SHA256SUMS-addon-api.txt

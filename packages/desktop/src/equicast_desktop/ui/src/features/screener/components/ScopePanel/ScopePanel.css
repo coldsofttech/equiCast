@@ -1,0 +1,268 @@
+.scope {
+  display: grid;
+  gap: 1rem;
+}
+
+.scope fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.scope-mode {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.scope-mode label,
+.scope-limit label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Everything ignores the rules, so they are greyed out. */
+.scope-rules {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scope-rules:disabled {
+  opacity: 0.45;
+}
+
+.scope-hint {
+  margin: 0;
+}
+
+.scope-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope-rule {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scope-rule-head,
+.scope-add,
+.scope-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.scope-rule select,
+.scope-rule input[type='text'],
+.scope-limit input[type='number'] {
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+}
+
+.scope-add select,
+.scope-add input {
+  flex: 1;
+}
+
+.scope-limit input[type='number'] {
+  width: 7rem;
+}
+
+.scope-remove {
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.scope-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope-chip {
+  padding: 0.25rem 0.65rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.scope-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* The summary and the save button stay in view while the rules scroll. */
+.scope-footer {
+  position: sticky;
+  bottom: -1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 -1.5rem -1.5rem;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.scope-summary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.scope-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.scope-help {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scope-help summary {
+  padding: 0.75rem 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scope-help-body {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.scope-help-body h3 {
+  margin: 0.5rem 0 0;
+  font-size: 0.95rem;
+}
+
+.scope-help-body p,
+.scope-help-body ul {
+  margin: 0;
+}
+
+.scope-help-body ul {
+  padding-left: 1.2rem;
+}
+
+.scope-refresh {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scope-section {
+  margin-bottom: 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.scope-section summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.scope-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.scope-section-title {
+  font-weight: 600;
+}
+
+.scope-section-hint {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.scope-section-chevron {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.scope-section[open] .scope-section-chevron {
+  transform: rotate(180deg);
+}
+
+.scope-section-body {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0 0.9rem 0.9rem;
+}
+
+.scope-refresh-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.scope-growth {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 14rem;
+}
+
+/* The refresh buttons show an icon alone when the panel is narrow; the name stays for readers. */
+.scope-refresh-form {
+  container-type: inline-size;
+}
+
+.scope-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scope-action-icon {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  .scope-action-icon {
+    display: block;
+  }
+
+  .scope-action:not(.scope-action-confirming) .scope-action-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .scope-action {
+    padding: 0.7rem;
+  }
+}

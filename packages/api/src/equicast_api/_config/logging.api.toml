@@ -1,0 +1,7 @@
+[logging]
+request_id_header = "X-Request-ID"
+rate_window_seconds = 60
+rate_limit = 60
+max_message = 2000
+max_stack = 8000
+max_source = 200

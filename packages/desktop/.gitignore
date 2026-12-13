@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+wheelhouse/
+*.egg-info/
+
+# Tool caches and reports
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Compiled release build (Nuitka and cibuildwheel; see setup.py)
+*.build/
+*.dist/
+*.onefile-build/
+*.pyd
+*.so
+
+# Front end (src/equicast_desktop/ui)
+node_modules/

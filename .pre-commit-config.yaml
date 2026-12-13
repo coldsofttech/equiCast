@@ -11,6 +11,7 @@ repos:
       - id: check-added-large-files
       - id: mixed-line-ending
         args: [--fix=lf]
+        exclude: \.(ps1|bat)$
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2
     hooks:
@@ -32,23 +33,116 @@ repos:
     rev: v0.17.2
     hooks:
       - id: ruff-check
+        alias: ruff-check-core
+        name: ruff check (core)
         args: [--fix]
+        files: ^packages/core/
       - id: ruff-format
+        alias: ruff-format-core
+        name: ruff format (core)
+        files: ^packages/core/
+      - id: ruff-check
+        alias: ruff-check-addon-api
+        name: ruff check (addon-api)
+        args: [--fix]
+        files: ^packages/addon-api/
+      - id: ruff-format
+        alias: ruff-format-addon-api
+        name: ruff format (addon-api)
+        files: ^packages/addon-api/
+      - id: ruff-check
+        alias: ruff-check-api
+        name: ruff check (api)
+        args: [--fix]
+        files: ^packages/api/
+      - id: ruff-format
+        alias: ruff-format-api
+        name: ruff format (api)
+        files: ^packages/api/
+      - id: ruff-check
+        alias: ruff-check-desktop
+        name: ruff check (desktop)
+        args: [--fix]
+        files: ^packages/desktop/
+      - id: ruff-format
+        alias: ruff-format-desktop
+        name: ruff format (desktop)
+        files: ^packages/desktop/
+      - id: ruff-check
+        alias: ruff-check-repo
+        name: ruff check (repo)
+        args: [--fix]
+        files: ^(?!packages/)
+      - id: ruff-format
+        alias: ruff-format-repo
+        name: ruff format (repo)
+        files: ^(?!packages/)
   - repo: https://github.com/astral-sh/uv-pre-commit
     rev: 0.13.5
     hooks:
       - id: uv-lock
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy
-        entry: uv run mypy
+      - id: mypy-core
+        name: mypy (core)
+        entry: uv run mypy packages/core/src
         language: system
-        types: [python]
+        files: ^packages/core/.*\.py$
         pass_filenames: false
-      - id: pytest
-        name: pytest
-        entry: uv run pytest -n auto
+      - id: mypy-addon-api
+        name: mypy (addon-api)
+        entry: uv run --directory packages/addon-api mypy
         language: system
-        types: [python]
+        files: ^packages/addon-api/(src|tests)/.*\.py$
+        pass_filenames: false
+      - id: mypy-api
+        name: mypy (api)
+        entry: uv run --directory packages/api mypy
+        language: system
+        files: ^packages/api/(src|tests)/.*\.py$
+        pass_filenames: false
+      - id: mypy-desktop
+        name: mypy (desktop)
+        entry: uv run --directory packages/desktop mypy
+        language: system
+        files: ^packages/desktop/(src|tests)/.*\.py$
+        pass_filenames: false
+      - id: eslint
+        name: eslint (ui)
+        entry: npm --prefix packages/desktop/src/equicast_desktop/ui run lint
+        language: system
+        files: ^packages/desktop/src/equicast_desktop/ui/.*\.(js|jsx)$
+        pass_filenames: false
+      - id: prettier
+        name: prettier (ui)
+        entry: npm --prefix packages/desktop/src/equicast_desktop/ui run format:check
+        language: system
+        files: ^packages/desktop/src/equicast_desktop/ui/
+        exclude: ^packages/desktop/src/equicast_desktop/ui/package-lock\.json$
+        pass_filenames: false
+  - repo: local
+    hooks:
+      - id: pytest-core
+        name: pytest (core)
+        entry: uv run pytest -c packages/core/pyproject.toml packages/core/tests -n auto
+        language: system
+        files: ^packages/core/.*\.py$
+        pass_filenames: false
+      - id: pytest-addon-api
+        name: pytest (addon-api)
+        entry: uv run pytest -c packages/addon-api/pyproject.toml packages/addon-api/tests -n auto
+        language: system
+        files: ^packages/addon-api/.*\.py$
+        pass_filenames: false
+      - id: pytest-api
+        name: pytest (api)
+        entry: uv run pytest -c packages/api/pyproject.toml packages/api/tests -n auto
+        language: system
+        files: ^packages/api/.*\.py$
+        pass_filenames: false
+      - id: pytest-desktop
+        name: pytest (desktop)
+        entry: uv run pytest -c packages/desktop/pyproject.toml packages/desktop/tests -n auto
+        language: system
+        files: ^packages/desktop/.*\.py$
         pass_filenames: false

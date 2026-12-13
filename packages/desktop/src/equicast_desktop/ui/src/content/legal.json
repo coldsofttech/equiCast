@@ -1,0 +1,12 @@
+{
+  "version": "V1",
+  "disclaimers": {
+    "risk": "Based on past price volatility. It is not a regulated risk indicator and not advice.",
+    "strong": "Market data is downloaded when needed and reused for up to a day (news for 15 minutes), not streamed live, so prices and figures may lag the market. equiCast is built for long-term investment analysis, not intraday or high-frequency trading.",
+    "data": "Market, dividend and corporate-events data is sourced via Yahoo Finance (through the open-source yfinance library), for educational and informational purposes only. This is not financial advice, and equiCast is not a registered investment adviser or broker-dealer. Metrics such as volatility, Sharpe ratio, max drawdown and CAGR are calculated by equiCast where Yahoo Finance doesn't provide them, and are not from a licensed data provider."
+  },
+  "licenseNotes": {
+    "trial": "Your Trial licence covers equiCast's analytics features only. It does not include, sell or grant any rights to market data, Yahoo Finance content or the yfinance library. equiCast is not affiliated with or endorsed by Yahoo, and your use of its data remains subject to Yahoo's terms.",
+    "pro": "Your Pro licence covers equiCast's analytics features only. It does not include, sell or grant any rights to market data, Yahoo Finance content or the yfinance library. equiCast is not affiliated with or endorsed by Yahoo, and your use of its data remains subject to Yahoo's terms."
+  }
+}

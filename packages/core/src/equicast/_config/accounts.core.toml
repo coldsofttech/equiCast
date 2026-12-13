@@ -1,0 +1,14 @@
+[account_types]
+types = [
+    { code = "ISA", name = "Individual Savings Account" },
+    { code = "GIA", name = "General Investment Account" },
+    { code = "SIPP", name = "Self-Invested Personal Pension" },
+    { code = "LISA", name = "Lifetime Individual Savings Account" },
+    { code = "JISA", name = "Junior Individual Savings Account" },
+]
+
+[account_limits]
+name = 100
+description = 500
+vendor = 100
+icon = 100

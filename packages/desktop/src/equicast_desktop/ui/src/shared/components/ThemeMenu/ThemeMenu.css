@@ -1,0 +1,43 @@
+.theme-menu {
+  position: relative;
+}
+
+.theme-menu__list {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 9rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.theme-menu__list--down {
+  top: calc(100% + 8px);
+}
+
+.theme-menu__list--up {
+  bottom: calc(100% + 16px);
+}
+
+.theme-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.theme-menu__item:hover,
+.theme-menu__item:focus-visible,
+.theme-menu__item[aria-checked='true'] {
+  background: var(--chip-bg);
+}

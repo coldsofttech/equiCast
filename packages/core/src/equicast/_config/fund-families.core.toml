@@ -1,0 +1,6 @@
+[fund_families]
+community_url = "https://coldsofttech.github.io/equiCast/fund-families.json"
+config_dir = "Config"
+cache_file = "fund_families.json"
+max_list_bytes = 200_000
+fetch_timeout = 10

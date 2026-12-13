@@ -1,0 +1,33 @@
+.portfolio-risk__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.risk-list {
+  align-self: stretch;
+}
+
+.risk-list h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.risk-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.risk-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.3rem 0;
+}
+
+.risk-list__detail {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

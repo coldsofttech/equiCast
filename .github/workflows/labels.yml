@@ -1,0 +1,24 @@
+name: Labels
+
+# Creates or updates the labels listed in .github/labels.json, so the desktop app's
+# "missing ISIN" and "missing ticker" issues always have their label to land on.
+on:
+  push:
+    branches: [main]
+    paths: [.github/labels.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create or update labels
+        run: python3 -m automations.labels

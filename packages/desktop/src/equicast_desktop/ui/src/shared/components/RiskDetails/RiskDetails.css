@@ -1,0 +1,60 @@
+.risk-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  z-index: 1;
+  width: min(20rem, 75vw);
+  padding: 1rem;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  border-radius: 14px;
+  background: var(--chip-bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  font-size: 0.85rem;
+}
+
+.risk-panel--wide {
+  width: min(30rem, 85vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  white-space: normal;
+}
+
+.risk-panel p {
+  margin: 0 0 0.6rem;
+}
+
+.risk-panel dl {
+  margin: 0 0 0.75rem;
+}
+
+.risk-panel dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid rgba(127, 127, 127, 0.16);
+}
+
+.risk-panel dt {
+  color: var(--muted);
+}
+
+.risk-panel dd {
+  margin: 0;
+  text-align: right;
+}
+
+.risk-panel .risk-title,
+.risk-panel .risk-why {
+  font-weight: 700;
+}
+
+.risk-limited {
+  color: var(--warning);
+}
+
+.risk-panel .risk-disclaimer {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}

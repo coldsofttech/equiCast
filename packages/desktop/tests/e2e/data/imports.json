@@ -1,0 +1,9 @@
+{
+  "two_positions": "ticker,no_of_shares,average_price,currency\nMSFT,5,310,USD\nAAPL,10,150,USD\n",
+  "aapl_only": "ticker,no_of_shares,average_price,currency\nAAPL,10,150,USD\n",
+  "with_a_bad_row": "ticker,no_of_shares,average_price,currency\nAAPL,10,150,USD\nMSFT,abc,100,USD\n",
+  "trades": "date,ticker,type,no_of_shares,price_native,currency,fx_rate\n2024-01-15,AAPL,BUY,10,150,USD,0.79\n2024-03-04,AAPL,SELL,4,170,USD,0.79\n",
+  "more_trades": "date,ticker,type,no_of_shares,price_native,currency,fx_rate\n2024-01-15,AAPL,BUY,10,150,USD,0.79\n2024-03-04,AAPL,SELL,4,170,USD,0.79\n2024-04-02,AAPL,BUY,2,160,USD,0.79\n",
+  "two_holdings_trades": "date,ticker,type,no_of_shares,price_native,currency,fx_rate\n2024-05-01,MSFT,BUY,1,400,USD,0.79\n2024-05-02,NVDA,BUY,1,100,USD,0.79\n",
+  "split": "Action,Time,ISIN,Ticker,Name,ID,No. of shares,Price / share,Currency (Price / share),Exchange rate,Result,Currency (Result),Total,Currency (Total),Withholding tax,Currency (Withholding tax),Stamp duty reserve tax,Currency (Stamp duty reserve tax),Currency conversion fee,Currency (Currency conversion fee)\nDeposit,2023-01-03 09:00:00,,,,D9001,,,,,,,1000.00,GBP,,,,,,\nMarket buy,2024-05-06 10:00:00,US0378331005,AAPL,Apple,EOF9001,2,130.00,USD,1.2500,,GBP,208.00,GBP,,,,,0.31,GBP\nStock split open,2024-06-10 09:00:00,US0378331005,AAPL,Apple,EOF9002,8,32.50,USD,1.2500,,GBP,208.00,GBP,,,,,,\n"
+}

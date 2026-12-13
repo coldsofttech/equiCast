@@ -1,0 +1,25 @@
+.watchlist-note {
+  min-width: 12rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* The instrument takes the spare room, which keeps the figures and the delete button together
+   on the right. */
+/* The instrument is the first column, or the second after the grips. */
+.watchlist-table th:first-child,
+.watchlist-table-editable th:nth-child(2) {
+  width: 100%;
+}
+
+.watchlist-table-editable th:first-child {
+  width: auto;
+}
+
+/* Keeps its width while sorting hides the grips, so the columns do not shift. */
+.watchlist-table .watchlist-handle {
+  min-width: 2.75rem;
+  padding-right: 0;
+}

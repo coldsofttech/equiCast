@@ -1,0 +1,160 @@
+.dividends-card {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 140% at 0% 100%, rgba(52, 211, 153, 0.08), transparent 55%), var(--chip-bg);
+  animation: cagr-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+
+.dividends-grid-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles, 3), minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dividends-tile {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 1rem;
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.dividends-amount {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dividends-original {
+  color: var(--muted, #8b93a7);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.dividends-label {
+  margin-top: 0.5rem;
+  color: var(--muted, #8b93a7);
+  font-size: 0.8rem;
+}
+
+.dividends-date {
+  font-weight: 700;
+}
+
+.dividends-all {
+  display: grid;
+  gap: 1rem;
+}
+
+.dividends-filters {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dividends-filter {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dividends-filter-label {
+  color: var(--muted, #8b93a7);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dividends-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.dividends-chips button {
+  padding: 3px 12px;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.dividends-chips button[aria-pressed='true'] {
+  border-color: rgba(129, 140, 248, 0.7);
+  background: rgba(99, 102, 241, 0.2);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.dividends-summary {
+  margin: 0;
+  color: var(--muted, #8b93a7);
+  font-size: 0.85rem;
+}
+
+.dividends-chart {
+  margin: 0;
+}
+
+.dividends-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dividends-grid {
+  stroke: rgba(127, 127, 127, 0.25);
+  stroke-width: 1;
+}
+
+.dividends-tick {
+  fill: var(--muted, #8b93a7);
+  font-size: 11px;
+}
+
+.dividends-bar {
+  fill: rgba(129, 140, 248, 0.55);
+  transition: fill 0.15s ease;
+}
+
+.dividends-bar[data-active='true'] {
+  fill: var(--accent);
+}
+
+.dividends-readout {
+  min-height: 1.5rem;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dividends-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.dividends-table th,
+.dividends-table td {
+  padding: 0.5rem 0.25rem;
+  border-top: 1px solid rgba(127, 127, 127, 0.18);
+  text-align: left;
+}
+
+.dividends-table thead th {
+  color: var(--muted, #8b93a7);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dividends-table tbody th {
+  font-weight: 400;
+}
