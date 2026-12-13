@@ -63,5 +63,6 @@ class Diversification:
     unclassified: list[Unclassified]
     coverage: Coverage
     contributions: list[Contribution] = field(default_factory=list)
+    names: dict[str, str] = field(default_factory=dict)  # each holding's full name, if known
     as_of: date | None = None  # the oldest fund figures used
     stale: bool = False

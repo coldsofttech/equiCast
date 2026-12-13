@@ -89,6 +89,12 @@ _EXPORTS = {
         "label_for",
         "rounded_percents",
     ),
+    "equicast._addon_heatmap": ("heatmap_insights",),
+    "equicast._addon_ui": (
+        "AddonUi",
+        "addon_ui",
+        "addon_ui_file",
+    ),
     "equicast._addons": (
         "diversification_insights",
         "use_addons_dir",

@@ -8,6 +8,14 @@
     "maxStackLength": 8000,
     "repeatWindowSeconds": 5
   },
+  "addons": {
+    "contract": 1,
+    "uiPath": "/addons/ui"
+  },
+  "heatmap": {
+    "topHoldings": 30,
+    "minTileShare": 0.015
+  },
   "api": {
     "basePath": "/api/v1",
     "unversionedPrefixes": ["/api/bridge"],
@@ -269,6 +277,11 @@
         { "feature": "Holdings behind each sector", "free": false },
         { "feature": "Concentration measures: largest, effective number and top 3", "free": false },
         { "feature": "Industry allocation", "free": false },
+        { "feature": "Holdings heatmap", "free": true },
+        {
+          "feature": "Heatmap colour modes, period returns, grouping, expanding Other and image export",
+          "free": false
+        },
         { "feature": "Ex-dividend soon built-in watchlist", "free": false }
       ]
     }

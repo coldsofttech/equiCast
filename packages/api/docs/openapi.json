@@ -325,6 +325,64 @@
         "title": "AccountResponse",
         "type": "object"
       },
+      "AddonUiList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AddonUiResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AddonUiList",
+        "type": "object"
+      },
+      "AddonUiResponse": {
+        "properties": {
+          "name": {
+            "description": "Add-on name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "script": {
+            "description": "Script to import, relative to the add-on's files.",
+            "title": "Script",
+            "type": "string"
+          },
+          "slots": {
+            "description": "The places in the app the add-on fills.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stylesheet to link, if it has one.",
+            "title": "Style"
+          }
+        },
+        "required": [
+          "name",
+          "script",
+          "style",
+          "slots"
+        ],
+        "title": "AddonUiResponse",
+        "type": "object"
+      },
       "AllocationResponse": {
         "description": "The total value spread across groups, such as asset classes or market cap bands.",
         "properties": {
@@ -731,6 +789,16 @@
       "ContributionResponse": {
         "description": "What one holding puts into one sector.",
         "properties": {
+          "name": {
+            "default": "",
+            "description": "The holding's full name; empty if unknown.",
+            "examples": [
+              "Vanguard S&P 500 ETF"
+            ],
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
           "percent": {
             "description": "Its share of the sector, from 0 to 100.",
             "examples": [
@@ -1786,6 +1854,120 @@
           }
         },
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "HeatmapInsight": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Price return over the last trading day, in %.",
+            "title": "Day"
+          },
+          "fund": {
+            "description": "Whether this is a fund or ETF.",
+            "title": "Fund",
+            "type": "boolean"
+          },
+          "industry": {
+            "description": "Industry, empty when unknown.",
+            "title": "Industry",
+            "type": "string"
+          },
+          "month": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Price return over the last month, in %.",
+            "title": "Month"
+          },
+          "risk_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Risk level from 1 to 7.",
+            "title": "Risk Level"
+          },
+          "sector": {
+            "description": "Sector, empty when unknown.",
+            "title": "Sector",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Price return over the last year, in %.",
+            "title": "Year"
+          }
+        },
+        "required": [
+          "fund",
+          "sector",
+          "industry",
+          "risk_level",
+          "day",
+          "month",
+          "year"
+        ],
+        "title": "HeatmapInsight",
+        "type": "object"
+      },
+      "HeatmapRequest": {
+        "properties": {
+          "symbols": {
+            "description": "Tickers held.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Symbols",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symbols"
+        ],
+        "title": "HeatmapRequest",
+        "type": "object"
+      },
+      "HeatmapResponse": {
+        "properties": {
+          "items": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/HeatmapInsight"
+            },
+            "description": "Figures by ticker.",
+            "title": "Items",
+            "type": "object"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "HeatmapResponse",
         "type": "object"
       },
       "HistoryResponse": {
@@ -8301,6 +8483,87 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/addons/ui": {
+      "get": {
+        "description": "Return the licensed add-ons that bring a screen, with their files and where they go.",
+        "operationId": "list_addon_ui_api_v1_addons_ui_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddonUiList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List the add-on screens",
+        "tags": [
+          "v1",
+          "add-ons"
+        ]
+      }
+    },
+    "/api/v1/addons/ui/{name}/{path}": {
+      "get": {
+        "description": "Return a script or stylesheet of a licensed add-on's screen.",
+        "operationId": "get_addon_file_api_v1_addons_ui__name___path__get",
+        "parameters": [
+          {
+            "description": "Add-on name.",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Add-on name.",
+              "examples": [
+                "heatmap"
+              ],
+              "maxLength": 40,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Script or stylesheet.",
+            "in": "path",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "description": "Script or stylesheet.",
+              "maxLength": 200,
+              "title": "Path",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such file, or not licensed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get a file of an add-on screen",
+        "tags": [
+          "v1",
+          "add-ons"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "description": "Check the username and password and return a token for the user routes.",
@@ -13315,6 +13578,70 @@
           }
         ],
         "summary": "Reset the market and Screener data",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/heatmap-insights": {
+      "post": {
+        "description": "Return each holding's sector, industry, risk level and day, month and year price return.",
+        "operationId": "get_heatmap_insights_api_v1_users_me_market_heatmap_insights_post",
+        "parameters": [
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatmapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeatmapResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Needs the Pro heatmap add-on."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get the Pro heatmap figures",
         "tags": [
           "v1",
           "market"

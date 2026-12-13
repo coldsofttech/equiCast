@@ -75,3 +75,46 @@ if insights:
 `diversification_insights(found)` takes a [`Diversification`](valuation.md#looking-through-funds)
 and returns a dictionary with the `sectors` measures, the `contributors` per sector and the
 `industries` section. It returns `None` without a licensed add-on, or if the add-on fails.
+
+## Pro heatmap figures
+
+```python
+from equicast import heatmap_insights
+
+found = heatmap_insights(["MSFT", "VWRL.L"], facts, history, risk_level)
+if found is not None:
+    print(found["MSFT"]["day"], found["MSFT"]["risk_level"])
+```
+
+`heatmap_insights(symbols, facts, history, risk_level)` needs the `heatmap` add-on. The three
+functions you pass are each called with a symbol:
+
+| Argument | Returns |
+|---|---|
+| `facts` | A dictionary with `quote_type`, `sector` and `industry` |
+| `history` | The symbol's price history, such as `MarketSearch.history` |
+| `risk_level` | The risk level from 1 to 7, or `None` |
+
+It returns a dictionary by symbol with `fund`, `sector`, `industry`, `risk_level` and the `day`,
+`month` and `year` price returns in %. A `MarketDataError` or `ValueError` from your functions
+leaves that figure empty. It returns `None` without a licensed add-on, or if the add-on fails.
+
+## Add-on screens
+
+An add-on can bring its own screen for an app to load.
+
+```python
+from equicast import addon_ui, addon_ui_file
+
+for ui in addon_ui():
+    print(ui.name, ui.slots, addon_ui_file(ui.name, ui.script))
+```
+
+| Name | Notes |
+|---|---|
+| `addon_ui()` | The screens of the licensed add-ons, as a tuple of `AddonUi`. Add-ons built for another version of the screen contract, or without their script file, are left out |
+| `addon_ui_file(name, path)` | The path of a `.js` or `.css` file inside that add-on's screen folder, or `None` |
+| `AddonUi` | `name`, `folder`, `script`, `style` (empty if none), `slots` (the places the screen fills) |
+
+To provide a screen, an add-on has a `ui()` method returning a dictionary with `contract` (`1`),
+`folder`, `script`, `slots` and optionally `style`, and raises when it is not licensed.

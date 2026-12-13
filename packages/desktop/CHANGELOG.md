@@ -4,6 +4,10 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
+- Installed add-ons can bring their own screens to the heatmap and App settings; the Pro heatmap options show locked without them.
+- The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
+- The pinned account title bar shows the account type and provider, and the risk chip has more space around it.
+
 ### Added
 
 - Pro markers now follow your license: an open lock during a trial, and none with Pro.
@@ -51,6 +55,10 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 ### Changed
 
 - The Ex-dividend soon watchlist is locked without Pro or a Trial.
+- On wide screens, the sector card shows its concentration and coverage figures on one line.
+- The hint to click a sector now appears as a tooltip on the sector bars.
+- On wide screens, the fund data date sits at the right of the classified line.
+- A sector's holdings show their full name, ticker and a direct or fund tag, without values.
 - Sector allocation now includes what your funds hold, with a short note under the chart for the rest.
 - Editing an account opens in a centred window instead of a side panel.
 - Dashboard account cards are laid out like goal cards, with holding counts and profit or loss on one line.
@@ -64,6 +72,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Fixed
 
+- Saving a file no longer opens a Downloads popup over the app.
+- Closing the app no longer logs a harmless "connection forcibly closed" error.
 - A holding's transaction forms let you choose the account or a pie, including when editing.
 - Trades on pence-priced holdings show the right average price, invested amount and profit or loss, and the chart draws the average in pence.
 - Adding a transaction from a pie shows the exchange rate field for holdings in another currency.

@@ -4,6 +4,10 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Sector diversification reports each holding's full name.
+
+- Add-ons can bring their own screens, and supply Pro heatmap figures.
+
 - Users can store how pie and account risk is shown: one level or by composition.
 
 ### Licensing

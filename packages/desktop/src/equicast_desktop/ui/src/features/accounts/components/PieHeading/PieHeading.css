@@ -5,6 +5,12 @@
   margin: 0.5rem 0 0;
 }
 
+.pie-badges .risk,
+.account-compact .risk,
+.pie-compact .risk {
+  margin-left: 0.25rem;
+}
+
 .pie-heading-side {
   display: grid;
   justify-items: end;

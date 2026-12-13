@@ -1,3 +1,5 @@
+import config from '../../../config/config.json';
+
 /**
  * @typedef {object} HeatmapHolding
  * @property {string} symbol
@@ -20,20 +22,22 @@
  * @property {string[]} members The holdings merged into an Other tile.
  */
 
-/** Holdings under this share of the pie are merged into one Other tile. */
-export const SMALL_PERCENT = 2;
+/** This many of the largest holdings get their own tile; the rest are merged into Other. */
+const TOP_HOLDINGS = config.heatmap.topHoldings;
 
 /** @param {number} value @param {number} cost */
 const returnOf = (value, cost) => (cost > 0 ? (value / cost - 1) * 100 : null);
 
 /**
- * One tile per priced holding, largest first, sized by current value. When several holdings are
- * each under `SMALL_PERCENT` of the pie they are merged into an `Other` tile.
+ * One tile per priced holding, largest first, by current value. When more than one holding falls
+ * outside the largest `TOP_HOLDINGS`, they are merged into an `Other` tile, unless `merge` is
+ * false.
  * @param {HeatmapHolding[]} holdings
  * @param {Record<string, {name: string, icon_url: string}>} instruments
+ * @param {{merge?: boolean}} [options]
  * @returns {Tile[]}
  */
-export function buildTiles(holdings, instruments) {
+export function buildTiles(holdings, instruments, { merge = true } = {}) {
   const priced = holdings.filter((h) => (h.value ?? 0) > 0);
   const total = priced.reduce((sum, h) => sum + (h.value ?? 0), 0);
   if (total <= 0) return [];
@@ -55,8 +59,8 @@ export function buildTiles(holdings, instruments) {
     };
   });
   tiles.sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
-  const small = tiles.filter((t) => t.percent < SMALL_PERCENT);
-  if (small.length < 2) return tiles;
+  const small = tiles.slice(TOP_HOLDINGS);
+  if (!merge || small.length < 2) return tiles;
   const value = small.reduce((sum, t) => sum + t.value, 0);
   const cost = small.reduce((sum, t) => sum + t.cost, 0);
   const other = {
@@ -71,7 +75,5 @@ export function buildTiles(holdings, instruments) {
     shares: 0,
     members: small.map((t) => t.label),
   };
-  return [...tiles.filter((t) => t.percent >= SMALL_PERCENT), other].sort(
-    (a, b) => b.value - a.value,
-  );
+  return [...tiles.slice(0, TOP_HOLDINGS), other].sort((a, b) => b.value - a.value);
 }

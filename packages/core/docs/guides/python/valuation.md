@@ -86,7 +86,7 @@ print(result.buckets, result.unclassified, result.coverage)
 | Name | Fields or use |
 |---|---|
 | `diversify(values, market)` | `values` maps symbol to its worth; `market` is a `MarketSearch`. Vendor failures never raise |
-| `Diversification` | `total`, `sectors`, `buckets`, `unclassified`, `coverage`, `contributions`, `as_of`, `stale` |
+| `Diversification` | `total`, `sectors`, `buckets`, `unclassified`, `coverage`, `contributions`, `names` (each holding's full name by symbol, if known), `as_of`, `stale` |
 | `Contribution` | `symbol`, `sector`, `industry`, `value`, `via_fund`: what one holding puts into one sector. `symbol` is the fund itself when `via_fund`, and `industry` is then empty |
 | `Unclassified` | `symbol`, `value` (`None` without a price), `reason` |
 | `Coverage` | `direct`, `funds`, `non_equity`, `unclassified`, each a percentage of `total` |

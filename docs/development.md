@@ -67,5 +67,5 @@ python scripts/dev/local.py             # build the wheels and install the Pro b
 python scripts/dev/local.py --remove    # uninstall it
 ```
 
-Building needs a C compiler and access to the private repositories. `uv sync` removes the installed
+Building needs a C compiler, Node for the add-on screens, and access to the private repositories. `uv sync` removes the installed
 packages, so run the script again afterwards.

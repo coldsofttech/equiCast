@@ -46,8 +46,8 @@ equiCast comes in two editions:
 
 ## Pro
 
-equiCast is free to use. Pro add-ons give deeper diversification and risk insights and the
-Ex-dividend soon watchlist, and a Trial or Pro license for your computer unlocks them.
+equiCast is free to use. Pro add-ons give deeper diversification and risk insights, more heatmap
+options and the Ex-dividend soon watchlist, and a Trial or Pro license for your computer unlocks them.
 
 ### Compare plans
 
@@ -63,6 +63,8 @@ Ex-dividend soon watchlist, and a Trial or Pro license for your computer unlocks
 | Holdings behind each sector | — | ✅ | ✅ |
 | Concentration measures: largest, effective number and top 3 | — | ✅ | ✅ |
 | Industry allocation | — | ✅ | ✅ |
+| Holdings heatmap of your 30 largest holdings, with balanced tile sizes | ✅ | ✅ | ✅ |
+| Heatmap colour modes, period returns, grouping, expanding Other and image export | — | ✅ | ✅ |
 | **Valid for** | No expiry | 14 days | 1 year |
 
 In the desktop app, the same table is under **App settings**, **License**: select **Show more**
