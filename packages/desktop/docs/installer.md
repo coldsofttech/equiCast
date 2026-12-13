@@ -49,6 +49,24 @@ GUID after the first release.
 - Silent use: `setup.exe /S [/allusers | /currentuser] [/DESKTOP] [/D=C:\folder]` and
   `uninstall.exe /S [/PURGE]` (`/PURGE` also removes your data).
 
+## Add-ons
+
+Add-ons are loaded from `addons\` in the install folder. An add-on installer:
+
+- finds the app through `HKCU` or `HKLM` `Software\ColdSoft Technologies\equiCast`
+  (`InstallLocation`, `Version`, 64-bit view),
+- unpacks its wheels into `addons\` and writes its uninstaller to `addons\uninstall.exe`,
+- shows the end user licence agreement in `installer/EULA.txt` (`eula` in `installer/build.toml`) and
+  keeps a copy in the app folder, beside the Apache `LICENSE.txt`;
+- can activate a licence with `equicast.exe --activate-license FILE` (exit code 1 and the reason on
+  stderr if it is not valid).
+
+Uninstalling the app asks whether to run `addons\uninstall.exe` too. Silently, add-ons are kept
+unless you pass `/ADDONS`.
+
+`equicast.exe` has no console, so its output shows only when redirected, for example
+`equicast.exe --version | more`.
+
 ## Signing
 
 Set `SIGN_PFX` and `SIGN_PASSWORD` to sign the app and the setup with `signtool`. Without them the

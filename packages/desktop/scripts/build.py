@@ -94,6 +94,10 @@ def _main(argv: list[str] | None = None) -> None:
         _build_wheels(args.wheels, packages, args.python)
     folder = _freeze([_wheel(args.wheels, package) for package in packages], args.python)
     _sign(folder / f"{folder.name}.exe")  # before the zip and the setup take a copy
+    import shutil
+
+    eula = paths._ROOT / paths._settings()["setup"]["eula"]
+    shutil.copyfile(eula, folder / "EULA.txt")
 
     target = args.wheels / f"equicast-desktop-{paths._version()}-windows-x64.zip"
     _zip(folder, target)

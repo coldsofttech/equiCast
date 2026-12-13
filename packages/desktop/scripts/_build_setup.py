@@ -71,6 +71,7 @@ def _build_setup(folder: Path, out: Path) -> Path:
         "HEADER_IMAGE": paths._ROOT / setup["header-image"],
         "WELCOME_IMAGE": paths._ROOT / setup["welcome-image"],
         "LICENSE_FILE": paths._ROOT / setup["licence"],
+        "AGREEMENT_FILE": paths._ROOT / setup["eula"],
         "PUBLISHER": freeze["publisher"],
         "INSTALL_DIR": setup["install-dir"].replace("/", "\\"),
         "INSTALL_DIR_DEPTH": len(setup["install-dir"].split("/")),

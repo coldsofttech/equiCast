@@ -34,7 +34,8 @@ PyPI. To build it yourself, see [Desktop installer](docs/installer.md).
 
 The setup installs equiCast for you alone, or for everyone with administrator rights. When you
 uninstall it, your data in `%LOCALAPPDATA%\ColdSoft Technologies\equiCast` is kept unless you choose
-to remove it.
+to remove it. If Pro add-ons are installed, it also asks whether to remove those; choose No to keep
+them for a later installation.
 
 ## Run from source
 
@@ -65,4 +66,5 @@ than Windows the app says it needs Windows and exits.
 - [Packaging](docs/packaging.md)
 - [Changelog](CHANGELOG.md)
 
-Licensed under Apache-2.0.
+Licensed under Apache-2.0. Setup also asks you to accept the
+[terms of use](https://coldsofttech.github.io/equiCast/terms.html).
