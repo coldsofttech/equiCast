@@ -27,6 +27,7 @@ def test_field_names_in_order() -> None:
         "default_period",
         "live_refresh_minutes",
         "screener_show_all",
+        "risk_view",
     ]
 
 

@@ -10,6 +10,7 @@ import { GoalStrip } from '../../../../shared/components/GoalStrip/GoalStrip.jsx
  * @param {import('react').Ref<HTMLDivElement>} props.headingRef
  * @param {{ name: string, description: string, icon: string, account_type: string, vendor: string }} props.account
  * @param {import('../../hooks/usePieSummary.js').PieSummary | null} props.summary
+ * @param {import('react').ReactNode} [props.risk] The risk chip.
  * @param {boolean} props.hidden Whether balances are hidden.
  * @param {(amount: number) => string} props.money
  * @param {boolean} props.importing Whether an import is under way.
@@ -20,6 +21,7 @@ import { GoalStrip } from '../../../../shared/components/GoalStrip/GoalStrip.jsx
 export function AccountHeading({
   headingRef,
   account,
+  risk,
   summary,
   hidden,
   money,
@@ -44,6 +46,7 @@ export function AccountHeading({
             </h1>
             <span className="chip">{account.account_type}</span>
             {account.vendor && <span className="chip">{account.vendor}</span>}
+            {risk}
             {account.description && <p className="muted">{account.description}</p>}
           </div>
         </div>

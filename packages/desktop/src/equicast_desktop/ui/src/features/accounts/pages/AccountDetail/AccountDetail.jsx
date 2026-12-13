@@ -17,6 +17,8 @@ import { HoldingSearch } from '../../../../shared/components/HoldingSearch/Holdi
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
 import { ImportSourcePicker } from '../../components/ImportSourceSelect/ImportSourceSelect.jsx';
 import { AccountAllocations } from '../../components/AccountAllocations/AccountAllocations.jsx';
+import { AccountCompactHeader } from '../../components/AccountCompactHeader/AccountCompactHeader.jsx';
+import { useRiskChip } from '../../hooks/useRiskChip.jsx';
 import { AccountHeading } from '../../components/AccountHeading/AccountHeading.jsx';
 import { AccountHighlights } from '../../components/AccountHighlights/AccountHighlights.jsx';
 import { AccountValueChart } from '../../components/AccountValueChart/AccountValueChart.jsx';
@@ -55,7 +57,7 @@ import {
  * One investment account: its totals, its pies and holdings, and where to edit or delete it.
  *
  * @param {object} props
- * @param {{ id: number, currency?: string, live_refresh_minutes?: number }} props.user
+ * @param {{ id: number, currency?: string, live_refresh_minutes?: number, risk_view?: string }} props.user
  * @param {boolean} [props.balancesHidden]
  */
 export function AccountDetail({ user, balancesHidden = false }) {
@@ -100,6 +102,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const [version, setVersion] = useState(0);
   const [addingPie, setAddingPie] = useState(false);
   const combined = useMemo(() => combineHoldings(holdings, pies), [holdings, pies]);
+  const chip = useRiskChip(accountId, undefined, account, combined, user.risk_view);
   const held = new Set(holdings.map((holding) => holding.ticker.toUpperCase()));
   const details = useInstrumentDetails(
     combined.map((item) => item.symbol).filter((symbol) => !held.has(symbol)),
@@ -209,10 +212,8 @@ export function AccountDetail({ user, balancesHidden = false }) {
   if (!account) return <PageLoading label="Loading account…" />;
 
   const hidden = '••••••';
-  const pricing = account.unpriced_count > 0;
   const currency = user.currency || 'GBP';
   const stats = accountStats(combined, pies, holdings.length);
-  const totalSign = account.profit < 0 ? '-' : '+';
   /** @param {number} profit @param {number} percent */
   const profitText = (profit, percent) => {
     const sign = profit < 0 ? '-' : '+';
@@ -223,24 +224,12 @@ export function AccountDetail({ user, balancesHidden = false }) {
   return (
     <section className="profile" aria-labelledby="account-title">
       {compact && (
-        <div className="account-compact">
-          <Icon name={account.icon} size={28} />
-          <span className="account-compact-name">{account.name}</span>
-          <span className="account-compact-figures">
-            <strong>{balancesHidden ? hidden : money(account.value)}</strong>
-            <span className={profitClass(pricing ? 0 : account.profit, 'muted')}>
-              {balancesHidden
-                ? '••••'
-                : pricing
-                  ? 'Loading…'
-                  : `${totalSign}${money(Math.abs(account.profit))} (${totalSign}${Math.abs(account.profit_pct).toFixed(1)}%)`}
-            </span>
-          </span>
-        </div>
+        <AccountCompactHeader account={account} hidden={balancesHidden} money={money} risk={chip} />
       )}
       <AccountHeading
         headingRef={headingRef}
         account={account}
+        risk={chip}
         summary={summary}
         hidden={balancesHidden}
         money={money}

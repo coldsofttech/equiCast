@@ -75,6 +75,7 @@ def test_the_field_names() -> None:
         "default_period",
         "market_provider",
         "screener_show_all",
+        "risk_view",
     ]
 
 

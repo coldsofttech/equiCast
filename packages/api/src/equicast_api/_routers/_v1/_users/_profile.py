@@ -66,6 +66,7 @@ def update_settings(body: SettingsUpdate, session: CurrentSession) -> UserRespon
                 body.default_period,
                 body.live_refresh_minutes,
                 body.screener_show_all,
+                body.risk_view,
             ),
         )
     except ValueError as exc:

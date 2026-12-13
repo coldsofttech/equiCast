@@ -619,6 +619,154 @@
         "title": "CommunityRefreshResponse",
         "type": "object"
       },
+      "ConcentrationResponse": {
+        "description": "How concentrated one kind of group is. The label is guidance, not advice.",
+        "properties": {
+          "coverage": {
+            "description": "How much of the total value the groups cover, from 0 to 100.",
+            "examples": [
+              85.0
+            ],
+            "title": "Coverage",
+            "type": "number"
+          },
+          "effective_number": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: how many equally sized groups would be as spread (1 / sum of squares).",
+            "examples": [
+              5.4
+            ],
+            "title": "Effective Number"
+          },
+          "groups": {
+            "description": "How many groups there are.",
+            "examples": [
+              8
+            ],
+            "title": "Groups",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`Well spread`, `Moderate` or `Concentrated`; `null` with no groups.",
+            "examples": [
+              "Moderate"
+            ],
+            "title": "Label"
+          },
+          "largest": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the largest group's share, from 0 to 100.",
+            "examples": [
+              31.2
+            ],
+            "title": "Largest"
+          },
+          "largest_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the largest group.",
+            "examples": [
+              "Technology"
+            ],
+            "title": "Largest Name"
+          },
+          "top3_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the three largest groups' combined share, from 0 to 100.",
+            "examples": [
+              62.0
+            ],
+            "title": "Top3 Share"
+          }
+        },
+        "required": [
+          "groups",
+          "coverage",
+          "label"
+        ],
+        "title": "ConcentrationResponse",
+        "type": "object"
+      },
+      "ContributionResponse": {
+        "description": "What one holding puts into one sector.",
+        "properties": {
+          "percent": {
+            "description": "Its share of the sector, from 0 to 100.",
+            "examples": [
+              62.0
+            ],
+            "title": "Percent",
+            "type": "number"
+          },
+          "symbol": {
+            "description": "The holding's ticker.",
+            "examples": [
+              "VOO"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          },
+          "value": {
+            "description": "What it puts in, in the user's currency.",
+            "examples": [
+              120.5
+            ],
+            "title": "Value",
+            "type": "number"
+          },
+          "via_fund": {
+            "description": "Whether it is held through this fund.",
+            "examples": [
+              true
+            ],
+            "title": "Via Fund",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "symbol",
+          "value",
+          "percent",
+          "via_fund"
+        ],
+        "title": "ContributionResponse",
+        "type": "object"
+      },
       "CoverageResponse": {
         "description": "How much of the value is classified, each from 0 to 100.",
         "properties": {
@@ -2743,6 +2891,29 @@
         "title": "IncomeTaxBandResponse",
         "type": "object"
       },
+      "IndustrySectionResponse": {
+        "description": "The industries of directly held stocks, sector by sector.",
+        "properties": {
+          "concentration": {
+            "$ref": "#/components/schemas/ConcentrationResponse",
+            "description": "How concentrated the industries are. `coverage` is the share held directly."
+          },
+          "sectors": {
+            "description": "Each sector with its industries, re-based to 100 within the sector.",
+            "items": {
+              "$ref": "#/components/schemas/SectorWeightResponse"
+            },
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "concentration",
+          "sectors"
+        ],
+        "title": "IndustrySectionResponse",
+        "type": "object"
+      },
       "InstrumentDetailsResponse": {
         "properties": {
           "exchange": {
@@ -3232,6 +3403,191 @@
           "target_id"
         ],
         "title": "ItemsSend",
+        "type": "object"
+      },
+      "LicenseKey": {
+        "properties": {
+          "key": {
+            "description": "The license key.",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "LicenseKey",
+        "type": "object"
+      },
+      "LicenseRequestResponse": {
+        "properties": {
+          "device_hash": {
+            "title": "Device Hash",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "device_hash",
+          "email",
+          "subject",
+          "message"
+        ],
+        "title": "LicenseRequestResponse",
+        "type": "object"
+      },
+      "LicenseResponse": {
+        "properties": {
+          "active": {
+            "description": "Whether the license unlocks any installed add-on.",
+            "title": "Active",
+            "type": "boolean"
+          },
+          "addons_installed": {
+            "title": "Addons Installed",
+            "type": "boolean"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "expires": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/LicensedFeatureResponse"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Such as ``ok`` or ``expired``.",
+            "title": "Status"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "trial",
+                  "pro"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "types": {
+            "description": "The license types that can be asked for.",
+            "items": {
+              "$ref": "#/components/schemas/LicenseTypeResponse"
+            },
+            "title": "Types",
+            "type": "array"
+          }
+        },
+        "required": [
+          "addons_installed",
+          "active",
+          "features",
+          "types"
+        ],
+        "title": "LicenseResponse",
+        "type": "object"
+      },
+      "LicenseTypeChoice": {
+        "properties": {
+          "type": {
+            "description": "One of the license types, such as ``trial``.",
+            "maxLength": 32,
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "LicenseTypeChoice",
+        "type": "object"
+      },
+      "LicenseTypeResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "LicenseTypeResponse",
+        "type": "object"
+      },
+      "LicensedFeatureResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unlocked": {
+            "title": "Unlocked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "unlocked"
+        ],
+        "title": "LicensedFeatureResponse",
         "type": "object"
       },
       "LiveQuoteResponse": {
@@ -4286,6 +4642,240 @@
         "title": "PieUpdate",
         "type": "object"
       },
+      "PortfolioRiskResponse": {
+        "properties": {
+          "anchored": {
+            "default": false,
+            "description": "The range allowed for this kind of instrument moved the measured level.",
+            "title": "Anchored",
+            "type": "boolean"
+          },
+          "beta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: movement against the market.",
+            "examples": [
+              1.08
+            ],
+            "title": "Beta"
+          },
+          "composition": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RiskCompositionResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: value by level.",
+            "title": "Composition"
+          },
+          "contributors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RiskContributorResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the holdings adding most to the volatility.",
+            "title": "Contributors"
+          },
+          "coverage": {
+            "description": "Percentage of that value the level is measured from.",
+            "title": "Coverage",
+            "type": "number"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the level means.",
+            "title": "Description"
+          },
+          "drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worst fall from a peak, in percent.",
+            "examples": [
+              24.9
+            ],
+            "title": "Drawdown"
+          },
+          "highest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: highest level its kind allows. Null when measured only.",
+            "examples": [
+              7
+            ],
+            "title": "Highest Level"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 (lowest risk) to 7, or null when not rated.",
+            "examples": [
+              5
+            ],
+            "title": "Level"
+          },
+          "limited_data": {
+            "default": false,
+            "description": "Too little history to measure.",
+            "title": "Limited Data",
+            "type": "boolean"
+          },
+          "lowest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: lowest level its kind allows. Null when measured only.",
+            "examples": [
+              4
+            ],
+            "title": "Lowest Level"
+          },
+          "name": {
+            "description": "The level's name, or the not rated name.",
+            "examples": [
+              "Elevated"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "pro_locked": {
+            "description": "True when the Pro fields need a licensed add-on.",
+            "title": "Pro Locked",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "What decided the level, or why there is none.",
+            "enum": [
+              "volatility",
+              "drawdown",
+              "anchor",
+              "typical",
+              "fixed",
+              "no_history",
+              "limited_history",
+              "low_coverage"
+            ],
+            "examples": [
+              "volatility"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "total": {
+            "description": "Value of the priced holdings, in the user's currency.",
+            "title": "Total",
+            "type": "number"
+          },
+          "type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: the kind of instrument it is rated as.",
+            "examples": [
+              "Individual shares"
+            ],
+            "title": "Type Label"
+          },
+          "unrated": {
+            "description": "Holdings left out of the level, with why.",
+            "items": {
+              "$ref": "#/components/schemas/UnratedHoldingResponse"
+            },
+            "title": "Unrated",
+            "type": "array"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yearly volatility in percent.",
+            "examples": [
+              17.4
+            ],
+            "title": "Volatility"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskWindowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history measured. Null without history."
+          }
+        },
+        "required": [
+          "level",
+          "name",
+          "reason",
+          "total",
+          "coverage",
+          "unrated",
+          "pro_locked"
+        ],
+        "title": "PortfolioRiskResponse",
+        "type": "object"
+      },
       "PressureResponse": {
         "properties": {
           "buyers": {
@@ -4812,6 +5402,296 @@
           "password"
         ],
         "title": "Registration",
+        "type": "object"
+      },
+      "RiskCompositionResponse": {
+        "properties": {
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 to 7, or null for the not rated holdings.",
+            "title": "Level"
+          },
+          "name": {
+            "examples": [
+              "Elevated"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "percent": {
+            "description": "Share of the total value, 0 to 100.",
+            "title": "Percent",
+            "type": "number"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "level",
+          "name",
+          "value",
+          "percent"
+        ],
+        "title": "RiskCompositionResponse",
+        "type": "object"
+      },
+      "RiskContributorResponse": {
+        "properties": {
+          "contribution": {
+            "description": "Share of the combined volatility, in percent.",
+            "title": "Contribution",
+            "type": "number"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "percent": {
+            "description": "Share of the total value, 0 to 100.",
+            "title": "Percent",
+            "type": "number"
+          },
+          "symbol": {
+            "examples": [
+              "MSFT"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "percent",
+          "contribution"
+        ],
+        "title": "RiskContributorResponse",
+        "type": "object"
+      },
+      "RiskResponse": {
+        "description": "A risk level from past price movements. Guidance only, not advice.",
+        "properties": {
+          "anchored": {
+            "default": false,
+            "description": "The range allowed for this kind of instrument moved the measured level.",
+            "title": "Anchored",
+            "type": "boolean"
+          },
+          "beta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: movement against the market.",
+            "examples": [
+              1.08
+            ],
+            "title": "Beta"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the level means.",
+            "title": "Description"
+          },
+          "drawdown": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Worst fall from a peak, in percent.",
+            "examples": [
+              24.9
+            ],
+            "title": "Drawdown"
+          },
+          "highest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: highest level its kind allows. Null when measured only.",
+            "examples": [
+              7
+            ],
+            "title": "Highest Level"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 (lowest risk) to 7, or null when not rated.",
+            "examples": [
+              5
+            ],
+            "title": "Level"
+          },
+          "limited_data": {
+            "default": false,
+            "description": "Too little history to measure.",
+            "title": "Limited Data",
+            "type": "boolean"
+          },
+          "lowest_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: lowest level its kind allows. Null when measured only.",
+            "examples": [
+              4
+            ],
+            "title": "Lowest Level"
+          },
+          "name": {
+            "description": "The level's name, or the not rated name.",
+            "examples": [
+              "Elevated"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "description": "What decided the level, or why there is none.",
+            "enum": [
+              "volatility",
+              "drawdown",
+              "anchor",
+              "typical",
+              "fixed",
+              "no_history",
+              "limited_history",
+              "low_coverage"
+            ],
+            "examples": [
+              "volatility"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Holdings only: the kind of instrument it is rated as.",
+            "examples": [
+              "Individual shares"
+            ],
+            "title": "Type Label"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yearly volatility in percent.",
+            "examples": [
+              17.4
+            ],
+            "title": "Volatility"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskWindowResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history measured. Null without history."
+          }
+        },
+        "required": [
+          "level",
+          "name",
+          "reason"
+        ],
+        "title": "RiskResponse",
+        "type": "object"
+      },
+      "RiskWindowResponse": {
+        "properties": {
+          "end": {
+            "description": "Last week measured.",
+            "examples": [
+              "2026-12-07"
+            ],
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "description": "First week measured.",
+            "examples": [
+              "2021-12-06"
+            ],
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "RiskWindowResponse",
         "type": "object"
       },
       "ScopeFieldResponse": {
@@ -5506,6 +6386,22 @@
       "SectorAllocationResponse": {
         "description": "The total value spread across sectors, with what is not in a sector kept apart.",
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest fund figures used were fetched; `null` without funds.",
+            "examples": [
+              "2026-09-30"
+            ],
+            "title": "As Of"
+          },
           "buckets": {
             "description": "`Fixed income`, `Cash` and `Other assets`, as shares of the total.",
             "items": {
@@ -5514,17 +6410,58 @@
             "title": "Buckets",
             "type": "array"
           },
+          "contributors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SectorContributorsResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the holdings behind each sector; `null` when locked.",
+            "title": "Contributors"
+          },
           "coverage": {
             "$ref": "#/components/schemas/CoverageResponse",
             "description": "How much of the value is classified."
           },
+          "industries": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndustrySectionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pro: the industry section; `null` when locked."
+          },
+          "pro_locked": {
+            "description": "Whether the Pro fields are withheld, as no licensed add-on supplies them.",
+            "title": "Pro Locked",
+            "type": "boolean"
+          },
+          "sector_concentration": {
+            "$ref": "#/components/schemas/ConcentrationResponse",
+            "description": "How concentrated the sectors are, with a label that is guidance only."
+          },
           "sectors": {
             "description": "Each sector, largest first, as a share of the value classified into sectors.",
             "items": {
-              "$ref": "#/components/schemas/SectorWeightResponse"
+              "$ref": "#/components/schemas/WeightResponse"
             },
             "title": "Sectors",
             "type": "array"
+          },
+          "stale": {
+            "default": false,
+            "description": "Whether those fund figures may be out of date.",
+            "title": "Stale",
+            "type": "boolean"
           },
           "total": {
             "description": "What everything counted is worth, in the user's currency.",
@@ -5548,9 +6485,38 @@
           "sectors",
           "buckets",
           "unclassified",
-          "coverage"
+          "coverage",
+          "sector_concentration",
+          "pro_locked"
         ],
         "title": "SectorAllocationResponse",
+        "type": "object"
+      },
+      "SectorContributorsResponse": {
+        "description": "The holdings that make up one sector.",
+        "properties": {
+          "contributors": {
+            "description": "Its holdings, largest first.",
+            "items": {
+              "$ref": "#/components/schemas/ContributionResponse"
+            },
+            "title": "Contributors",
+            "type": "array"
+          },
+          "sector": {
+            "description": "The sector.",
+            "examples": [
+              "Technology"
+            ],
+            "title": "Sector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "contributors"
+        ],
+        "title": "SectorContributorsResponse",
         "type": "object"
       },
       "SectorWeightResponse": {
@@ -5579,6 +6545,21 @@
             ],
             "title": "Percent",
             "type": "number"
+          },
+          "rounded_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`percent` rounded for display, so the shown shares total 100.",
+            "examples": [
+              100.0
+            ],
+            "title": "Rounded Percent"
           },
           "value": {
             "description": "What it is worth, in the user's currency.",
@@ -5738,6 +6719,22 @@
             ],
             "title": "News Days",
             "type": "integer"
+          },
+          "risk_view": {
+            "anyOf": [
+              {
+                "enum": [
+                  "single",
+                  "composition"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the risk of a pie or account is shown: one level, or the value by level (Pro). Left out, the stored choice is kept.",
+            "title": "Risk View"
           },
           "screener_show_all": {
             "anyOf": [
@@ -6119,6 +7116,17 @@
               }
             ],
             "title": "Return On Equity"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Risk level. Null when its history cannot be fetched."
           },
           "sharpe_ratio": {
             "anyOf": [
@@ -6611,6 +7619,64 @@
         "title": "UnclassifiedResponse",
         "type": "object"
       },
+      "UnratedHoldingResponse": {
+        "properties": {
+          "name": {
+            "default": "",
+            "title": "Name",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of the total value, 0 to 100.",
+            "title": "Percent"
+          },
+          "reason": {
+            "enum": [
+              "no_price",
+              "no_history",
+              "limited_history",
+              "no_exchange_rate"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "symbol": {
+            "examples": [
+              "NEWCO"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the holding has no price.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "symbol",
+          "value",
+          "percent",
+          "reason"
+        ],
+        "title": "UnratedHoldingResponse",
+        "type": "object"
+      },
       "UserResponse": {
         "properties": {
           "currency": {
@@ -6668,6 +7734,12 @@
             ],
             "description": "Profile picture as a data URL.",
             "title": "Picture"
+          },
+          "risk_view": {
+            "default": "single",
+            "description": "How the risk of a pie or account is shown.",
+            "title": "Risk View",
+            "type": "string"
           },
           "screener_show_all": {
             "default": false,
@@ -7150,6 +8222,21 @@
             "title": "Percent",
             "type": "number"
           },
+          "rounded_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`percent` rounded for display, so the shown shares total 100.",
+            "examples": [
+              100.0
+            ],
+            "title": "Rounded Percent"
+          },
           "value": {
             "description": "What it is worth, in the user's currency.",
             "examples": [
@@ -7513,6 +8600,140 @@
         "tags": [
           "v1",
           "isin"
+        ]
+      }
+    },
+    "/api/v1/license": {
+      "delete": {
+        "description": "Remove the installed key, which locks the Pro features again.",
+        "operationId": "delete_license_api_v1_license_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "No add-ons installed."
+          }
+        },
+        "summary": "Remove the license key",
+        "tags": [
+          "v1",
+          "license"
+        ]
+      },
+      "get": {
+        "description": "Return the installed add-ons and what the license unlocks.",
+        "operationId": "get_license_api_v1_license_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get the license status",
+        "tags": [
+          "v1",
+          "license"
+        ]
+      },
+      "put": {
+        "description": "Install a Trial or Pro key. A key that unlocks nothing on this device is refused (422).",
+        "operationId": "put_license_api_v1_license_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseKey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "No add-ons installed."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install a license key",
+        "tags": [
+          "v1",
+          "license"
+        ]
+      }
+    },
+    "/api/v1/license/request": {
+      "post": {
+        "description": "Return this device's ID and how to ask for a license. It needs no add-ons.",
+        "operationId": "request_new_license_api_v1_license_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseTypeChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseRequestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Prepare a license request",
+        "tags": [
+          "v1",
+          "license"
         ]
       }
     },
@@ -9716,9 +10937,89 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/risk": {
+      "get": {
+        "description": "Return the pie's risk level, from 1 to 7, with the figures behind it.\n\nToday's weights are applied to the holdings' past weekly returns in the user's currency.\nHoldings that cannot be measured are in `unrated`, and `coverage` says how much of the value\nwas. With too little of it the `level` is null and `reason` says why. Guidance only, not\nadvice.\n\nPro, with a licensed add-on: `composition` by level and the biggest `contributors`. Without it\n`pro_locked` is true and these are `null`.",
+        "operationId": "get_pie_risk_api_v1_users_me_accounts__account_id__pies__pie_id__risk_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioRiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a pie's risk level",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/sector-allocation": {
       "get": {
-        "description": "Return the pie's current value spread across sectors, and each sector's industries.\n\nETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.\nSector percentages are of the value classified into sectors. Bonds, cash, crypto and\ncommodities are in `buckets`. What cannot be classified is listed in `unclassified` with a\nreason, and `coverage` says how much of the value is in each.",
+        "description": "Return the pie's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.",
         "operationId": "get_pie_sector_allocation_api_v1_users_me_accounts__account_id__pies__pie_id__sector_allocation_get",
         "parameters": [
           {
@@ -10202,9 +11503,76 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/risk": {
+      "get": {
+        "description": "Return the account's risk level, from 1 to 7, with the figures behind it.\n\nToday's weights of every holding, direct and in pies, are applied to their past weekly returns\nin the user's currency. Holdings that cannot be measured are in `unrated`, and `coverage` says\nhow much of the value was. With too little of it the `level` is null and `reason` says why.\nGuidance only, not advice.\n\nPro, with a licensed add-on: `composition` by level and the biggest `contributors`. Without it\n`pro_locked` is true and these are `null`.",
+        "operationId": "get_account_risk_api_v1_users_me_accounts__account_id__risk_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioRiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an account's risk level",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/sector-allocation": {
       "get": {
-        "description": "Return the account's current value spread across sectors, and each sector's industries.\n\nETFs and mutual funds are spread by what they hold, their industry shown as `Via funds`.\nSector percentages are of the value classified into sectors. Bonds, cash, crypto and\ncommodities are in `buckets`. What cannot be classified is listed in `unclassified` with a\nreason, and `coverage` says how much of the value is in each.",
+        "description": "Return the account's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.",
         "operationId": "get_account_sector_allocation_api_v1_users_me_accounts__account_id__sector_allocation_get",
         "parameters": [
           {
@@ -12836,9 +14204,74 @@
         ]
       }
     },
+    "/api/v1/users/me/market/instruments/{symbol}/risk": {
+      "get": {
+        "description": "Return the risk level, from 1 to 7, with the figures behind it.\n\nIt is worked out from past weekly prices in the instrument's own currency and limited to the\nrange allowed for its kind. An instrument that cannot be rated answers with a null `level`,\nand `reason` says why. Guidance only, not advice.",
+        "operationId": "get_instrument_risk_api_v1_users_me_market_instruments__symbol__risk_get",
+        "parameters": [
+          {
+            "description": "Ticker.",
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "description": "Ticker.",
+              "examples": [
+                "AAPL"
+              ],
+              "maxLength": 20,
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No instrument with this symbol."
+          },
+          "422": {
+            "description": "Invalid search."
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an instrument's risk level",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
     "/api/v1/users/me/market/instruments/{symbol}/stats": {
       "get": {
-        "description": "Return market cap, P/E, beta, volatility, dividend figures and the day and 52-week ranges.",
+        "description": "Return market cap, P/E, beta, volatility, dividends, day/52-week ranges and risk level.",
         "operationId": "get_instrument_stats_api_v1_users_me_market_instruments__symbol__stats_get",
         "parameters": [
           {

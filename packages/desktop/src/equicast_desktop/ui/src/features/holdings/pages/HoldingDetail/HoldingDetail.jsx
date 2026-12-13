@@ -12,6 +12,7 @@ import { FundHoldingsCard } from '../../components/FundHoldingsCard/FundHoldings
 import { HoldingCompactBar } from '../../components/HoldingCompactBar/HoldingCompactBar.jsx';
 import { HoldingHeading } from '../../components/HoldingHeading/HoldingHeading.jsx';
 import { useHoldingAccounts } from '../../hooks/useHoldingAccounts.js';
+import { useHoldingRisk } from '../../hooks/useHoldingRisk.js';
 import { useScrolledPast } from '../../hooks/useScrolledPast.js';
 import { HoldingSummary } from '../../components/HoldingSummary/HoldingSummary.jsx';
 import { OwnedShares } from '../../components/OwnedShares/OwnedShares.jsx';
@@ -55,6 +56,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   const headingRef = useRef(null);
   const { rows, ownedRows, accounts, account, owned, pick, reload } = useHoldingAccounts(symbol);
   const live = useLiveQuote(symbol, user?.live_refresh_minutes ?? 5);
+  const risk = useHoldingRisk(symbol);
 
   const current = loaded?.symbol === symbol ? loaded : null;
   const instrument = current?.item ?? null;
@@ -108,6 +110,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
           instrument={instrument}
           marketOpen={marketOpen}
           account={account}
+          risk={risk}
           live={live}
           owned={owned}
           currency={user?.currency}
@@ -122,6 +125,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         accounts={accounts}
         account={account}
         onPick={pick}
+        risk={risk}
         live={live}
       />
       {owned && (

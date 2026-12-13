@@ -75,6 +75,8 @@ def _validate_market(settings: MarketSettings) -> None:
     for name, value, allowed in choices:
         if value not in allowed:
             raise ValidationError(f"{name} must be one of: {', '.join(map(str, allowed))}")
+    if settings.risk_view not in (None, "single", "composition"):
+        raise ValidationError("risk view must be one of: single, composition")
     if not MIN_LIVE_REFRESH_MINUTES <= settings.live_refresh_minutes <= MAX_LIVE_REFRESH_MINUTES:
         raise ValidationError(
             f"live refresh rate must be between {MIN_LIVE_REFRESH_MINUTES} "

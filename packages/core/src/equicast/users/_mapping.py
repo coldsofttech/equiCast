@@ -26,4 +26,5 @@ def _user_from_row(row: UserRow) -> User:
         live_refresh_minutes=row.live_refresh_minutes,
         default_period=row.default_period,
         screener_show_all=row.screener_show_all,
+        risk_view=row.risk_view,
     )

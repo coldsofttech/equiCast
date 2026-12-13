@@ -129,6 +129,14 @@ if TYPE_CHECKING:
         ImportRunTradeResponse as ImportRunTradeResponse,
         ImportTradeResponse as ImportTradeResponse,
     )
+    from equicast_api._schemas._v1._risk import (
+        PortfolioRiskResponse as PortfolioRiskResponse,
+        RiskCompositionResponse as RiskCompositionResponse,
+        RiskContributorResponse as RiskContributorResponse,
+        RiskResponse as RiskResponse,
+        RiskWindowResponse as RiskWindowResponse,
+        UnratedHoldingResponse as UnratedHoldingResponse,
+    )
     from equicast_api._schemas._v1._users._accounts._concentration import (
         ConcentrationResponse as ConcentrationResponse,
     )

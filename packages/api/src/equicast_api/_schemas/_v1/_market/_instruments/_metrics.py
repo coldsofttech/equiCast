@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from equicast_api._schemas._v1._risk import RiskResponse
+
 
 class CagrResponse(BaseModel):
     cagr: dict[str, float | None] = Field(
@@ -49,6 +51,9 @@ class StatsResponse(BaseModel):
     max_drawdown: float | None = Field(default=None)
     day: RangeResponse | None = Field(default=None, description="Today's low and high.")
     year: RangeResponse | None = Field(default=None, description="52-week low and high.")
+    risk: RiskResponse | None = Field(
+        default=None, description="Risk level. Null when its history cannot be fetched."
+    )
 
 
 class PressureResponse(BaseModel):

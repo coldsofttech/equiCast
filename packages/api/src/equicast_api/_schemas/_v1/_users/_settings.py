@@ -1,6 +1,6 @@
 """Models for the settings of ``/api/v1/users``."""
 
-from typing import Any
+from typing import Any, Literal
 
 from equicast.choices import (
     CURRENCY_CODES,
@@ -80,6 +80,14 @@ class SettingsUpdate(BaseModel):
         description=(
             "Whether the Screener also lists securities outside the scope, which have a price "
             "only. Left out, the stored choice is kept."
+        ),
+    )
+
+    risk_view: Literal["single", "composition"] | None = Field(
+        default=None,
+        description=(
+            "How the risk of a pie or account is shown: one level, or the value by level "
+            "(Pro). Left out, the stored choice is kept."
         ),
     )
 

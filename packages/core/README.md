@@ -77,7 +77,7 @@ as settings files.
 
 Everything a user interface or command line needs is public in `equicast`, grouped by feature
 (`equicast.users`, `equicast.pies`, `equicast.imports`, `equicast.integrations`,
-`equicast.market`, `equicast.screener`, `equicast.metrics` and more). You never need to import
+`equicast.market`, `equicast.screener`, `equicast.metrics`, `equicast.risk` and more). You never need to import
 anything that starts with an underscore.
 
 ## More
@@ -87,6 +87,7 @@ anything that starts with an underscore.
 - [Integrations](docs/integrations.md)
 - [Community lists](docs/community.md)
 - [Screener](docs/screener.md)
+- [Risk levels](docs/guides/python/risk.md)
 - [Development](docs/development.md)
 - [Testing](docs/testing.md)
 - [Security](docs/security.md)

@@ -17,3 +17,5 @@ def _apply_market(user: UserTable, settings: MarketSettings) -> None:
     user.live_refresh_minutes = settings.live_refresh_minutes
     if settings.screener_show_all is not None:
         user.screener_show_all = settings.screener_show_all
+    if settings.risk_view is not None:
+        user.risk_view = settings.risk_view

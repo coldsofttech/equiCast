@@ -9,6 +9,9 @@ describe('LicensePlans', () => {
       expect(screen.getByRole('columnheader', { name })).toBeTruthy();
     }
     expect(screen.getByRole('rowheader', { name: 'Industry allocation' })).toBeTruthy();
+    expect(
+      screen.getByRole('rowheader', { name: 'Risk composition by level and contributors' }),
+    ).toBeTruthy();
   });
 
   it('goes back when Back is clicked', () => {

@@ -8,6 +8,7 @@ import { HoldingDetail } from './HoldingDetail.jsx';
 const api = vi.hoisted(() => ({
   getInstrument: vi.fn(),
   getMarketStatus: vi.fn(),
+  getStats: vi.fn(),
   useLiveQuote: vi.fn(),
 }));
 vi.mock('../../../../api/instruments/index.js', () => api);
@@ -68,11 +69,19 @@ describe('HoldingDetail', () => {
     api.getInstrument.mockResolvedValue(instrument);
     api.getMarketStatus.mockResolvedValue({ open: true });
     api.useLiveQuote.mockReturnValue(null);
+    api.getStats.mockResolvedValue({ risk: null });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.clearAllMocks();
+  });
+
+  it('shows the risk chip among the heading badges', async () => {
+    api.getStats.mockResolvedValue({ risk: { level: 5, name: 'Elevated' } });
+    renderPage();
+    const chip = await screen.findByRole('button', { name: /Risk: Elevated/ });
+    expect(chip.closest('.holding-badges')).not.toBeNull();
   });
 
   it('shows a loading state until the instrument arrives', async () => {

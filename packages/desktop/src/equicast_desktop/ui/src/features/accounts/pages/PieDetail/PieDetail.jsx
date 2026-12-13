@@ -18,7 +18,8 @@ import {
   listPies,
   replacePieHoldings,
 } from '../../../../api/accounts/index.js';
-import { getInstrument } from '../../../../api/instruments/index.js';
+import { useInstrumentLookup } from '../../hooks/useInstrumentLookup.js';
+import { useRiskChip } from '../../hooks/useRiskChip.jsx';
 import { AllocationEditor } from '../../components/AllocationEditor/AllocationEditor.jsx';
 import { PieMoveForm } from '../../components/PieMoveForm/PieMoveForm.jsx';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
@@ -56,7 +57,7 @@ const percent = (value, suffix = '%') => (value === null ? '—' : `${value.toFi
  * One pie: its holdings with each target allocation, actual weight and drift. Read-only.
  *
  * @param {object} props
- * @param {{ id: number, currency?: string, live_refresh_minutes?: number, default_period?: string }} props.user
+ * @param {{ id: number, currency?: string, live_refresh_minutes?: number, default_period?: string, risk_view?: string }} props.user
  * @param {boolean} [props.balancesHidden]
  */
 export function PieDetail({ user, balancesHidden = false }) {
@@ -141,47 +142,8 @@ export function PieDetail({ user, balancesHidden = false }) {
     };
   }, [accountId, pieId, version]);
 
-  // Holdings the account does not hold have no details yet (including ones just allocated): look
-  // each one up once, retrying, since the market can be slow the first time it sees a symbol.
-  const requested = useRef(/** @type {Set<string>} */ (new Set()));
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
-    const missing = holdings
-      .map((item) => item.symbol)
-      .filter((symbol) => !Object.hasOwn(instruments, symbol) && !requested.current.has(symbol));
-    missing.forEach((symbol) => requested.current.add(symbol));
-    /** @param {string} symbol @param {number} [attempts] */
-    const lookup = async (symbol, attempts = 3) => {
-      try {
-        return await getInstrument(symbol);
-      } catch (err) {
-        if (attempts <= 1 || !mounted.current) throw err;
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        return lookup(symbol, attempts - 1);
-      }
-    };
-    missing.forEach((symbol) => {
-      lookup(symbol)
-        .then((item) => {
-          if (!mounted.current) return;
-          setInstruments((existing) => ({
-            ...existing,
-            [symbol]: {
-              name: item.name,
-              icon_url: item.icon_url,
-              instrument_type: item.quote_type,
-            },
-          }));
-        })
-        .catch(() => requested.current.delete(symbol));
-    });
-  }, [holdings, instruments]);
+  useInstrumentLookup(holdings, instruments, setInstruments);
+  const chip = useRiskChip(accountId, pieId, holdings, holdings, user.risk_view);
 
   // Show the compact header once the page heading has scrolled out of view.
   useEffect(() => {
@@ -245,6 +207,7 @@ export function PieDetail({ user, balancesHidden = false }) {
           <Icon name={pie.icon} size={28} />
           <span className="pie-compact-name">{pie.name}</span>
           {accountName && <span className="chip">{accountName}</span>}
+          {chip}
           <span className="pie-compact-figures">
             <strong>{balancesHidden ? hidden : money(value)}</strong>
             <span className={profitClass(profit, 'muted')}>
@@ -257,6 +220,7 @@ export function PieDetail({ user, balancesHidden = false }) {
         headingRef={headingRef}
         pie={pie}
         accountName={accountName}
+        risk={chip}
         currency={currency}
         count={stats.count}
         summary={summary}

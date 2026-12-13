@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 _BUNDLE = "equicast-bundle-pro"
-_ADDON = "equicast-addon-diversification"
+_ADDONS = ("equicast-addon-diversification", "equicast-addon-risk")
 _RUNTIME = "equicast-entitlements"
 
 
@@ -55,12 +55,12 @@ def _uv(*args: str | Path, cwd: Path) -> None:
 
 
 def _build(wheels: Path) -> None:
-    """Build the licensing runtime, the add-on and the bundle into ``wheels``."""
+    """Build the licensing runtime, the add-ons and the bundle into ``wheels``."""
     premium = _checkout("equiCast-Premium", "EQUICAST_PREMIUM_PATH")
     entitlements = _checkout("equiCast-Entitlements", "EQUICAST_ENTITLEMENTS_PATH")
     wheels.mkdir(parents=True, exist_ok=True)
     # Old wheels of these packages would otherwise compete with the new ones.
-    for name in (_BUNDLE, _ADDON, _RUNTIME):
+    for name in (_BUNDLE, *_ADDONS, _RUNTIME):
         for old in wheels.glob(f"{name.replace('-', '_')}-*.whl"):
             old.unlink()
     _uv("build", "--wheel", entitlements / "runtime", "--out-dir", wheels, cwd=entitlements)
@@ -71,7 +71,7 @@ def _build_premium(premium: Path, wheels: Path) -> None:
     """Build every Premium add-on and bundle into its ``dist``, then copy the ones needed."""
     import shutil
 
-    patterns = [f"{name.replace('-', '_')}-*.whl" for name in (_ADDON, _BUNDLE)]
+    patterns = [f"{name.replace('-', '_')}-*.whl" for name in (*_ADDONS, _BUNDLE)]
     dist = premium / "dist"
     for pattern in patterns:
         for old in dist.glob(pattern):
@@ -85,7 +85,7 @@ def _build_premium(premium: Path, wheels: Path) -> None:
 
 
 def _install(wheels: Path) -> None:
-    fresh = [arg for name in (_BUNDLE, _ADDON, _RUNTIME) for arg in ("--reinstall-package", name)]
+    fresh = [arg for name in (_BUNDLE, *_ADDONS, _RUNTIME) for arg in ("--reinstall-package", name)]
     _uv("pip", "install", "--find-links", wheels, *fresh, _BUNDLE, cwd=_root())
 
 
@@ -107,7 +107,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.remove:
-        _uv("pip", "uninstall", _BUNDLE, _ADDON, _RUNTIME, cwd=_root())
+        _uv("pip", "uninstall", _BUNDLE, *_ADDONS, _RUNTIME, cwd=_root())
         return 0
     wheels = args.wheels.resolve()
     _build(wheels)

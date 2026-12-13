@@ -133,6 +133,14 @@ _EXPORTS = {
         "PieResponse",
         "PieUpdate",
     ),
+    "equicast_api._schemas._v1._risk": (
+        "PortfolioRiskResponse",
+        "RiskCompositionResponse",
+        "RiskContributorResponse",
+        "RiskResponse",
+        "RiskWindowResponse",
+        "UnratedHoldingResponse",
+    ),
     "equicast_api._schemas._v1._whoami": ("WhoAmIResponse",),
 }
 _MODULE_OF = {name: module for module, names in _EXPORTS.items() for name in names}

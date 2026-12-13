@@ -1,0 +1,79 @@
+.risk-composition {
+  align-self: stretch;
+}
+
+.risk-composition svg {
+  width: 100%;
+  height: 0.9rem;
+  border-radius: 999px;
+}
+
+.risk-composition ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.risk-composition li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.risk-swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+}
+
+.risk-composition [data-level='1'] {
+  fill: var(--gain);
+  background: var(--gain);
+  opacity: 0.6;
+}
+
+.risk-composition [data-level='2'] {
+  fill: var(--gain);
+  background: var(--gain);
+  opacity: 1;
+}
+
+.risk-composition [data-level='3'] {
+  fill: var(--warning);
+  background: var(--warning);
+  opacity: 0.5;
+}
+
+.risk-composition [data-level='4'] {
+  fill: var(--warning);
+  background: var(--warning);
+  opacity: 0.75;
+}
+
+.risk-composition [data-level='5'] {
+  fill: var(--warning);
+  background: var(--warning);
+  opacity: 1;
+}
+
+.risk-composition [data-level='6'] {
+  fill: var(--loss);
+  background: var(--loss);
+  opacity: 0.7;
+}
+
+.risk-composition [data-level='7'] {
+  fill: var(--loss);
+  background: var(--loss);
+  opacity: 1;
+}
+
+.risk-composition [data-level='none'] {
+  fill: var(--muted);
+  background: var(--muted);
+  opacity: 0.5;
+}
