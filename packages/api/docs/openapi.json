@@ -9754,7 +9754,7 @@
         ]
       },
       "post": {
-        "description": "Record a buy or sell and bring the holding's quantity and average price up to date.",
+        "description": "Record a buy or sell and bring the holding's quantity and average price up to date.\n\nThe price is in the currency the listing quotes, so pence for a `GBp` listing.",
         "operationId": "add_transaction_api_v1_users_me_accounts__account_id__holdings__ticker__transactions_post",
         "parameters": [
           {
@@ -9777,6 +9777,17 @@
             "schema": {
               "title": "Ticker",
               "type": "string"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
             }
           }
         ],
@@ -9880,7 +9891,7 @@
         ]
       },
       "put": {
-        "description": "Change a trade; its earlier values are kept for audit.",
+        "description": "Change a trade; its earlier values are kept for audit.\n\nThe price is in the currency the trade was recorded in, or else the listing's. Send `pie_id`\nto move the trade to a pie, or 0 for the account; leave it out to keep it where it is.",
         "operationId": "change_transaction_api_v1_users_me_accounts__account_id__holdings__ticker__transactions__transaction_id__put",
         "parameters": [
           {
@@ -9912,6 +9923,17 @@
             "schema": {
               "title": "Transaction Id",
               "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
             }
           }
         ],
