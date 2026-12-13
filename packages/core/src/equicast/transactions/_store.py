@@ -121,8 +121,11 @@ class _TransactionStore:
         price: float,
         fx_rate: float | None = None,
         pie_id: int = 0,
+        currency: str | None = None,
     ) -> int:
         """Record a trade, in the account or one of its pies, and return its id.
+
+        ``price`` is in ``currency``, the one the listing quotes (pence for ``GBp``).
 
         Raises:
             ValidationError: If a value is invalid or a sell would leave a negative quantity.
@@ -133,7 +136,7 @@ class _TransactionStore:
 
         trade_date, side = _validate(trade_date, side, quantity, price, fx_rate)
         self._require_account(user_id, account_id)
-        change = _Change(trade_date, side, quantity, price, fx_rate)
+        change = _Change(trade_date, side, quantity, price, fx_rate, currency)
         return self._trades.add(account_id, ticker, pie_id, change, _now())
 
     def update(
@@ -147,8 +150,12 @@ class _TransactionStore:
         quantity: float,
         price: float,
         fx_rate: float | None = None,
+        currency: str | None = None,
+        pie_id: int | None = None,
     ) -> None:
         """Change a trade, keeping its earlier values for audit.
+
+        ``pie_id`` moves it to that pie, or to the account when 0.
 
         Raises:
             ValidationError: If a value is invalid or a sell would leave a negative quantity.
@@ -161,7 +168,9 @@ class _TransactionStore:
 
         trade_date, side = _validate(trade_date, side, quantity, price, fx_rate)
         self._require_account(user_id, account_id)
-        change = _Change(trade_date, side, quantity, price, fx_rate)
+        if pie_id and pie_id not in self._trades.pie_names(account_id):
+            raise NotFoundError("pie not found")
+        change = _Change(trade_date, side, quantity, price, fx_rate, currency, pie_id)
         if self._trades.update(account_id, ticker, trade_id, change, _now()) is None:
             raise NotFoundError("transaction not found")
 

@@ -9,9 +9,11 @@ import {
 } from '../../../api/accounts/index.js';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
 import { TransactionFilter } from './TransactionFilter.jsx';
+import { DeleteTransaction } from './DeleteTransaction.jsx';
 import { TransactionForm } from './TransactionForm.jsx';
 import { TransactionHead } from './TransactionHead.jsx';
 import { TransactionRow } from './TransactionRow.jsx';
+import { useTradePies } from './useTradePies.js';
 import { PAGE_SIZE, useTransactions } from './useTransactions.js';
 
 /**
@@ -51,6 +53,7 @@ export function Transactions({
   );
   const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
+  const places = useTradePies(accountId, editing !== null && !pieId ? symbol : undefined);
   if (accountId === undefined) return null;
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -73,8 +76,14 @@ export function Transactions({
           website: found.website,
         });
       }
+      if (values.pie_id === 0 && places.missing) {
+        await createHolding(accountId, places.missing);
+      }
       await addTransaction(accountId, picked, pieId ? { ...values, pie_id: pieId } : values);
     } else if (editing) {
+      if (values.pie_id === 0 && places.missing) {
+        await createHolding(accountId, places.missing);
+      }
       await changeTransaction(accountId, editing.ticker ?? picked, editing.id, values);
     }
     done();
@@ -178,7 +187,8 @@ export function Transactions({
               trade={editing === 'new' ? null : editing}
               symbol={symbol}
               choices={symbol ? undefined : choices}
-              pies={symbol || pieId ? undefined : pies}
+              pies={pieId ? undefined : symbol ? places.pies : pies}
+              defaultPie={places.defaultPie}
               currency={marketCurrency}
               userCurrency={currency}
               onSubmit={save}
@@ -186,31 +196,14 @@ export function Transactions({
           )}
         </div>
       </Spotlight>
-      <Spotlight open={deleting !== null} label="Delete transaction" onClose={closeDelete}>
-        <div className="spotlight-confirm">
-          <h2>Delete transaction</h2>
-          <p>
-            This removes the {deleting?.side === 'BUY' ? 'buy' : 'sell'} of{' '}
-            <strong>
-              {deleting?.quantity} {deleting?.ticker ?? symbol}
-            </strong>{' '}
-            and works out the holding again. A copy is kept for audit.
-          </p>
-          {deleteError && (
-            <p className="login-error" role="alert">
-              {deleteError}
-            </p>
-          )}
-          <div className="profile-actions">
-            <button type="button" className="settings-delete" disabled={busy} onClick={remove}>
-              Delete transaction
-            </button>
-            <button type="button" className="button-outline" data-autofocus onClick={closeDelete}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      </Spotlight>
+      <DeleteTransaction
+        trade={deleting}
+        symbol={symbol}
+        error={deleteError}
+        busy={busy}
+        onRemove={remove}
+        onClose={closeDelete}
+      />
     </section>
   );
 }

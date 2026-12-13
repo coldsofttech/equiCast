@@ -4,6 +4,11 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Fixed
+
+- `transactions.update` takes `pie_id` to move a trade, and a trade on an account that lacks the holding now creates it.
+- `transactions.add` and `update` take the listing's `currency`, so a price in pence is costed in pounds.
+
 - Users can store how pie and account risk is shown: one level or by composition.
 
 ### Licensing

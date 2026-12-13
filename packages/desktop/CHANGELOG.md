@@ -4,6 +4,11 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ## [Unreleased]
 
+### Fixed
+
+- A holding's transaction forms let you choose the account or a pie, including when editing.
+- Trades on pence-priced holdings show the right average price, invested amount and profit or loss, and the chart draws the average in pence.
+
 ### Added
 
 - See the risk of a pie or account in its header, and choose in Settings between one level and the value by level (Pro).

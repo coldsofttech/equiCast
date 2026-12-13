@@ -59,10 +59,20 @@ class Transactions:
         price: float,
         fx_rate: float | None = None,
         pie_id: int = 0,
+        currency: str | None = None,
     ) -> int:
-        """Record a transaction and return its id."""
+        """Record a transaction priced in the listing's ``currency`` and return its id."""
         return self._store.add(
-            self._scope.id, account_id, ticker, trade_date, side, quantity, price, fx_rate, pie_id
+            self._scope.id,
+            account_id,
+            ticker,
+            trade_date,
+            side,
+            quantity,
+            price,
+            fx_rate,
+            pie_id,
+            currency,
         )
 
     def update(
@@ -75,8 +85,10 @@ class Transactions:
         quantity: float,
         price: float,
         fx_rate: float | None = None,
+        currency: str | None = None,
+        pie_id: int | None = None,
     ) -> None:
-        """Change a transaction."""
+        """Change a transaction; ``pie_id`` moves it to a pie, or to the account when 0."""
         self._store.update(
             self._scope.id,
             account_id,
@@ -87,6 +99,8 @@ class Transactions:
             quantity,
             price,
             fx_rate,
+            currency,
+            pie_id,
         )
 
     def delete(self, account_id: int, ticker: str, trade_id: int) -> None:

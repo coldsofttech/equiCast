@@ -50,6 +50,10 @@ class _Change(NamedTuple):
     quantity: float
     price: float
     fx_rate: float | None
+    #: The currency the listing quotes in, when the caller knows it.
+    currency: str | None = None
+    #: Where an edit moves the trade: a pie, 0 for the account, ``None`` to leave it.
+    pie_id: int | None = None
 
 
 def _cost(change: _Change, currency: str, fees: float) -> float:

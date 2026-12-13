@@ -104,7 +104,7 @@ class TransactionRepository(_TransactionLedger):
 
         with self._database.session() as session:
             self._keep_opening(session, account_id, ticker, pie_id)
-            currency = self._currency(session, account_id, ticker)
+            currency = change.currency or self._currency(session, account_id, ticker)
             row = TransactionTable(
                 user_id=self._user(session, account_id),
                 account_id=account_id,
@@ -145,9 +145,15 @@ class TransactionRepository(_TransactionLedger):
             fees = (row.sdrt or 0.0) + (row.fx_fee or 0.0)
             row.trade_date, row.side = change.trade_date, change.side
             row.quantity, row.price, row.fx_rate = change.quantity, change.price, change.fx_rate
-            row.cost_price = _cost(change, row.currency or "", fees)
+            row.currency = row.currency or change.currency or ""
+            row.cost_price = _cost(change, row.currency, fees)
             row.edited_at = now
-            self._recompute(session, account_id, ticker, row.pie_id)
+            source = row.pie_id
+            if change.pie_id is not None and change.pie_id != source:
+                self._move(session, row, change.pie_id)
+            self._recompute(session, account_id, ticker, source)
+            if row.pie_id != source:
+                self._recompute(session, account_id, ticker, row.pie_id)
             session.commit()
             return row.id
 

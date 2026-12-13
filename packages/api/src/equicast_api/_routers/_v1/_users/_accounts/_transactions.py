@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal
 from fastapi import APIRouter, HTTPException, Query, status
 
 from equicast_api._routers._v1._ids import AccountId
+from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1._users._accounts._transactions import (
     TransactionCreated,
     TransactionOriginalResponse,
@@ -95,8 +96,12 @@ def add_transaction(
     ticker: str,
     body: TransactionWrite,
     session: CurrentSession,
+    valuer: Valued,
 ) -> TransactionCreated:
-    """Record a buy or sell and bring the holding's quantity and average price up to date."""
+    """Record a buy or sell and bring the holding's quantity and average price up to date.
+
+    The price is in the currency the listing quotes, so pence for a `GBp` listing.
+    """
     from equicast import NotFoundError, ValidationError
 
     try:
@@ -109,6 +114,7 @@ def add_transaction(
             body.price,
             body.fx_rate,
             body.pie_id,
+            valuer.quoted_currency(ticker),
         )
     except (NotFoundError, ValidationError) as exc:
         raise _fail(exc) from exc
@@ -122,8 +128,13 @@ def change_transaction(
     transaction_id: int,
     body: TransactionWrite,
     session: CurrentSession,
+    valuer: Valued,
 ) -> None:
-    """Change a trade; its earlier values are kept for audit."""
+    """Change a trade; its earlier values are kept for audit.
+
+    The price is in the currency the trade was recorded in, or else the listing's. Send `pie_id`
+    to move the trade to a pie, or 0 for the account; leave it out to keep it where it is.
+    """
     from equicast import NotFoundError, ValidationError
 
     try:
@@ -136,6 +147,8 @@ def change_transaction(
             body.quantity,
             body.price,
             body.fx_rate,
+            valuer.quoted_currency(ticker),
+            body.pie_id if "pie_id" in body.model_fields_set else None,
         )
     except (NotFoundError, ValidationError) as exc:
         raise _fail(exc) from exc

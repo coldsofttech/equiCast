@@ -24,7 +24,10 @@ equiCast comes in two editions:
 ## What you can do
 
 - Create user accounts with a password, and reset a forgotten one with security questions
-- Keep investment accounts, pies and holdings, with target allocations and your trades
+- Keep investment accounts, pies and holdings, with target allocations and your trades,
+  and move a trade between an account and its pies
+- Enter trade prices as the market quotes them, such as pence for London shares, and see costs
+  and profit or loss in your currency
 - Import positions and trades from a CSV file or a Trading 212 export, and review the problems
 - Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
   history, dividends, news and company profiles
