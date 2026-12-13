@@ -6720,6 +6720,22 @@
             "title": "News Days",
             "type": "integer"
           },
+          "risk_view": {
+            "anyOf": [
+              {
+                "enum": [
+                  "single",
+                  "composition"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the risk of a pie or account is shown: one level, or the value by level (Pro). Left out, the stored choice is kept.",
+            "title": "Risk View"
+          },
           "screener_show_all": {
             "anyOf": [
               {
@@ -7718,6 +7734,12 @@
             ],
             "description": "Profile picture as a data URL.",
             "title": "Picture"
+          },
+          "risk_view": {
+            "default": "single",
+            "description": "How the risk of a pie or account is shown.",
+            "title": "Risk View",
+            "type": "string"
           },
           "screener_show_all": {
             "default": false,

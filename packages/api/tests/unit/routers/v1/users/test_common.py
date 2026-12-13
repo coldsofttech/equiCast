@@ -56,6 +56,7 @@ def test_user_response_copies_every_field() -> None:
         "live_refresh_minutes": 15,
         "default_period": "1Y",
         "screener_show_all": False,
+        "risk_view": "single",
     }
 
 

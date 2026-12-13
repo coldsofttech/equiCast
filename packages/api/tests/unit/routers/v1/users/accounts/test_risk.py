@@ -59,13 +59,19 @@ def test_pro_fields_come_from_the_addon(
 ) -> None:
     _priced(market)
     data = {
-        "composition": [{"level": 5, "name": "Elevated", "value": 14.0, "percent": 100.0}],
-        "contributors": [{"symbol": "AAPL", "level": 5, "percent": 100.0, "contribution": 100.0}],
+        "composition": [{"level": 5, "value": 14.0, "share": 100.0}],
+        "contributors": [{"symbol": "AAPL", "level": 5, "weight": 100.0, "contribution": 100.0}],
     }
     monkeypatch.setattr(equicast.risk, "risk_insights", lambda found: data)
     body = client.get(f"{BASE}/{ids[0]}/risk").json()
     assert not body["pro_locked"]
-    assert body["composition"][0]["level"] == 5
+    assert body["composition"][0] == {
+        "level": 5,
+        "name": "Elevated",
+        "value": 14.0,
+        "percent": 100.0,
+    }
+    assert body["contributors"][0]["percent"] == 100.0
     assert body["contributors"][0]["symbol"] == "AAPL"
 
 

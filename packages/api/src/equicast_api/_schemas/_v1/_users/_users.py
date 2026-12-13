@@ -21,6 +21,9 @@ class UserResponse(BaseModel):
         default=False,
         description="Whether the Screener also lists securities outside the scope.",
     )
+    risk_view: str = Field(
+        default="single", description="How the risk of a pie or account is shown."
+    )
 
 
 class ProfileUpdate(BaseModel):

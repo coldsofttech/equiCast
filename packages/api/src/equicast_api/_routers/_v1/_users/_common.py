@@ -62,4 +62,5 @@ def user_response(user: User) -> UserResponse:
         live_refresh_minutes=user.live_refresh_minutes,
         default_period=user.default_period,
         screener_show_all=user.screener_show_all,
+        risk_view=user.risk_view,
     )

@@ -80,6 +80,18 @@ def test_the_screener_choice_is_kept_unless_it_is_sent(
     assert hidden.json()["screener_show_all"] is False
 
 
+def test_the_risk_view_is_kept_unless_it_is_sent(
+    client: TestClient, make_user: Callable[..., Any]
+) -> None:
+    user = make_user()
+    chosen = client.put(url(user.id, "/settings"), json={**SETTINGS, "risk_view": "composition"})
+    assert chosen.json()["risk_view"] == "composition"
+    kept = client.put(url(user.id, "/settings"), json=SETTINGS)
+    assert kept.json()["risk_view"] == "composition"
+    wrong = client.put(url(user.id, "/settings"), json={**SETTINGS, "risk_view": "other"})
+    assert wrong.status_code == 422
+
+
 def test_settings_are_stored(
     client: TestClient, make_user: Callable[..., Any], equicast: EquiCast
 ) -> None:

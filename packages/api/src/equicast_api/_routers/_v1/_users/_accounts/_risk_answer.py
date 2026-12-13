@@ -103,6 +103,13 @@ def _unrated(item: PortfolioHolding, unconverted: set[str]) -> UnratedHoldingRes
     )
 
 
+def _level_name(level: int | None) -> str:
+    from equicast.risk import risk_config
+
+    config = risk_config()
+    return config.not_rated if level is None else config.levels[level - 1].name
+
+
 def _insights(
     found: PortfolioRisk,
 ) -> tuple[list[RiskCompositionResponse], list[RiskContributorResponse]] | None:
@@ -116,10 +123,21 @@ def _insights(
         return None
     try:
         return (
-            [RiskCompositionResponse.model_validate(row) for row in data["composition"]],
-            [RiskContributorResponse.model_validate(row) for row in data["contributors"]],
+            [
+                RiskCompositionResponse(
+                    level=row["level"],
+                    name=_level_name(row["level"]),
+                    value=row["value"],
+                    percent=row["share"],
+                )
+                for row in data["composition"]
+            ],
+            [
+                RiskContributorResponse.model_validate({**row, "percent": row["weight"]})
+                for row in data["contributors"]
+            ],
         )
-    except KeyError, TypeError, ValueError:
+    except IndexError, KeyError, TypeError, ValueError:
         # An add-on that answers in another shape must not break the free answer.
         import logging
 
