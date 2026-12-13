@@ -12,6 +12,7 @@ from equicast._exports import _EXPORTS
 __version__ = "0.1.0"
 
 if TYPE_CHECKING:
+    from equicast._addon_benchmark import benchmark_available, benchmark_history
     from equicast._addon_heatmap import heatmap_insights
     from equicast._addon_ui import AddonUi, addon_ui, addon_ui_file
     from equicast._addons import diversification_insights, use_addons_dir
@@ -152,6 +153,8 @@ __all__ = [
     "addon_ui",
     "addon_ui_file",
     "asset_class",
+    "benchmark_available",
+    "benchmark_history",
     "by_group",
     "by_sector",
     "cap_band",

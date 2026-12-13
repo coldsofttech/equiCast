@@ -23,6 +23,7 @@ import {
   toIntradayBars,
 } from '../price/helpers/priceSeries.js';
 import { useSeries } from './useSeries.js';
+import { useValueCompare } from './useValueCompare.js';
 import { ValueComparePicker } from './ValueComparePicker.jsx';
 
 const { maxPoints: MAX_POINTS } = config.charts.price;
@@ -60,9 +61,7 @@ export function ValueChart({
   const { bars, error } = useSeries(loadDaily, toBars);
   const [mode, setMode] = useState('Line');
   const [chosenPeriod, setPeriod] = useState(defaultPeriod);
-  const [compare, setCompare] = useState(
-    /** @type {{ id: string, label: string } | null} */ (null),
-  );
+  const { compare, setCompare, compareSeries } = useValueCompare(loadCompare);
   const [showInvested, setShowInvested] = useState(false);
   const [hover, setHover] = useState(/** @type {number | null} */ (null));
   const svgRef = useRef(/** @type {SVGSVGElement | null} */ (null));
@@ -81,11 +80,6 @@ export function ValueChart({
   const intraday = useSeries(intradayFetcher, toIntradayBars, refreshMinutes);
   const intradayBars = intraday.bars ?? NO_BARS;
 
-  const compareFetcher = useMemo(
-    () => (compare && loadCompare ? () => loadCompare(compare.id) : null),
-    [compare, loadCompare],
-  );
-  const compareSeries = useSeries(compareFetcher, toBars);
   const comparing = Boolean(compare && compareSeries.bars && !hourlyPeriod);
 
   // The day view is the last 24 hours up to now, fixed whenever new data or a period arrives.
@@ -143,10 +137,13 @@ export function ValueChart({
     return () => observer.disconnect();
   }, [ready]);
 
-  const pick = useCallback((/** @type {{ id: string, label: string }} */ item) => {
-    setCompare(item);
-    setHover(null);
-  }, []);
+  const pick = useCallback(
+    (/** @type {{ id: string, label: string }} */ item) => {
+      setCompare(item);
+      setHover(null);
+    },
+    [setCompare],
+  );
 
   if (error) {
     return (

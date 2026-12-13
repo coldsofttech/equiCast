@@ -99,6 +99,22 @@ It returns a dictionary by symbol with `fund`, `sector`, `industry`, `risk_level
 `month` and `year` price returns in %. A `MarketDataError` or `ValueError` from your functions
 leaves that figure empty. It returns `None` without a licensed add-on, or if the add-on fails.
 
+## Pro index comparison
+
+Comparing a holding, pie or account with a market index needs the `benchmark` add-on.
+
+```python
+from equicast import benchmark_available, benchmark_history
+
+if benchmark_available():
+    bars = benchmark_history("^GSPC", my_history)
+```
+
+| Name | Notes |
+|---|---|
+| `benchmark_available()` | Whether a licensed add-on is installed |
+| `benchmark_history(symbol, history)` | What your `history(symbol)` returns, or `None` without a licensed add-on. Errors from `history` are passed on |
+
 ## Add-on screens
 
 An add-on can bring its own screen for an app to load.

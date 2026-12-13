@@ -1,8 +1,16 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { getBenchmarkHistory, getBenchmarkStatus } from '../../api/benchmark/index.js';
+import { searchMarket } from '../../api/instruments/index.js';
 import { ValueChart } from './ValueChart.jsx';
+
+vi.mock('../../api/benchmark/index.js', () => ({
+  getBenchmarkStatus: vi.fn(),
+  getBenchmarkHistory: vi.fn(),
+}));
+vi.mock('../../api/instruments/index.js', () => ({ searchMarket: vi.fn() }));
 
 /** 120 daily points from 2024-01-01 whose value climbs from 100 and whose cost is flat. */
 function history(offset = 0) {
@@ -39,6 +47,34 @@ function renderChart(props = {}) {
 }
 
 describe('ValueChart', () => {
+  beforeEach(() => {
+    vi.mocked(getBenchmarkStatus).mockResolvedValue({ available: false });
+    vi.mocked(getBenchmarkHistory).mockResolvedValue(history(20));
+    vi.mocked(searchMarket).mockResolvedValue([
+      { symbol: '^IDX', name: 'The Index', instrument_type: 'INDEX' },
+    ]);
+  });
+
+  async function searchIndex() {
+    const user = userEvent.setup();
+    renderChart();
+    await screen.findByRole('img');
+    await user.type(screen.getByRole('searchbox'), 'index{Enter}');
+    return { user, choice: await screen.findByRole('button', { name: /The Index/ }) };
+  }
+
+  it('lists an index locked without Pro', async () => {
+    const { choice } = await searchIndex();
+    expect(choice).toBeDisabled();
+  });
+
+  it('compares with an index when unlocked', async () => {
+    vi.mocked(getBenchmarkStatus).mockResolvedValue({ available: true });
+    const { user, choice } = await searchIndex();
+    await user.click(choice);
+    expect(getBenchmarkHistory).toHaveBeenCalledWith('^IDX');
+  });
+
   it('shows a loading state, then the value without the cost', async () => {
     renderChart();
     expect(screen.getByRole('status')).toHaveTextContent('Loading chart…');
@@ -65,8 +101,9 @@ describe('ValueChart', () => {
     const user = userEvent.setup();
     renderChart();
     await screen.findByRole('img');
+    vi.mocked(searchMarket).mockResolvedValue([]);
     await user.type(screen.getByRole('searchbox'), 'zzz{Enter}');
-    expect(screen.getByText(/No matching pies/)).toBeInTheDocument();
+    expect(await screen.findByText(/No matching pies/)).toBeInTheDocument();
   });
 
   it('starts on the default period, or the full range when the history is shorter', async () => {

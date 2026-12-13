@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
 _BUNDLE = "equicast-bundle-pro"
 _ADDONS = (
+    "equicast-addon-benchmark",
     "equicast-addon-diversification",
     "equicast-addon-heatmap",
     "equicast-addon-risk",

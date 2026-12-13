@@ -89,6 +89,7 @@ _EXPORTS = {
         "label_for",
         "rounded_percents",
     ),
+    "equicast._addon_benchmark": ("benchmark_available", "benchmark_history"),
     "equicast._addon_heatmap": ("heatmap_insights",),
     "equicast._addon_ui": (
         "AddonUi",

@@ -4,6 +4,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+- Compare a holding, pie or account against a market index with Pro; other comparisons stay free.
 - Installed add-ons can bring their own screens, and the holdings heatmap shows the Pro options, locked without them.
 - The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
 - The pinned account title bar shows the account type and provider, and the risk chip has more space around it.

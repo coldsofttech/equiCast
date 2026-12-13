@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { getBenchmarkHistory, getBenchmarkStatus } from '../../api/benchmark/index.js';
 import { getEvents, getHistory, getIntraday, searchMarket } from '../../api/instruments/index.js';
 import { PriceChart } from './PriceChart.jsx';
 
@@ -10,6 +11,11 @@ vi.mock('../../api/instruments/index.js', () => ({
   getHistory: vi.fn(),
   getIntraday: vi.fn(),
   searchMarket: vi.fn(),
+}));
+
+vi.mock('../../api/benchmark/index.js', () => ({
+  getBenchmarkStatus: vi.fn(),
+  getBenchmarkHistory: vi.fn(),
 }));
 
 /** 120 daily bars from 2024-01-01 whose close climbs from 100 to 219. */
@@ -37,6 +43,7 @@ describe('PriceChart', () => {
     // Hourly data is not what these tests are about.
     vi.mocked(getIntraday).mockRejectedValue(new Error('no intraday'));
     vi.mocked(searchMarket).mockResolvedValue([]);
+    vi.mocked(getBenchmarkStatus).mockResolvedValue({ available: false });
   });
 
   afterEach(() => vi.resetAllMocks());
@@ -106,6 +113,39 @@ describe('PriceChart', () => {
       render(<PriceChart symbol="^AAA" instrumentType="INDEX" />);
       await screen.findByRole('img', { name: /\^AAA line chart/ });
       expect(getEvents).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('comparing with an index', () => {
+    async function search(subjectType) {
+      vi.mocked(searchMarket).mockResolvedValue([
+        { symbol: '^IDX', exchange: 'SNP', name: 'The Index', instrument_type: 'INDEX' },
+      ]);
+      render(<PriceChart symbol="AAA" instrumentType={subjectType} />);
+      await screen.findByRole('img', { name: /AAA line chart/ });
+      await userEvent.type(
+        screen.getByRole('searchbox', { name: 'Compare against a stock or ETF' }),
+        'idx{Enter}',
+      );
+      return screen.findByRole('button', { name: /\^IDX/ });
+    }
+
+    it('lists it locked without Pro', async () => {
+      expect(await search('ETF')).toBeDisabled();
+    });
+
+    it('loads it through the Pro endpoint when unlocked', async () => {
+      vi.mocked(getBenchmarkStatus).mockResolvedValue({ available: true });
+      vi.mocked(getBenchmarkHistory).mockResolvedValue(history());
+      await userEvent.click(await search('EQUITY'));
+      expect(
+        await screen.findByRole('button', { name: 'Stop comparing with ^IDX' }),
+      ).toBeInTheDocument();
+      expect(getBenchmarkHistory).toHaveBeenCalledWith('^IDX');
+    });
+
+    it('is free between two indexes', async () => {
+      expect(await search('INDEX')).toBeEnabled();
     });
   });
 

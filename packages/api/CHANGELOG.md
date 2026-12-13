@@ -4,6 +4,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ## [Unreleased]
 
+- Endpoints to check for Pro index comparison and get an index history to compare with.
 - Sector allocation contributors now include each holding's full name.
 
 - Endpoints to list and serve add-on screens, and to get the Pro heatmap figures.

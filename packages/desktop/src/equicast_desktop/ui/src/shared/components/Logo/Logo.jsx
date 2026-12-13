@@ -14,10 +14,11 @@ export function LogoMark({ size = config.logo.size }) {
   );
 }
 
-export function Logo() {
+/** @param {{ size?: number }} props Size of the mark in pixels. */
+export function Logo({ size }) {
   return (
     <span className="logo">
-      <LogoMark />
+      <LogoMark size={size} />
       <span className="logo-text">
         equi<strong>Cast</strong>
       </span>

@@ -10,8 +10,9 @@ const NO_HISTORY = { bars: null, error: '' };
 /**
  * Loads one instrument's daily history; `symbol` may be empty to load nothing.
  * @param {string} symbol
+ * @param {(symbol: string) => Promise<any>} [load] Where it comes from; must keep its identity.
  */
-export function useHistory(symbol) {
+export function useHistory(symbol, load = getHistory) {
   const [state, setState] = useState(
     /** @type {{ symbol: string, bars: Bar[] | null, error: string }} */ ({
       symbol: '',
@@ -22,7 +23,7 @@ export function useHistory(symbol) {
   useEffect(() => {
     if (!symbol) return undefined;
     let current = true;
-    getHistory(symbol)
+    load(symbol)
       .then((body) => {
         if (current) setState({ symbol, bars: toBars(body), error: '' });
       })
@@ -32,7 +33,7 @@ export function useHistory(symbol) {
     return () => {
       current = false;
     };
-  }, [symbol]);
+  }, [symbol, load]);
 
   // What was loaded for another symbol is not shown, so a switch starts from nothing.
   return symbol && state.symbol === symbol ? { bars: state.bars, error: state.error } : NO_HISTORY;

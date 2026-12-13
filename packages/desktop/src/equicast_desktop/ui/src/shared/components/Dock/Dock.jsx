@@ -1,17 +1,17 @@
 import './Dock.css';
 import { useCallback, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { EyeIcon, InfoIcon, SearchIcon } from '../../../icons/glyphs/glyphs.jsx';
+import { EyeIcon, SearchIcon } from '../../../icons/glyphs/glyphs.jsx';
 import { useDismiss } from '../../../hooks/useDismiss.js';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
 import config from '../../../config/config.json';
 import { shortcut } from '../../../utils/shortcuts.js';
-import legal from '../../../content/legal.json';
 import { HoldingSearch } from '../HoldingSearch/HoldingSearch.jsx';
 import { LogoMark } from '../Logo/Logo.jsx';
 import { ThemeMenu } from '../ThemeMenu/ThemeMenu.jsx';
 import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
+import { InfoTool } from './InfoTool.jsx';
 import { ScreenerTool } from './ScreenerTool.jsx';
 import { WatchlistsTool } from './WatchlistsTool.jsx';
 import { GoalsTool } from './GoalsTool.jsx';
@@ -77,48 +77,6 @@ function SearchTool() {
           }}
         />
       </Spotlight>
-    </div>
-  );
-}
-
-/** Info icon: legal links and data disclaimers, shown on hover, focus or click. */
-function InfoTool() {
-  const [pinned, setPinned] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const ref = useRef(null);
-  useDismiss(pinned, ref, () => setPinned(false));
-  const open = pinned || hovered;
-
-  return (
-    <div
-      className="dock-slot"
-      ref={ref}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <button
-        type="button"
-        className="dock-button"
-        aria-label="About equiCast data"
-        aria-expanded={open}
-        onClick={() => setPinned(!pinned)}
-      >
-        <InfoIcon />
-      </button>
-      {open && (
-        <div className="dock-popover info-popover" role="tooltip">
-          <p className="info-links">
-            <span>© {new Date().getFullYear()} equiCast</span>
-            {legal.links.map(({ label, href }) => (
-              <a key={href} href={href}>
-                {label}
-              </a>
-            ))}
-          </p>
-          <p className="disclaimer disclaimer-strong">{legal.disclaimers.strong}</p>
-          <p className="disclaimer">{legal.disclaimers.data}</p>
-        </div>
-      )}
     </div>
   );
 }

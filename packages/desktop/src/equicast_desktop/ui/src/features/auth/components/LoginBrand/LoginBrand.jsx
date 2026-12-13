@@ -3,18 +3,7 @@ import { Logo } from '../../../../shared/components/Logo/Logo.jsx';
 
 const POINTS = ['Track every account in one place', 'Set goals and watch them progress'];
 
-const CHIPS = [
-  'Stocks',
-  'ETFs',
-  'Dividends',
-  'CAGR',
-  'Forecasting',
-  'Goals',
-  'FX',
-  'Volatility',
-  'Analytics',
-  'Portfolios',
-];
+const CHIPS = ['Stocks', 'ETFs', 'CAGR', 'Goals', 'FX', 'Volatility', 'Analytics', 'Portfolios'];
 
 /** The brand panel beside the sign-in and security question forms. */
 export function LoginBrand() {

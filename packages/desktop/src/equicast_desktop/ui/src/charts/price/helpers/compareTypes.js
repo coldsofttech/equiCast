@@ -70,6 +70,15 @@ const COMPARISONS = {
 export const normalise = (type) => (type || '').toLowerCase().replace(/[^a-z]/g, '');
 
 /**
+ * Whether comparing the two needs Pro: an index against anything that is not one.
+ *
+ * @param {string | null | undefined} subjectType
+ * @param {string | null | undefined} candidateType
+ */
+export const needsBenchmark = (subjectType, candidateType) =>
+  normalise(candidateType) === 'index' && normalise(subjectType) !== 'index';
+
+/**
  * How relevant `candidateType` is to compare `subjectType` against.
  *
  * @param {string | null | undefined} subjectType

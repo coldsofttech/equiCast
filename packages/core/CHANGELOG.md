@@ -4,6 +4,8 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Trial and Pro license requests now go to a new contact email address.
+- Add-ons can unlock comparing a holding, pie or account with a market index.
 - Sector diversification reports each holding's full name.
 
 - Add-ons can bring their own screens, and supply Pro heatmap figures.
