@@ -29,6 +29,7 @@ class UserRow(NamedTuple):
     default_period: str = "MAX"
     guid: str = ""
     screener_show_all: bool = False
+    risk_view: str = "single"
 
 
 def _user_row(user: UserTable) -> UserRow:
@@ -51,4 +52,5 @@ def _user_row(user: UserTable) -> UserRow:
         user.default_period,
         user.guid,
         user.screener_show_all,
+        user.risk_view,
     )

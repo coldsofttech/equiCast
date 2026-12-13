@@ -35,7 +35,7 @@ session.transactions.add(isa.id, "MSFT", "2024-03-01", "BUY", 3, 410.0)
 | [Importing files](python/imports.md) | `session.imports`, previews, remapping, committing and past runs |
 | [Valuation and allocation](python/valuation.md) | `Valuer`, `Valuation`, weights, classes, growth blending and value over time |
 | [Market data, ISINs and community lists](python/market.md) | `MarketSearch`, `Workspace`, `IsinStore`, `TickerMapper`, the community lists and the re-exported packages |
-| [Add-ons and licensing](python/licensing.md) | Loading Pro add-ons, licenses and Pro diversification insights |
+| [Add-ons and licensing](python/licensing.md) | Loading Pro add-ons, licenses and Pro diversification and risk insights |
 | [Choices](python/choices.md) | Every list and limit a form offers, with its values |
 | [Models](python/models.md) | Every data type and its fields |
 | [Errors and logging](python/errors.md) | The error tree, how to handle it, and `setup_logging` |

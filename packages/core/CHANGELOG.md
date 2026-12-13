@@ -4,6 +4,8 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+- Users can store how pie and account risk is shown: one level or by composition.
+
 ### Licensing
 
 - Set, remove, check and request a Trial or Pro license for the Pro add-ons.

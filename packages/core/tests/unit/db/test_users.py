@@ -36,6 +36,7 @@ def test_a_row_is_a_named_tuple_with_these_fields() -> None:
         "default_period",
         "guid",
         "screener_show_all",
+        "risk_view",
     )
 
 
@@ -328,6 +329,7 @@ def test_user_row_copies_a_table_object() -> None:
         default_period="1Y",
         guid="g-7",
         screener_show_all=True,
+        risk_view="average",
     )
     assert _user_row(table) == UserRow(
         7,
@@ -348,6 +350,7 @@ def test_user_row_copies_a_table_object() -> None:
         "1Y",
         "g-7",
         True,
+        "average",
     )
     assert module._user_row is _user_row
 

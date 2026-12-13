@@ -41,6 +41,7 @@ def upgrade() -> None:
         sa.Column("scope_everything", sa.Boolean(), nullable=False, server_default="0"),
         sa.Column("scope_limit", sa.Integer(), nullable=True),
         sa.Column("screener_show_all", sa.Boolean(), nullable=False, server_default="0"),
+        sa.Column("risk_view", sa.String(), nullable=False, server_default="single"),
         sa.Column("scope_growth_years", sa.Integer(), nullable=False, server_default="1"),
         sqlite_autoincrement=True,
     )

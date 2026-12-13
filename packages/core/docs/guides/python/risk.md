@@ -52,8 +52,14 @@ as for currencies, indexes and funds with no known category.
 - Holdings with no rating or under a year of history are left out and listed in `unrated`. It is
   Not rated when less than 80% of the value is covered.
 
-With a licensed Pro add-on, `risk_insights(found)` also gives the share of value at each level and
-the holdings that contribute most to the risk.
+The level of a holding, pie or account is free. With the risk add-on and a Trial or Pro license,
+`risk_insights(found)` also gives the share of value at each level and the holdings that contribute
+most to the risk. It returns `None` without them, or if the add-on fails.
+
+| Key | Each entry has |
+|---|---|
+| `composition` | `level` (`None` for not rated), `value` and `share`, its percentage of the value |
+| `contributors` | Up to five of `symbol`, `name`, `level`, `weight` (percentage of the value) and `contribution` (percentage of the volatility) |
 
 ## How a holding is rated
 

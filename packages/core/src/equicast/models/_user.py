@@ -24,3 +24,4 @@ class User:
     default_period: str = "MAX"
     market_provider: str = "yahoo_finance"
     screener_show_all: bool = False
+    risk_view: str = "single"

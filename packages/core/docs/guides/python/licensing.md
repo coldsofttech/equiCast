@@ -54,6 +54,11 @@ The installed license is kept in `license.json`, in the folder of the default da
 | `LicenseType` | `id`, `name`: a kind of license that can be requested |
 | `LicenseRequest` | `type`, `device_hash` (this device's ID), `email`, `subject`, `message` |
 
+## Pro risk insights
+
+`risk_insights(found)` adds the value by level and the biggest contributors to a pie or account
+risk; see [Risk levels](risk.md#how-a-pie-or-account-is-rated).
+
 ## Pro diversification insights
 
 ```python
