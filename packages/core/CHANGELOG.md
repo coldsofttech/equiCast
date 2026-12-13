@@ -16,6 +16,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
+- A holding's risk rating names its kind and the range of levels that kind allows.
 - Seven risk levels, from Minimal to Very high, with the rules that limit the level by kind of instrument.
 - A risk level for a holding, from how much its price moves and the kind of instrument it is.
 - A risk level for a pie or account, which reflects how its holdings move together.

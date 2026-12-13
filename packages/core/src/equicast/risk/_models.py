@@ -86,7 +86,9 @@ class RiskRating:
     """The risk level of a holding, pie or account. ``level`` is ``None`` when not rated.
 
     ``volatility`` (yearly) and ``max_drawdown`` (worst fall) are in percent. ``anchored`` means
-    the permitted range moved the measured level.
+    the permitted range moved the measured level. ``type_label``, ``lowest_level`` and
+    ``highest_level`` describe the range of a holding's kind; the levels are ``None`` when it
+    is measured only, and all three are unset for a pie or account.
     """
 
     level: int | None
@@ -99,3 +101,6 @@ class RiskRating:
     window_end: date | None = None
     limited_data: bool = False
     anchored: bool = False
+    type_label: str | None = None
+    lowest_level: int | None = None
+    highest_level: int | None = None

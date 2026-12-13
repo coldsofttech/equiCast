@@ -10,7 +10,7 @@ from equicast.risk import rate_holding, risk_anchor, risk_config
 for level in risk_config().levels:
     print(level.level, level.name, level.description)
 
-risk_anchor("ETF", "Large Blend").typical  # 5
+risk_anchor("ETF", "Large Blend").typical  # 4
 risk_anchor("ETF", name="ProShares UltraShort S&P500").fixed  # True
 
 rating = rate_holding(bars, "EQUITY", beta=1.1)  # bars: a list of equicast.market.PriceBar
@@ -23,10 +23,10 @@ print(rating.name, rating.level, rating.volatility)
 |---|---|---|
 | 1 | Minimal | Cash, bank deposits, government bills and money-market funds |
 | 2 | Very low | Short-term government and high-grade bond funds |
-| 3 | Low | Investment-grade and government bond funds, cautious multi-asset funds |
-| 4 | Moderate | Balanced funds, low-volatility or defensive equity funds |
-| 5 | Elevated | Broad share index funds and large stable companies |
-| 6 | High | Individual shares, sector funds, small companies and emerging markets |
+| 3 | Low | Investment-grade and government bond funds, cautious and balanced multi-asset funds |
+| 4 | Moderate | Broad share index funds, defensive equity funds and large stable companies |
+| 5 | Elevated | Most individual shares, sector funds and small companies |
+| 6 | High | Volatile shares and concentrated or emerging-market funds |
 | 7 | Very high | Crypto, leveraged or inverse funds, futures and speculative micro-caps |
 
 ## What you can call
@@ -70,5 +70,6 @@ the holdings that contribute most to the risk.
 permitted range moved it. `volatility` and `max_drawdown` are percentages. `beta` is only passed
 through.
 
-The thresholds start from the UCITS synthetic risk indicator guidelines and still need to be
-verified against real data.
+The volatility thresholds are those of the PRIIPs summary risk indicator: levels 2 to 7 start at
+0.5%, 5%, 12%, 20%, 30% and 80% a year. PRIIPs measures a VaR-equivalent volatility and adds credit
+risk, which this does not, so a level can differ from the one on a product's own document.

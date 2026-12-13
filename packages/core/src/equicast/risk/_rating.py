@@ -33,7 +33,15 @@ def rate_holding(
     anchor = risk_anchor(quote_type, category, name)
     weekly = _weekly_bars(bars, config.window_years)
     if not weekly:
-        return RiskRating(None, config.not_rated, beta=beta, limited_data=True)
+        return RiskRating(
+            None,
+            config.not_rated,
+            beta=beta,
+            limited_data=True,
+            type_label=anchor.label,
+            lowest_level=anchor.lowest,
+            highest_level=anchor.highest,
+        )
 
     volatility = _weekly_volatility(weekly)
     fall = MaxDrawdown(config.window_years).calculate(weekly)
@@ -65,6 +73,9 @@ def rate_holding(
         window_end=weekly[-1].day,
         limited_data=limited,
         anchored=anchored,
+        type_label=anchor.label,
+        lowest_level=anchor.lowest,
+        highest_level=anchor.highest,
     )
 
 

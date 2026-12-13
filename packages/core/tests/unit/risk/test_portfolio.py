@@ -54,7 +54,7 @@ def test_short_history_is_left_out_but_keeps_its_level() -> None:
     found = rate_portfolio([_share("A", 90, _swings(0.01)), _share("B", 10, _swings(0.01, 20))])
     assert found.rating.level is not None
     assert [item.symbol for item in found.unrated] == ["B"]
-    assert found.unrated[0].rating.level == 6
+    assert found.unrated[0].rating.level == 5
 
 
 def test_account_and_pie_positions_in_one_symbol_are_added_up() -> None:

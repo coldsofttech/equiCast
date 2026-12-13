@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 def test_shipped_settings_load() -> None:
     config = risk_config()
     assert [level.level for level in config.levels] == [1, 2, 3, 4, 5, 6, 7]
-    assert config.volatility_bounds == (0.5, 2.0, 5.0, 10.0, 15.0, 25.0)
+    assert config.volatility_bounds == (0.5, 5.0, 12.0, 20.0, 30.0, 80.0)
     assert config.drawdown_bounds == (1.0, 5.0, 10.0, 20.0, 35.0, 55.0)
     assert config.min_weeks == 52
 

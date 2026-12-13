@@ -14,28 +14,30 @@ description = "Short-term government and high-grade bond funds."
 [[levels]]
 level = 3
 name = "Low"
-description = "Investment-grade and government bond funds, cautious multi-asset funds."
+description = "Investment-grade and government bond funds, cautious and balanced multi-asset funds."
 [[levels]]
 level = 4
 name = "Moderate"
-description = "Balanced funds, low-volatility or defensive equity funds."
+description = "Broad share index funds, defensive equity funds and large stable companies."
 [[levels]]
 level = 5
 name = "Elevated"
-description = "Broad share index funds and large stable companies."
+description = "Most individual shares, sector funds and small companies."
 [[levels]]
 level = 6
 name = "High"
-description = "Individual shares, sector funds, small companies and emerging markets."
+description = "Volatile shares and concentrated or emerging-market funds."
 [[levels]]
 level = 7
 name = "Very high"
 description = "Crypto, leveraged or inverse funds, futures and speculative micro-caps."
 
 # The six boundaries between the seven levels, in percent. A figure on a boundary takes the higher
-# level. These start from the UCITS synthetic risk indicator guidelines: verify them.
+# level. These are the market risk classes of the PRIIPs summary risk indicator (Delegated
+# Regulation (EU) 2017/653, Annex II). PRIIPs measures a VaR-equivalent volatility and adds credit
+# risk; here the plain volatility of past weekly returns is used.
 [volatility]
-upper_bounds = [0.5, 2.0, 5.0, 10.0, 15.0, 25.0]
+upper_bounds = [0.5, 5.0, 12.0, 20.0, 30.0, 80.0]
 
 # The worst fall in the window. To be verified against real data. When its level is at least
 # `raise_when_above` steps over the volatility level, the level goes up by `raise_by`.
@@ -75,22 +77,22 @@ lowest = 4
 highest = 6
 [anchors.allocation]
 label = "Allocation funds"
-typical = 4
+typical = 3
 lowest = 3
 highest = 6
 [anchors.broad_equity]
 label = "Broad equity funds"
-typical = 5
+typical = 4
 lowest = 4
 highest = 7
 [anchors.narrow_equity]
 label = "Sector, thematic, small-company or emerging-market funds"
-typical = 6
+typical = 5
 lowest = 5
 highest = 7
 [anchors.shares]
 label = "Individual shares"
-typical = 6
+typical = 5
 lowest = 4
 highest = 7
 [anchors.speculative]

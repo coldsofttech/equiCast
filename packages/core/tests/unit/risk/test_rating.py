@@ -8,7 +8,7 @@ from equicast.market import PriceBar
 from equicast.risk import RiskSource, rate_holding
 
 _START = date(2020, 1, 3)
-_TWELVE_PERCENT = 0.0166  # weekly swing giving about 12% a year
+_TWENTY_FIVE_PERCENT = 0.0347  # weekly swing giving about 25% a year
 
 
 def _bars(factors: list[float]) -> list[PriceBar]:
@@ -26,10 +26,10 @@ def _swings(size: float, weeks: int = 200) -> list[float]:
 
 
 def test_volatility_sets_the_level() -> None:
-    rating = rate_holding(_bars(_swings(_TWELVE_PERCENT)), "EQUITY", beta=1.1)
+    rating = rate_holding(_bars(_swings(_TWENTY_FIVE_PERCENT)), "EQUITY", beta=1.1)
     assert (rating.level, rating.name, rating.source) == (5, "Elevated", RiskSource.VOLATILITY)
     assert rating.volatility is not None
-    assert 11 < rating.volatility < 13
+    assert 24 < rating.volatility < 26
     assert rating.beta == 1.1
     assert not rating.limited_data
     assert not rating.anchored
@@ -37,7 +37,7 @@ def test_volatility_sets_the_level() -> None:
 
 def test_money_market_with_an_outlier_week_stays_low() -> None:
     factors = [1.0] * 260
-    factors[100] = 1.1
+    factors[100] = 1.15
     rating = rate_holding(_bars(factors), "MONEYMARKET")
     assert (rating.level, rating.source, rating.anchored) == (2, RiskSource.ANCHOR, True)
 
@@ -45,6 +45,11 @@ def test_money_market_with_an_outlier_week_stays_low() -> None:
 def test_calm_share_keeps_its_minimum() -> None:
     rating = rate_holding(_bars(_swings(0.001)), "EQUITY")
     assert (rating.level, rating.anchored) == (4, True)
+    assert (rating.type_label, rating.lowest_level, rating.highest_level) == (
+        "Individual shares",
+        4,
+        7,
+    )
 
 
 def test_crypto_and_leveraged_funds_are_fixed() -> None:
@@ -57,7 +62,7 @@ def test_crypto_and_leveraged_funds_are_fixed() -> None:
 
 
 def test_deep_fall_raises_the_level_by_one() -> None:
-    swings = _swings(_TWELVE_PERCENT, 250)
+    swings = _swings(_TWENTY_FIVE_PERCENT, 250)
     factors = swings[:150] + [factor * 0.991 for factor in swings[150:]]
     rating = rate_holding(_bars(factors), "EQUITY")
     assert rating.max_drawdown is not None
@@ -67,7 +72,7 @@ def test_deep_fall_raises_the_level_by_one() -> None:
 
 def test_short_history_gives_the_typical_level() -> None:
     rating = rate_holding(_bars(_swings(0.1, 51)), "EQUITY")
-    assert (rating.level, rating.source, rating.limited_data) == (6, RiskSource.TYPICAL, True)
+    assert (rating.level, rating.source, rating.limited_data) == (5, RiskSource.TYPICAL, True)
     assert not rate_holding(_bars(_swings(0.1, 52)), "EQUITY").limited_data
 
 
