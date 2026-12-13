@@ -1,0 +1,62 @@
+.risk {
+  --risk-colour: var(--muted);
+  position: relative;
+  margin-right: auto;
+  margin-left: 0.75rem;
+}
+
+.risk[data-group='low'] {
+  --risk-colour: var(--gain);
+}
+
+.risk[data-group='medium'] {
+  --risk-colour: var(--warning);
+}
+
+.risk[data-group='high'] {
+  --risk-colour: var(--loss);
+}
+
+.risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--risk-colour);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.risk-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.risk-scale > span {
+  width: 0.35rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: rgba(127, 127, 127, 0.35);
+}
+
+.risk-scale > span[data-current] {
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--risk-colour);
+  background: transparent;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Lift the card above the ones after it while the details are open. */
+.stats-card:has(.risk-chip[aria-expanded='true']) {
+  position: relative;
+  z-index: 5;
+}

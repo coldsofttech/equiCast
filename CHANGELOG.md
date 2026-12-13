@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- See each holding's risk level beside its stats, with the figures and reason behind it.
 - The API gives a risk level from 1 to 7 for holdings, pies and accounts. Levels by composition and the biggest contributors need Pro.
 - Unlock Pro features with a Trial or Pro license for your computer, from App settings.
 - See how concentrated your sectors are, with a Well spread, Moderate or Concentrated label. The label is guidance, not advice. Industry breakdowns need Pro.

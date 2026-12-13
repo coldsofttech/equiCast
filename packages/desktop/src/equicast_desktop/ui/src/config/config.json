@@ -333,6 +333,11 @@
   "logo": {
     "size": 38
   },
+  "risk": {
+    "levels": 7,
+    "lowUpTo": 2,
+    "mediumUpTo": 5
+  },
   "market": {
     "intradayInterval": "1h"
   },
