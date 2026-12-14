@@ -9,6 +9,7 @@ import { ImportCard } from './ImportCard.jsx';
 const api = vi.hoisted(() => ({
   listAccounts: vi.fn(),
   previewImport: vi.fn(),
+  importProgress: vi.fn(),
   commitImport: vi.fn(),
 }));
 vi.mock('../../../../api/accounts/index.js', () => api);
@@ -60,7 +61,31 @@ describe('ImportCard', () => {
       new File(['ticker,no_of_shares,average_price\n'], 'in.csv'),
     );
 
-    expect(api.previewImport).toHaveBeenCalledWith(6, expect.any(Object));
+    expect(api.previewImport).toHaveBeenCalledWith(6, expect.any(Object), expect.any(AbortSignal));
+  });
+
+  it.each([
+    [
+      'nothing to import',
+      { instruments: [], invalid_rows: [], skipped: { Deposit: 1 } },
+      /1 Deposit/,
+    ],
+    ['a failed preview', new Error('unreadable file'), /Unreadable file/],
+  ])('says so for %s', async (_, answer, message) => {
+    api.listAccounts.mockResolvedValue([{ id: 5, name: 'ISA' }]);
+    api.previewImport.mockImplementation(async () => {
+      if (answer instanceof Error) throw answer;
+      return answer;
+    });
+    const user = userEvent.setup();
+    renderCard();
+
+    await user.click(await screen.findByRole('button', { name: 'Import…' }));
+    await user.upload(await screen.findByLabelText('CSV file'), new File(['a\n'], 'in.csv'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('stays quiet when the accounts cannot be loaded', async () => {

@@ -26,6 +26,7 @@ import { useAccountSummary } from '../../hooks/useAccountSummary.js';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
 import { accountStats, accountSummaryItems, combineHoldings } from '../../utils/accountSummary.js';
 import { useImportFile } from '../../hooks/useImportFile.js';
+import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
@@ -239,12 +240,6 @@ export function AccountDetail({ user, balancesHidden = false }) {
         onEdit={() => setEditing(true)}
       />
 
-      {importFile.error && (
-        <p className="login-error" role="alert">
-          {importFile.error}
-        </p>
-      )}
-
       <SummaryStrip
         compact
         items={accountSummaryItems(account, stats, summary, currency, balancesHidden)}
@@ -420,6 +415,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
 
       <input {...importFile.inputProps} />
       <ImportSourcePicker {...importFile.pickerProps} />
+      <ImportProgress {...importFile.progressProps} />
       <Spotlight open={addingPie} label="Add pie" onClose={closePieForm}>
         <div className="spotlight-confirm">
           <h2>Add pie</h2>

@@ -4,9 +4,10 @@
 
 from fastapi import APIRouter
 
-from equicast_api._routers._v1._users._accounts._imports import _commit, _preview, _runs
+from equicast_api._routers._v1._users._accounts._imports import _commit, _preview, _progress, _runs
 
 router = APIRouter(prefix="/users/me", tags=["imports"])
 router.include_router(_preview._router)
+router.include_router(_progress._router)
 router.include_router(_commit._router)
 router.include_router(_runs._router)

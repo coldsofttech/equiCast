@@ -2,6 +2,19 @@
 
 All notable changes to `equicast` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Import previews can report the progress of their exchange rate and symbol lookups.
+- Imported instruments carry their name, type and exchange.
+- A quick symbol search for looking many up at once.
+
+### Changed
+
+- Import previews look symbols up in parallel, so a `search` function must be safe to call from several threads.
+- Saving an import reuses the preview's names instead of looking each holding up again; new holdings are saved without a website.
+
 ## [0.1.0] - 2026-12-13
 
 - Windows builds are 64-bit only; use 64-bit Python.

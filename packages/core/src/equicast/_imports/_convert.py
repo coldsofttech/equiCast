@@ -58,6 +58,7 @@ class _ConvertPart(_ResolvePart):
         rows: list[AveragePriceRow | TradeRow],
         invalid: list[InvalidRow],
         rate_on: Callable[[str, str, str], float | None],
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> list[AveragePriceRow | TradeRow]:
         """Give each foreign trade without a rate the rate on its trade date; drop those missing."""
         from equicast._imports._positions_plan import split_currency
@@ -67,6 +68,14 @@ class _ConvertPart(_ResolvePart):
         default = (user.currency if user else "GBP").upper()
         found: dict[tuple[str, str], float | None] = {}
         kept: list[AveragePriceRow | TradeRow] = []
+        total = len(
+            {
+                (split_currency(row.currency)[0], row.trade_date)
+                for row in rows
+                if isinstance(row, TradeRow) and row.currency and not row.fx_rate
+                if split_currency(row.currency)[0] != default
+            }
+        )
         for row in rows:
             if not isinstance(row, TradeRow) or not row.currency or row.fx_rate:
                 kept.append(row)
@@ -77,6 +86,8 @@ class _ConvertPart(_ResolvePart):
                 continue
             key = (major, row.trade_date)
             if key not in found:
+                if progress is not None:
+                    progress("rates", len(found), total)
                 found[key] = rate_on(major, default, row.trade_date)
             if found[key]:
                 kept.append(replace(row, fx_rate=found[key], fx_rate_date=row.trade_date))

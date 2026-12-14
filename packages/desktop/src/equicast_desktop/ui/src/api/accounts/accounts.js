@@ -131,18 +131,6 @@ export const updatePie = (accountId, pieId, pie) =>
   });
 
 /**
- * Read a file and list the positions it would write; nothing is saved until it is committed.
- *
- * @param {number} accountId
- * @param {{source: string, content: string}} file
- */
-export const previewImport = (accountId, file) =>
-  request(`/users/me/accounts/${accountId}/imports`, {
-    method: 'POST',
-    body: JSON.stringify(file),
-  });
-
-/**
  * Work a previewed import out again with the symbols chosen so far; nothing is saved.
  *
  * @param {string} importId

@@ -21,7 +21,7 @@ def test_defaults_open_a_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(_app, "_run_ui", recorder)
 
     assert ui_main.main([]) == 0
-    assert recorder.calls == [{"dev": False, "window": True, "on_ready": None}]
+    assert recorder.calls == [{"dev": False, "window": True, "on_ready": None, "demo": False}]
 
 
 def test_options_are_passed_on(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -30,7 +30,9 @@ def test_options_are_passed_on(monkeypatch: pytest.MonkeyPatch) -> None:
 
     ui_main.main(["--dev", "--no-window"])
 
-    assert recorder.calls == [{"dev": True, "window": False, "on_ready": ui_main._show_ready}]
+    assert recorder.calls == [
+        {"dev": True, "window": False, "on_ready": ui_main._show_ready, "demo": False}
+    ]
 
 
 def test_ready_line_goes_to_stdout(capsys: pytest.CaptureFixture[str]) -> None:

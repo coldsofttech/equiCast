@@ -52,6 +52,7 @@ uv run equicast-desktop
 | --- | --- |
 | `--no-window` | Only serves the app and prints the address, so you can use a browser |
 | `--dev` | Reloads the front end as you change it |
+| `--demo` | Starts empty and unlicensed, without your data or add-ons; what you do is deleted when you close the app. Also works with `equicast.exe` |
 | `--version` | Prints the version |
 
 The address printed by `--no-window` includes a one-time token, so do not share it. On systems other

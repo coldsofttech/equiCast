@@ -22,6 +22,7 @@ market.cagr("MSFT")  # {years: rate or None}
 |---|---|
 | `for_provider(provider, cache_directory, local=None)` | A search over the vendor, answers cached on disk; `local` is a `ScreenerStore` for fallback |
 | `search(query, limit=...)` | `list[Instrument]` |
+| `quick_search(query, limit=5)` | `list[Instrument]` for many queries at once, such as the ISINs of an import. Safe to call from several threads; no websites; raises `MarketDataError` if the vendor cannot be reached |
 | `snapshots(symbols)` | `list[Snapshot]` |
 | `details(symbol)`, `profile(symbol)` | `InstrumentDetails` or `None`; `CompanyProfile` or `None` |
 | `history(symbol)`, `intraday(symbol, interval="1h")` | `list[PriceBar]`; `IntradaySeries` |

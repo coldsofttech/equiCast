@@ -39,8 +39,8 @@ def commit_import(
     new to the pie starts at a 0% target (set targets before the pie is next saved), and the
     account's own holding is neither created nor changed. Each symbol goes to one place.
 
-    A ticker the account does not hold yet is saved with its name, exchange, type and website from
-    the market provider, when it knows it.
+    A ticker the account does not hold yet is saved with the name, exchange and type the preview's
+    lookup found; only one it found nothing for is asked of the market provider.
     """
     from equicast import DuplicateImportError, UnknownImportError
 

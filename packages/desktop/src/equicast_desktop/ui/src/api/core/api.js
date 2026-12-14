@@ -69,7 +69,7 @@ export async function request(path, options) {
       ...options,
     });
   } catch (err) {
-    failureListener?.({ method, endpoint, status: 0 });
+    if (err?.name !== 'AbortError') failureListener?.({ method, endpoint, status: 0 });
     throw err;
   }
   if (response.status === 204 || response.status === 202) return null;

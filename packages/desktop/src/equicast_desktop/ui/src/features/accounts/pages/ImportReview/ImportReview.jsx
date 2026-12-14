@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { commitImport, remapImport } from '../../../../api/accounts/index.js';
-import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
+import { useReviewDetails } from '../../hooks/useReviewDetails.js';
 import { formatPrice } from '../../../../utils/format.js';
 import {
   InstrumentIcon,
@@ -292,9 +292,10 @@ export function ImportReview({ user }) {
     };
   }, [editsKey, applied, first, positions]);
 
-  // The file only has tickers, so look up each one's name, type and icon; a miss leaves it bare.
-  const details = useInstrumentDetails(
+  // Names and types come with the preview; the icons are looked up. A miss leaves a ticker bare.
+  const details = useReviewDetails(
     [...positions, ...trades, ...duplicates].map((item) => item.ticker),
+    instruments,
   );
 
   const visible = useMemo(() => {

@@ -2416,6 +2416,12 @@
             ],
             "title": "Currency"
           },
+          "instrument_type": {
+            "default": "",
+            "description": "Such as `Equity` or `ETF`; empty when not looked up.",
+            "title": "Instrument Type",
+            "type": "string"
+          },
           "isin": {
             "anyOf": [
               {
@@ -2430,6 +2436,12 @@
           "match": {
             "description": "Where the symbol came from: `saved`, `isin`, `ticker`, `manual` or `none`.",
             "title": "Match",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "description": "The symbol's name; empty when not looked up.",
+            "title": "Name",
             "type": "string"
           },
           "rows": {
@@ -2590,6 +2602,19 @@
             "title": "Content",
             "type": "string"
           },
+          "progress_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9-]{8,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An id you make up, to read how far this preview is while it runs.",
+            "title": "Progress Id"
+          },
           "source": {
             "description": "How to read the file: `average_price` is a CSV of ticker, shares and price, `trades` is a CSV of dated BUY and SELL rows, `trading212` is the Trading 212 History export, and `auto` picks one from the header.",
             "examples": [
@@ -2717,6 +2742,46 @@
           "corporate_actions"
         ],
         "title": "ImportPreviewResponse",
+        "type": "object"
+      },
+      "ImportProgressResponse": {
+        "properties": {
+          "done": {
+            "description": "Lookups finished in this stage.",
+            "examples": [
+              12
+            ],
+            "title": "Done",
+            "type": "integer"
+          },
+          "stage": {
+            "description": "What the preview is looking up.",
+            "enum": [
+              "reading",
+              "rates",
+              "tickers"
+            ],
+            "examples": [
+              "tickers"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "total": {
+            "description": "Lookups in this stage; 0 while reading.",
+            "examples": [
+              40
+            ],
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage",
+          "done",
+          "total"
+        ],
+        "title": "ImportProgressResponse",
         "type": "object"
       },
       "ImportRemap": {
@@ -12997,6 +13062,56 @@
         ]
       }
     },
+    "/api/v1/users/me/import-progress/{progress_id}": {
+      "get": {
+        "description": "Say how far the preview sent with this `progress_id` is.\n\n`stage` is `rates` while exchange rates are looked up and `tickers` while symbols are, with\n`done` of `total` in that stage. It is `reading`, with no total, before the first lookup, and\nfor an id that is not running.",
+        "operationId": "import_progress_api_v1_users_me_import_progress__progress_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "progress_id",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "title": "Progress Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportProgressResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Progress of an import preview",
+        "tags": [
+          "v1",
+          "imports"
+        ]
+      }
+    },
     "/api/v1/users/me/import-runs": {
       "get": {
         "description": "List the imports you confirmed, newest first unless sorted otherwise, a page at a time.",
@@ -13209,7 +13324,7 @@
     },
     "/api/v1/users/me/imports/{import_id}/commit": {
       "post": {
-        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with its name, exchange, type and website from\nthe market provider, when it knows it.",
+        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with the name, exchange and type the preview's\nlookup found; only one it found nothing for is asked of the market provider.",
         "operationId": "commit_import_api_v1_users_me_imports__import_id__commit_post",
         "parameters": [
           {

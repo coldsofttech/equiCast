@@ -71,6 +71,8 @@ def _instrument(instrument: ImportInstrument) -> ImportInstrumentResponse:
         match=instrument.match,
         candidates=instrument.candidates,
         rows=instrument.rows,
+        name=instrument.name,
+        instrument_type=instrument.instrument_type,
     )
 
 

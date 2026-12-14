@@ -21,6 +21,11 @@ class ImportPreviewRequest(BaseModel):
         description="The text of the file.",
         examples=["ticker,no_of_shares,average_price\nAAPL,2,100\n"],
     )
+    progress_id: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9-]{8,40}$",
+        description="An id you make up, to read how far this preview is while it runs.",
+    )
 
 
 _Destinations = dict[Annotated[str, Field(max_length=20)], Annotated[int, Field(ge=0)]]

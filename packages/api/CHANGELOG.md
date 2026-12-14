@@ -2,6 +2,17 @@
 
 All notable changes to `equicast-api` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Import previews take an optional `progress_id`, and a new endpoint reports how far that preview is.
+- Import previews give each instrument's name and type.
+
+### Changed
+
+- Previewing and saving an import are much faster.
+
 ## [0.1.0] - 2026-12-13
 
 - The API contract tests no longer fail when a market data lookup is slow.

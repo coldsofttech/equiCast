@@ -89,6 +89,7 @@ class _ImportStore(_PreviewPart):
         """
         from equicast._imports._trades_plan import _mapping_source, _positions, _with_symbols
         from equicast._imports._types import _POSITIONS_REFUSED, ImportResult
+        from equicast._isin_lookup import _described
         from equicast.errors._base import ValidationError
         from equicast.integrations import PROVIDERS
 
@@ -105,6 +106,7 @@ class _ImportStore(_PreviewPart):
             rows = [row for row in rows if row.ticker.upper() in chosen]
             instruments = [i for i in instruments if i.symbol and i.symbol.upper() in chosen]
 
+        describe = _described(instruments, describe)
         where = self._destinations(pending.account_id, destinations)
         plans: dict[int, TradePlan] = {}
         if PROVIDERS[pending.source].kind == "trades":
