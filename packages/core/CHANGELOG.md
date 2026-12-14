@@ -4,6 +4,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [0.1.0] - 2026-12-13
 
+- Windows builds are 64-bit only; use 64-bit Python.
 - Trial and Pro license requests now go to a new contact email address.
 - Add-ons can unlock comparing a holding, pie or account with a market index.
 - Sector diversification reports each holding's full name.
