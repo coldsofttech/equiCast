@@ -7,6 +7,8 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 ### Added
 
 - Import previews can report the progress of their exchange rate and symbol lookups.
+- Saving an import can report its progress.
+- The Screener refresh can be paused and resumed.
 - Imported instruments carry their name, type and exchange.
 - A quick symbol search for looking many up at once.
 

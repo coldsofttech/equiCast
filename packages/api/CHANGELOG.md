@@ -7,6 +7,8 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 ### Added
 
 - Import previews take an optional `progress_id`, and a new endpoint reports how far that preview is.
+- Saving an import takes an optional `progress_id` too, so its progress can be followed.
+- The Screener pauses while an import file loads, and carries on right after.
 - Import previews give each instrument's name and type.
 
 ### Changed

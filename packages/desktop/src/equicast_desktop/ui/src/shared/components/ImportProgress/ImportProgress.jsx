@@ -7,6 +7,7 @@ import { Spotlight } from '../Spotlight/Spotlight.jsx';
 const STAGES = new Map([
   ['rates', 'Looking up exchange rates'],
   ['tickers', 'Looking up symbols'],
+  ['saving', 'Saving to database'],
 ]);
 
 /** @param {number | null} seconds */
@@ -20,8 +21,8 @@ function timeLeft(seconds) {
  * What an import preview is doing, or why it did not reach the review page.
  *
  * @param {object} props
- * @param {null | { id: string, fileName: string, entries: number, outcome?: 'error' | 'empty',
- *   message?: string }} props.run Null when there is nothing to show.
+ * @param {null | { id: string, fileName: string, entries: number, saving?: boolean,
+ *   outcome?: 'error' | 'empty', message?: string }} props.run Null when there is nothing to show.
  * @param {() => void} props.onClose Cancels a running preview, or dismisses its outcome.
  */
 export function ImportProgress({ run, onClose }) {
@@ -41,7 +42,11 @@ export function ImportProgress({ run, onClose }) {
               <LogoMark size={48} />
             </span>
             <p role="status">
-              {total ? `${STAGES.get(stage)}: ${done} of ${total}` : 'Reading the file…'}
+              {total
+                ? `${STAGES.get(stage)}: ${done} of ${total}`
+                : run.saving
+                  ? 'Saving to database…'
+                  : 'Reading the file…'}
             </p>
             {total > 0 && (
               <>
@@ -55,9 +60,11 @@ export function ImportProgress({ run, onClose }) {
             {run.message}
           </p>
         )}
-        <button type="button" className="login-submit" data-autofocus onClick={onClose}>
-          {running ? 'Cancel' : 'Close'}
-        </button>
+        {!(running && run.saving) && (
+          <button type="button" className="login-submit" data-autofocus onClick={onClose}>
+            {running ? 'Cancel' : 'Close'}
+          </button>
+        )}
       </div>
     </Spotlight>
   );

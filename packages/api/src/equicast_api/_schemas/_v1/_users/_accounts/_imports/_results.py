@@ -63,8 +63,9 @@ class ImportRunTradeResponse(BaseModel):
 
 
 class ImportProgressResponse(BaseModel):
-    stage: Literal["reading", "rates", "tickers"] = Field(
-        description="What the preview is looking up.", examples=["tickers"]
+    stage: Literal["reading", "rates", "tickers", "saving"] = Field(
+        description="What the preview is looking up, or `saving` while a commit runs.",
+        examples=["tickers"],
     )
     done: int = Field(description="Lookups finished in this stage.", examples=[12])
     total: int = Field(description="Lookups in this stage; 0 while reading.", examples=[40])

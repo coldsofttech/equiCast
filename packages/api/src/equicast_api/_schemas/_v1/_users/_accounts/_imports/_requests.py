@@ -41,6 +41,11 @@ class ImportCommit(BaseModel):
         ),
         examples=[{"VUSA.L": 3}],
     )
+    progress_id: str | None = Field(
+        default=None,
+        pattern=r"^[A-Za-z0-9-]{8,40}$",
+        description="An id you make up, to read how far this commit is while it runs.",
+    )
     tickers: list[Annotated[str, Field(max_length=20)]] | None = Field(
         default=None,
         max_length=5000,

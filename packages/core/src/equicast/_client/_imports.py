@@ -58,10 +58,14 @@ class Imports:
         describe: Callable[[str], tuple[str, str, str, str] | None] | None = None,
         mappings: Mapping[str, str] | None = None,
         destinations: Mapping[str, int] | None = None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> ImportResult:
-        """Write a reviewed import to the user's accounts."""
+        """Write a reviewed import to the user's accounts.
+
+        ``progress(stage, done, total)`` is told how far the ``saving`` stage is.
+        """
         return self._store.commit(
-            self._scope.id, import_id, tickers, describe, mappings, destinations
+            self._scope.id, import_id, tickers, describe, mappings, destinations, progress
         )
 
     def runs(

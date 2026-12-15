@@ -154,11 +154,18 @@ export const remapImport = (importId, mappings, destinations = {}) =>
  * @param {Record<string, string>} [mappings]
  * @param {Record<string, number>} [destinations] The pie id of each symbol sent into a pie
  *   instead of the account.
+ * @param {string} [progressId] An id to follow the commit with `importProgress`.
  */
-export const commitImport = (importId, tickers, mappings = {}, destinations = {}) =>
+export const commitImport = (
+  importId,
+  tickers,
+  mappings = {},
+  destinations = {},
+  progressId = undefined,
+) =>
   request(`/users/me/imports/${importId}/commit`, {
     method: 'POST',
-    body: JSON.stringify({ tickers, mappings, destinations }),
+    body: JSON.stringify({ tickers, mappings, destinations, progress_id: progressId }),
   });
 
 /**

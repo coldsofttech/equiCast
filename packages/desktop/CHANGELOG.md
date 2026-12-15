@@ -11,6 +11,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 ### Added
 
 - `--demo` starts an empty, unlicensed app whose data is kept apart from yours and deleted on exit.
+- Saving an import shows a loading screen with progress and time left.
+- The Screener pauses while an import file loads.
 - Importing a file shows its number of entries, progress and time left, with Cancel, and says when it fails or has nothing to import.
 
 ## [0.1.0] - 2026-12-13

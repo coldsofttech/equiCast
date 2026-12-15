@@ -86,7 +86,7 @@ export function useImportFile() {
       }
       setRun(null);
       navigate('/import/review', {
-        state: { preview, accountId: target.id, accountName: target.name },
+        state: { preview, accountId: target.id, accountName: target.name, fileName: file.name },
       });
     } catch (err) {
       if (controller.signal.aborted) return;

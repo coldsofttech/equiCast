@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from equicast._config import _catalog as catalog
+from equicast._imports._details import _details_of
 from equicast._imports._preview import _PreviewPart
 
 if TYPE_CHECKING:
@@ -61,6 +62,7 @@ class _ImportStore(_PreviewPart):
         describe: Callable[[str], tuple[str, str, str, str] | None] | None = None,
         mappings: Mapping[str, str] | None = None,
         destinations: Mapping[str, int] | None = None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> ImportResult:
         """Write a previewed import, all of it or only the chosen tickers, and return what was set.
 
@@ -77,6 +79,9 @@ class _ImportStore(_PreviewPart):
         ``destinations`` sends a symbol into one of the account's pies, by pie id, instead of the
         account; a symbol new to the pie starts at a 0% target and is never also added to the
         account.
+
+        ``progress(stage, done, total)`` is told how far the ``saving`` stage is: one step for each
+        new ticker looked up, which is the slow part of a commit.
 
         The positions are worked out again from what the account holds now, so a holding changed
         since the preview is extended from its current quantity.
@@ -116,16 +121,7 @@ class _ImportStore(_PreviewPart):
             planned = self._position_plans(pending.account_id, rows, where, pending.rates)
         trade_plan = plans.pop(0, None)
         in_account = [p for p in planned if not p.pie_id]
-        details: dict[str, tuple[str, str, str, str]] = {}
-        for position in in_account:
-            if position.existing or describe is None:
-                continue
-            try:
-                found = describe(position.ticker)
-            except Exception:
-                found = None
-            if found:
-                details[position.ticker.upper()] = found
+        details = _details_of(in_account, describe, progress)
         self._imports.apply(
             user_id,
             pending.account_id,

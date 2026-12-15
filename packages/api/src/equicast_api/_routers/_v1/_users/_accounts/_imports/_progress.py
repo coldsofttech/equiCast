@@ -31,14 +31,14 @@ def _forget(user_id: int, progress_id: str) -> None:
         _runs.pop((user_id, progress_id), None)
 
 
-@_router.get("/import-progress/{progress_id}", summary="Progress of an import preview")
+@_router.get("/import-progress/{progress_id}", summary="Progress of an import preview or commit")
 def import_progress(
     progress_id: Annotated[str, Path(max_length=40)], session: CurrentSession
 ) -> ImportProgressResponse:
-    """Say how far the preview sent with this `progress_id` is.
+    """Say how far the preview or commit sent with this `progress_id` is.
 
     `stage` is `rates` while exchange rates are looked up and `tickers` while symbols are, with
-    `done` of `total` in that stage. It is `reading`, with no total, before the first lookup, and
+    `done` of `total` in that stage; a commit's stage is `saving`. It is `reading`, with no total, before the first lookup, and
     for an id that is not running.
     """
     with _lock:
