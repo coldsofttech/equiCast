@@ -38,8 +38,8 @@ def import_progress(
     """Say how far the preview or commit sent with this `progress_id` is.
 
     `stage` is `rates` while exchange rates are looked up and `tickers` while symbols are, with
-    `done` of `total` in that stage; a commit's stage is `saving`. It is `reading`, with no total, before the first lookup, and
-    for an id that is not running.
+    `done` of `total` in that stage; a commit's stage is `saving`. It is `reading`, with no
+    total, before the first lookup, and for an id that is not running.
     """
     with _lock:
         stage, done, total = _runs.get((session.user.id, progress_id), ("reading", 0, 0))

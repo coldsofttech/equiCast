@@ -22,6 +22,10 @@ class ImportCommitResponse(BaseModel):
     unresolved: list[str] = Field(
         default_factory=list, description="Tickers with no symbol, which were not imported."
     )
+    delisted: list[str] = Field(
+        default_factory=list,
+        description="Imported tickers the market has no usable data for; valued at cost.",
+    )
 
 
 class ImportRunResponse(BaseModel):

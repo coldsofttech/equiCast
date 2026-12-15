@@ -16,6 +16,7 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
 import { ImportSourcePicker } from '../../components/ImportSourceSelect/ImportSourceSelect.jsx';
+import { DelistedNotice } from '../../components/DelistedNotice/DelistedNotice.jsx';
 import { AccountAllocations } from '../../components/AccountAllocations/AccountAllocations.jsx';
 import { AccountCompactHeader } from '../../components/AccountCompactHeader/AccountCompactHeader.jsx';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
@@ -34,6 +35,7 @@ import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx
 import { AccountTransactions } from '../../components/AccountTransactions/AccountTransactions.jsx';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
+  awaitsPrice,
   chooseHoldingSort,
   HOLDING_SORT_OPTIONS,
   loadHoldingSort,
@@ -96,7 +98,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const importFile = useImportFile();
   const tick = useRefreshTick(
     user.live_refresh_minutes ?? 5,
-    !account || account.unpriced_count > 0 || holdings.some((holding) => holding.price == null),
+    !account || account.unpriced_count > 0 || holdings.some(awaitsPrice),
   );
   const summary = useAccountSummary(accountId, tick);
   const [pies, setPies] = useState(/** @type {Pie[]} */ ([]));
@@ -252,6 +254,8 @@ export function AccountDetail({ user, balancesHidden = false }) {
         money={money}
       />
 
+      <DelistedNotice />
+
       {combined.some((item) => item.quantity > 0) && (
         <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
       )}
@@ -367,13 +371,16 @@ export function AccountDetail({ user, balancesHidden = false }) {
                     instrumentType={holding.instrument_type}
                     iconUrl={holding.icon_url}
                     quantity={holding.quantity}
+                    delisted={holding.delisted}
                     value={balancesHidden ? hidden : money(value)}
                   >
                     <span className={profitClass(holding.price == null ? 0 : profit, 'muted')}>
                       {balancesHidden
                         ? '••••'
                         : holding.price == null
-                          ? 'Loading…'
+                          ? holding.delisted
+                            ? '—'
+                            : 'Loading…'
                           : profitText(profit, percent)}
                     </span>
                   </HoldingCard>

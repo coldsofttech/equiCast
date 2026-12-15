@@ -29,3 +29,5 @@ class HoldingTable(Base):
     currency: Mapped[str] = mapped_column(default="", server_default="")
     imported_on: Mapped[str] = mapped_column(default="", server_default="")
     fx_rate: Mapped[float] = mapped_column(default=1.0, server_default="1")
+    delisted: Mapped[bool] = mapped_column(default=False, server_default="0")
+    delisted_checked: Mapped[str] = mapped_column(default="", server_default="")

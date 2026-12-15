@@ -22,17 +22,33 @@ def _details_of(
     A ticker ``describe`` fails on or does not know is left out. ``progress("saving", done,
     total)`` is told after each lookup, and once at the start so the total is known.
     """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    from equicast._isin_lookup import _LOOKUP_WORKERS
+
     wanted = [p for p in positions if not p.existing and describe is not None]
     if progress is not None:
         progress(_STAGE, 0, len(wanted))
     details: dict[str, tuple[str, str, str, str]] = {}
-    for done, position in enumerate(wanted, start=1):
-        try:
-            found = describe(position.ticker) if describe is not None else None
-        except Exception:
-            found = None
-        if found:
-            details[position.ticker.upper()] = found
-        if progress is not None:
-            progress(_STAGE, done, len(wanted))
+    if describe is None or not wanted:
+        return details
+    ask = describe
+    with ThreadPoolExecutor(max_workers=min(_LOOKUP_WORKERS, len(wanted))) as pool:
+        futures = {pool.submit(_ask, ask, position.ticker): position for position in wanted}
+        for done, future in enumerate(as_completed(futures), start=1):
+            found = future.result()
+            if found:
+                details[futures[future].ticker.upper()] = found
+            if progress is not None:
+                progress(_STAGE, done, len(wanted))
     return details
+
+
+def _ask(
+    describe: Callable[[str], tuple[str, str, str, str] | None], ticker: str
+) -> tuple[str, str, str, str] | None:
+    """Return what ``describe`` finds for a ticker, or nothing if it fails."""
+    try:
+        return describe(ticker)
+    except Exception:  # a failed lookup must never fail the import
+        return None

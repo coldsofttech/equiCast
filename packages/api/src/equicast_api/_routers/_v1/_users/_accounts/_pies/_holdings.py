@@ -3,12 +3,13 @@
 from fastapi import HTTPException, status
 
 from equicast_api._routers._v1._ids import AccountId, PieId
+from equicast_api._routers._v1._market._common import Market
 from equicast_api._routers._v1._users._accounts._pies._errors import (
     _MOVE_ERRORS,
     _PIE_ERRORS,
     _REPLACE_ERRORS,
 )
-from equicast_api._routers._v1._users._accounts._pies._responses import _holding_response
+from equicast_api._routers._v1._users._accounts._pies._responses import _holding_responses
 from equicast_api._routers._v1._users._accounts._pies._router import _new_router
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1 import PieAllocationsReplace, PieHoldingResponse, PieMove
@@ -28,6 +29,7 @@ def import_into_pie(
     body: PieMove,
     session: CurrentSession,
     valued: Valued,
+    market: Market,
 ) -> list[PieHoldingResponse]:
     """Move a percentage of an account holding's quantity, and its cost, into the pie.
 
@@ -44,7 +46,7 @@ def import_into_pie(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return [_holding_response(holding, valued) for holding in holdings]
+    return _holding_responses(holdings, valued, market, session)
 
 
 @_router.post(
@@ -58,6 +60,7 @@ def export_from_pie(
     body: PieMove,
     session: CurrentSession,
     valued: Valued,
+    market: Market,
 ) -> list[PieHoldingResponse]:
     """Move a percentage of a pie holding's quantity, and its cost, into the account.
 
@@ -73,12 +76,16 @@ def export_from_pie(
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return [_holding_response(holding, valued) for holding in holdings]
+    return _holding_responses(holdings, valued, market, session)
 
 
 @_router.get("/{pie_id}/holdings", summary="List a pie's holdings", responses=_PIE_ERRORS)
 def list_pie_holdings(
-    account_id: AccountId, pie_id: PieId, session: CurrentSession, valued: Valued
+    account_id: AccountId,
+    pie_id: PieId,
+    session: CurrentSession,
+    valued: Valued,
+    market: Market,
 ) -> list[PieHoldingResponse]:
     """Return the pie's holdings with target, actual weight and drift, oldest first.
 
@@ -91,7 +98,7 @@ def list_pie_holdings(
         holdings = session.pies.holdings(account_id, pie_id, valued.price)
     except NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return [_holding_response(holding, valued) for holding in holdings]
+    return _holding_responses(holdings, valued, market, session)
 
 
 @_router.put("/{pie_id}/holdings", summary="Replace a pie's allocations", responses=_REPLACE_ERRORS)
@@ -101,6 +108,7 @@ def replace_pie_holdings(
     body: PieAllocationsReplace,
     session: CurrentSession,
     valued: Valued,
+    market: Market,
 ) -> list[PieHoldingResponse]:
     """Store the pie's whole allocation set at once, or nothing at all.
 
@@ -123,4 +131,4 @@ def replace_pie_holdings(
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    return [_holding_response(holding, valued) for holding in holdings]
+    return _holding_responses(holdings, valued, market, session)

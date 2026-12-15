@@ -45,8 +45,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument(
         "--no-window",
+        "--browser-mode",
+        dest="no_window",
         action="store_true",
-        help="only serve and print the address, so a browser can be used",
+        help="only serve and print the address, so it can be pasted into a browser",
     )
     parser.add_argument(
         "--demo",

@@ -133,7 +133,13 @@ describe('ImportReview with a Trading 212 file', () => {
     await user.click(screen.getByRole('button', { name: /^import/i }));
 
     await waitFor(() =>
-      expect(accounts.commitImport).toHaveBeenCalledWith('abc', null, {}, { AAPL: 3 }),
+      expect(accounts.commitImport).toHaveBeenCalledWith(
+        'abc',
+        null,
+        {},
+        { AAPL: 3 },
+        expect.any(String),
+      ),
     );
   });
 
@@ -176,7 +182,13 @@ describe('ImportReview with a Trading 212 file', () => {
     expect(screen.getByRole('checkbox', { name: 'Import VUSA.AS' })).toBeChecked();
     await user.click(button);
 
-    expect(accounts.commitImport).toHaveBeenCalledWith('abc', null, { VUSA: 'VUSA.AS' }, {});
+    expect(accounts.commitImport).toHaveBeenCalledWith(
+      'abc',
+      null,
+      { VUSA: 'VUSA.AS' },
+      {},
+      expect.any(String),
+    );
   });
 
   it('keeps the ticks when a symbol changes and sends only the ticked symbols', async () => {
@@ -206,7 +218,13 @@ describe('ImportReview with a Trading 212 file', () => {
     await user.click(screen.getByRole('button', { name: 'Import 1 position' }));
 
     expect(screen.queryByRole('checkbox', { name: 'Import AAPL' })).not.toBeInTheDocument();
-    expect(accounts.commitImport).toHaveBeenCalledWith('abc', ['AAPL.MX'], { AAPL: 'AAPL.MX' }, {});
+    expect(accounts.commitImport).toHaveBeenCalledWith(
+      'abc',
+      ['AAPL.MX'],
+      { AAPL: 'AAPL.MX' },
+      {},
+      expect.any(String),
+    );
   });
 
   it('cannot import while a symbol change is still being worked out', async () => {

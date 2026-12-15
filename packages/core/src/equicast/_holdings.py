@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
     from pathlib import Path
 
     from equicast._db import HoldingRow
     from equicast._db._database import Database
+    from equicast.market import PriceBar
     from equicast.models import Holding
 
 
@@ -26,6 +28,8 @@ def _holding(row: HoldingRow) -> Holding:
         quantity=row.quantity,
         average_price=row.average_price,
         currency=row.currency,
+        delisted=row.delisted,
+        delisted_checked=row.delisted_checked,
     )
 
 
@@ -131,6 +135,51 @@ class _HoldingStore:
         """
         self._require_account(user_id, account_id)
         return self._holdings.bought(account_id)
+
+    def refresh_delisted(
+        self,
+        user_id: int,
+        account_id: int,
+        history: Callable[[str], list[PriceBar]],
+        unpriced: Iterable[str] = (),
+    ) -> list[str]:
+        """Check which holdings the market has no usable data for, and remember the answer.
+
+        Only holdings never checked, already flagged, or named in ``unpriced`` are looked at, and
+        not twice in a day. A check that fails changes nothing. Return the upper-case tickers now
+        flagged as delisted.
+
+        Raises:
+            UnknownAccountError: If the user has no account with this id.
+        """
+        from datetime import date
+
+        from equicast._delisting import _answers
+
+        self._require_account(user_id, account_id)
+        today = date.today()
+        extra = {t.upper() for t in unpriced}
+        rows = [
+            row
+            for row in self._holdings.for_account(account_id)
+            if row.delisted_checked != today.isoformat()
+            and (not row.delisted_checked or row.delisted or row.ticker.upper() in extra)
+        ]
+        answers = _answers(history, [row.ticker for row in rows], today)
+        for row in rows:
+            if (answer := answers[row.ticker]) is not None:
+                self._holdings.set_delisted(account_id, row.ticker, answer, today.isoformat())
+        return [h.ticker.upper() for h in self.for_account(user_id, account_id) if h.delisted]
+
+    @staticmethod
+    def delisted(history: Callable[[str], list[PriceBar]], symbols: Iterable[str]) -> set[str]:
+        """Return the upper-case symbols the market has no usable data for, without saving them."""
+        from datetime import date
+
+        from equicast._delisting import _answers
+
+        found = _answers(history, (s.upper() for s in symbols), date.today())
+        return {symbol for symbol, answer in found.items() if answer}
 
     def remove(self, user_id: int, account_id: int, ticker: str) -> None:
         """Remove a holding kept directly in the account, with its trades.

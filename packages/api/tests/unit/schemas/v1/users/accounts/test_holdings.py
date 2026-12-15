@@ -66,6 +66,7 @@ def test_a_holding_response_hides_the_website_behind_an_icon_link() -> None:
         "base_average_price": None,
         "base_cost": None,
         "base_approximate": False,
+        "delisted": False,
     }
 
 

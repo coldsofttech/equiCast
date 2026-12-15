@@ -77,3 +77,13 @@ export function sortHoldings(holdings, sort) {
     return direction * (amount(a) - amount(b)) || label(a).localeCompare(label(b));
   });
 }
+
+/**
+ * Whether a holding's price is still on its way: unknown, and not because it is delisted.
+ *
+ * @param {{price: number | null, delisted?: boolean}} holding
+ * @returns {boolean}
+ */
+export function awaitsPrice(holding) {
+  return holding.price == null && !holding.delisted;
+}

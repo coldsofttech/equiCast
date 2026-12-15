@@ -12,6 +12,7 @@ import { InstrumentIcon, TypeBadge } from '../InstrumentLabel/InstrumentLabel.js
  * @param {string} [props.iconUrl]
  * @param {number} props.quantity
  * @param {import('react').ReactNode} [props.detail] Shown after the quantity, after a dot.
+ * @param {boolean} [props.delisted] Whether the market has no usable data for it.
  * @param {string} props.value The value, already formatted or masked.
  * @param {import('react').ReactNode} props.children The lines shown under the value.
  */
@@ -22,6 +23,7 @@ export function HoldingCard({
   iconUrl = '',
   quantity,
   detail = null,
+  delisted = false,
   value,
   children,
 }) {
@@ -32,6 +34,11 @@ export function HoldingCard({
           <InstrumentIcon url={iconUrl} symbol={ticker} type={instrumentType} />
           <span className="muted holding-name">{name || ticker}</span>
           <TypeBadge type={instrumentType} />
+          {delisted && (
+            <span className="chip" title="No market data is available, so it is valued at cost.">
+              Delisted
+            </span>
+          )}
         </span>
         <span className="muted">
           {quantity} {quantity === 1 ? 'share' : 'shares'} ·{' '}

@@ -22,6 +22,8 @@ class HoldingRow(NamedTuple):
     quantity: float
     average_price: float
     currency: str = ""
+    delisted: bool = False
+    delisted_checked: str = ""
 
 
 def _row(holding: HoldingTable) -> HoldingRow:
@@ -36,6 +38,8 @@ def _row(holding: HoldingTable) -> HoldingRow:
         holding.quantity,
         holding.average_price,
         holding.currency,
+        bool(holding.delisted),
+        holding.delisted_checked or "",
     )
 
 
@@ -136,6 +140,23 @@ class HoldingRepository:
                     major,
                 )
         return {ticker: total for ticker, total in totals.items() if ticker not in skipped}
+
+    def set_delisted(self, account_id: int, ticker: str, delisted: bool, checked: str) -> None:
+        """Record whether the market still has data for a holding, and the day it was checked."""
+        from sqlalchemy import select
+
+        from equicast._db.models import HoldingTable
+
+        with self._database.session() as session:
+            holding = session.scalar(
+                select(HoldingTable).where(
+                    HoldingTable.account_id == account_id, HoldingTable.ticker == ticker
+                )
+            )
+            if holding is not None:
+                holding.delisted = delisted
+                holding.delisted_checked = checked
+                session.commit()
 
     def delete_for_account(self, account_id: int) -> None:
         """Remove every holding of an account."""

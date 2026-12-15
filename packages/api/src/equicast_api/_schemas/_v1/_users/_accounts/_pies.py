@@ -77,6 +77,11 @@ class PieHoldingResponse(BaseModel):
     base_approximate: bool = Field(
         default=False, description="True when the base cost uses today's exchange rate."
     )
+    delisted: bool = Field(
+        default=False,
+        description="True when the market has no usable data for the symbol; only a symbol with "
+        "no price is checked.",
+    )
 
 
 class PieResponse(BaseModel):

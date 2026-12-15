@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
 
-from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._market._common import Market, Sync
 from equicast_api._routers._v1._users._accounts._imports._ids import _ImportId
 from equicast_api._routers._v1._users._accounts._imports._progress import _forget, _reporter
 from equicast_api._routers._v1._users._accounts._imports._responses import _invalid, _position
@@ -28,7 +28,11 @@ _COMMIT_ERRORS: dict[int | str, dict[str, Any]] = {
     responses=_COMMIT_ERRORS,
 )
 def commit_import(
-    import_id: _ImportId, body: ImportCommit, session: CurrentSession, market: Market
+    import_id: _ImportId,
+    body: ImportCommit,
+    session: CurrentSession,
+    market: Market,
+    sync: Sync,
 ) -> ImportCommitResponse:
     """Write a previewed import: every instrument that has a symbol, or only the chosen ones.
 
@@ -45,6 +49,9 @@ def commit_import(
 
     Send a `progress_id` to read how far the commit is from the import progress endpoint: its
     stage is `saving`, with `done` of `total` new tickers looked up.
+
+    `delisted` lists imported tickers the market has no usable data for. They are kept and valued
+    at cost.
     """
     from equicast import DuplicateImportError, UnknownImportError
 
@@ -55,6 +62,7 @@ def commit_import(
         return found.name, found.exchange, found.quote_type, found.website
 
     user_id, progress_id = session.user.id, body.progress_id
+    sync.pause()  # the Screener waits while the import is saved, and carries on right after
     try:
         result = session.imports.commit(
             import_id,
@@ -71,12 +79,16 @@ def commit_import(
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     finally:
+        sync.resume()
         if progress_id:
             _forget(user_id, progress_id)
+    held = [p.ticker.upper() for p in result.positions if not p.pie_id]
+    delisted = session.holdings.refresh_delisted(result.account_id, market.history, held)
     return ImportCommitResponse(
         positions=[_position(position) for position in result.positions],
         trades_added=result.trades_added,
         duplicates_skipped=result.duplicates_skipped,
         rejected=[_invalid(row) for row in result.rejected],
         unresolved=result.unresolved,
+        delisted=[ticker for ticker in held if ticker in delisted],
     )

@@ -376,9 +376,10 @@ export function ImportReview({ user }) {
     setBusy(true);
     try {
       const all = chosen.size === positions.length;
-      await commit(preview?.import_id, all ? null : [...chosen], edits, where);
+      const saved = await commit(preview?.import_id, all ? null : [...chosen], edits, where);
       // Replace the review in history so Back from the account does not return to a used import.
-      navigate(`/accounts/${state.accountId}`, { replace: true });
+      const delisted = saved?.delisted ?? [];
+      navigate(`/accounts/${state.accountId}`, { replace: true, state: { delisted } });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

@@ -51,3 +51,8 @@ class HoldingResponse(BaseModel):
         default=False,
         description="True when the base cost uses today's exchange rate, not what was paid.",
     )
+    delisted: bool = Field(
+        default=False,
+        description="True when the market has no usable data for the ticker; its price is "
+        "unknown and it is valued at cost.",
+    )

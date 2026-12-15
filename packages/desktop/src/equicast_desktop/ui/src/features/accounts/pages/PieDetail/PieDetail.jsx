@@ -44,7 +44,7 @@ import { EditPieModal } from '../../components/EditPieModal/EditPieModal.jsx';
  * @typedef {{ id: number, name: string, description: string, icon: string }} Pie
  * @typedef {{ symbol: string, target_pct: number, quantity: number, average_price: number,
  *   price: number | null, value: number | null, actual_pct: number | null,
- *   drift_pct: number | null }} PieHolding
+ *   drift_pct: number | null, delisted?: boolean }} PieHolding
  */
 
 /**
@@ -318,6 +318,7 @@ export function PieDetail({ user, balancesHidden = false }) {
                   instrumentType={instrument?.instrument_type}
                   iconUrl={instrument?.icon_url}
                   quantity={holding.quantity}
+                  delisted={holding.delisted}
                   detail={
                     <span title="Actual % / allocated %">
                       {percent(holding.actual_pct)} / {percent(holding.target_pct)}

@@ -123,3 +123,11 @@ def test_an_unusable_file_is_unprocessable(
     client: TestClient, ids: tuple[int, int], body: dict[str, str]
 ) -> None:
     assert client.post(preview_url(ids), json=body).status_code == 422
+
+
+def test_a_commit_lists_the_tickers_the_market_has_no_data_for(
+    client: TestClient, ids: tuple[int, int]
+) -> None:
+    import_id = preview(client, ids).json()["import_id"]
+    body = client.post(commit_url(ids, import_id), json={}).json()
+    assert body["delisted"] == ["AAPL", "MSFT"]
