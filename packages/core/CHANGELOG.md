@@ -2,30 +2,31 @@
 
 All notable changes to `equicast` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-13
-
-- Windows builds are 64-bit only; use 64-bit Python.
-- Trial and Pro license requests now go to a new contact email address.
-- Add-ons can unlock comparing a holding, pie or account with a market index.
-- Sector diversification reports each holding's full name.
-
-- Add-ons can bring their own screens, and supply Pro heatmap figures.
-
-- Users can store how pie and account risk is shown: one level or by composition.
-
-### Licensing
-
-- Set, remove, check and request a Trial or Pro license for the Pro add-ons.
-- Add-ons can also be loaded from an add-ons folder, after those installed with pip.
-
-### Changed
-
-- `ex_dividends_soon` needs the Pro add-on, and returns `None` without it.
-- A fund sector Yahoo Finance adds that equiCast does not know is kept under a readable name and logged once.
-- New `diversify` looks through ETFs and mutual funds into sectors, keeping non-equity and unclassified value apart.
+## [Unreleased]
 
 ### Added
 
+- Progress reporting for import previews and saves.
+- The Screener refresh can be paused and resumed.
+- Imported instruments carry their name, type and exchange.
+- A quick symbol search for looking many up at once.
+- Holdings are flagged as delisted when a ticker has no usable market data.
+
+### Changed
+
+- Previewing and saving an import are faster.
+- A committed import result says which account it went into.
+- Price history that ended long ago, as a delisted symbol's does, is no longer cached.
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- Add-ons can unlock comparing a holding, pie or account with a market index.
+- Add-ons can bring their own screens, and supply Pro heatmap figures.
+- Users can store how pie and account risk is shown: one level or by composition.
+- Set, remove, check and request a Trial or Pro license for the Pro add-ons.
+- Add-ons can also be loaded from an add-ons folder, after those installed with pip.
 - A holding's risk rating names its kind and the range of levels that kind allows.
 - Seven risk levels, from Minimal to Very high, with the rules that limit the level by kind of instrument.
 - A risk level for a holding, from how much its price moves and the kind of instrument it is.
@@ -55,6 +56,15 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - `EquiCast(path)` opens the database once and `login()` returns a `Session`, so no call needs a user id.
 - Everything a user interface or command line needs is public in grouped packages; anything starting with an underscore is private.
 - Compiled wheels for Windows, Linux (x86-64 and ARM) and macOS (Intel and Apple silicon), so one install is all an application needs.
+
+### Changed
+
+- Windows builds are 64-bit only; use 64-bit Python.
+- Trial and Pro license requests now go to a new contact email address.
+- Sector diversification reports each holding's full name.
+- `ex_dividends_soon` needs the Pro add-on, and returns `None` without it.
+- A fund sector Yahoo Finance adds that equiCast does not know is kept under a readable name and logged once.
+- New `diversify` looks through ETFs and mutual funds into sectors, keeping non-equity and unclassified value apart.
 
 ### Fixed
 

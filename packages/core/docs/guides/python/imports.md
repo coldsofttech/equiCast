@@ -22,7 +22,7 @@ print(result.trades_added, result.duplicates_skipped, result.unresolved)
 
 | Method | Returns |
 |---|---|
-| `preview(account_id, source, content, search=None, rate=None, rate_on=None)` | `ImportPreview` |
+| `preview(account_id, source, content, search=None, rate=None, rate_on=None, progress=None)` | `ImportPreview` |
 | `remap(import_id, mappings, destinations=None)` | `ImportPreview` |
 | `commit(import_id, tickers=None, describe=None, mappings=None, destinations=None)` | `ImportResult` |
 | `runs(sort="created_at", descending=True, limit=..., offset=0)` | `(list[dict], total)` |
@@ -31,13 +31,18 @@ print(result.trades_added, result.duplicates_skipped, result.unresolved)
 
 - `source` is a reader name: `"average_price"`, `"trades"` or `"trading212"`. `detect_provider(content)`
   picks one from a file's header.
-- `search(isin)` returns candidate symbols for an ISIN, so tickers can be mapped. A failing lookup
-  never fails the import.
+- `search(isin)` returns candidates for an ISIN, so tickers can be mapped. Each is a symbol, or an
+  object with `symbol`, `name`, `instrument_type` and `exchange`, such as an `Instrument` from
+  [`MarketSearch.quick_search`](market.md#marketsearch). Up to 8 lookups run at once, so `search`
+  must be safe to call from several threads. A failing lookup never fails the import.
+- `progress(stage, done, total)` is called before each lookup is counted. `stage` is `"rates"` (the
+  trade-date rates `rate_on` fetches) or `"tickers"`. If it raises, the preview stops.
 - `rate(from, to)` and `rate_on(from, to, date)` give exchange rates, used for trades in another
   currency.
 - `mappings` maps a broker ticker to a symbol; `destinations` maps a broker ticker to a pie id.
 - `tickers` limits a commit to some broker tickers; `describe(symbol)` returns
-  `(name, exchange, instrument_type, website)` for a new holding, or `None`.
+  `(name, exchange, instrument_type, website)` for a new holding, or `None`. It is not asked about a
+  symbol the preview's `search` already named, and that holding is saved without a website.
 - `runs` sorts by `created_at`, `account_id`, `holdings_count`, `trades_count` or `total_value`.
 
 A preview expires, after which `commit` raises `UnknownImportError`. Importing a file into an
@@ -67,7 +72,7 @@ account again raises `DuplicateImportError` once all its tickers have been impor
 | `positions` | `list[PlannedPosition]`, what each position becomes |
 | `invalid_rows` | Rows that could not be read, or a sell that cannot be covered |
 | `trades`, `duplicates` | Trades to add, and trades already recorded |
-| `instruments` | `list[ImportInstrument]`: broker ticker, ISIN, currency, chosen `symbol`, `match`, `candidates`, `rows` |
+| `instruments` | `list[ImportInstrument]`: broker ticker, ISIN, currency, chosen `symbol`, `match`, `candidates`, `rows`, `name`, `instrument_type`, `exchange` (the last three are empty unless `search` described the symbol, and after `remap` changes it) |
 | `skipped` | Count of rows that are not trades, by action |
 | `corporate_actions` | Splits and the like on an imported instrument |
 | `notes` | What the file will do that the user might not expect |

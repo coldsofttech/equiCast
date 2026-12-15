@@ -22,12 +22,23 @@ class _RateLimitPause:
         self._lock = threading.Lock()
         self._resume_at = 0.0  # requests are held back until then, to stay under the limit
         self._level = 0  # how many pauses in a row, which sets how long the next one is
+        self._holds = 0  # how many callers asked for a hold; requests wait while there is one
 
     def reset(self) -> None:
         """Forget any pause, as a new refresh starts."""
         with self._lock:
             self._resume_at = 0.0
             self._level = 0
+
+    def hold(self) -> None:
+        """Hold every request back, after the one in flight, until ``release`` is called for it."""
+        with self._lock:
+            self._holds += 1
+
+    def release(self) -> None:
+        """Let go of one ``hold``; requests carry on once none is left."""
+        with self._lock:
+            self._holds = max(0, self._holds - 1)
 
     def resume_in(self) -> float:
         """Return the seconds left of the pause, or 0 if there is none."""
@@ -80,6 +91,7 @@ class _RateLimitPause:
         while not self._stop.is_set():
             with self._lock:
                 left = self._resume_at - self._clock()
-            if left <= 0:
+                held = self._holds > 0
+            if left <= 0 and not held:
                 return
-            self._stop.wait(min(left, 1.0))
+            self._stop.wait(min(left, 1.0) if left > 0 else 0.1)

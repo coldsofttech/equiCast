@@ -16,6 +16,7 @@ from equicast_api._schemas._v1._users._accounts._imports._requests import (
 )
 from equicast_api._schemas._v1._users._accounts._imports._results import (
     ImportCommitResponse,
+    ImportProgressResponse,
     ImportRunHoldingResponse,
     ImportRunPage,
     ImportRunResponse,
@@ -32,6 +33,7 @@ __all__ = [
     "ImportPositionResponse",
     "ImportPreviewRequest",
     "ImportPreviewResponse",
+    "ImportProgressResponse",
     "ImportRemap",
     "ImportRunHoldingResponse",
     "ImportRunPage",

@@ -59,7 +59,8 @@ def test_a_trading212_preview_maps_tickers_and_reports_the_rest(
         ("AAPL", "Stock split open")
     ]
     assert [t["ticker"] for t in body["trades"]] == ["VUSA.L", "AAPL"]
-    assert market.called("search") == [("IE00B3XXRP09", 5), ("US0378331005", 5)]
+    # Looked up in parallel, so in no set order.
+    assert sorted(market.called("quick_search")) == [("IE00B3XXRP09", 5), ("US0378331005", 5)]
 
 
 def test_a_failing_market_search_leaves_the_guess(
@@ -67,7 +68,7 @@ def test_a_failing_market_search_leaves_the_guess(
 ) -> None:
     from equicast.errors import MarketDataError
 
-    market.results["search"] = MarketDataError("offline")
+    market.results["quick_search"] = MarketDataError("offline")
 
     body = t212(client, ids).json()
 

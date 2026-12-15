@@ -2,25 +2,26 @@
 
 All notable changes to `equicast-api` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2026-12-13
-
-- The API contract tests no longer fail when a market data lookup is slow.
-- Endpoints to check for Pro index comparison and get an index history to compare with.
-- Sector allocation contributors now include each holding's full name.
-
-- Endpoints to list and serve add-on screens, and to get the Pro heatmap figures.
-
-### Licensing
-
-- Endpoints to check, install, remove and request a license.
-
-### Changed
-
-- The `ex-dividend` built-in watchlist needs Pro: it is marked `pro_locked` and its figures are refused without it.
-- Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
+## [Unreleased]
 
 ### Added
 
+- Follow the progress of an import preview or save.
+- Import previews give each instrument's name and type.
+- Holdings say whether they are delisted, and a committed import lists the tickers with no market data.
+- The Screener pauses while an import file loads or is saved.
+
+### Changed
+
+- Previewing and saving an import are much faster.
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- Endpoints to check for Pro index comparison and get an index history to compare with.
+- Endpoints to list and serve add-on screens, and to get the Pro heatmap figures.
+- Endpoints to check, install, remove and request a license.
 - The settings and user responses include `risk_view` (`single` or `composition`).
 - The instrument risk response includes `type_label`, `lowest_level` and `highest_level`.
 - Risk level endpoints for an instrument, a pie and an account, and a `risk` field on an instrument's key figures. With the Pro add-on, pies and accounts add composition by level and contributors.
@@ -50,8 +51,16 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - `embedded_api` for running the API inside another app, including its error format, request limit, logging, startup refresh and shutdown.
 - A `scripts/local.py` helper that switches the equicast packages between PyPI and local checkouts for testing before release.
 
+### Changed
+
+- Sector allocation contributors now include each holding's full name.
+- The `ex-dividend` built-in watchlist needs Pro: it is marked `pro_locked` and its figures are refused without it.
+- Sector allocation now looks through funds, and adds non-equity buckets, unclassified holdings and coverage.
+
 ### Fixed
 
+- The API contract tests no longer fail when a market data lookup is slow.
+- Closing the desktop app while requests are still running no longer prints error tracebacks.
 - Changing a transaction accepts `pie_id` to move it, and a trade is no longer left out of the holdings.
 - A transaction price is read in the listing's currency, so a `GBp` price is costed in pounds.
 - The compiled build includes its settings files, so it starts correctly.

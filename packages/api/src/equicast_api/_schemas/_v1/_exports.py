@@ -98,6 +98,7 @@ _EXPORTS = {
         "ImportPositionResponse",
         "ImportPreviewRequest",
         "ImportPreviewResponse",
+        "ImportProgressResponse",
         "ImportRemap",
         "ImportRunHoldingResponse",
         "ImportRunPage",

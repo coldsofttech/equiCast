@@ -44,4 +44,14 @@ describe('HoldingCard', () => {
     renderCard({ detail: <span>50.00% / 60.00%</span> });
     expect(screen.getByText('50.00% / 60.00%')).toBeInTheDocument();
   });
+
+  it('marks a delisted holding with a chip', () => {
+    renderCard({ delisted: true });
+    expect(screen.getByText('Delisted')).toBeInTheDocument();
+  });
+
+  it('shows no chip for a live holding', () => {
+    renderCard();
+    expect(screen.queryByText('Delisted')).not.toBeInTheDocument();
+  });
 });

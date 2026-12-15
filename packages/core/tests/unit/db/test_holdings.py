@@ -40,6 +40,8 @@ def test_a_row_is_a_named_tuple_with_these_fields() -> None:
         "quantity",
         "average_price",
         "currency",
+        "delisted",
+        "delisted_checked",
     )
 
 

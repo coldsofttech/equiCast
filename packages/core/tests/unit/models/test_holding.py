@@ -37,6 +37,8 @@ def test_positional_field_order() -> None:
         "quantity",
         "average_price",
         "currency",
+        "delisted",
+        "delisted_checked",
     ]
 
 

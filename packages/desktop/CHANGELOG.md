@@ -2,17 +2,28 @@
 
 All notable changes to `equicast-desktop` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `--browser-mode` serves the app and prints its address to paste into a browser.
+- `--demo` starts an empty, unlicensed app whose data is deleted on exit.
+- Importing and saving a file show progress and time left, and importing can be cancelled.
+- Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost.
+- After an import, a notice names the holdings that have no market data.
+
+### Fixed
+
+- Instrument names show as soon as you review an import, and logos fill in from the top of the list.
+
 ## [0.1.0] - 2026-12-13
+
+### Added
 
 - `equicast.exe --activate-license FILE` checks and activates a licence file, and `--version` now prints from the installed app.
 - Uninstalling asks whether to also remove installed Pro add-ons.
 - Accounts and pies can be compared against a market index; this and comparing a holding with one need Pro.
 - Installed add-ons can bring their own screens to the heatmap and App settings; the Pro heatmap options show locked without them.
-- The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
-- The pinned account title bar shows the account type and provider, and the risk chip has more space around it.
-
-### Added
-
 - Setup asks you to accept the end user licence agreement, also kept as `EULA.txt` in the app folder.
 - The Dashboard shows the equiCast logo and name, at the top right and in the bar that stays on screen when you scroll.
 - Pro markers now follow your license: an open lock during a trial, and none with Pro.
@@ -59,6 +70,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Changed
 
+- The free holdings heatmap shows your 30 largest holdings in balanced tile sizes, with the rest in Other.
+- The pinned account title bar shows the account type and provider, and the risk chip has more space around it.
 - The data information popover reflects V1, explains what a Trial or Pro license does not cover,
   and no longer links to terms, privacy or cookie pages.
 - The Ex-dividend soon watchlist is locked without Pro or a Trial.

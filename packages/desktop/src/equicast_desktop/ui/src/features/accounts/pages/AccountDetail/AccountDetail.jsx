@@ -16,6 +16,7 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
 import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
 import { ImportSourcePicker } from '../../components/ImportSourceSelect/ImportSourceSelect.jsx';
+import { DelistedNotice } from '../../components/DelistedNotice/DelistedNotice.jsx';
 import { AccountAllocations } from '../../components/AccountAllocations/AccountAllocations.jsx';
 import { AccountCompactHeader } from '../../components/AccountCompactHeader/AccountCompactHeader.jsx';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
@@ -26,6 +27,7 @@ import { useAccountSummary } from '../../hooks/useAccountSummary.js';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
 import { accountStats, accountSummaryItems, combineHoldings } from '../../utils/accountSummary.js';
 import { useImportFile } from '../../hooks/useImportFile.js';
+import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
@@ -33,6 +35,7 @@ import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx
 import { AccountTransactions } from '../../components/AccountTransactions/AccountTransactions.jsx';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
+  awaitsPrice,
   chooseHoldingSort,
   HOLDING_SORT_OPTIONS,
   loadHoldingSort,
@@ -95,7 +98,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   const importFile = useImportFile();
   const tick = useRefreshTick(
     user.live_refresh_minutes ?? 5,
-    !account || account.unpriced_count > 0 || holdings.some((holding) => holding.price == null),
+    !account || account.unpriced_count > 0 || holdings.some(awaitsPrice),
   );
   const summary = useAccountSummary(accountId, tick);
   const [pies, setPies] = useState(/** @type {Pie[]} */ ([]));
@@ -239,12 +242,6 @@ export function AccountDetail({ user, balancesHidden = false }) {
         onEdit={() => setEditing(true)}
       />
 
-      {importFile.error && (
-        <p className="login-error" role="alert">
-          {importFile.error}
-        </p>
-      )}
-
       <SummaryStrip
         compact
         items={accountSummaryItems(account, stats, summary, currency, balancesHidden)}
@@ -256,6 +253,8 @@ export function AccountDetail({ user, balancesHidden = false }) {
         hidden={balancesHidden}
         money={money}
       />
+
+      <DelistedNotice />
 
       {combined.some((item) => item.quantity > 0) && (
         <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
@@ -372,13 +371,16 @@ export function AccountDetail({ user, balancesHidden = false }) {
                     instrumentType={holding.instrument_type}
                     iconUrl={holding.icon_url}
                     quantity={holding.quantity}
+                    delisted={holding.delisted}
                     value={balancesHidden ? hidden : money(value)}
                   >
                     <span className={profitClass(holding.price == null ? 0 : profit, 'muted')}>
                       {balancesHidden
                         ? '••••'
                         : holding.price == null
-                          ? 'Loading…'
+                          ? holding.delisted
+                            ? '—'
+                            : 'Loading…'
                           : profitText(profit, percent)}
                     </span>
                   </HoldingCard>
@@ -420,6 +422,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
 
       <input {...importFile.inputProps} />
       <ImportSourcePicker {...importFile.pickerProps} />
+      <ImportProgress {...importFile.progressProps} />
       <Spotlight open={addingPie} label="Add pie" onClose={closePieForm}>
         <div className="spotlight-confirm">
           <h2>Add pie</h2>

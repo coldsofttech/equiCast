@@ -68,6 +68,8 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "currency",
                 "imported_on",
                 "fx_rate",
+                "delisted",
+                "delisted_checked",
             ],
         ),
         (

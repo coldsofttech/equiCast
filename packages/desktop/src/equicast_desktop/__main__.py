@@ -45,8 +45,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument(
         "--no-window",
+        "--browser-mode",
+        dest="no_window",
         action="store_true",
-        help="only serve and print the address, so a browser can be used",
+        help="only serve and print the address, so it can be pasted into a browser",
+    )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="start empty and unlicensed, with data in a temporary folder that is deleted on exit",
     )
     parser.add_argument(
         "--activate-license",
@@ -54,6 +61,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="check a license file, activate it and exit (exit code 1 if it is not valid)",
     )
     args = parser.parse_args(argv)
+    if args.demo and args.activate_license is not None:
+        parser.error("--activate-license cannot be used with --demo")
     if args.activate_license is not None:
         from equicast_desktop._license_cli import _activate_license
 
@@ -63,12 +72,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             stream.write(message + "\n")
             stream.flush()
         return 0 if activated else 1
+    from contextlib import nullcontext
+
+    from equicast_desktop._demo import _demo_data
+
     try:
-        _run_ui(
-            dev=args.dev,
-            window=not args.no_window,
-            on_ready=_show_ready if args.no_window else None,
-        )
+        with _demo_data() if args.demo else nullcontext():
+            _run_ui(
+                dev=args.dev,
+                window=not args.no_window,
+                on_ready=_show_ready if args.no_window else None,
+                demo=args.demo,
+            )
     except _UiUnavailableError as exc:
         sys.stderr.write(f"Error: {exc}\n")
         return 1

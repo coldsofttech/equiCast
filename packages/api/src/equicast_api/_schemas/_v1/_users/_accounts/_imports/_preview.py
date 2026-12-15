@@ -67,6 +67,10 @@ class ImportInstrumentResponse(BaseModel):
         default_factory=list, description="Other symbols an ISIN lookup found, best first."
     )
     rows: int = Field(description="Rows of the file for this instrument.")
+    name: str = Field(default="", description="The symbol's name; empty when not looked up.")
+    instrument_type: str = Field(
+        default="", description="Such as `Equity` or `ETF`; empty when not looked up."
+    )
 
 
 class ImportCorporateActionResponse(BaseModel):

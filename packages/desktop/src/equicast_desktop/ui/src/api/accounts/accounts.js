@@ -131,18 +131,6 @@ export const updatePie = (accountId, pieId, pie) =>
   });
 
 /**
- * Read a file and list the positions it would write; nothing is saved until it is committed.
- *
- * @param {number} accountId
- * @param {{source: string, content: string}} file
- */
-export const previewImport = (accountId, file) =>
-  request(`/users/me/accounts/${accountId}/imports`, {
-    method: 'POST',
-    body: JSON.stringify(file),
-  });
-
-/**
  * Work a previewed import out again with the symbols chosen so far; nothing is saved.
  *
  * @param {string} importId
@@ -166,11 +154,18 @@ export const remapImport = (importId, mappings, destinations = {}) =>
  * @param {Record<string, string>} [mappings]
  * @param {Record<string, number>} [destinations] The pie id of each symbol sent into a pie
  *   instead of the account.
+ * @param {string} [progressId] An id to follow the commit with `importProgress`.
  */
-export const commitImport = (importId, tickers, mappings = {}, destinations = {}) =>
+export const commitImport = (
+  importId,
+  tickers,
+  mappings = {},
+  destinations = {},
+  progressId = undefined,
+) =>
   request(`/users/me/imports/${importId}/commit`, {
     method: 'POST',
-    body: JSON.stringify({ tickers, mappings, destinations }),
+    body: JSON.stringify({ tickers, mappings, destinations, progress_id: progressId }),
   });
 
 /**

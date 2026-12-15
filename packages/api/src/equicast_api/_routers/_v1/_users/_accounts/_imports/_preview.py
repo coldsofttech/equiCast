@@ -1,15 +1,19 @@
 """Previewing an import of a file, and previewing it again with other symbols."""
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._ids import AccountId
-from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._market._common import Market, Sync
 from equicast_api._routers._v1._users._accounts._imports._ids import _ImportId
+from equicast_api._routers._v1._users._accounts._imports._progress import _forget, _reporter
 from equicast_api._routers._v1._users._accounts._imports._responses import _preview_response
 from equicast_api._schemas._v1 import ImportPreviewRequest, ImportPreviewResponse, ImportRemap
 from equicast_api._sessions import CurrentSession
+
+if TYPE_CHECKING:
+    from equicast.market import Instrument
 
 _router = APIRouter()
 
@@ -37,6 +41,7 @@ def preview_import(
     body: ImportPreviewRequest,
     session: CurrentSession,
     market: Market,
+    sync: Sync,
 ) -> ImportPreviewResponse:
     """Read a file and return what it would write. Nothing is saved until commit.
 
@@ -59,8 +64,8 @@ def preview_import(
     """
     from equicast import DuplicateImportError, UnknownAccountError
 
-    def find(query: str) -> list[str]:
-        return [found.symbol for found in market.search(query, 5)]
+    def find(query: str) -> list[Instrument]:
+        return market.quick_search(query, 5)
 
     def rate(currency: str, default: str) -> float | None:
         try:
@@ -79,9 +84,17 @@ def preview_import(
         found = earlier[-1] if earlier else (bars[0] if bars else None)
         return found.close if found and found.close > 0 else None
 
+    user_id, progress_id = session.user.id, body.progress_id
+    sync.pause()  # the Screener waits while the file loads, and carries on right after
     try:
         preview = session.imports.preview(
-            account_id, body.source, body.content.encode(), find, rate, rate_on
+            account_id,
+            body.source,
+            body.content.encode(),
+            find,
+            rate,
+            rate_on,
+            _reporter(user_id, progress_id) if progress_id else None,
         )
     except UnknownAccountError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
@@ -89,6 +102,10 @@ def preview_import(
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    finally:
+        sync.resume()
+        if progress_id:
+            _forget(user_id, progress_id)
     return _preview_response(preview)
 
 

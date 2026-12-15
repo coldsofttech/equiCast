@@ -10,7 +10,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from equicast._imports._types import ImportPreview, _Pending
-    from equicast._ticker_mapping import ImportInstrument, _Search
+    from equicast._isin_lookup import _Search
+    from equicast._ticker_mapping import ImportInstrument
     from equicast.integrations import AveragePriceRow, TradeRow
 
 
@@ -26,6 +27,7 @@ class _PreviewPart(_ConvertPart):
         search: _Search | None = None,
         rate: Callable[[str, str], float | None] | None = None,
         rate_on: Callable[[str, str, str], float | None] | None = None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> ImportPreview:
         """Read a file and work out what it would write, without writing it.
 
@@ -37,6 +39,7 @@ class _PreviewPart(_ConvertPart):
         left out as invalid. A row with no currency is taken as already in the user's. ``rate_on``
         returns the rate on a day (``YYYY-MM-DD``); with it, a trade in another currency than the
         user's, and without a rate of its own, is converted at the rate on its trade date.
+        ``progress(stage, done, total)`` is told how far the ``rates`` and ``tickers`` lookups are.
 
         Raises:
             ValidationError: If the source is unknown, the file is too large, too long or
@@ -98,7 +101,7 @@ class _PreviewPart(_ConvertPart):
         if rate is not None:
             rows = self._convert(user_id, rows, invalid, rates, rate)
         if rate_on is not None:
-            rows = self._convert_trades(user_id, rows, invalid, rate_on)
+            rows = self._convert_trades(user_id, rows, invalid, rate_on, progress)
 
         already: list[str] = []
         if done:
@@ -110,7 +113,7 @@ class _PreviewPart(_ConvertPart):
             already = sorted(in_file & done)
             rows = [row for row in rows if row.ticker.upper() not in done]
 
-        instruments = self._resolve(user_id, source, rows, search)
+        instruments = self._resolve(user_id, source, rows, search, progress)
         now = time.monotonic()
         self._pending = {key: p for key, p in self._pending.items() if p.expires > now}
         import_id = uuid.uuid4().hex

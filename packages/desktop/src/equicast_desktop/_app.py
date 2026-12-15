@@ -112,13 +112,18 @@ def _build_shell(api: _Api, *, dev: bool = False, window: bool = True) -> Shell:
 
 
 def _run_ui(
-    *, dev: bool = False, window: bool = True, on_ready: Callable[[str], None] | None = None
+    *,
+    dev: bool = False,
+    window: bool = True,
+    on_ready: Callable[[str], None] | None = None,
+    demo: bool = False,
 ) -> None:
     """Build the shell and run it until the window closes (or, without a window, until stopped).
 
     Args:
         dev: See ``_build_shell``.
         window: See ``_build_shell``.
+        demo: Leave out the installed add-ons, as a clean install would have none.
         on_ready: Called once with a JSON line holding the address, which carries the one-time
             start-up token. Use it to show the address when there is no window.
 
@@ -132,7 +137,8 @@ def _run_ui(
 
     from equicast_api import embedded_api
 
-    _use_installed_addons()
+    if not demo:
+        _use_installed_addons()
     _quiet_connection_reset()
     if window:
         from equicast_desktop._downloads import _hide_download_popup

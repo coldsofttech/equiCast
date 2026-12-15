@@ -5,8 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    import builtins
+    from collections.abc import Callable, Iterable
+
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
+    from equicast.market import PriceBar
     from equicast.models import Account, Holding
 
 
@@ -97,6 +101,23 @@ class Holdings:
     def bought(self, account_id: int) -> dict[str, tuple[float, float, str]]:
         """Return quantity, average price and currency bought per ticker."""
         return self._store.bought(self._scope.id, account_id)
+
+    def refresh_delisted(
+        self,
+        account_id: int,
+        history: Callable[[str], builtins.list[PriceBar]],
+        unpriced: Iterable[str] = (),
+    ) -> builtins.list[str]:
+        """Flag the positions the market has no usable data for; return the delisted tickers."""
+        return self._store.refresh_delisted(self._scope.id, account_id, history, unpriced)
+
+    def delisted(
+        self,
+        history: Callable[[str], builtins.list[PriceBar]],
+        symbols: Iterable[str],
+    ) -> set[str]:
+        """Return the symbols the market has no usable data for, without saving anything."""
+        return self._store.delisted(history, symbols)
 
     def remove(self, account_id: int, ticker: str) -> None:
         """Remove a position from an account."""

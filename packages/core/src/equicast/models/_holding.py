@@ -19,3 +19,5 @@ class Holding:
     quantity: float = 0.0
     average_price: float = 0.0
     currency: str = ""
+    delisted: bool = False
+    delisted_checked: str = ""

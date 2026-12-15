@@ -2,8 +2,10 @@ import './ImportReview.css';
 import { useEffect, useMemo, useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { commitImport, remapImport } from '../../../../api/accounts/index.js';
-import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
+import { remapImport } from '../../../../api/accounts/index.js';
+import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
+import { useCommitImport } from '../../hooks/useCommitImport.js';
+import { useReviewDetails } from '../../hooks/useReviewDetails.js';
 import { formatPrice } from '../../../../utils/format.js';
 import {
   InstrumentIcon,
@@ -222,6 +224,7 @@ export function ImportReview({ user }) {
   const [duplicatesOpen, setDuplicatesOpen] = useState(false);
   const [headingRef, scrolled] = useOutOfView();
   const [busy, setBusy] = useState(false);
+  const { commit, progressProps } = useCommitImport(chosen.size, state?.fileName);
   const [error, setError] = useState('');
   const suggested = first?.instruments ?? [];
   // Symbols the user typed that differ from the suggestion, by the ticker as the file gives it.
@@ -292,9 +295,10 @@ export function ImportReview({ user }) {
     };
   }, [editsKey, applied, first, positions]);
 
-  // The file only has tickers, so look up each one's name, type and icon; a miss leaves it bare.
-  const details = useInstrumentDetails(
+  // Names and types come with the preview; the icons are looked up. A miss leaves a ticker bare.
+  const details = useReviewDetails(
     [...positions, ...trades, ...duplicates].map((item) => item.ticker),
+    instruments,
   );
 
   const visible = useMemo(() => {
@@ -372,9 +376,10 @@ export function ImportReview({ user }) {
     setBusy(true);
     try {
       const all = chosen.size === positions.length;
-      await commitImport(preview?.import_id, all ? null : [...chosen], edits, where);
+      const saved = await commit(preview?.import_id, all ? null : [...chosen], edits, where);
       // Replace the review in history so Back from the account does not return to a used import.
-      navigate(`/accounts/${state.accountId}`, { replace: true });
+      const delisted = saved?.delisted ?? [];
+      navigate(`/accounts/${state.accountId}`, { replace: true, state: { delisted } });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -387,6 +392,7 @@ export function ImportReview({ user }) {
 
   return (
     <section className="profile" aria-labelledby="import-review-title">
+      <ImportProgress {...progressProps} />
       {scrolled && (
         <div className="import-titlebar">
           <h2 className="import-titlebar-title">Import</h2>

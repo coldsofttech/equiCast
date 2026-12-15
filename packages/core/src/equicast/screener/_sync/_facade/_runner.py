@@ -8,6 +8,18 @@ from equicast.screener._sync._facade._steps import _Steps
 class _Runner(_Steps):
     """Running a refresh safely, one at a time."""
 
+    def pause(self) -> None:
+        """Hold the refresh's requests back, after the one in flight, until ``resume`` is called.
+
+        Calls add up: the refresh carries on only once every ``pause`` has had its ``resume``.
+        Nothing is cancelled and no work is lost; stopping the refresh still ends the wait.
+        """
+        self._pause.hold()
+
+    def resume(self) -> None:
+        """Let go of one ``pause``; the refresh carries on once none is left."""
+        self._pause.release()
+
     def _begin(self, *, lookups_only: bool = False) -> bool:
         with self._lock:
             if self._state == "running":

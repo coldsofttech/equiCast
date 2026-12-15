@@ -29,6 +29,9 @@ equiCast comes in two editions:
 - Enter trade prices as the market quotes them, such as pence for London shares, and see costs
   and profit or loss in your currency
 - Import positions and trades from a CSV file or a Trading 212 export, and review the problems
+  before anything is saved. You see how far a large import has got and how long is left, and can
+  cancel it
+- Try the desktop app with `--demo`: it starts empty and deletes what you did when you close it
 - Search for stocks, ETFs, funds, indexes, currencies, futures and crypto, and get quotes, price
   history, dividends, news and company profiles
 - See which sectors an account or pie is really in, looking inside funds, with bonds, cash and

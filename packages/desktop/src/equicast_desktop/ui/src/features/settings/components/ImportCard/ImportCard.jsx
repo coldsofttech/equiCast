@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { listAccounts } from '../../../../api/accounts/index.js';
+import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
 import { ImportSourcePicker } from '../../../accounts/components/ImportSourceSelect/ImportSourceSelect.jsx';
 import { useImportFile } from '../../../accounts/hooks/useImportFile.js';
 
@@ -12,7 +13,7 @@ const TRADES_TEMPLATE =
  *
  */
 export function ImportCard() {
-  const { start, busy, error, pickerProps, inputProps } = useImportFile();
+  const { start, busy, progressProps, pickerProps, inputProps } = useImportFile();
   const [accounts, setAccounts] = useState(/** @type {{ id: number, name: string }[]} */ ([]));
   const [accountId, setAccountId] = useState('');
 
@@ -76,11 +77,7 @@ export function ImportCard() {
           </label>
           <ImportSourcePicker {...pickerProps} />
           <input {...inputProps} />
-          {error && (
-            <p className="login-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ImportProgress {...progressProps} />
           <div className="profile-actions">
             <button
               type="button"

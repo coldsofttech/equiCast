@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from equicast.market._cache._store import _DiskStore
+    from equicast.market._models import PriceBar
     from equicast.market._settings import CacheTtls
 
 _T = TypeVar("_T")
@@ -48,8 +49,11 @@ class _CachedLookups:
         fetch: Callable[[], list[_T]],
         *extra: object,
         keep_empty: bool = False,
+        keep: Callable[[list[_T]], bool] | None = None,
     ) -> list[_T]:
         """Return a cached list, or fetch it; an empty list is kept only if ``keep_empty``.
+
+        A non-empty list is kept unless ``keep`` is given and refuses it.
 
         ``extra`` is anything else the answer depends on, such as a search's limit.
         """
@@ -58,6 +62,22 @@ class _CachedLookups:
         if cached is not None:
             return list(cached)
         found = fetch()
-        if found or keep_empty:
+        if (found and (keep is None or keep(found))) or keep_empty:
             self._cache._set(key, tuple(found), expire=getattr(self._ttls, kind))
         return found
+
+    def _lookup_history(self, symbol: str, fetch: Callable[[], list[PriceBar]]) -> list[PriceBar]:
+        """Return a symbol's cached daily history, or fetch it.
+
+        A delisted symbol's last bars are not kept, so they never pass for current prices.
+        """
+        from datetime import date
+
+        from equicast._delisting import _is_stale
+
+        return self._lookup_list(
+            "history",
+            symbol,
+            fetch,
+            keep=lambda bars: not _is_stale(bars, date.today()),
+        )

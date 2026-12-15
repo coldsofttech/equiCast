@@ -122,7 +122,7 @@ class CachedProvider(_CachedLookups):
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup_list("history", symbol, lambda: self._provider.history(symbol))
+        return self._lookup_history(symbol, lambda: self._provider.history(symbol))
 
     def news(self, symbol: str) -> list[NewsArticle]:
         """Return the cached news for this symbol, asking the vendor on a miss.

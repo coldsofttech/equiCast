@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
     from equicast._imports._types import ImportPreview, ImportResult
-    from equicast._ticker_mapping import _Search
+    from equicast._isin_lookup import _Search
 
 
 _PAGE_LIMIT: int = catalog._section("import_paging", catalog._IMPORTS)["default_limit"]
@@ -35,10 +35,11 @@ class Imports:
         search: _Search | None = None,
         rate: Callable[[str, str], float | None] | None = None,
         rate_on: Callable[[str, str, str], float | None] | None = None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> ImportPreview:
         """Read a broker or spreadsheet file and work out what importing it would do."""
         return self._store.preview(
-            self._scope.id, account_id, source, content, search, rate, rate_on
+            self._scope.id, account_id, source, content, search, rate, rate_on, progress
         )
 
     def remap(
@@ -57,10 +58,14 @@ class Imports:
         describe: Callable[[str], tuple[str, str, str, str] | None] | None = None,
         mappings: Mapping[str, str] | None = None,
         destinations: Mapping[str, int] | None = None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> ImportResult:
-        """Write a reviewed import to the user's accounts."""
+        """Write a reviewed import to the user's accounts.
+
+        ``progress(stage, done, total)`` is told how far the ``saving`` stage is.
+        """
         return self._store.commit(
-            self._scope.id, import_id, tickers, describe, mappings, destinations
+            self._scope.id, import_id, tickers, describe, mappings, destinations, progress
         )
 
     def runs(

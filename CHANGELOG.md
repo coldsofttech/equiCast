@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- A `--demo` option starts the desktop app empty, without touching your data, and deletes it on exit.
+- Importing a file shows its number of entries, progress and time left, with Cancel, and says when it fails or has nothing to import.
+
+### Changed
+
+- Importing a file is much faster.
+
+### Fixed
+
+- Instrument names show as soon as you review an import, and logos fill in from the top of the list.
+
 ## [0.1.0] - 2026-12-13
 
 - Installers can activate a licence with `equicast.exe --activate-license FILE`, and uninstalling asks whether to remove Pro add-ons too.

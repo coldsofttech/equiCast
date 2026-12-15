@@ -14,10 +14,11 @@ A guess is a suggestion. It is saved only once the user confirms an import.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from equicast._config import _catalog as catalog
+from equicast._symbol_guess import _guess, _rank
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -25,16 +26,11 @@ if TYPE_CHECKING:
 
     from equicast._db._database import Database
     from equicast._db._ticker_mappings import TickerMappingRow
-
-#: Looks symbols up for a query, best match first; it may raise when the vendor cannot be reached.
-type _Search = "Callable[[str], list[str]]"
+    from equicast._isin_lookup import _Found, _Search
 
 #: Where a symbol came from.
 _SAVED, _ISIN, _TICKER, _NONE = "saved", "isin", "ticker", "none"
 
-#: The Yahoo suffix of the home exchange for an ISIN's country, for a euro-priced listing.
-_EURO_SUFFIX: dict[str, str] = catalog._section("euro_suffix", catalog._TICKERS)
-_POUNDS = ("GBp", "GBP")
 _MAPPING = catalog._section("ticker_mapping", catalog._TICKERS)
 _MAX_CANDIDATES: int = _MAPPING["max_candidates"]
 _SYMBOL_LENGTH: int = _MAPPING["symbol_length"]
@@ -46,7 +42,8 @@ class ImportInstrument:
 
     ``symbol`` is ``None`` when nothing matched. ``match`` says where it came from: ``saved``,
     ``isin``, ``ticker``, ``manual`` or ``none``. ``candidates`` are the other symbols an ISIN
-    lookup found, and ``rows`` is how many rows of the file are for it.
+    lookup found, and ``rows`` is how many rows of the file are for it. ``name``,
+    ``instrument_type`` and ``exchange`` are what the lookup said of it, or empty without one.
     """
 
     source_ticker: str
@@ -56,31 +53,9 @@ class ImportInstrument:
     match: str
     candidates: list[str] = field(default_factory=list)
     rows: int = 0
-
-
-def _rank(symbol: str, currency: str | None, isin: str | None) -> int:
-    """Order ISIN matches: the listing in the row's currency first, then the home exchange."""
-    suffix = symbol[symbol.rfind(".") :] if "." in symbol else ""
-    if currency in _POUNDS:
-        return 0 if suffix == ".L" else 1
-    if currency == "EUR":
-        home = _EURO_SUFFIX.get((isin or "")[:2].upper())
-        return 0 if suffix == home else 1 if suffix in _EURO_SUFFIX.values() else 2
-    return 0 if not suffix else 1
-
-
-def _guess(ticker: str, isin: str | None, currency: str | None) -> str | None:
-    """Guess the Yahoo symbol of a broker ticker, or ``None`` when there is no sound guess."""
-    if "." in ticker:
-        return ticker
-    if currency == "USD":
-        return ticker
-    if currency in _POUNDS:
-        return f"{ticker}.L"
-    if currency == "EUR":
-        suffix = _EURO_SUFFIX.get((isin or "")[:2].upper())
-        return f"{ticker}{suffix}" if suffix else None
-    return None
+    name: str = ""
+    instrument_type: str = ""
+    exchange: str = ""
 
 
 def _key(ticker: str, isin: str | None) -> tuple[str, str]:
@@ -103,40 +78,53 @@ class TickerMapper:
         search: _Search | None = None,
         *,
         suggest: bool = True,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> list[ImportInstrument]:
         """Return a symbol for each distinct ``(ticker, isin, currency)``, in the order given.
 
         ``search`` looks an ISIN up; a lookup that fails leaves the instrument to the guess. With
         ``suggest`` off (a file whose tickers are already market symbols) nothing is looked up or
-        guessed: a saved mapping applies, and any other ticker stands for itself.
+        guessed: a saved mapping applies, and any other ticker stands for itself. ``progress`` is
+        told how many tickers are done before each one. Lookups run in parallel, so ``search`` must
+        be safe to call from several threads.
         """
+        from equicast._isin_lookup import _by_symbol, _look_up
+
         saved = self._repository.saved(user_id, source)
         resolved: list[ImportInstrument] = []
-        seen: set[tuple[str, str]] = set()
-        for ticker, isin, currency in wanted:
-            key = _key(ticker, isin)
-            if key in seen:
-                continue
-            seen.add(key)
+        unique: dict[tuple[str, str], tuple[str, str | None, str | None]] = {}
+        for item in wanted:
+            unique.setdefault(_key(item[0], item[1]), item)
+        # A saved symbol is looked up too, for its name.
+        wanted_isins = (isin for _, isin, _ in unique.values() if isin and suggest)
+        answers = _look_up(wanted_isins, search, len(unique), progress)
+        for key, (ticker, isin, currency) in unique.items():
+            found = _by_symbol(answers.get(isin or "", []))
             # A mapping saved without an ISIN still applies to a row that has one.
             symbol = saved.get(key) or saved.get((key[0], ""))
             if symbol:
-                resolved.append(ImportInstrument(ticker, isin, currency, symbol, _SAVED))
+                instrument = ImportInstrument(ticker, isin, currency, symbol, _SAVED)
             elif not suggest:
-                resolved.append(ImportInstrument(ticker, isin, currency, ticker, _TICKER))
+                instrument = ImportInstrument(ticker, isin, currency, ticker, _TICKER)
             else:
-                resolved.append(self._suggest(ticker, isin, currency, search))
+                instrument = self._suggest(ticker, isin, currency, list(found))
+            resolved.append(self._named(instrument, found.get(instrument.symbol or "")))
         return resolved
 
+    @staticmethod
+    def _named(instrument: ImportInstrument, found: str | _Found | None) -> ImportInstrument:
+        if found is None or isinstance(found, str):
+            return instrument
+        return replace(
+            instrument,
+            name=found.name,
+            instrument_type=found.instrument_type,
+            exchange=found.exchange,
+        )
+
     def _suggest(
-        self, ticker: str, isin: str | None, currency: str | None, search: _Search | None
+        self, ticker: str, isin: str | None, currency: str | None, found: list[str]
     ) -> ImportInstrument:
-        found: list[str] = []
-        if isin and search is not None:
-            try:
-                found = list(dict.fromkeys(search(isin)))
-            except Exception:  # a failed lookup must never fail the import
-                found = []
         if found:
             found.sort(key=lambda symbol: _rank(symbol, currency, isin))
             return ImportInstrument(

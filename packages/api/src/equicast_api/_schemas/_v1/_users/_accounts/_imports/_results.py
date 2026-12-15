@@ -1,5 +1,7 @@
 """What a committed import wrote, and the record of confirmed imports."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from equicast_api._schemas._v1._users._accounts._imports._preview import (
@@ -19,6 +21,10 @@ class ImportCommitResponse(BaseModel):
     )
     unresolved: list[str] = Field(
         default_factory=list, description="Tickers with no symbol, which were not imported."
+    )
+    delisted: list[str] = Field(
+        default_factory=list,
+        description="Imported tickers the market has no usable data for; valued at cost.",
     )
 
 
@@ -58,3 +64,12 @@ class ImportRunTradeResponse(BaseModel):
         default=None, description="What a share cost in your currency, with a buy's fees."
     )
     pie_id: int = Field(description="The pie it belongs to; `0` is the account itself.")
+
+
+class ImportProgressResponse(BaseModel):
+    stage: Literal["reading", "rates", "tickers", "saving"] = Field(
+        description="What the preview is looking up, or `saving` while a commit runs.",
+        examples=["tickers"],
+    )
+    done: int = Field(description="Lookups finished in this stage.", examples=[12])
+    total: int = Field(description="Lookups in this stage; 0 while reading.", examples=[40])

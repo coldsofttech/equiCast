@@ -66,6 +66,7 @@ def test_the_response_copies_a_holding_and_links_the_icon() -> None:
         "base_average_price": None,
         "base_cost": None,
         "base_approximate": False,
+        "delisted": False,
     }
 
 

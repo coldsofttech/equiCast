@@ -6,12 +6,13 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from pathlib import Path
 
     from equicast._db._database import Database
     from equicast._imports._types import _Pending
-    from equicast._ticker_mapping import ImportInstrument, _Search
+    from equicast._isin_lookup import _Search
+    from equicast._ticker_mapping import ImportInstrument
     from equicast.integrations import AveragePriceRow, TradeRow
 
 
@@ -70,6 +71,7 @@ class _ResolvePart:
         source: str,
         rows: Sequence[AveragePriceRow | TradeRow],
         search: _Search | None,
+        progress: Callable[[str, int, int], None] | None = None,
     ) -> list[ImportInstrument]:
         from equicast._imports._trades_plan import _isin, _key, _mapping_source
 
@@ -79,6 +81,7 @@ class _ResolvePart:
             [(row.ticker, _isin(row), row.currency) for row in rows],
             search,
             suggest=source == "trading212",
+            progress=progress,
         )
         counts: dict[tuple[str, str], int] = {}
         for row in rows:
@@ -108,7 +111,16 @@ class _ResolvePart:
             if symbol == (instrument.symbol or "").upper():
                 result.append(instrument)
             else:
-                result.append(replace(instrument, symbol=symbol, match=_MANUAL))
+                result.append(
+                    replace(
+                        instrument,
+                        symbol=symbol,
+                        match=_MANUAL,
+                        name="",
+                        instrument_type="",
+                        exchange="",
+                    )
+                )
         return result
 
     @staticmethod

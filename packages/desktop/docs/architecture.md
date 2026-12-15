@@ -41,7 +41,8 @@ Only `__main__.py` prints or picks exit codes.
 
 ### Start-up
 
-1. `main()` reads `--dev` and `--no-window`.
+1. `main()` reads `--dev`, `--no-window` and `--demo`. With `--demo`, `%LOCALAPPDATA%` points at a new
+   temporary folder for the run, and installed add-ons are not loaded.
 2. `equicast_api.embedded_api()` provides the `/v1` routes for as long as the app runs.
 3. `_build_shell()` mounts them in Cornea, adds the API's error format, size limit and request log,
    and registers the `app_info` native action.

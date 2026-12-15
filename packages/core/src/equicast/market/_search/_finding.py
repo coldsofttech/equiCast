@@ -60,6 +60,18 @@ class _FindingPart(_AnalyticsMixin):
         if self._local is not None:
             self._local.clear()
 
+    def quick_search(self, query: str, limit: int = 5) -> list[Instrument]:
+        """Search for many queries at once, such as the ISINs of an import.
+
+        Safe to call from several threads. Instruments come without a website.
+
+        Raises:
+            equicast.market.MarketDataError: If the vendor cannot be reached.
+        """
+        from equicast.market._quick import _quick_search
+
+        return _quick_search(self._provider, query.strip(), limit)
+
     def search(self, query: str, limit: int = _SEARCH_LIMIT) -> list[Instrument]:
         """Return the instruments matching a ticker or name, best match first.
 

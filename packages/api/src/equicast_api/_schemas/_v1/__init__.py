@@ -122,6 +122,7 @@ if TYPE_CHECKING:
         ImportPositionResponse as ImportPositionResponse,
         ImportPreviewRequest as ImportPreviewRequest,
         ImportPreviewResponse as ImportPreviewResponse,
+        ImportProgressResponse as ImportProgressResponse,
         ImportRemap as ImportRemap,
         ImportRunHoldingResponse as ImportRunHoldingResponse,
         ImportRunPage as ImportRunPage,

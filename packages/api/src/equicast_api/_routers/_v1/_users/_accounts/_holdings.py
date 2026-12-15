@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._ids import AccountId
-from equicast_api._routers._v1._market._common import icon_url
+from equicast_api._routers._v1._market._common import Market, icon_url
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1 import HoldingCreate, HoldingResponse
 from equicast_api._sessions import CurrentSession
@@ -50,19 +50,26 @@ def _response(
         base_average_price=base.average_price if base else None,
         base_cost=holding.quantity * base.average_price if base else None,
         base_approximate=base.approximate if base else False,
+        delisted=holding.delisted,
     )
 
 
 @router.get("", summary="List holdings", responses=ACCOUNT_ERRORS)
 def list_holdings(
-    account_id: AccountId, session: CurrentSession, valuer: Valued
+    account_id: AccountId, session: CurrentSession, valuer: Valued, market: Market
 ) -> list[HoldingResponse]:
-    """Return the account's holdings with their latest value and profit, oldest first."""
+    """Return the account's holdings with their latest value and profit, oldest first.
+
+    A holding the market has no usable data for is flagged as delisted and valued at its cost.
+    """
     from equicast import UnknownAccountError
 
     try:
         held = session.holdings.list(account_id)
         valuer.warm(holding.ticker for holding in held)
+        unpriced = [h.ticker for h in held if valuer.value(h).price is None]
+        session.holdings.refresh_delisted(account_id, market.history, unpriced)
+        held = session.holdings.list(account_id)
         bought = session.holdings.bought(account_id)
         return [_response(holding, valuer, bought) for holding in held]
     except UnknownAccountError as exc:
