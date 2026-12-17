@@ -28,6 +28,14 @@ class FakeYfData:
         return item
 
 
+@pytest.fixture(autouse=True)
+def _fresh_info() -> None:
+    """Forget the kept ``info`` so one test's fake data never reaches the next."""
+    from equicast.market.providers.yfinance._info import _clear_info
+
+    _clear_info()
+
+
 @pytest.fixture
 def yf_data(monkeypatch: pytest.MonkeyPatch) -> type[FakeYfData]:
     """Install fake ``yfinance.const`` and ``yfinance.data`` modules and return the fake client."""

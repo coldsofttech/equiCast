@@ -35,7 +35,7 @@ class _FindingPart(_AnalyticsMixin):
     def for_provider(
         cls, provider: Provider, cache_directory: Path, local: ScreenerStore | None = None
     ) -> Self:
-        """Return a search over the named vendor, with its answers cached under a directory.
+        """Return a search over the named vendor, with its answers cached in the market database in a directory.
 
         With a local store, a search the vendor cannot answer is answered from it.
 

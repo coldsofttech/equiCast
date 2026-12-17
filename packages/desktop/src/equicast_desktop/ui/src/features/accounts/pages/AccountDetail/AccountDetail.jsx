@@ -33,6 +33,7 @@ import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx
 import { AccountTransactions } from '../../components/AccountTransactions/AccountTransactions.jsx';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
+  awaitsPrice,
   chooseHoldingSort,
   HOLDING_SORT_OPTIONS,
   loadHoldingSort,
@@ -254,7 +255,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
                     <span className={profitClass(pie.profit, 'muted')}>
                       {balancesHidden
                         ? '••••'
-                        : pie.holdings.some((item) => item.price == null)
+                        : pie.holdings.some(awaitsPrice)
                           ? 'Loading…'
                           : profitText(pie.profit, pie.profit_pct)}
                     </span>
@@ -314,7 +315,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
                       {balancesHidden
                         ? '••••'
                         : holding.price == null
-                          ? holding.delisted
+                          ? holding.delisted || holding.noPrice
                             ? '—'
                             : 'Loading…'
                           : profitText(profit, percent)}

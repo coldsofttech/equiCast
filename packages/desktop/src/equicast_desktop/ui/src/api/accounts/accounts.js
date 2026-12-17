@@ -13,6 +13,29 @@ export const createAccount = (account) =>
   });
 
 /**
+ * An account's own details (name, description, type, vendor, icon), with nothing valued.
+ *
+ * @param {number} accountId
+ */
+export const getAccountInfo = (accountId) => request(`/users/me/accounts/${accountId}/info`);
+
+/**
+ * An account's value, invested, profit or loss, holdings count and income, from stored prices.
+ *
+ * @param {number} accountId
+ */
+export const getAccountMetrics = (accountId) => request(`/users/me/accounts/${accountId}/metrics`);
+
+/**
+ * How many pies and direct holdings an account has, its best and worst holding and pie, and its
+ * realised and unrealised profit, from stored prices.
+ *
+ * @param {number} accountId
+ */
+export const getAccountMetricDetails = (accountId) =>
+  request(`/users/me/accounts/${accountId}/metrics/details`);
+
+/**
  * @param {number} accountId
  */
 export const getAccount = (accountId) => request(`/users/me/accounts/${accountId}`);

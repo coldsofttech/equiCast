@@ -24,15 +24,16 @@ def _load_details(symbol: str) -> InstrumentDetails | None:
     from equicast.market._families.index import index_provider_website
     from equicast.market._settings import _ISIN_LENGTH
 
+    from equicast.market.providers.yfinance._info import _load_info
+
     try:
-        ticker = yfinance.Ticker(symbol)
-        info: dict[str, Any] = ticker.info or {}
+        info: dict[str, Any] = _load_info(symbol)
     except Exception as exc:
         raise MarketDataError("could not load the instrument from Yahoo Finance") from exc
     if not info.get("quoteType"):
         return None
     try:
-        isin = str(ticker.isin or "")
+        isin = str(yfinance.Ticker(symbol).isin or "")
     except Exception:
         isin = ""
     isin = isin if len(isin) == _ISIN_LENGTH and isin[:2].isalpha() else ""

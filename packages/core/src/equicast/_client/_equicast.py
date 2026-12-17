@@ -57,6 +57,14 @@ class EquiCast:
         """Return every user's GUID, which names that user's cache folders, oldest first."""
         return self._users.guids()
 
+    def shortest_live_refresh_minutes(self) -> int | None:
+        """Return the shortest live price refresh interval any user chose, or ``None`` if no users."""
+        return min(self._users.all_live_refresh_minutes(), default=None)
+
+    def base_currencies(self) -> set[str]:
+        """Return the default currency of every user, which decides the FX pairs to fetch."""
+        return self._users.currencies()
+
     def screener_scope(self, guid: str) -> Scope | None:
         """Return the saved Screener scope of the user with this GUID, if there is one."""
         return self._users.scope_of_guid(guid)

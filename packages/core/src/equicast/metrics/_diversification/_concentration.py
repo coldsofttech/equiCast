@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from equicast._allocation import Weight
-    from equicast._diversification._models import Diversification
+    from equicast.metrics._diversification._models import Diversification
 
 
 @dataclass(frozen=True)

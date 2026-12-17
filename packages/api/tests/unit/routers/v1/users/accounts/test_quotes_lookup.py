@@ -14,6 +14,14 @@ class Live:
     def __init__(self, kept: dict[str, Quote]) -> None:
         self.kept = kept
         self.stored: list[tuple[str, str, Quote]] = []
+        self.cooling_symbols: set[str] = set()
+        self.missed: list[str] = []
+
+    def cooling(self, key: str, symbol: str) -> bool:
+        return symbol in self.cooling_symbols
+
+    def miss(self, key: str, symbol: str) -> None:
+        self.missed.append(symbol)
 
     def watch(self, key: str, symbol: str, minutes: int) -> tuple[Quote | None, Any]:
         return self.kept.get(symbol), None
@@ -64,3 +72,24 @@ def test_a_failed_batch_leaves_the_cached_prices() -> None:
     live = Live({"A": Quote(1.0, None, "GBP")})
     found = _quotes_of(live, Market(MarketDataError("down")), "k", 5)(["A", "B"])  # type: ignore[arg-type]
     assert found == {"A": (1.0, "GBP")}
+
+
+def test_a_symbol_the_batch_leaves_out_is_noted_as_a_miss() -> None:
+    live = Live({})
+    _quotes_of(live, Market([]), "k", 5)(["GONE"])  # type: ignore[arg-type]
+    assert live.missed == ["GONE"]
+
+
+def test_a_failed_batch_notes_every_symbol_as_a_miss() -> None:
+    live = Live({})
+    _quotes_of(live, Market(MarketDataError("down")), "k", 5)(["A", "B"])  # type: ignore[arg-type]
+    assert live.missed == ["A", "B"]
+
+
+def test_a_symbol_that_is_cooling_down_is_not_asked_for() -> None:
+    live = Live({})
+    live.cooling_symbols = {"GONE"}
+    market = Market([Snapshot("KO", price=5.0, currency="USD")])
+    found = _quotes_of(live, market, "k", 5)(["GONE", "KO"])  # type: ignore[arg-type]
+    assert market.asked == [["KO"]]
+    assert found == {"KO": (5.0, "USD")}

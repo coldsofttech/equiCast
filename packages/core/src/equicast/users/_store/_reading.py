@@ -33,6 +33,14 @@ class _ReadingPart(_RecoveryMixin):
         """Return every user's cache GUID, oldest account first."""
         return self._users.guids()
 
+    def all_live_refresh_minutes(self) -> list[int]:
+        """Return the live price refresh interval every user had chosen."""
+        return self._users.live_refresh_minutes()
+
+    def currencies(self) -> set[str]:
+        """Return the default currency of every user."""
+        return self._users.currencies()
+
     def guid(self, user_id: int) -> str | None:
         """Return the GUID that names this user's cache folders, or ``None`` if there is no user."""
         return self._users.guid_of(user_id)

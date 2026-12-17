@@ -7,7 +7,7 @@ How the repository is protected, and how the equiCast packages protect passwords
 | Package | Protects | Notes |
 | --- | --- | --- |
 | core (`equicast`) | passwords, security answers, the local database, logs | [Core](#core) |
-| market (`equicast.market`) | requests to Yahoo Finance, the optional disk cache | [Market](#market) |
+| market (`equicast.market`) | requests to Yahoo Finance, the market cache | [Market](#market) |
 | screener (`equicast.screener`) | its local database and background refresh | [Screener](#screener) |
 
 ## Core
@@ -35,7 +35,7 @@ The importers read files the user chooses, which may be malformed or hand-edited
 
 - **Requests go through one place.** Quotes, history, dividends, news and profiles come from Yahoo Finance via the optional `yfinance` extra, with paced and retried requests and clear errors when data can't be fetched.
 - **No credentials.** The package asks for no keys or passwords and stores none.
-- **The cache holds public market data only.** The optional disk cache (the `cache` extra) is off unless installed and used, and keeps no account data.
+- **The cache holds public market data only.** The cache lives in the market database and keeps no account data.
 
 ## Add-ons and licenses
 
@@ -52,7 +52,7 @@ The libraries do not sandbox anything: they run with the permissions of the prog
 
 ## Supply chain
 
-The runtime dependencies are small: core uses `alembic`, `diskcache`, `sqlalchemy` and `yfinance`; the market data and the screener, now part of core, use the same. Dependabot covers the repository's dependencies, [audit.yml](../../../.github/workflows/audit.yml) audits the locked dependencies with `pip-audit` weekly, [security.yml](../../../.github/workflows/security.yml) runs Semgrep once per package, and [dependency review](../../../.github/workflows/dependency-review.yml) blocks vulnerable additions on pull requests. The lock file is committed.
+The runtime dependencies are small: core uses `alembic`, `sqlalchemy` and `yfinance`; the market data and the screener, now part of core, use the same. Dependabot covers the repository's dependencies, [audit.yml](../../../.github/workflows/audit.yml) audits the locked dependencies with `pip-audit` weekly, [security.yml](../../../.github/workflows/security.yml) runs Semgrep once per package, and [dependency review](../../../.github/workflows/dependency-review.yml) blocks vulnerable additions on pull requests. The lock file is committed.
 
 ## Rules to keep
 

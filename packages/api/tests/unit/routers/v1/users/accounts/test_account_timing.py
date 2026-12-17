@@ -38,11 +38,10 @@ def test_the_detail_reports_where_its_time_went(
     assert _phases(response.headers["Server-Timing"]) == ["db", "warm", "build"]
 
 
-def test_the_list_prices_every_account_in_one_lookup(
+def test_the_list_never_waits_on_the_vendor(
     client: TestClient, two_accounts: list[int], market: SimpleNamespace
 ) -> None:
     market.results["quote"] = SimpleNamespace(price=150.0, currency="")
-    before = len(market.called("snapshots"))
-    body = client.get(BASE).json()
-    assert [account["value"] for account in body] == [300.0, 300.0]
-    assert len(market.called("snapshots")) - before == 1
+    before = len(market.called("snapshots")) + len(market.called("quote"))
+    assert client.get(BASE).status_code == 200
+    assert len(market.called("snapshots")) + len(market.called("quote")) - before == 0

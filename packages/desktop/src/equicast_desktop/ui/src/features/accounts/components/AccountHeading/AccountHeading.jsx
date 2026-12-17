@@ -50,7 +50,11 @@ export function AccountHeading({
               {account.vendor && <span className="chip">{account.vendor}</span>}
               {risk}
             </div>
-            {account.description && <p className="muted">{account.description}</p>}
+            {account.description && (
+              <p className="account-description" title={account.description}>
+                {account.description}
+              </p>
+            )}
           </div>
         </div>
         <div className="pie-heading-side">

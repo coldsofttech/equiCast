@@ -89,6 +89,10 @@ def commit_import(
         if progress_id:
             _forget(user_id, progress_id)
     held = [p.ticker.upper() for p in result.positions if not p.pie_id]
+    from equicast_api._market_sync import request_market_sync
+
+    request_market_sync([p.ticker for p in result.positions])
+    market.remember_isins(result.matched)  # the file's ISINs, which the vendor often lacks
 
     def name_holdings() -> None:
         with timings.measure("names"):

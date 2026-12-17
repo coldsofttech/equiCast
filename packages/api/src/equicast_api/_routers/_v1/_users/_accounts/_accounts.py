@@ -15,8 +15,13 @@ from equicast_api._routers._v1._users._accounts._detail_view import _detail
 from equicast_api._routers._v1._users._accounts._details import _vendor_describe
 from equicast_api._routers._v1._users._accounts._prefetch_history import HistoryQueue
 from equicast_api._routers._v1._users._accounts._timing import _Timings
-from equicast_api._routers._v1._users._accounts._valuation import Valued
-from equicast_api._schemas._v1 import AccountCreate, AccountDetailResponse, AccountResponse
+from equicast_api._routers._v1._users._accounts._valuation import StoredValued, Valued
+from equicast_api._schemas._v1 import (
+    AccountCreate,
+    AccountDetailResponse,
+    AccountInfoResponse,
+    AccountResponse,
+)
 from equicast_api._sessions import CurrentSession
 
 router = APIRouter(prefix="/users/me/accounts", tags=["accounts"])
@@ -32,7 +37,7 @@ router = APIRouter(prefix="/users/me/accounts", tags=["accounts"])
     ),
 )
 def list_accounts(
-    session: CurrentSession, valuer: Valued, response: Response, queue: HistoryQueue
+    session: CurrentSession, valuer: StoredValued, response: Response, queue: HistoryQueue
 ) -> list[AccountResponse]:
     """Return the user's accounts, oldest first, with what their holdings and pies are worth."""
     timings = _Timings()
@@ -67,6 +72,26 @@ def create_account(body: AccountCreate, session: CurrentSession) -> AccountRespo
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _response(account)
+
+
+@router.get(
+    "/{account_id}/info",
+    summary="Get an account's details",
+    description=(
+        "Return only the account's own details: name, description, type, vendor and icon. Nothing "
+        "is valued and no market data is looked up, so it answers straight from the database."
+    ),
+    responses=_ACCOUNT_ERRORS,
+)
+def get_account_info(account_id: AccountId, session: CurrentSession) -> AccountInfoResponse:
+    """Return one account's name, description, type, vendor and icon."""
+    from equicast import UnknownAccountError
+
+    try:
+        account = session.accounts.get(account_id)
+    except UnknownAccountError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return AccountInfoResponse.model_validate(account, from_attributes=True)
 
 
 @router.get(

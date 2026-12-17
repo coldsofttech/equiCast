@@ -78,7 +78,7 @@ _EXPORTS = {
         "by_sector",
         "weighted_rates",
     ),
-    "equicast._diversification": (
+    "equicast.metrics._diversification": (
         "Concentration",
         "Contribution",
         "Coverage",

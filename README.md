@@ -45,6 +45,9 @@ equiCast comes in two editions:
 - See the risk of a pie or account in its header: one level, or the value by level (Pro), chosen in
   Settings
 - Measure growth and risk, and see what your holdings are worth in your currency
+- Open your accounts quickly: prices, history and company details of what you hold or watch are
+  kept up to date in the background and shared by everyone on the computer, so pages show stored
+  values straight away, with the last update visible in the desktop app's settings
 - Screen a local copy of market figures for known securities
 
 ## Pro

@@ -1,11 +1,13 @@
 import './SummaryStrip.css';
+import { SkeletonBlock } from '../SkeletonBlock/SkeletonBlock.jsx';
 import { useOverflow } from '../../../hooks/useOverflow.js';
 import { profitClass } from '../../../utils/profit.js';
 
 /**
  * @typedef {{ label: string, value: string, sub?: string, pct?: string, profit?: number,
- *   title?: string, subWideOnly?: boolean, short?: string }} SummaryItem
- * `short` replaces `value` when the figure does not fit.
+ *   title?: string, subWideOnly?: boolean, short?: string, loading?: boolean }} SummaryItem
+ * `short` replaces `value` when the figure does not fit. A `loading` figure shows a shimmering bar
+ * in place of its value, which stays as the text read out to assistive technology.
  */
 
 /**
@@ -49,7 +51,16 @@ function Stat({ item, hero = false }) {
         }
         title={short ? item.value : item.title}
       >
-        {short ? item.short : item.value}
+        {item.loading ? (
+          <>
+            <SkeletonBlock width="6rem" height="1.1em" />
+            <span className="visually-hidden">{item.value}</span>
+          </>
+        ) : short ? (
+          item.short
+        ) : (
+          item.value
+        )}
         {item.pct && <span className="account-summary-pct">{item.pct}</span>}
         {item.sub && (
           <span

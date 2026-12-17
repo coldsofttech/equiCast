@@ -13,8 +13,11 @@ def _start_due_syncs() -> None:
     from equicast_api._routers._v1._market._common import screener_sync_for
     from equicast_api._sessions import get_equicast
 
+    from equicast_api._market_sync import start_market_sync
+
     for guid in get_equicast().guids():
         screener_sync_for(guid).start_if_due()
+    start_market_sync()
 
 
 def _shutdown_screener() -> None:
@@ -32,3 +35,6 @@ def _shutdown_screener() -> None:
     for sync in syncs:
         sync.checkpoint()
     get_live_quotes().stop()
+    from equicast_api._market_sync import stop_market_sync
+
+    stop_market_sync(SHUTDOWN_WAIT_SECONDS)

@@ -79,11 +79,12 @@ export function sortHoldings(holdings, sort) {
 }
 
 /**
- * Whether a holding's price is still on its way: unknown, and not because it is delisted.
+ * Whether a holding's price is still on its way: unknown, and not because it is delisted or the
+ * page gave up asking (`noPrice`).
  *
- * @param {{price: number | null, delisted?: boolean}} holding
+ * @param {{price: number | null, delisted?: boolean, noPrice?: boolean}} holding
  * @returns {boolean}
  */
 export function awaitsPrice(holding) {
-  return holding.price == null && !holding.delisted;
+  return holding.price == null && !holding.delisted && !holding.noPrice;
 }

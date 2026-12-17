@@ -1,6 +1,10 @@
 [live]
 idle_seconds = 900
 tick_seconds = 5.0
+# A symbol the market cannot price is not asked about again for the base time, which doubles with
+# each miss up to the maximum, so one that never prices does not slow every request.
+miss_base_seconds = 30.0
+miss_max_seconds = 3600.0
 # Price history downloaded in the background for the holdings on screen, so the charts and the risk
 # rating find it already kept. Workers match the history requests the market allows at once, and a
 # symbol is not queued again for the recheck time.

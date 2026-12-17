@@ -130,6 +130,7 @@ export function accountSummaryItems(account, stats, summary, currency, hidden) {
           ? ''
           : `${signed(profit)}${Math.abs(account.profit_pct).toFixed(1)}%`,
       profit: pricing ? 0 : profit,
+      loading: pricing && !hidden,
     },
     { label: 'Income / dividends', value: money(0) },
   ];

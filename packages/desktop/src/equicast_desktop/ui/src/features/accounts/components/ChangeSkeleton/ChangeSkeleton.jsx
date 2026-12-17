@@ -1,4 +1,4 @@
-import { SkeletonBlock } from '../SkeletonBlock/SkeletonBlock.jsx';
+import { SkeletonBlock } from '../../../../shared/components/SkeletonBlock/SkeletonBlock.jsx';
 
 /**
  * Shimmering stand-in for today's change in a heading, until the figure arrives.

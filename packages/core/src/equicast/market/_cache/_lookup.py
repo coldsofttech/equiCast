@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, TypeVar
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from equicast.market._cache._store import _DiskStore
+    from equicast.market._cache._store import _DbStore
     from equicast.market._models import PriceBar
     from equicast.market._settings import CacheTtls
 
@@ -28,7 +28,7 @@ class _CachedLookups:
     ``kind`` names both the kind of answer and its time in ``CacheTtls``.
     """
 
-    _cache: _DiskStore
+    _cache: _DbStore
     _ttls: CacheTtls
 
     def _lookup(self, kind: str, subject: str, fetch: Callable[[], _T | None]) -> _T | None:

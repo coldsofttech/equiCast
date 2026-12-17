@@ -61,8 +61,8 @@ types = [
 
 [market_ttl_seconds]
 search = 86_400
-details = 86_400
-profile = 86_400
+details = 2_592_000
+profile = 604_800
 fundamentals = 86_400
 history = 86_400
 news = 900
@@ -70,7 +70,8 @@ events = 86_400
 dividends = 86_400
 ex_dividend = 86_400
 market_open = 60
-icon = 86_400
+icon = 2_592_000
+icon_missing = 86_400
 
 # Search size when the caller gives none.
 [market_defaults]
@@ -96,3 +97,38 @@ GBp = { major = "GBP", divisor = 100 }
 GBX = { major = "GBP", divisor = 100 }
 ZAc = { major = "ZAR", divisor = 100 }
 ILA = { major = "ILS", divisor = 100 }
+
+[database]
+busy_timeout_seconds = 30
+
+[sync]
+tick_seconds = 60              # how often the background loop checks whether anything is due
+price_batch = 100              # symbols priced per vendor request
+live_batch = 40                # fetches per batch; the threads setting is re-read between batches
+price_fresh_minutes = 5        # the default refresh interval for latest prices
+min_refresh_minutes = 1
+max_refresh_minutes = 1440
+bars_refetch_days = 30         # full daily history is fetched again this often (splits, dividends)
+bars_recent_years = 1          # the first, light stage of history
+bars_overlap_days = 7          # a daily top-up rewrites this many days before the newest stored one
+intraday_5m_days = 7           # 5-minute bars kept: what the 1D and 1W charts draw
+intraday_1h_days = 31          # hourly bars kept: what the 1M chart draws
+intraday_5m_minutes = 15
+intraday_1h_minutes = 60
+instrument_days = 30
+profile_days = 7
+icon_days = 30
+fundamentals_days = 1
+dividends_days = 1
+events_hours = 6
+news_minutes = 60
+failure_base_minutes = 15      # wait after a symbol's first failure; doubles each time
+failure_max_hours = 24
+rate_limit_wait_seconds = 60   # pause after the vendor refuses requests, before carrying on
+default_threads = 0
+
+[sync.worker_cap]              # most fetches of a dataset at once, however many threads are set
+bars_recent = 4
+intraday_5m = 4
+intraday_1h = 4
+bars_full = 2

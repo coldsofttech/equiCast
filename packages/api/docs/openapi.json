@@ -176,6 +176,201 @@
         "title": "AccountDetailResponse",
         "type": "object"
       },
+      "AccountInfoResponse": {
+        "description": "An account's own details, with nothing valued.",
+        "properties": {
+          "account_type": {
+            "title": "Account Type",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "vendor": {
+            "default": "",
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "account_type"
+        ],
+        "title": "AccountInfoResponse",
+        "type": "object"
+      },
+      "AccountMetricDetailsResponse": {
+        "description": "How the account's holdings are spread and which stand out, from stored prices.",
+        "properties": {
+          "best": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The holding with the highest return."
+          },
+          "best_pie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pie with the highest return."
+          },
+          "direct_count": {
+            "description": "Holdings kept straight in the account.",
+            "title": "Direct Count",
+            "type": "integer"
+          },
+          "pies_count": {
+            "description": "How many pies the account has.",
+            "title": "Pies Count",
+            "type": "integer"
+          },
+          "realised": {
+            "description": "Profit or loss the account's sells locked in.",
+            "title": "Realised",
+            "type": "number"
+          },
+          "top_weight": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The holding that is the largest share of the account's value."
+          },
+          "unpriced_count": {
+            "description": "Positions whose price is not known yet; they are left out of best and worst.",
+            "title": "Unpriced Count",
+            "type": "integer"
+          },
+          "unrealised": {
+            "description": "Profit or loss on what is still held.",
+            "title": "Unrealised",
+            "type": "number"
+          },
+          "worst": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The holding with the lowest return; null with fewer than two."
+          },
+          "worst_pie": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The pie with the lowest return; null with fewer than two."
+          }
+        },
+        "required": [
+          "pies_count",
+          "direct_count",
+          "best",
+          "worst",
+          "best_pie",
+          "worst_pie",
+          "top_weight",
+          "realised",
+          "unrealised",
+          "unpriced_count"
+        ],
+        "title": "AccountMetricDetailsResponse",
+        "type": "object"
+      },
+      "AccountMetricsResponse": {
+        "description": "What the account is worth and what it has earned, answered from stored prices.",
+        "properties": {
+          "holdings_count": {
+            "description": "Distinct symbols held, directly or in a pie, with a quantity above zero.",
+            "title": "Holdings Count",
+            "type": "integer"
+          },
+          "income": {
+            "description": "Income and dividends received, in your currency.",
+            "title": "Income",
+            "type": "number"
+          },
+          "invested": {
+            "description": "What the holdings and pies cost, in your currency.",
+            "title": "Invested",
+            "type": "number"
+          },
+          "profit": {
+            "description": "Value minus invested, in your currency.",
+            "title": "Profit",
+            "type": "number"
+          },
+          "profit_pct": {
+            "description": "Profit as a percentage of what was invested.",
+            "title": "Profit Pct",
+            "type": "number"
+          },
+          "unpriced_count": {
+            "description": "Positions whose price is not known yet, valued at cost until it arrives.",
+            "title": "Unpriced Count",
+            "type": "integer"
+          },
+          "value": {
+            "description": "Worth of the holdings and pies in your currency.",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "invested",
+          "profit",
+          "profit_pct",
+          "holdings_count",
+          "income",
+          "unpriced_count"
+        ],
+        "title": "AccountMetricsResponse",
+        "type": "object"
+      },
       "AccountPieResponse": {
         "properties": {
           "cost": {
@@ -4081,6 +4276,31 @@
         "title": "LoginResponse",
         "type": "object"
       },
+      "MarkResponse": {
+        "description": "A holding or pie, with its return or weight as a percentage.",
+        "properties": {
+          "name": {
+            "examples": [
+              "VWRL"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "pct": {
+            "examples": [
+              12.5
+            ],
+            "title": "Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "pct"
+        ],
+        "title": "MarkResponse",
+        "type": "object"
+      },
       "MarketStatusResponse": {
         "properties": {
           "open": {
@@ -4103,6 +4323,105 @@
           "open"
         ],
         "title": "MarketStatusResponse",
+        "type": "object"
+      },
+      "MarketSyncStatusResponse": {
+        "properties": {
+          "done": {
+            "description": "Steps finished in the current or last run.",
+            "examples": [
+              120
+            ],
+            "title": "Done",
+            "type": "integer"
+          },
+          "error": {
+            "default": "",
+            "description": "Why the last run failed.",
+            "maxLength": 200,
+            "title": "Error",
+            "type": "string"
+          },
+          "last_completed": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a run last finished, if one has.",
+            "title": "Last Completed"
+          },
+          "max_threads": {
+            "description": "The most that `threads` can be.",
+            "examples": [
+              8
+            ],
+            "title": "Max Threads",
+            "type": "integer"
+          },
+          "pending": {
+            "description": "Steps that are due now, when no run is active.",
+            "examples": [
+              0
+            ],
+            "title": "Pending",
+            "type": "integer"
+          },
+          "rate_limited": {
+            "default": false,
+            "description": "Whether the run is waiting because the vendor limited requests.",
+            "title": "Rate Limited",
+            "type": "boolean"
+          },
+          "refresh_minutes": {
+            "description": "Minutes between fetches of the latest prices, shared by every user.",
+            "examples": [
+              5
+            ],
+            "title": "Refresh Minutes",
+            "type": "integer"
+          },
+          "state": {
+            "description": "Whether market data is being fetched, or the last run failed.",
+            "enum": [
+              "idle",
+              "running",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "threads": {
+            "description": "How many fetches run at once; 0 is one after another.",
+            "examples": [
+              2
+            ],
+            "title": "Threads",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Steps the current or last run covers.",
+            "examples": [
+              400
+            ],
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "done",
+          "total",
+          "pending",
+          "threads",
+          "max_threads",
+          "refresh_minutes"
+        ],
+        "title": "MarketSyncStatusResponse",
         "type": "object"
       },
       "NewsArticleResponse": {
@@ -5646,6 +5965,25 @@
         "title": "RecoveryUpdate",
         "type": "object"
       },
+      "RefreshMinutesRequest": {
+        "properties": {
+          "minutes": {
+            "description": "Minutes between fetches of the latest prices.",
+            "examples": [
+              5
+            ],
+            "maximum": 1440.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "title": "RefreshMinutesRequest",
+        "type": "object"
+      },
       "RefreshModeRequest": {
         "properties": {
           "mode": {
@@ -6992,7 +7330,8 @@
           },
           "live_refresh_minutes": {
             "default": 5,
-            "description": "Minutes between live price refreshes.",
+            "deprecated": true,
+            "description": "Deprecated and ignored: the refresh interval is now one app-wide setting, `/market/sync/refresh-minutes`.",
             "maximum": 60.0,
             "minimum": 1.0,
             "title": "Live Refresh Minutes",
@@ -8679,7 +9018,7 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "description": "Check the username and password and return a token for the user routes.",
+        "description": "Check the username and password and return a token for the user routes.\n\nSigning in also gets the market data vendor ready in the background, so the first import is\nnot slowed by its start-up.",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
@@ -9231,7 +9570,7 @@
     },
     "/api/v1/market/icon": {
       "get": {
-        "description": "Return the company's icon image, fetched once and kept on this computer.",
+        "description": "Return the company's icon, fetched once per domain and kept in the market database.\n\nThe icon is kept for 30 days; a domain with no icon is asked about again after a day.",
         "operationId": "get_icon_api_v1_market_icon_get",
         "parameters": [
           {
@@ -9247,6 +9586,25 @@
               "maxLength": 253,
               "title": "Website",
               "type": "string"
+            }
+          },
+          {
+            "description": "The ETag of the icon the caller has.",
+            "in": "header",
+            "name": "if-none-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The ETag of the icon the caller has.",
+              "title": "If-None-Match"
             }
           },
           {
@@ -9267,6 +9625,9 @@
               "image/png": {}
             },
             "description": "Successful Response"
+          },
+          "304": {
+            "description": "The caller already has this icon."
           },
           "404": {
             "description": "No icon for this website."
@@ -10359,7 +10720,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/imports": {
       "post": {
-        "description": "Read a file and return what it would write. Nothing is saved until commit.\n\nEach ticker in the file is mapped to a market symbol: one you saved earlier, else one found by\nthe ISIN, else a guess from the currency. `instruments` lists them with where each came from,\nso a wrong or missing one can be corrected at commit. Rows that are not trades are counted in\n`skipped`, and a split or similar on an imported instrument is in `corporate_actions`.\n\nA file you imported only in part can be previewed again: the tickers imported from it\nbefore are listed in `already_imported` and left out. It is refused (409) once every ticker\nin it has been imported.\n\nA file of positions is refused (422) when your transaction type is per transaction. A file of\ntrades is accepted in either; with average cost, `notes` says the trades are folded into one\nposition per holding.\n\nA trades file is replayed by date: the positions are what the trades leave, `duplicates` are\ntrades already imported, and a sell larger than the quantity held on its date is listed in\n`invalid_rows`.",
+        "description": "Read a file and return what it would write. Nothing is saved until commit.\n\nEach ticker in the file is mapped to a market symbol: one you saved earlier, else one found by\nthe ISIN, else a guess from the currency. `instruments` lists them with where each came from,\nso a wrong or missing one can be corrected at commit. Rows that are not trades are counted in\n`skipped`, and a split or similar on an imported instrument is in `corporate_actions`.\n\nA file you imported only in part can be previewed again: the tickers imported from it\nbefore are listed in `already_imported` and left out. It is refused (409) once every ticker\nin it has been imported.\n\nThe `Server-Timing` header breaks the time into `read` (parsing and finding symbols) and\n`build`.\n\nA file of positions is refused (422) when your transaction type is per transaction. A file of\ntrades is accepted in either; with average cost, `notes` says the trades are folded into one\nposition per holding.\n\nA trades file is replayed by date: the positions are what the trades leave, `duplicates` are\ntrades already imported, and a sell larger than the quantity held on its date is listed in\n`invalid_rows`.",
         "operationId": "preview_import_api_v1_users_me_accounts__account_id__imports_post",
         "parameters": [
           {
@@ -10430,6 +10791,62 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/info": {
+      "get": {
+        "description": "Return only the account's own details: name, description, type, vendor and icon. Nothing is valued and no market data is looked up, so it answers straight from the database.",
+        "operationId": "get_account_info_api_v1_users_me_accounts__account_id__info_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountInfoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an account's details",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/market-cap-allocation": {
       "get": {
         "description": "Return the account's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.",
@@ -10491,6 +10908,140 @@
           }
         ],
         "summary": "Get an account's market cap allocation",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/metrics": {
+      "get": {
+        "description": "Return the account's value, what was invested, profit or loss, holdings count and income. It answers at once from the prices stored so far: a position still without a price is valued at cost and counted in `unpriced_count`, and the price is fetched in the background, so ask again while that count is above zero.",
+        "operationId": "get_account_metrics_api_v1_users_me_accounts__account_id__metrics_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an account's metrics",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/metrics/details": {
+      "get": {
+        "description": "Return how many pies and direct holdings the account has, its best and worst holding and pie, its largest weight, and its realised and unrealised profit. Like the metrics, it answers from stored prices; a position without one is left out of best, worst and weight and counted in `unpriced_count`.",
+        "operationId": "get_account_metric_details_api_v1_users_me_accounts__account_id__metrics_details_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMetricDetailsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an account's metric details",
         "tags": [
           "v1",
           "accounts"
@@ -13358,7 +13909,7 @@
     },
     "/api/v1/users/me/imports/{import_id}/commit": {
       "post": {
-        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with the name, exchange and type the preview's\nlookup found; only one it found nothing for is asked of the market provider.\n\nSend a `progress_id` to read how far the commit is from the import progress endpoint: its\nstage is `saving`, with `done` of `total` new tickers looked up.\n\n`delisted` lists imported tickers the market has no usable data for. They are kept and valued\nat cost.",
+        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with the name, exchange and type the preview's\nlookup found. The market is then asked, side by side with the delisting check, for the rest, so\nthe commit waits for the slower of the two, not both. Whatever is still missing is filled in\nwhen the account is next opened.\n\nSend a `progress_id` to read how far the commit is from the import progress endpoint: its\nstage is `saving`, with `done` of `total` new tickers looked up.\n\n`delisted` lists imported tickers the market has no usable data for. They are kept and valued\nat cost. The `Server-Timing` header breaks the time into `save`, `names` and `delisting`.\nTickers are priced with batched quotes, and only those left unpriced have their price\nhistory checked, which keeps a large commit fast.",
         "operationId": "commit_import_api_v1_users_me_imports__import_id__commit_post",
         "parameters": [
           {
@@ -16217,6 +16768,106 @@
           }
         ],
         "summary": "Search instruments",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/sync/refresh": {
+      "post": {
+        "description": "Start fetching whatever market data is due, in the background.",
+        "operationId": "refresh_market_data_api_v1_users_me_market_sync_refresh_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "A run is already in progress."
+          }
+        },
+        "summary": "Fetch market data now",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/sync/refresh-minutes": {
+      "put": {
+        "description": "Fetch the latest prices again this often. It applies to everyone on this computer.",
+        "operationId": "set_market_sync_refresh_minutes_api_v1_users_me_market_sync_refresh_minutes_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshMinutesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid interval."
+          }
+        },
+        "summary": "Choose how often prices are refreshed",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/sync/status": {
+      "get": {
+        "description": "Return whether market data is being fetched, its progress and when it last finished.\n\nThe data is shared by every user. Prices, history and instrument data of every held and\nwatched symbol are kept up to date in the background and read from there by the screens.",
+        "operationId": "get_market_sync_status_api_v1_users_me_market_sync_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSyncStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get the market data sync's status",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
+    "/api/v1/users/me/market/sync/threads": {
+      "put": {
+        "description": "Fetch market data on this many threads (0 one after another), up to the CPU count.",
+        "operationId": "set_market_sync_threads_api_v1_users_me_market_sync_threads_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid thread count."
+          }
+        },
+        "summary": "Choose how many market data requests run at once",
         "tags": [
           "v1",
           "market"

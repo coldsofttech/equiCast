@@ -264,6 +264,7 @@ def test_every_cache_time_is_a_positive_number_of_seconds() -> None:
         "ex_dividend",
         "market_open",
         "icon",
+        "icon_missing",
     }
     assert all(isinstance(v, int) and v > 0 for v in ttls.values())
 

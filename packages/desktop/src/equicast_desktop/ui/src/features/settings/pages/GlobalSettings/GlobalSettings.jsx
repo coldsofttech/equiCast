@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { AddonSlot } from '../../../../shared/components/AddonSlot/AddonSlot.jsx';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
 import { LicenseCard } from '../../components/LicenseCard/LicenseCard.jsx';
+import { MarketDataCard } from '../../components/MarketDataCard/MarketDataCard.jsx';
 import { LoggingCard } from '../../components/LoggingCard/LoggingCard.jsx';
 import { ResetCacheCard } from '../../components/ResetCacheCard/ResetCacheCard.jsx';
 import { LicensePlans } from '../LicensePlans/LicensePlans.jsx';
@@ -37,6 +38,7 @@ export function GlobalSettings({ onBack, onShowPlans }) {
           <CommunityIsinCard />
           <ResetCacheCard />
         </div>
+        <MarketDataCard />
         <LicenseCard onShowPlans={onShowPlans ?? (() => setPlansOpen(true))} />
         <LoggingCard />
         <AddonSlot slot="settings" props={addonProps} />

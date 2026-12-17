@@ -141,8 +141,11 @@ class _ImportStore(_PreviewPart):
         )
         del self._pending[import_id]
         unresolved = [i.source_ticker for i in instruments if not i.symbol]
+        matched = [i for i in instruments if i.symbol and i.isin]
         if PROVIDERS[pending.source].kind != "trades":
-            return ImportResult(planned, unresolved=unresolved, account_id=pending.account_id)
+            return ImportResult(
+                planned, unresolved=unresolved, account_id=pending.account_id, matched=matched
+            )
         every = ([trade_plan] if trade_plan else []) + list(plans.values())
         return ImportResult(
             planned,
@@ -151,6 +154,7 @@ class _ImportStore(_PreviewPart):
             sorted((r for plan in every for r in plan.rejected), key=lambda r: r.row_number),
             unresolved,
             pending.account_id,
+            matched,
         )
 
     def runs(

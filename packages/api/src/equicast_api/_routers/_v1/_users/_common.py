@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import status
 
+from equicast_api import _market_sync
 from equicast_api._schemas._v1 import UserResponse
 
 if TYPE_CHECKING:
@@ -59,7 +60,7 @@ def user_response(user: User) -> UserResponse:
         income_tax_band=user.income_tax_band,
         news_days=user.news_days,
         market_provider=user.market_provider,
-        live_refresh_minutes=user.live_refresh_minutes,
+        live_refresh_minutes=_market_sync.refresh_minutes() or user.live_refresh_minutes,
         default_period=user.default_period,
         screener_show_all=user.screener_show_all,
         risk_view=user.risk_view,

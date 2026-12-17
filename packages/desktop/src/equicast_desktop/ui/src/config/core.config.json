@@ -24,10 +24,15 @@
     "marketPrefix": "/market",
     "publicMarketPaths": ["/market/icon", "/market/news-image"]
   },
+  "marketSync": {
+    "refreshChoices": [1, 2, 5, 10, 15, 30, 60]
+  },
   "polling": {
     "screenerStatusMs": 2000,
+    "marketSyncStatusMs": 2000,
     "liveQuoteMs": 15000,
-    "pricesRetryMs": 3000
+    "pricesRetryMs": 3000,
+    "pricesMaxRetries": 10
   },
   "lazyLoad": {
     "rootMargin": "400px"

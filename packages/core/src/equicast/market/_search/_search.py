@@ -7,6 +7,9 @@ from typing import TYPE_CHECKING
 from equicast.market._search._finding import _FindingPart
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+    from equicast._ticker_mapping import ImportInstrument
     from equicast.market import (
         CompanyProfile,
         InstrumentDetails,
@@ -156,3 +159,13 @@ class MarketSearch(_FindingPart):
         from equicast.market._validation import _check_website
 
         return self._provider.icon(_check_website(website))
+
+    def remember_isins(self, found: Iterable[ImportInstrument]) -> None:
+        """Save the ISIN an import matched to each symbol, where the vendor gave none.
+
+        An ISIN already stored is kept. Nothing is saved when the provider keeps no cache.
+        """
+        from equicast.market._cache import CachedProvider
+
+        if isinstance(self._provider, CachedProvider):
+            self._provider._info._instruments._remember_isins(found)

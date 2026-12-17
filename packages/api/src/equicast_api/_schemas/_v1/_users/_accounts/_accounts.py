@@ -20,6 +20,17 @@ class AccountCreate(BaseModel):
     )
 
 
+class AccountInfoResponse(BaseModel):
+    """An account's own details, with nothing valued."""
+
+    id: int
+    name: str
+    description: str = ""
+    account_type: str
+    vendor: str = ""
+    icon: str | None = None
+
+
 class AccountResponse(BaseModel):
     id: int
     name: str

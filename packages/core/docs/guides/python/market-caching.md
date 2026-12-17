@@ -1,16 +1,29 @@
 # Caching and settings
 
-## The disk cache
+## The cache
 
-Answers are saved in the folder you pass to `create_provider` and survive restarts, so asking again
-is fast and gentle on the vendor. This needs the `diskcache` package.
+Answers are saved in the market database (`market.db`) in the folder you pass to `create_provider`
+and survive restarts, so asking again is fast and gentle on the vendor. A `cache.db` left by an
+older version is deleted.
 
 | Answer | Kept for |
 |---|---|
-| Search, details, profile, fundamentals | 1 day |
-| Price history, dividends, events, ex-dividend dates, fund holdings, company icons | 1 day |
+| Details (name, exchange, website, domain) | 30 days |
+| Company icons | 30 days when found, 1 day when a domain has none |
+| Profile (sector, industry, description, officers) | 7 days |
+| Search, fundamentals | 1 day |
+| Price history, dividends, events, ex-dividend dates, fund holdings | 1 day |
 | News | 15 minutes |
 | Market open or closed | 1 minute |
+
+Details, profiles and icons each have a table of their own in `market.db` (`cache_instruments`,
+`cache_profiles` and `cache_icons`) with real columns rather than pickled values; everything else
+is in the general `cache` table. An icon is kept once per domain, so every symbol (and every
+website) on that domain shares it. If the vendor cannot be reached when one of these has expired,
+the older answer is used instead of failing; for an icon the next refresh is then a day away.
+
+The background sync fetches each symbol's details, profile and icon along with its prices, so a
+holding's name, sector and logo are ready before they are asked for.
 
 Latest prices, snapshots, intraday bars, websites, fund facts and recent history are always fetched
 fresh.

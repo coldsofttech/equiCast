@@ -85,8 +85,12 @@ class Workspace:
         with self._lock:
             search = self._searches.get(provider)
             if search is None:
+                from equicast.market._cache._store import _remove_legacy_cache
+                from equicast.market._db._paths import _market_db_path
+
+                _remove_legacy_cache(self._root / _MARKET_DIR)
                 search = MarketSearch.for_provider(
-                    provider, self._root / _MARKET_DIR, self._open_store()
+                    provider, _market_db_path().parent, self._open_store()
                 )
                 self._searches[provider] = search
             return search

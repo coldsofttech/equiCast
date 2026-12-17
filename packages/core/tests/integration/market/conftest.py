@@ -19,7 +19,6 @@ from equicast.market.providers import Provider, create_provider
 from .endpoints import QUERY1
 from .world import Clock, World
 
-pytest.importorskip("diskcache")
 
 
 @pytest.fixture

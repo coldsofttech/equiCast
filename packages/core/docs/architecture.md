@@ -60,6 +60,7 @@ packages/core/src/equicast/
   integrations/     readers for CSV and Trading 212 files
   market/           re-exports of the market package
   screener/         the local securities screen: store, sync, filters and its own database
+  market/_db, _store, _sync  the shared market database and its background sync, see [market-database.md](market-database.md)
   metrics/          growth and risk measures: CAGR, volatility, Sharpe ratio, drawdown, pressure
   watchlists/       followed instruments: lists, symbols and their latest figures
   goals/            targets funded by accounts and pies, and their progress

@@ -64,8 +64,17 @@ def test_an_icon_is_returned_as_a_cacheable_png(client: TestClient, market: Any)
     assert response.status_code == 200
     assert response.content == b"\x89PNG"
     assert response.headers["content-type"] == "image/png"
-    assert response.headers["cache-control"] == "max-age=86400"
+    assert response.headers["cache-control"] == "max-age=2592000"
+    assert response.headers["etag"].startswith('"')
     assert market.called("icon") == [("https://www.apple.com",)]
+
+
+def test_an_icon_the_caller_already_has_is_304(client: TestClient, market: Any) -> None:
+    market.results["icon"] = b"\x89PNG"
+    params = {"website": "https://www.apple.com"}
+    tag = client.get(f"{PUBLIC}/icon", params=params).headers["etag"]
+    response = client.get(f"{PUBLIC}/icon", params=params, headers={"If-None-Match": tag})
+    assert (response.status_code, response.content) == (304, b"")
 
 
 def test_a_website_without_an_icon_is_404(client: TestClient) -> None:

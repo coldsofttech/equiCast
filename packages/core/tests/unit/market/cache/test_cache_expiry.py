@@ -16,10 +16,13 @@ from .fakes import ARTICLE, BAR, INSTRUMENT, FakeProvider
 def test_ttls_defaults() -> None:
     ttls = CacheTtls()
     day = 24 * 60 * 60
-    for field in ("search", "details", "profile", "fundamentals", "history", "events"):
+    for field in ("search", "fundamentals", "history", "events"):
         assert getattr(ttls, field) == day
     assert ttls.dividends == day
-    assert ttls.icon == day
+    assert ttls.details == 30 * day
+    assert ttls.profile == 7 * day
+    assert ttls.icon == 30 * day
+    assert ttls.icon_missing == day
     assert ttls.news == 15 * 60
     assert ttls.market_open == 60
 
@@ -33,7 +36,7 @@ def test_ttls_are_frozen_and_overridable() -> None:
 def test_entries_use_their_ttl(
     vendor: FakeProvider, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ttls = CacheTtls(search=1, details=2, news=3, market_open=4, icon=5, history=6)
+    ttls = CacheTtls(search=1, news=3, market_open=4, history=6)
     provider = CachedProvider(vendor, tmp_path / "c", ttls)
     seen: dict[str, float] = {}
     original = provider._cache._set
@@ -45,26 +48,15 @@ def test_entries_use_their_ttl(
     monkeypatch.setattr(provider._cache, "_set", spy)
     vendor.results.update(
         search=[INSTRUMENT],
-        details=InstrumentDetails("A"),
         news=[ARTICLE],
         market_open=True,
-        icon=b"x",
         history=[BAR],
     )
     provider.search("a")
-    provider.details("A")
     provider.news("A")
     provider.market_open("A")
-    provider.icon("a.com")
     provider.history("A")
-    assert seen == {
-        "search": 1,
-        "details": 2,
-        "news": 3,
-        "market_open": 4,
-        "icon": 5,
-        "history": 6,
-    }
+    assert seen == {"search": 1, "news": 3, "market_open": 4, "history": 6}
     provider._cache._close()
 
 

@@ -1,5 +1,5 @@
 import './PortfolioRiskChip.css';
-import { SkeletonBlock } from '../SkeletonBlock/SkeletonBlock.jsx';
+import { SkeletonBlock } from '../../../../shared/components/SkeletonBlock/SkeletonBlock.jsx';
 import { RiskChip } from '../../../../shared/components/RiskChip/RiskChip.jsx';
 import { percentText } from '../../../../utils/percent.js';
 import { dayText } from '../../../../utils/riskText.js';

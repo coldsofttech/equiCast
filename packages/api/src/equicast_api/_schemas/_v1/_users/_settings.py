@@ -66,7 +66,11 @@ class SettingsUpdate(BaseModel):
         default=5,
         ge=MIN_LIVE_REFRESH_MINUTES,
         le=MAX_LIVE_REFRESH_MINUTES,
-        description="Minutes between live price refreshes.",
+        deprecated=True,
+        description=(
+            "Deprecated and ignored: the refresh interval is now one app-wide setting, "
+            "`/market/sync/refresh-minutes`."
+        ),
     )
     default_period: str = Field(
         default="MAX",

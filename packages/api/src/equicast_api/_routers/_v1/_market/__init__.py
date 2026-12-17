@@ -4,9 +4,15 @@ from typing import Annotated
 
 from equicast.errors import MarketDataError
 from equicast.market import fetch_news_image
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, Header, HTTPException, Query, Response, status
 
-from equicast_api._routers._v1._market import _benchmark, _heatmap, _instruments, _screener
+from equicast_api._routers._v1._market import (
+    _benchmark,
+    _heatmap,
+    _instruments,
+    _screener,
+    _sync,
+)
 from equicast_api._routers._v1._market._common import (
     ICON_ERRORS,
     SEARCH_ERRORS,
@@ -14,6 +20,7 @@ from equicast_api._routers._v1._market._common import (
     SharedMarket,
     icon_url,
 )
+from equicast_api._routers._v1._market._icon_reply import icon_reply
 from equicast_api._routers._v1._paths import ICON_ROUTE, MARKET_PREFIX
 from equicast_api._schemas._v1 import InstrumentResponse
 
@@ -22,6 +29,7 @@ router = APIRouter(prefix=MARKET_PREFIX, tags=["market"])
 public_router = APIRouter(prefix=MARKET_PREFIX, tags=["market"])
 router.include_router(_instruments.router)
 router.include_router(_screener.router)
+router.include_router(_sync.router)
 router.include_router(_heatmap.router)
 router.include_router(_benchmark.router)
 
@@ -79,7 +87,11 @@ def get_news_image(
 @public_router.get(
     ICON_ROUTE,
     summary="Get a company icon",
-    responses={**ICON_ERRORS, status.HTTP_200_OK: {"content": {"image/png": {}}}},
+    responses={
+        **ICON_ERRORS,
+        status.HTTP_200_OK: {"content": {"image/png": {}}},
+        status.HTTP_304_NOT_MODIFIED: {"description": "The caller already has this icon."},
+    },
     response_class=Response,
 )
 def get_icon(
@@ -88,17 +100,21 @@ def get_icon(
         str,
         Query(max_length=253, description="Company website.", examples=["https://www.apple.com"]),
     ],
+    if_none_match: Annotated[
+        str | None, Header(max_length=200, description="The ETag of the icon the caller has.")
+    ] = None,
 ) -> Response:
-    """Return the company's icon image, fetched once and kept on this computer."""
+    """Return the company's icon, fetched once per domain and kept in the market database.
+
+    The icon is kept for 30 days; a domain with no icon is asked about again after a day.
+    """
     try:
         image = market.icon(website)
     except MarketDataError as exc:
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
-    if image is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no icon for this website")
-    return Response(image, media_type="image/png", headers={"Cache-Control": "max-age=86400"})
+    return icon_reply(image, if_none_match)
 
 
 @router.delete(

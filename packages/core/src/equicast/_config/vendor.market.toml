@@ -22,8 +22,8 @@ compression_level = 6
 
 [cache_ttl_seconds]
 search = 86_400
-details = 86_400
-profile = 86_400
+details = 2_592_000
+profile = 604_800
 fundamentals = 86_400
 history = 86_400
 news = 900
@@ -32,4 +32,5 @@ dividends = 86_400
 ex_dividend = 86_400
 fund_holdings = 86_400
 market_open = 60
-icon = 86_400
+icon = 2_592_000
+icon_missing = 86_400

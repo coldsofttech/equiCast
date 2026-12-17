@@ -25,7 +25,6 @@ export function Settings({ user, onSaved }) {
   const [defaultPeriod, setDefaultPeriod] = useState(
     user.default_period ?? config.settings.defaultPeriod,
   );
-  const [liveMinutes, setLiveMinutes] = useState(String(user.live_refresh_minutes ?? 5));
   const [riskView, setRiskView] = useState(user.risk_view ?? 'single');
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
@@ -94,7 +93,6 @@ export function Settings({ user, onSaved }) {
         tax_residency: taxResidency,
         income_tax_band: incomeTaxBand,
         news_days: Number(newsDays),
-        live_refresh_minutes: Number(liveMinutes),
         default_period: defaultPeriod,
         market_provider: provider,
         risk_view: riskView,
@@ -179,20 +177,6 @@ export function Settings({ user, onSaved }) {
                 options={choiceOptions(periods, defaultPeriod)}
                 onChange={edit(setDefaultPeriod)}
               />
-              <label>
-                Live price refresh (minutes)
-                <span className="login-field">
-                  <input
-                    type="number"
-                    min="1"
-                    max="60"
-                    step="1"
-                    required
-                    value={liveMinutes}
-                    onChange={edit(setLiveMinutes)}
-                  />
-                </span>
-              </label>
             </div>
           </div>
           <div className="profile-actions">

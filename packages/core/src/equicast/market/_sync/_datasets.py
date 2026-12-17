@@ -1,0 +1,123 @@
+"""Fetching each dataset of one symbol and storing it."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from equicast.market._info import _InfoStore
+    from equicast.market._provider import MarketDataProvider
+    from equicast.market._store import _MarketStore
+
+# Fetched in this order after the batched prices and FX pairs. A stage is fetched for every
+# symbol before the next one starts; the datasets of a stage go symbol by symbol, so the instrument
+# and the profile of a symbol, which read the same vendor data, are fetched one right after the other.
+_STAGES = (
+    ("instrument", "profile"),
+    ("icon",),
+    ("intraday_5m",),
+    ("bars_recent",),
+    ("intraday_1h",),
+    ("bars_full",),
+    ("fundamentals",),
+    ("events",),
+    ("news",),
+    ("dividends",),
+)
+_DATASETS = tuple(dataset for stage in _STAGES for dataset in stage)
+
+
+def _info_of(store: _MarketStore) -> _InfoStore:
+    """Return the tables of instrument details, profiles and icons in the store's database."""
+    from equicast.market._info import _InfoStore
+    from equicast.market._settings import CacheTtls
+
+    return _InfoStore(store._database, CacheTtls())
+
+
+def _fetch_icon(provider: MarketDataProvider, symbol: str, store: _MarketStore) -> Any:
+    """Return what to store for a symbol's icon: ``(domain, image, details)``, or ``None``.
+
+    ``None`` means there is nothing to do: the symbol has no website, or its domain's icon is
+    already fresh (another symbol on the same domain fetched it). The details come along only if
+    the website was not yet known and had to be asked for.
+    """
+    from equicast.market._icons import domain_of
+
+    info = _info_of(store)
+    website, details = info._website(symbol), None
+    if not website:
+        details = provider.details(symbol)
+        website = details.website if details is not None else ""
+    domain = domain_of(website)
+    if domain is None:
+        return None if details is None else (None, None, details)
+    kept = info._icons._get(domain)
+    if kept is not None and kept[1]:
+        return None if details is None else (None, None, details)
+    return domain, provider.icon(website), details
+
+
+def _fetch(provider: MarketDataProvider, symbol: str, dataset: str, store: _MarketStore) -> Any:
+    """Ask the vendor for one dataset of a symbol."""
+    from equicast.market._sync._settings import _settings
+
+    if dataset == "icon":
+        return _fetch_icon(provider, symbol, store)
+    if dataset == "bars_recent":
+        return provider.recent_history(symbol, _settings()["bars_recent_years"])
+    if dataset.startswith("intraday_"):
+        return provider.intraday(symbol, dataset.removeprefix("intraday_")).bars
+    return {
+        "bars_full": provider.history,
+        "instrument": provider.details,
+        "profile": provider.profile,
+        "fundamentals": provider.fundamentals,
+        "events": provider.events,
+        "dividends": provider.dividends,
+        "news": provider.news,
+    }[dataset](symbol)
+
+
+def _save(
+    store: _MarketStore, symbol: str, dataset: str, result: Any
+) -> tuple[str | None, str | None]:
+    """Store a fetched dataset; return the ``(oldest, newest)`` time it covers, if it has any."""
+    from datetime import date, timedelta
+
+    from equicast.market._sync._settings import _settings
+
+    settings = _settings()
+    if dataset.startswith("intraday_"):
+        keep = settings[f"{dataset}_days"]
+        return store._save_intraday(symbol, dataset.removeprefix("intraday_"), result, keep)
+    if dataset.startswith("bars"):
+        # Only the latest days are rewritten once history is stored; the full fetch rewrites all,
+        # as splits and dividends can change old bars.
+        newest = store._coverage(symbol, "bars_recent")[1] if dataset == "bars_recent" else None
+        since = None
+        if newest:
+            since = (date.fromisoformat(newest) - timedelta(days=settings["bars_overlap_days"])).isoformat()
+        store._save_bars(symbol, result, since)
+        days = [bar.day.isoformat() for bar in result]
+        return (min(days), max(days)) if days else (None, None)
+    if dataset in ("instrument", "profile", "icon"):
+        _save_info(store, symbol, dataset, result)
+    else:
+        store._save_document(symbol, dataset, result)
+    return None, None
+
+
+def _save_info(store: _MarketStore, symbol: str, dataset: str, result: Any) -> None:
+    """Keep a fetched instrument, profile or icon in its own table."""
+    info = _info_of(store)
+    if dataset == "instrument" and result is not None:
+        info._instruments._put(symbol, result)
+    elif dataset == "profile" and result is not None:
+        info._profiles._put(symbol, result)
+    elif dataset == "icon" and result is not None:
+        domain, image, details = result
+        if details is not None:
+            info._instruments._put(symbol, details)
+        if domain is not None:
+            info._icons._put(domain, image)

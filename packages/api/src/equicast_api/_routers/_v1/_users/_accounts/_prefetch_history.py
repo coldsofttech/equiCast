@@ -9,11 +9,11 @@ from fastapi import Depends
 
 from equicast_api._prefetch import Prefetch
 from equicast_api._routers._v1._market._common import Guid, Market
-from equicast_api._routers._v1._users._accounts._valuation import Valued
+from equicast_api._routers._v1._users._accounts._valuation import StoredValued
 
 
 def _get_history_queue(
-    prefetch: Prefetch, market: Market, guid: Guid, valuer: Valued
+    prefetch: Prefetch, market: Market, guid: Guid, valuer: StoredValued
 ) -> Callable[[list[str]], None]:
     """Return a function that queues the history of symbols, and of the rates they need.
 

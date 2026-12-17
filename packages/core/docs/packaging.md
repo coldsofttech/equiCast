@@ -14,7 +14,7 @@ The core has no installer.
 
 The distribution is named `equicast`. One wheel holds the importable package `equicast`. It is compiled into one binary (`<name>.<tag>.pyd` on Windows, `<name>.<tag>.so` elsewhere), with a folder of the same name beside it holding `.pyi` type stubs, a `py.typed` marker and the settings, templates and database migrations the package reads from disk. The stub folders have no `__init__.py`, so Python loads the binaries. The wheel holds no `.py` sources except the database migrations. It has no command and no extras, and it supports Python 3.14 and newer.
 
-Because the three packages are inside the wheel, `packages/core/pyproject.toml` lists only their third-party dependencies (`alembic`, `diskcache`, `sqlalchemy` and `yfinance`). The workspace packages themselves are in its `dev` dependency group, so development and tests use the source.
+Because the three packages are inside the wheel, `packages/core/pyproject.toml` lists only their third-party dependencies (`alembic`, `sqlalchemy` and `yfinance`). The workspace packages themselves are in its `dev` dependency group, so development and tests use the source.
 
 ```bash
 PYD_BUILD=1 uv build --wheel --package equicast   # dist/equicast-<version>-<tag>.whl

@@ -154,7 +154,8 @@ class ImportResult:
     """What a commit wrote: the positions set, and for trades the entries added or left out.
 
     ``unresolved`` are the broker tickers that had no symbol, so they were not imported.
-    ``account_id`` is the account the import went into.
+    ``account_id`` is the account the import went into. ``matched`` are the file's instruments
+    that ended with a symbol and have an ISIN.
     """
 
     positions: list[PlannedPosition]
@@ -163,6 +164,7 @@ class ImportResult:
     rejected: list[InvalidRow] = field(default_factory=list)
     unresolved: list[str] = field(default_factory=list)
     account_id: int = 0
+    matched: list[ImportInstrument] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

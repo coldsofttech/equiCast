@@ -48,6 +48,7 @@ _EXPORTS = {
         "LiveQuoteResponse",
         "MarketStatusResponse",
     ),
+    "equicast_api._schemas._v1._market._sync": ("MarketSyncStatusResponse", "RefreshMinutesRequest"),
     "equicast_api._schemas._v1._market._screener": (
         "ExchangeResponse",
         "GroupResponse",
@@ -85,6 +86,7 @@ _EXPORTS = {
     "equicast_api._schemas._v1._users._accounts._accounts": (
         "AccountCreate",
         "AccountDetailResponse",
+        "AccountInfoResponse",
         "AccountResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._holdings": ("HoldingCreate", "HoldingResponse"),
@@ -119,6 +121,11 @@ _EXPORTS = {
         "SectorWeightResponse",
         "UnclassifiedResponse",
         "WeightResponse",
+    ),
+    "equicast_api._schemas._v1._users._accounts._account_metrics": (
+        "AccountMetricDetailsResponse",
+        "AccountMetricsResponse",
+        "MarkResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._pie_history": (
         "PieHistoryResponse",

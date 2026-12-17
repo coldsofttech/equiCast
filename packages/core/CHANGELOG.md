@@ -4,8 +4,16 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
+### Changed
+
+- Changing "Requests at once" while market data is updating now speeds up or slows down the running update within moments.
+- Updating market data now while an update is running restarts it with the current settings.
+
 ### Added
 
+- An import saves the ISIN of each matched instrument with its details, so it is no longer blank when the market data source has none.
+- Company icons, instrument details and company profiles are kept in tables of their own in the market database, and fetched along with prices. An icon is shared by every symbol on the same domain.
+- A market database shared by all users, filled in the background with prices, history and instrument data for held and watched symbols, with one shared setting for how often prices refresh.
 - Progress reporting for import previews and saves.
 - The Screener refresh can be paused and resumed.
 - Imported instruments carry their name, type and exchange.
@@ -17,9 +25,12 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Changed
 
+- The market database fills in a better order: prices, then names, profiles and icons, then charts. Newly added or imported holdings are filled first.
+- Company icons are kept for 30 days (a domain with no icon, 1 day), details for 30 days and profiles for 7. An older answer is used if the vendor cannot be reached.
 - Import settings now live in a single file.
 - Saving a large import no longer downloads each ticker's price history to check for delisting; tickers with a live price are cleared at once.
 - Previewing and saving an import are faster.
+- The market data cache now lives in the shared market database instead of a separate `cache.db`; the old file is deleted on first use.
 - Looking up the symbols of a large import runs more requests at once, so the preview is faster.
 - Valuing holdings prices many symbols in one request instead of one request each.
 - Prices and other market data load faster: several Yahoo Finance requests run at once, and ease off if Yahoo asks to slow down.

@@ -108,6 +108,9 @@ def create_holding(
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    from equicast_api._market_sync import request_market_sync
+
+    request_market_sync([holding.ticker])
     return _response(holding, valuer)
 
 

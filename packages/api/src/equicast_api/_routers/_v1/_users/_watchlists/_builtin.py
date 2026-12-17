@@ -5,6 +5,7 @@ from typing import Annotated
 from equicast.market import Provider
 from fastapi import Header, HTTPException, Query
 
+from equicast_api import _market_sync
 from equicast_api._routers._v1._market._common import Guid, Live, Market, Store, Sync, live_key
 from equicast_api._routers._v1._users._accounts._valuation import _quote_of
 from equicast_api._routers._v1._users._watchlists._builtin_lists import (
@@ -97,7 +98,10 @@ def built_in_figures(
     if _locked(key):
         raise HTTPException(403, "This list is available with Pro.")
     rate_of = _quote_of(
-        live, market, live_key(guid, x_market_provider), session.user.live_refresh_minutes
+        live,
+        market,
+        live_key(guid, x_market_provider),
+        _market_sync.refresh_minutes() or session.user.live_refresh_minutes,
     )
     sources = _Sources(session, market, store, sync, rate_of)
     return [_quote_response(quote) for quote in _built_in(key, sources, period, account_id)]

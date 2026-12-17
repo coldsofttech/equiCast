@@ -68,6 +68,9 @@ class FakeMarket:
             return [Snapshot(s, price=quote.price, currency=quote.currency) for s in symbols]
         return found or []
 
+    def remember_isins(self, found: Any) -> None:
+        self._call("remember_isins", list(found))
+
     def lookup_fund_facts(self, symbol: str) -> Any:
         return self._call("lookup_fund_facts", symbol)
 
@@ -127,6 +130,7 @@ class FakeLive:
         self.answer: tuple[Any, Any] = (None, None)
         self.calls: list[tuple[str, str, int]] = []
         self.stored: list[tuple[str, str, Any]] = []
+        self.missed: list[tuple[str, str]] = []
 
     def watch(self, provider: str, symbol: str, minutes: int) -> tuple[Any, Any]:
         self.calls.append((provider, symbol, minutes))
@@ -134,6 +138,12 @@ class FakeLive:
 
     def store(self, provider: str, symbol: str, quote: Any) -> None:
         self.stored.append((provider, symbol, quote))
+
+    def cooling(self, provider: str, symbol: str) -> bool:
+        return False
+
+    def miss(self, provider: str, symbol: str) -> None:
+        self.missed.append((provider, symbol))
 
 
 class FakePrefetch:
@@ -194,6 +204,19 @@ def _no_market_warm_up(monkeypatch: pytest.MonkeyPatch) -> None:
     from equicast_api._routers._v1._market import _warm
 
     monkeypatch.setattr(_warm, "_warm_market", lambda: None)
+
+
+@pytest.fixture(autouse=True)
+def market_requests(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """Keep the market sync off the real vendor, and record the symbols asked to be synced."""
+    from equicast_api import _market_sync
+
+    requested: list[list[str]] = []
+    monkeypatch.setattr(_market_sync, "request_market_sync", requested.append)
+    monkeypatch.setattr(_market_sync, "start_market_sync", lambda: None)
+    monkeypatch.setattr(_market_sync, "stored_quotes", lambda symbols: {})
+    monkeypatch.setattr(_market_sync, "refresh_minutes", lambda: None)
+    return requested
 
 
 @pytest.fixture

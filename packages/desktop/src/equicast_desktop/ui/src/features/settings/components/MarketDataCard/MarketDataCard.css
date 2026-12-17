@@ -1,0 +1,31 @@
+.market-data__status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.market-data__dot {
+  flex-shrink: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: var(--muted);
+  border-radius: 50%;
+}
+
+.market-data__dot--running {
+  background: var(--accent);
+}
+
+.market-data__dot--ok {
+  background: #3ecf8e;
+}
+
+.market-data__dot--failed {
+  background: #ff6b6b;
+}
+
+.market-data__button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -87,6 +87,24 @@ class _LookupsPart:
         with self._database.session() as session:
             return list(session.scalars(select(UserTable.guid).order_by(UserTable.id)))
 
+    def live_refresh_minutes(self) -> list[int]:
+        """Return the live price refresh interval every user had chosen."""
+        from sqlalchemy import select
+
+        from equicast._db.models import UserTable
+
+        with self._database.session() as session:
+            return list(session.scalars(select(UserTable.live_refresh_minutes)))
+
+    def currencies(self) -> set[str]:
+        """Return the default currency of every user."""
+        from sqlalchemy import select
+
+        from equicast._db.models import UserTable
+
+        with self._database.session() as session:
+            return set(session.scalars(select(UserTable.currency)))
+
     def guid_of(self, user_id: int) -> str | None:
         """Return the GUID that names this user's cache folders, or ``None`` if there is no user."""
         from sqlalchemy import select

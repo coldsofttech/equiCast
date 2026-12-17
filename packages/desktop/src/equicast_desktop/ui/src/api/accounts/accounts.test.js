@@ -6,6 +6,9 @@ import {
   createHolding,
   createPie,
   getAccount,
+  getAccountInfo,
+  getAccountMetricDetails,
+  getAccountMetrics,
   listAccounts,
   listHoldings,
   listPies,
@@ -48,6 +51,13 @@ const cases = [
     { method: 'POST', body: JSON.stringify(account) },
   ],
   ['gets an account', () => getAccount(2), `/users/me/accounts/2`],
+  ["gets an account's metrics", () => getAccountMetrics(2), `/users/me/accounts/2/metrics`],
+  [
+    "gets an account's metric details",
+    () => getAccountMetricDetails(2),
+    `/users/me/accounts/2/metrics/details`,
+  ],
+  ["gets an account's details", () => getAccountInfo(2), `/users/me/accounts/2/info`],
   [
     'updates an account',
     () => updateAccount(2, account),

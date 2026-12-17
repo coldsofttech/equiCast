@@ -6,7 +6,7 @@ import { getRecovery } from './api/users/index.js';
 import { useTheme } from './hooks/useTheme.js';
 import { Dock } from './shared/components/Dock/Dock.jsx';
 import { LicenseProvider } from './shared/components/LicenseProvider/LicenseProvider.jsx';
-import { AccountDetail } from './features/accounts/pages/AccountDetail/AccountDetail.jsx';
+import { AccountInfo } from './features/accounts/pages/AccountInfo/AccountInfo.jsx';
 import { PieDetail } from './features/accounts/pages/PieDetail/PieDetail.jsx';
 import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
 import { Help } from './features/help/pages/Help/Help.jsx';
@@ -118,7 +118,7 @@ export function App() {
               />
               <Route
                 path="/accounts/:accountId"
-                element={<AccountDetail user={user} balancesHidden={balancesHidden} />}
+                element={<AccountInfo user={user} balancesHidden={balancesHidden} />}
               />
               <Route
                 path="/accounts/:accountId/pies/:pieId"

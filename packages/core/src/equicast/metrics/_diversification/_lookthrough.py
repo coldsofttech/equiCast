@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from equicast._diversification._models import (
+from equicast.metrics._diversification._models import (
     Contribution,
     Coverage,
     Diversification,

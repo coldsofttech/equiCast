@@ -58,6 +58,10 @@ if TYPE_CHECKING:
         LiveQuoteResponse as LiveQuoteResponse,
         MarketStatusResponse as MarketStatusResponse,
     )
+    from equicast_api._schemas._v1._market._sync import (
+        MarketSyncStatusResponse as MarketSyncStatusResponse,
+        RefreshMinutesRequest as RefreshMinutesRequest,
+    )
     from equicast_api._schemas._v1._market._screener import (
         ExchangeResponse as ExchangeResponse,
         GroupResponse as GroupResponse,
@@ -106,6 +110,7 @@ if TYPE_CHECKING:
     from equicast_api._schemas._v1._users._accounts._accounts import (
         AccountCreate as AccountCreate,
         AccountDetailResponse as AccountDetailResponse,
+        AccountInfoResponse as AccountInfoResponse,
         AccountResponse as AccountResponse,
     )
     from equicast_api._schemas._v1._users._accounts._holdings import (
@@ -153,6 +158,11 @@ if TYPE_CHECKING:
         SectorWeightResponse as SectorWeightResponse,
         UnclassifiedResponse as UnclassifiedResponse,
         WeightResponse as WeightResponse,
+    )
+    from equicast_api._schemas._v1._users._accounts._account_metrics import (
+        AccountMetricDetailsResponse as AccountMetricDetailsResponse,
+        AccountMetricsResponse as AccountMetricsResponse,
+        MarkResponse as MarkResponse,
     )
     from equicast_api._schemas._v1._users._accounts._pie_history import (
         PieHistoryResponse as PieHistoryResponse,

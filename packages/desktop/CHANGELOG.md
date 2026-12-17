@@ -6,6 +6,8 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- The profit / loss figure shows a loading bar instead of text while prices arrive.
+- App settings show how market data is kept up to date, with an update-now button and settings for how often prices refresh and how many requests run at once. The price refresh setting moved here from your own settings and applies to everyone on the computer.
 - `--browser-mode` serves the app and prints its address to paste into a browser.
 - `--demo` starts an empty, unlicensed app whose data is deleted on exit.
 - Importing and saving a file show progress and time left, and importing can be cancelled.
@@ -15,6 +17,9 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Changed
 
+- The account page now loads only the account's own details (name, type, vendor, icon and description) while it is rebuilt to load each section separately; holdings, pies and charts return step by step.
+- The account page shows its import, delete and edit buttons, headline figures and highlights straight away, each with a loading placeholder, without waiting for live prices.
+- An account no longer shows "Loading…" for profit or loss when a holding has no price: after a short wait that holding shows a dash and is valued at cost.
 - The Windows app builds faster, as its compiled parts are now built side by side.
 - Account and pie pages open with a shimmering outline of the title, figures, risk chip, today's change and cards, and charts and allocations appear only once their data has loaded.
 - An account's allocations and transactions load only when you scroll near them, so the top of the page shows sooner.

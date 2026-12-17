@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from datetime import date
     from pathlib import Path
 
-    from equicast._diversification import Diversification
+    from equicast.metrics._diversification import Diversification
     from equicast.risk import PortfolioRisk
 
 _GROUP = "equicast.addons"

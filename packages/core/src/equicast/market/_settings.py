@@ -69,3 +69,4 @@ class CacheTtls:
     ex_dividend: float = _TTL["ex_dividend"]
     fund_holdings: float = _TTL["fund_holdings"]
     icon: float = _TTL["icon"]
+    icon_missing: float = _TTL["icon_missing"]

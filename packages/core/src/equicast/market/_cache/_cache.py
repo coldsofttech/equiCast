@@ -1,11 +1,12 @@
-"""A disk cache around any market data provider; needs the ``cache`` extra."""
+"""A cache in the market database around any market data provider."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from equicast.market._cache._lookup import _CachedLookups
-from equicast.market._cache._store import _DiskStore
+from equicast.market._cache._store import _DbStore
+from equicast.market._info import _InfoStore
 from equicast.market._settings import CacheTtls
 
 if TYPE_CHECKING:
@@ -30,25 +31,24 @@ if TYPE_CHECKING:
 
 
 class CachedProvider(_CachedLookups):
-    """Answer repeated searches from disk instead of asking the vendor again.
+    """Answer repeated searches from the market database instead of asking the vendor again.
 
     Each kind of result is kept for its time in ``ttls`` and survives restarts. Failed searches
     are not cached.
     """
 
     def __init__(
-        self,
-        provider: MarketDataProvider,
-        directory: Path,
-        ttls: CacheTtls | None = None,
+        self, provider: MarketDataProvider, directory: Path, ttls: CacheTtls | None = None
     ) -> None:
         self._provider = provider
         self._ttls = ttls or CacheTtls()
-        self._cache = _DiskStore(str(directory))
+        self._cache = _DbStore(directory)
+        self._info = _InfoStore(self._cache._database, self._ttls)
 
     def clear(self) -> None:
         """Forget everything cached, so the next lookups ask the vendor again."""
         self._cache._clear()
+        self._info._clear()
 
     def search(self, query: str, limit: int = 10) -> list[Instrument]:
         """Return the cached instruments for this search, asking the vendor on a miss.
@@ -98,7 +98,7 @@ class CachedProvider(_CachedLookups):
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup("details", symbol, lambda: self._provider.details(symbol))
+        return self._info._details(symbol, lambda: self._provider.details(symbol))
 
     def profile(self, symbol: str) -> CompanyProfile | None:
         """Return the cached profile for this symbol, asking the vendor on a miss.
@@ -106,7 +106,7 @@ class CachedProvider(_CachedLookups):
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup("profile", symbol, lambda: self._provider.profile(symbol))
+        return self._info._profile(symbol, lambda: self._provider.profile(symbol))
 
     def fundamentals(self, symbol: str) -> Fundamentals | None:
         """Return the cached figures for this symbol, asking the vendor on a miss.
@@ -190,9 +190,9 @@ class CachedProvider(_CachedLookups):
         return self._lookup("market_open", symbol, lambda: self._provider.market_open(symbol))
 
     def icon(self, website: str) -> bytes | None:
-        """Return the cached icon for this website, asking the vendor on a miss.
+        """Return the cached icon of this website's domain, asking the vendor on a miss.
 
         Raises:
-            MarketDataError: If the vendor is asked and cannot be reached.
+            MarketDataError: If the vendor is asked, cannot be reached and nothing is kept.
         """
-        return self._lookup("icon", website, lambda: self._provider.icon(website))
+        return self._info._icon(website, lambda: self._provider.icon(website))

@@ -59,16 +59,15 @@ def _load_profile(symbol: str) -> CompanyProfile | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    import yfinance  # type: ignore[import-untyped]
-
     from equicast.errors import MarketDataError
     from equicast.market import CompanyProfile
     from equicast.market._families.fund import fund_family_website
     from equicast.market._families.index import index_provider_website
     from equicast.market._values import _number, _text
+    from equicast.market.providers.yfinance._info import _load_info
 
     try:
-        info: dict[str, Any] = yfinance.Ticker(symbol).info or {}
+        info: dict[str, Any] = _load_info(symbol)
     except Exception as exc:
         raise MarketDataError("could not load the company profile from Yahoo Finance") from exc
     if not info.get("quoteType"):

@@ -1,7 +1,10 @@
 """A stand-in vendor and the sample answers the cache tests share."""
 
+import time
 from datetime import date, datetime
 from typing import Any
+
+import pytest
 
 from equicast.market._models import (
     CompanyProfile,
@@ -104,7 +107,6 @@ CACHED_OBJECTS: list[tuple[str, Any]] = [
     ("details", InstrumentDetails("AAPL", "Apple Inc.")),
     ("profile", CompanyProfile(sector="Tech")),
     ("fundamentals", Fundamentals(price=1.0)),
-    ("icon", b"\x89PNG"),
     ("market_open", True),
 ]
 
@@ -124,3 +126,13 @@ UNCACHED: list[tuple[str, tuple[Any, ...], Any]] = [
     ("intraday", ("AAPL", "1h"), IntradaySeries()),
     ("quote", ("AAPL",), Quote(1.0)),
 ]
+
+
+DAY = 24 * 60 * 60
+_REAL_CLOCK = time.time
+
+
+def later(monkeypatch: pytest.MonkeyPatch, seconds: float) -> None:
+    """Make the clock ``seconds`` later than the real time, however often this is called."""
+    now = _REAL_CLOCK()
+    monkeypatch.setattr(time, "time", lambda: now + seconds)

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 from equicast.market import Provider
 from fastapi import Header, status
 
+from equicast_api import _market_sync
 from equicast_api._routers._v1._market._common import (
     Guid,
     Live,
@@ -64,7 +65,9 @@ def watchlist_figures(
         if item.added_price is not None and item.added_currency
     }
     key = live_key(guid, x_market_provider)
-    rate_of = _quote_of(live, market, key, session.user.live_refresh_minutes)
+    rate_of = _quote_of(
+        live, market, key, _market_sync.refresh_minutes() or session.user.live_refresh_minutes
+    )
     quotes = _figures(symbols, added, session, market, store, sync, rate_of)
     return [_quote_response(quote) for quote in quotes]
 

@@ -1,5 +1,5 @@
 import './DetailSkeleton.css';
-import { SkeletonBlock } from '../SkeletonBlock/SkeletonBlock.jsx';
+import { SkeletonBlock } from '../../../../shared/components/SkeletonBlock/SkeletonBlock.jsx';
 
 const TILES = [0, 1, 2, 3, 4, 5];
 const CARDS = [0, 1, 2];

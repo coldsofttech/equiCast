@@ -20,7 +20,7 @@ if TYPE_CHECKING:
     from equicast._classes import asset_class, cap_band, cap_bands
     from equicast._client import EquiCast, Session
     from equicast._db import default_db_path
-    from equicast._diversification import (
+    from equicast.metrics._diversification import (
         Concentration,
         Contribution,
         Coverage,

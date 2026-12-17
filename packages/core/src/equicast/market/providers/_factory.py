@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 def create_provider(
     provider: Provider, cache_directory: Path, ttls: CacheTtls | None = None
 ) -> MarketDataProvider:
-    """Return the provider for a setting, kept in an on-disk cache under ``cache_directory``.
+    """Return the provider for a setting, cached in the market database in ``cache_directory``.
 
     ``ttls`` says how long each kind of answer is kept; the defaults apply if it is left out.
 

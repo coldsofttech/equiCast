@@ -27,6 +27,16 @@ class _Watch:
     due: float
     quote: Quote | None = None
     updated: datetime | None = None
+    #: How many times in a row the market could not price it, and when to ask again.
+    misses: int = 0
+    retry_at: float = 0.0
+
+
+def _delay(misses: int) -> float:
+    """Return how long to leave a symbol alone after this many misses in a row."""
+    from equicast_api._config import MISS_BASE_SECONDS, MISS_MAX_SECONDS
+
+    return min(MISS_BASE_SECONDS * 2 ** (misses - 1), MISS_MAX_SECONDS)
 
 
 class LiveQuotes:
@@ -71,7 +81,32 @@ class LiveQuotes:
             watch = self._watches.get((provider, symbol.strip().casefold()))
             if watch is not None:
                 watch.quote, watch.updated = quote, datetime.now(UTC)
+                watch.misses = 0
                 watch.due = time.monotonic() + watch.interval
+
+    def cooling(self, provider: str, symbol: str) -> bool:
+        """Return whether the market failed to price the symbol lately, so it is left alone."""
+        with self._lock:
+            watch = self._watches.get((provider, symbol.strip().casefold()))
+            return (
+                watch is not None
+                and watch.quote is None
+                and watch.misses > 0
+                and time.monotonic() < watch.retry_at
+            )
+
+    def miss(self, provider: str, symbol: str) -> None:
+        """Note that the market could not price the symbol, and wait longer before the next try."""
+        with self._lock:
+            watch = self._watches.get((provider, symbol.strip().casefold()))
+            if watch is not None and watch.quote is None:
+                self._miss(watch)
+
+    @staticmethod
+    def _miss(watch: _Watch) -> None:
+        watch.misses += 1
+        watch.retry_at = time.monotonic() + _delay(watch.misses)
+        watch.due = watch.retry_at
 
     def forget(self, prefix: str) -> None:
         """Stop watching every symbol whose provider key starts with ``prefix``."""
@@ -109,6 +144,10 @@ class LiveQuotes:
                         continue
                     if quote is not None:
                         watch.quote, watch.updated = quote, datetime.now(UTC)
+                        watch.misses = 0
+                    elif watch.quote is None:
+                        self._miss(watch)
+                        continue
                     watch.due = time.monotonic() + watch.interval
 
     def _refresh(self, due: list[tuple[str, str]]) -> list[tuple[tuple[str, str], Quote | None]]:

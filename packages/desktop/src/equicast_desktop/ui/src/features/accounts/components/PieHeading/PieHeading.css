@@ -47,3 +47,34 @@
 .pie-heading-side .live-price-time {
   font-size: 0.8rem;
 }
+
+.account-card-summary > div {
+  min-width: 0;
+}
+
+.account-description {
+  position: relative;
+  display: block;
+  max-width: min(100%, 48ch);
+  margin: 0.9rem 0 0;
+  padding-left: 1.6rem;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-description::before {
+  content: '\201C';
+  position: absolute;
+  top: -0.15rem;
+  left: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2rem;
+  line-height: 1;
+  opacity: 0.35;
+}

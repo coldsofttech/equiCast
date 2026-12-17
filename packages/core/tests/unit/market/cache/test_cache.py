@@ -11,8 +11,6 @@ from equicast.market._models import Instrument, InstrumentDetails
 
 from .fakes import CACHED_OBJECTS, INSTRUMENT, FakeProvider
 
-pytest.importorskip("diskcache")
-
 
 def test_search_hits_vendor_once_then_cache(cached: CachedProvider, vendor: FakeProvider) -> None:
     vendor.results["search"] = [INSTRUMENT]
