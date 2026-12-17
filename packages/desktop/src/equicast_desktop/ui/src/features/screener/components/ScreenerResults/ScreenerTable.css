@@ -57,23 +57,6 @@
   border-top: 2px dotted var(--border);
 }
 
-.screener-sort {
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-
-.screener-sort span {
-  display: inline-block;
-  min-width: 1em;
-  margin-left: 0.25rem;
-}
-
 .screener-instrument {
   display: flex;
   align-items: center;

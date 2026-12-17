@@ -11,6 +11,7 @@ import { AboutCard } from '../../components/AboutCard/AboutCard.jsx';
 import { FundHoldingsCard } from '../../components/FundHoldingsCard/FundHoldingsCard.jsx';
 import { HoldingCompactBar } from '../../components/HoldingCompactBar/HoldingCompactBar.jsx';
 import { HoldingHeading } from '../../components/HoldingHeading/HoldingHeading.jsx';
+import { useChartSettled } from '../../../../hooks/useChartSettled.js';
 import { useHoldingAccounts } from '../../hooks/useHoldingAccounts.js';
 import { useHoldingRisk } from '../../hooks/useHoldingRisk.js';
 import { useScrolledPast } from '../../hooks/useScrolledPast.js';
@@ -57,6 +58,8 @@ export function HoldingDetail({ user, balancesHidden = false }) {
   const { rows, ownedRows, accounts, account, owned, pick, reload } = useHoldingAccounts(symbol);
   const live = useLiveQuote(symbol, user?.live_refresh_minutes ?? 5);
   const risk = useHoldingRisk(symbol);
+  // The growth reads the same stored prices as the chart, so it loads once the chart has answered.
+  const [chartSettled, onChartSettled] = useChartSettled(symbol, 0);
 
   const current = loaded?.symbol === symbol ? loaded : null;
   const instrument = current?.item ?? null;
@@ -140,12 +143,14 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         currency={live?.currency}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
         defaultPeriod={user?.default_period ?? 'MAX'}
+        onSettled={onChartSettled}
       />
       <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />
       <div className="holding-split">
         <div className="holding-split-col">
           <CagrCard
             symbol={instrument.symbol}
+            ready={chartSettled}
             rateChange={normalise(instrument.quote_type) === 'currency'}
             // Only a total-return index (e.g. ^SP500TR) reinvests dividends; other indices are price-only.
             priceOnly={

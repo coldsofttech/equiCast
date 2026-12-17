@@ -27,28 +27,29 @@ def _add_mappings(
     from equicast._db.models import TickerMappingTable
 
     now = datetime.now(UTC).isoformat()
-    for ticker, isin, symbol, exchange, currency in mappings:
-        existing = session.scalar(
+    # One query for what the user already has from this source rather than one per mapping.
+    kept = {
+        (row.source_ticker, row.isin): row
+        for row in session.scalars(
             select(TickerMappingTable).where(
-                TickerMappingTable.user_id == user_id,
-                TickerMappingTable.source == source,
-                TickerMappingTable.source_ticker == ticker,
-                TickerMappingTable.isin == isin,
+                TickerMappingTable.user_id == user_id, TickerMappingTable.source == source
             )
         )
+    }
+    for ticker, isin, symbol, exchange, currency in mappings:
+        existing = kept.get((ticker, isin))
         if existing is None:
-            session.add(
-                TickerMappingTable(
-                    user_id=user_id,
-                    source=source,
-                    source_ticker=ticker,
-                    isin=isin,
-                    symbol=symbol,
-                    exchange=exchange,
-                    currency=currency,
-                    updated_at=now,
-                )
+            existing = kept[(ticker, isin)] = TickerMappingTable(
+                user_id=user_id,
+                source=source,
+                source_ticker=ticker,
+                isin=isin,
+                symbol=symbol,
+                exchange=exchange,
+                currency=currency,
+                updated_at=now,
             )
+            session.add(existing)
         else:
             existing.symbol = symbol
             existing.exchange = exchange

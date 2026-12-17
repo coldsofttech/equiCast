@@ -3,11 +3,12 @@
 
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market, icon_url
 from equicast_api._routers._v1._users._accounts._valuation import Valued
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import HoldingCreate, HoldingResponse
 from equicast_api._sessions import CurrentSession
 
@@ -62,9 +63,8 @@ def list_holdings(
 
     A holding the market has no usable data for is flagged as delisted and valued at its cost.
     """
-    from equicast import UnknownAccountError
 
-    try:
+    with account_errors():
         held = session.holdings.list(account_id)
         valuer.warm(holding.ticker for holding in held)
         unpriced = [h.ticker for h in held if valuer.value(h).price is None]
@@ -72,8 +72,6 @@ def list_holdings(
         held = session.holdings.list(account_id)
         bought = session.holdings.bought(account_id)
         return [_response(holding, valuer, bought) for holding in held]
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.post(
@@ -89,9 +87,9 @@ def create_holding(
     valuer: Valued,
 ) -> HoldingResponse:
     """Add a holding straight to the account. Refused if the account already holds the ticker."""
-    from equicast import HoldingExistsError, UnknownAccountError
+    from equicast import HoldingExistsError
 
-    try:
+    with account_errors(HoldingExistsError, invalid=True):
         holding = session.holdings.add(
             account_id,
             body.ticker,
@@ -102,12 +100,6 @@ def create_holding(
             body.quantity,
             body.average_price,
         )
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except HoldingExistsError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     from equicast_api._market_sync import request_market_sync
 
     request_market_sync([holding.ticker])
@@ -127,9 +119,6 @@ def delete_holding(account_id: AccountId, ticker: str, session: CurrentSession) 
 
     Positions of the same ticker inside the account's pies are not touched.
     """
-    from equicast import NotFoundError
 
-    try:
+    with account_errors():
         session.holdings.remove(account_id, ticker)
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

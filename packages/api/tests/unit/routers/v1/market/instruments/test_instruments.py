@@ -12,7 +12,6 @@ BASE = "/api/v1/users/me/market/instruments"
 GET_ENDPOINTS: list[tuple[str, str]] = [
     ("", "details"),
     ("/market-status", "market_open"),
-    ("/cagr", "cagr"),
     ("/history", "history"),
     ("/intraday", "intraday"),
     ("/stats", "stats"),

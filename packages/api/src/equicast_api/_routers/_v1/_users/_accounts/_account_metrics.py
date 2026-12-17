@@ -6,12 +6,13 @@ without a price is valued at cost and counted in ``unpriced_count``.
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._users._accounts._account_history import Histories
 from equicast_api._routers._v1._users._accounts._account_metrics_view import _details, _metrics
 from equicast_api._routers._v1._users._accounts._valuation import StoredValued
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import AccountMetricDetailsResponse, AccountMetricsResponse
 from equicast_api._sessions import CurrentSession
 
@@ -37,15 +38,12 @@ def get_account_metrics(
     account_id: AccountId, session: CurrentSession, valuer: StoredValued
 ) -> AccountMetricsResponse:
     """Return the account's headline figures, from stored prices."""
-    from equicast import NotFoundError, UnknownAccountError
 
-    try:
+    with account_errors():
         session.accounts.get(account_id)
         held = session.holdings.list(account_id)
-        pies = session.pies.list(account_id)
-        pie_items = [i for pie in pies for i in session.pies.holdings(account_id, pie.id)]
-    except (UnknownAccountError, NotFoundError) as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+        in_pies = session.pies.holdings_by_pie(account_id).values()
+        pie_items = [item for items in in_pies for item in items]
     return _metrics(held, pie_items, valuer)
 
 
@@ -64,14 +62,11 @@ def get_account_metric_details(
     account_id: AccountId, session: CurrentSession, valuer: StoredValued, histories: Histories
 ) -> AccountMetricDetailsResponse:
     """Return the account's breakdown and standouts, from stored prices."""
-    from equicast import NotFoundError, UnknownAccountError
 
-    try:
+    with account_errors():
         session.accounts.get(account_id)
         held = session.holdings.list(account_id)
         pies = session.pies.list(account_id)
-        pie_items = {pie.id: session.pies.holdings(account_id, pie.id) for pie in pies}
+        pie_items = session.pies.holdings_by_pie(account_id)
         realised = histories.realised(session.user.id, account_id)
-    except (UnknownAccountError, NotFoundError) as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _details(held, pies, pie_items, valuer, realised)

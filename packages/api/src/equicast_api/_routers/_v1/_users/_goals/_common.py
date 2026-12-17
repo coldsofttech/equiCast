@@ -46,7 +46,11 @@ def _sources(items: list[GoalSourceDetails]) -> list[GoalSource]:
 
 def _responses(session: Session, valuer: Valuer) -> list[GoalResponse]:
     """Describe every goal with its progress, in the user's order."""
-    found = session.goals.progress(valuer)
+    return _describe(session, valuer, session.goals.progress(valuer))
+
+
+def _describe(session: Session, valuer: Valuer, found: list[GoalProgress]) -> list[GoalResponse]:
+    """Describe the goals in ``found`` with the names of the accounts and pies behind them."""
     accounts: dict[int, str] = {}
     pies: dict[int, tuple[str, int]] = {}
     if any(item.contributions for item in found):
@@ -59,8 +63,8 @@ def _responses(session: Session, valuer: Valuer) -> list[GoalResponse]:
 def _one(session: Session, valuer: Valuer, goal_id: int) -> GoalResponse:
     """Describe one goal with its progress; 404 if the user has no such goal."""
     with _mapped():
-        session.goals.get(goal_id)
-    return next(goal for goal in _responses(session, valuer) if goal.id == goal_id)
+        progress = session.goals.progress_of(goal_id, valuer)
+    return _describe(session, valuer, [progress])[0]
 
 
 def _response(

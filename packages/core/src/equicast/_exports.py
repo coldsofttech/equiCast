@@ -49,8 +49,8 @@ _EXPORTS = {
         "WatchlistExistsError",
         "WatchlistPinLimitError",
     ),
-    "equicast._valuation": ("QUOTE_BATCH_SIZE", "Valuation", "Valuer", "total_of"),
-    "equicast._isin": ("IsinSource", "IsinStore", "ResolvedIsin", "report_url"),
+    "equicast.holdings._valuation": ("QUOTE_BATCH_SIZE", "Valuation", "Valuer", "total_of"),
+    "equicast.market._isin": ("IsinSource", "IsinStore", "ResolvedIsin", "report_url"),
     "equicast._logs": ("DEFAULT_LOG_LEVEL", "LOG_LEVELS", "setup_logging"),
     "equicast.market": ("MarketSearch",),
     "equicast.workspace": ("Workspace",),
@@ -71,7 +71,7 @@ _EXPORTS = {
         "Watchlist",
         "WatchlistItem",
     ),
-    "equicast._allocation": (
+    "equicast.holdings._allocation": (
         "SectorWeight",
         "Weight",
         "by_group",
@@ -89,18 +89,18 @@ _EXPORTS = {
         "label_for",
         "rounded_percents",
     ),
-    "equicast._addon_benchmark": ("benchmark_available", "benchmark_history"),
-    "equicast._addon_heatmap": ("heatmap_insights",),
-    "equicast._addon_ui": (
+    "equicast._addons._benchmark": ("benchmark_available", "benchmark_history"),
+    "equicast._addons._heatmap": ("heatmap_insights",),
+    "equicast._addons._ui": (
         "AddonUi",
         "addon_ui",
         "addon_ui_file",
     ),
-    "equicast._addons": (
+    "equicast._addons._loader": (
         "diversification_insights",
         "use_addons_dir",
     ),
     "equicast._classes": ("asset_class", "cap_band", "cap_bands"),
     "equicast.pies": ("PieHistory",),
-    "equicast._ticker_mapping": ("TickerMapper",),
+    "equicast.imports._ticker_mapping": ("TickerMapper",),
 }

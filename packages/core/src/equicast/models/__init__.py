@@ -8,11 +8,10 @@ from equicast._lazy import lazy
 from equicast.models._exports import _EXPORTS
 
 if TYPE_CHECKING:
-    from equicast._allocation import SectorWeight, Weight
     from equicast._db._ticker_mappings import TickerMappingRow
-    from equicast._isin import ResolvedIsin
-    from equicast._ticker_mapping import ImportInstrument
-    from equicast._valuation import Valuation
+    from equicast.holdings._allocation import SectorWeight, Weight
+    from equicast.holdings._valuation import Valuation
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.imports._types import (
         ImportPreview,
         ImportResult,
@@ -46,6 +45,7 @@ if TYPE_CHECKING:
         Snapshot,
         SplitEvent,
     )
+    from equicast.market._isin import ResolvedIsin
     from equicast.models._account import Account
     from equicast.models._dividend import DividendPayment
     from equicast.models._goal import Goal, GoalContribution, GoalProgress, GoalSource

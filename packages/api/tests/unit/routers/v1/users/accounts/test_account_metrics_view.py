@@ -53,7 +53,7 @@ def test_best_and_worst_rank_by_return() -> None:
 
 def test_pies_are_ranked_by_their_own_return() -> None:
     valuer: Any = Valuer({"A": 20.0, "B": 5.0})
-    pies = [SimpleNamespace(id=1, name="Up"), SimpleNamespace(id=2, name="Down")]
+    pies: Any = [SimpleNamespace(id=1, name="Up"), SimpleNamespace(id=2, name="Down")]
     items = {1: [item("A", 1, 10)], 2: [item("B", 1, 10)]}
     body = _details([], pies, items, valuer, 3.0)
     assert (body.best_pie.name, body.worst_pie.name) == ("Up", "Down")  # type: ignore[union-attr]

@@ -1,8 +1,8 @@
-import { SummaryStrip } from '../../../../shared/components/SummaryStrip/SummaryStrip.jsx';
 import './AccountDetail.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BsPlusLg } from 'react-icons/bs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { changeText, moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import { createHolding, createPie, removeAccount } from '../../../../api/accounts/index.js';
 import { EditAccountModal } from '../../components/EditAccountModal/EditAccountModal.jsx';
@@ -16,13 +16,16 @@ import { DetailSkeleton } from '../../components/DetailSkeleton/DetailSkeleton.j
 import { LazySection } from '../../components/LazySection/LazySection.jsx';
 import { AccountAllocations } from '../../components/AccountAllocations/AccountAllocations.jsx';
 import { AccountCompactHeader } from '../../components/AccountCompactHeader/AccountCompactHeader.jsx';
+import { useAccountMetrics } from '../../hooks/useAccountMetrics.js';
+import { useChartSettled } from '../../../../hooks/useChartSettled.js';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
 import { AccountHeading } from '../../components/AccountHeading/AccountHeading.jsx';
-import { AccountHighlights } from '../../components/AccountHighlights/AccountHighlights.jsx';
-import { AccountValueChart } from '../../components/AccountValueChart/AccountValueChart.jsx';
-import { useAccountSummary } from '../../hooks/useAccountSummary.js';
+import { AccountFigures } from '../../components/AccountFigures/AccountFigures.jsx';
+import { AccountSectionsSkeleton } from '../../components/AccountSectionsSkeleton/AccountSectionsSkeleton.jsx';
+import { useAccountInfo } from '../../hooks/useAccountInfo.js';
+import { useAccountToday } from '../../hooks/useAccountToday.js';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
-import { accountSummaryItems, combineHoldings } from '../../utils/accountSummary.js';
+import { combineHoldings } from '../../utils/accountSummary.js';
 import { useImportFile } from '../../hooks/useImportFile.js';
 import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
 import { useAccountLoad } from '../../hooks/useAccountLoad.js';
@@ -63,13 +66,7 @@ import {
 export function AccountDetail({ user, balancesHidden = false }) {
   const accountId = Number(useParams().accountId);
   const navigate = useNavigate();
-  /** @param {number} amount */
-  const money = (amount) =>
-    new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency: user.currency || 'GBP',
-      currencyDisplay: 'narrowSymbol',
-    }).format(amount);
+  const money = moneyFormat(user.currency || 'GBP');
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -91,25 +88,38 @@ export function AccountDetail({ user, balancesHidden = false }) {
   };
   const importFile = useImportFile();
   const [version, setVersion] = useState(0);
-  const { account, holdings, pies, loadError, tick, setAccount, setHoldings, setPies } =
-    useAccountLoad(accountId, user.id, version, user.live_refresh_minutes ?? 5);
-  const summary = useAccountSummary(accountId, tick);
+  const { account, holdings, pies, loadError, tick, setHoldings, setPies } = useAccountLoad(
+    accountId,
+    user.id,
+    version,
+    user.live_refresh_minutes ?? 5,
+  );
+  const { info, error: infoError, setInfo } = useAccountInfo(accountId);
+  const today = useAccountToday(accountId, tick);
   const dataKey = useMemo(
     () => accountDataKey(account, holdings, pies, version),
     [account, holdings, pies, version],
   );
   const [addingPie, setAddingPie] = useState(false);
   const combined = useMemo(() => combineHoldings(holdings, pies), [holdings, pies]);
-  const chip = useRiskChip(accountId, undefined, dataKey, combined, user.risk_view);
-  const { lookups, stats, sortedPies, sortedHoldings } = useAccountDerived(
+  // The risk reads the same market data as the chart, so it starts once the chart's history has
+  // answered (or failed), without waiting for prices that may never arrive.
+  const metrics = useAccountMetrics(accountId, version);
+  const [chartSettled, onChartSettled] = useChartSettled(accountId, version);
+  const chip = useRiskChip(
+    accountId,
+    undefined,
+    chartSettled ? dataKey : null,
     combined,
-    holdings,
-    pies,
-    { holdings: holdingSort, pies: pieSort },
+    user.risk_view,
   );
+  const { lookups, sortedPies, sortedHoldings } = useAccountDerived(combined, holdings, pies, {
+    holdings: holdingSort,
+    pies: pieSort,
+  });
   // Only names and icons are shown here, so the slower currency lookup per ticker is left out.
   const details = useInstrumentDetails(lookups, { figures: false });
-  const instruments = useInstrumentLabels(details, holdings);
+  const instruments = useInstrumentLabels(details, holdings, accountId);
   const [compact, setCompact] = useState(false);
   const headingRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const closeEditor = useCallback(() => setEditing(false), []);
@@ -121,7 +131,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   }, []);
 
   // Show the compact header once the page heading has scrolled out of view.
-  const loaded = account !== null;
+  const loaded = info !== null;
   useEffect(() => {
     const node = headingRef.current;
     if (!node) return undefined;
@@ -131,11 +141,11 @@ export function AccountDetail({ user, balancesHidden = false }) {
   }, [loaded]);
 
   async function remove() {
-    if (!account) return;
+    if (!info) return;
     setDeleteError('');
     setBusy(true);
     try {
-      await removeAccount(account.id);
+      await removeAccount(accountId);
       navigate('/accounts', { replace: true });
     } catch (err) {
       setDeleteError(err instanceof Error ? err.message : String(err));
@@ -143,205 +153,219 @@ export function AccountDetail({ user, balancesHidden = false }) {
     }
   }
 
-  if (loadError) {
+  if (infoError) {
     return (
       <section className="profile">
         <p className="login-error" role="alert">
-          {loadError}
+          {infoError}
         </p>
         <Link to="/accounts">Back to accounts</Link>
       </section>
     );
   }
-  if (!account) return <DetailSkeleton label="Loading account…" />;
+  if (!info) return <DetailSkeleton label="Loading account…" />;
 
   const hidden = '••••••';
   const currency = user.currency || 'GBP';
   /** @param {number} profit @param {number} percent */
   const profitText = (profit, percent) => {
-    const sign = profit < 0 ? '-' : '+';
-    return `${sign}${money(Math.abs(profit))} (${sign}${Math.abs(percent).toFixed(1)}%)`;
+    return changeText(money, profit, percent);
   };
   // With nothing held there is no history, growth or trade to show.
   const invested = combined.length > 0;
   return (
     <section className="profile profile-reveal" aria-labelledby="account-title">
       {compact && (
-        <AccountCompactHeader account={account} hidden={balancesHidden} money={money} risk={chip} />
+        <AccountCompactHeader
+          account={info}
+          metrics={metrics}
+          hidden={balancesHidden}
+          money={money}
+          risk={chip}
+        />
       )}
       <AccountHeading
         headingRef={headingRef}
-        account={account}
+        account={info}
         risk={chip}
-        summary={summary}
+        summary={today}
         hidden={balancesHidden}
         money={money}
         importing={importFile.busy}
-        onImport={() => importFile.start(account)}
+        onImport={() => importFile.start(info)}
         onDelete={() => setConfirming(true)}
         onEdit={() => setEditing(true)}
       />
 
-      <SummaryStrip
-        compact
-        items={accountSummaryItems(account, stats, summary, currency, balancesHidden)}
-      />
-      <AccountHighlights
-        stats={stats}
-        profit={account.profit}
-        realised={summary?.realised ?? null}
+      <AccountFigures
+        key={version}
+        user={user}
+        accountId={accountId}
+        name={info.name}
+        metrics={metrics}
+        today={today}
+        showChart={Boolean(info.has_transactions) || combined.some((item) => item.quantity > 0)}
+        loadingChart={!account && !loadError}
         hidden={balancesHidden}
         money={money}
+        onChartSettled={onChartSettled}
       />
 
       <DelistedNotice />
 
-      {combined.some((item) => item.quantity > 0) && (
-        <AccountValueChart user={user} accountId={account.id} accountName={account.name} />
+      {loadError && (
+        <p className="login-error" role="alert">
+          {loadError}
+        </p>
       )}
-
-      <div className="account-sections">
-        <section aria-labelledby="pies-title">
-          <div className="account-section-heading">
-            <h2 id="pies-title" className="account-section-title">
-              Pies
-            </h2>
-            <div className="account-section-actions">
-              <SortMenu
-                label="Sort pies"
-                options={HOLDING_SORT_OPTIONS}
-                sort={pieSort}
-                onSelect={choosePieSort}
-              />
-              <button
-                type="button"
-                className="button-outline account-add"
-                aria-label="Add Pie"
-                title="Add Pie"
-                onClick={() => setAddingPie(true)}
-              >
-                <BsPlusLg aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          {pies.length === 0 ? (
-            <div className="profile-card">
-              <EmptyState
-                title="No pies yet"
-                description="A pie holds a 100%-allocated slice of this account across one or more tickers."
-              />
-            </div>
-          ) : (
-            <ul className="holding-list">
-              {sortedPies.map((pie) => (
-                <li
-                  key={pie.id}
-                  className="profile-card holding-item holding-position"
-                  title={pie.description || undefined}
+      {!account && !loadError && <AccountSectionsSkeleton />}
+      {account && (
+        <div className="account-sections">
+          <section aria-labelledby="pies-title">
+            <div className="account-section-heading">
+              <h2 id="pies-title" className="account-section-title">
+                Pies
+              </h2>
+              <div className="account-section-actions">
+                <SortMenu
+                  label="Sort pies"
+                  options={HOLDING_SORT_OPTIONS}
+                  sort={pieSort}
+                  onSelect={choosePieSort}
+                />
+                <button
+                  type="button"
+                  className="button-outline account-add"
+                  aria-label="Add Pie"
+                  title="Add Pie"
+                  onClick={() => setAddingPie(true)}
                 >
-                  <span className="holding-main">
-                    <span className="instrument-name">
-                      <Icon name={pie.icon} />
-                      <Link className="holding-link" to={`/accounts/${account.id}/pies/${pie.id}`}>
-                        <strong>{pie.name}</strong>
-                      </Link>
-                    </span>
-                    <span className="muted">
-                      {pie.holdings.length === 1 ? '1 holding' : `${pie.holdings.length} holdings`}
-                    </span>
-                  </span>
-                  <span className="holding-figures">
-                    <strong>{balancesHidden ? hidden : money(pie.value)}</strong>
-                    <span className={profitClass(pie.profit, 'muted')}>
-                      {balancesHidden
-                        ? '••••'
-                        : pie.holdings.some(awaitsPrice)
-                          ? 'Loading…'
-                          : profitText(pie.profit, pie.profit_pct)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section aria-labelledby="holdings-title">
-          <div className="account-section-heading">
-            <h2 id="holdings-title" className="account-section-title">
-              Holdings
-            </h2>
-            <div className="account-section-actions">
-              <SortMenu
-                label="Sort holdings"
-                options={HOLDING_SORT_OPTIONS}
-                sort={holdingSort}
-                onSelect={chooseSort}
-              />
-              <button
-                type="button"
-                className="button-outline account-add"
-                aria-label="Add Holding"
-                title="Add Holding"
-                onClick={() => setAddingHolding(true)}
-              >
-                <BsPlusLg aria-hidden="true" />
-              </button>
+                  <BsPlusLg aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
-          {holdings.length === 0 ? (
-            <div className="profile-card">
-              <EmptyState
-                title="No direct holdings"
-                description="Holdings added straight to this account (not inside a pie) will show up here."
-              />
-            </div>
-          ) : (
-            <ul className="holding-list">
-              {sortedHoldings.map((holding) => {
-                // Until its live price arrives, a holding is valued at what it cost.
-                const { value, profit, profit_pct: percent } = holding;
-                return (
-                  <HoldingCard
-                    key={holding.id}
-                    ticker={holding.ticker}
-                    name={holding.name}
-                    instrumentType={holding.instrument_type}
-                    iconUrl={holding.icon_url}
-                    quantity={holding.quantity}
-                    delisted={holding.delisted}
-                    value={balancesHidden ? hidden : money(value)}
+            {pies.length === 0 ? (
+              <div className="profile-card">
+                <EmptyState
+                  title="No pies yet"
+                  description="A pie holds a 100%-allocated slice of this account across one or more tickers."
+                />
+              </div>
+            ) : (
+              <ul className="holding-list">
+                {sortedPies.map((pie) => (
+                  <li
+                    key={pie.id}
+                    className="profile-card holding-item holding-position"
+                    title={pie.description || undefined}
                   >
-                    <span className={profitClass(holding.price == null ? 0 : profit, 'muted')}>
-                      {balancesHidden
-                        ? '••••'
-                        : holding.price == null
-                          ? holding.delisted || holding.noPrice
-                            ? '—'
-                            : 'Loading…'
-                          : profitText(profit, percent)}
+                    <span className="holding-main">
+                      <span className="instrument-name">
+                        <Icon name={pie.icon} />
+                        <Link className="holding-link" to={`/accounts/${accountId}/pies/${pie.id}`}>
+                          <strong>{pie.name}</strong>
+                        </Link>
+                      </span>
+                      <span className="muted">
+                        {pie.holdings.length === 1
+                          ? '1 holding'
+                          : `${pie.holdings.length} holdings`}
+                      </span>
                     </span>
-                  </HoldingCard>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-      </div>
+                    <span className="holding-figures">
+                      <strong>{balancesHidden ? hidden : money(pie.value)}</strong>
+                      <span className={profitClass(pie.profit, 'muted')}>
+                        {balancesHidden
+                          ? '••••'
+                          : pie.holdings.some(awaitsPrice)
+                            ? 'Loading…'
+                            : profitText(pie.profit, pie.profit_pct)}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section aria-labelledby="holdings-title">
+            <div className="account-section-heading">
+              <h2 id="holdings-title" className="account-section-title">
+                Holdings
+              </h2>
+              <div className="account-section-actions">
+                <SortMenu
+                  label="Sort holdings"
+                  options={HOLDING_SORT_OPTIONS}
+                  sort={holdingSort}
+                  onSelect={chooseSort}
+                />
+                <button
+                  type="button"
+                  className="button-outline account-add"
+                  aria-label="Add Holding"
+                  title="Add Holding"
+                  onClick={() => setAddingHolding(true)}
+                >
+                  <BsPlusLg aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            {holdings.length === 0 ? (
+              <div className="profile-card">
+                <EmptyState
+                  title="No direct holdings"
+                  description="Holdings added straight to this account (not inside a pie) will show up here."
+                />
+              </div>
+            ) : (
+              <ul className="holding-list">
+                {sortedHoldings.map((holding) => {
+                  // Until its live price arrives, a holding is valued at what it cost.
+                  const { value, profit, profit_pct: percent } = holding;
+                  return (
+                    <HoldingCard
+                      key={holding.id}
+                      ticker={holding.ticker}
+                      name={holding.name}
+                      instrumentType={holding.instrument_type}
+                      iconUrl={instruments[holding.ticker.toUpperCase()]?.icon_url}
+                      quantity={holding.quantity}
+                      delisted={holding.delisted}
+                      value={balancesHidden ? hidden : money(value)}
+                    >
+                      <span className={profitClass(holding.price == null ? 0 : profit, 'muted')}>
+                        {balancesHidden
+                          ? '••••'
+                          : holding.price == null
+                            ? holding.delisted || holding.noPrice
+                              ? '—'
+                              : 'Loading…'
+                            : profitText(profit, percent)}
+                      </span>
+                    </HoldingCard>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
 
       {invested && (
         <>
-          <LazySection key={`allocations-${account.id}`} size="tall">
+          <LazySection key={`allocations-${accountId}`} size="tall">
             <AccountAllocations
-              accountId={account.id}
+              accountId={accountId}
               refreshKey={dataKey}
               holdings={combined}
               instruments={instruments}
               money={money}
+              heatmapReady={chartSettled}
             />
           </LazySection>
-          <LazySection key={`transactions-${account.id}`} size="medium">
+          <LazySection key={`transactions-${accountId}`} size="medium">
             <AccountTransactions
-              accountId={account.id}
+              accountId={accountId}
               combined={combined}
               holdings={holdings}
               pies={pies}
@@ -353,12 +377,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
         </>
       )}
 
-      <EditAccountModal
-        open={editing}
-        account={account}
-        onClose={closeEditor}
-        onSaved={setAccount}
-      />
+      <EditAccountModal open={editing} account={info} onClose={closeEditor} onSaved={setInfo} />
 
       <input {...importFile.inputProps} />
       <ImportSourcePicker {...importFile.pickerProps} />
@@ -369,7 +388,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
           <PieForm
             submitLabel="Add pie"
             onSubmit={async (details) => {
-              const pie = await createPie(account.id, details);
+              const pie = await createPie(accountId, details);
               setPies((current) => [
                 ...current,
                 { holdings: [], value: 0, profit: 0, profit_pct: 0, ...pie },
@@ -383,7 +402,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
       <Spotlight open={addingHolding} label="Add holding" onClose={closeHoldingForm}>
         <HoldingSearch
           onSelect={async (item) => {
-            const holding = await createHolding(account.id, {
+            const holding = await createHolding(accountId, {
               ticker: item.symbol,
               name: item.name,
               exchange: item.exchange,
@@ -400,8 +419,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
         <div className="spotlight-confirm">
           <h2>Delete account</h2>
           <p>
-            This will permanently delete <strong>{account.name}</strong>. This action cannot be
-            undone.
+            This will permanently delete <strong>{info.name}</strong>. This action cannot be undone.
           </p>
           {deleteError && (
             <p className="login-error" role="alert">

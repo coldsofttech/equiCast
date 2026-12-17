@@ -10,8 +10,9 @@ import { MetricsSkeleton } from '../MetricsSkeleton/MetricsSkeleton.jsx';
  * @param {import('../../hooks/usePricedFetch.js').PricedState<any>} props.state
  * @param {string} props.currency
  * @param {boolean} props.hidden Whether balances are hidden.
+ * @param {import('../../hooks/useAccountToday.js').AccountToday | null} props.today
  */
-export function AccountMetrics({ state, currency, hidden }) {
+export function AccountMetrics({ state, currency, hidden, today }) {
   const { data, error, gaveUp } = state;
   if (error) {
     return (
@@ -22,5 +23,5 @@ export function AccountMetrics({ state, currency, hidden }) {
   }
   if (!data) return <MetricsSkeleton kind="figures" label="Loading figures…" />;
   const pricing = data.unpriced_count > 0 && !gaveUp;
-  return <SummaryStrip compact items={metricsItems(data, pricing, currency, hidden)} />;
+  return <SummaryStrip compact items={metricsItems(data, pricing, currency, hidden, today)} />;
 }

@@ -46,7 +46,7 @@ class SettingsRepository:
                 )
             _apply_general(user, general)
             _apply_market(user, market)
-            session.commit()
+            session.flush()
             return _user_row(user)
 
     @staticmethod

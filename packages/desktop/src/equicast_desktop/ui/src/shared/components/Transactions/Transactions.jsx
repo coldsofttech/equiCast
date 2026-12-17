@@ -1,3 +1,4 @@
+import '../../../styles/ownedShares.css';
 import './Transactions.css';
 import '../../../features/screener/components/ScreenerResults/ScreenerResults.css';
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import { DeleteTransaction } from './DeleteTransaction.jsx';
 import { TransactionForm } from './TransactionForm.jsx';
 import { TransactionHead } from './TransactionHead.jsx';
 import { TransactionRow } from './TransactionRow.jsx';
+import { TransactionsSkeleton } from './TransactionsSkeleton.jsx';
 import { useTradePies } from './useTradePies.js';
 import { PAGE_SIZE, useTransactions } from './useTransactions.js';
 
@@ -129,7 +131,7 @@ export function Transactions({
           {error}
         </p>
       )}
-      {!error && loading && items.length === 0 && <p className="muted">Loading…</p>}
+      {!error && loading && items.length === 0 && <TransactionsSkeleton />}
       {!error && !loading && total === 0 && (
         <p className="muted">
           {side ? 'No transactions of this type.' : 'No transactions recorded.'}

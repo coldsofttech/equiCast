@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query, status
+from fastapi import APIRouter, Query
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market
+from equicast_api._routers._v1._market._market_errors import market_errors
+from equicast_api._routers._v1._market._params import Symbol
 from equicast_api._schemas._v1 import DividendResponse, DividendsResponse, EventsResponse
 
 if TYPE_CHECKING:
@@ -24,7 +26,7 @@ router = APIRouter()
 )
 def get_instrument_dividends(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
     currency: Annotated[
         str,
         Query(
@@ -39,14 +41,8 @@ def get_instrument_dividends(
 
     Each payment is converted at the exchange rate of its own date, not today's.
     """
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         found = market.dividends(symbol, currency)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return DividendsResponse(payments=[DividendResponse(**vars(payment)) for payment in found])
 
 
@@ -73,18 +69,12 @@ def _event_response(event: MarketEvent) -> EventResponse:
 )
 def get_instrument_events(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> EventsResponse:
     """Return the earnings reports, analyst rating changes and stock splits, oldest first.
 
     Earnings the company has yet to report are included, with the date it is expected to.
     """
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         found = market.events(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return EventsResponse(events=[_event_response(event) for event in found])

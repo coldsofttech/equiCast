@@ -128,6 +128,23 @@ class _PieStore(_MovesPart):
         self._require_pie(user_id, account_id, pie_id)
         return _holdings_from_rows(self._pies.holdings(pie_id), price_of)
 
+    def holdings_by_pie(
+        self,
+        user_id: int,
+        account_id: int,
+        price_of: Callable[[str], float | None] | None = None,
+    ) -> dict[int, list[PieHolding]]:
+        """Return the holdings of every pie of the account, by pie id, in one database read.
+
+        Raises:
+            UnknownAccountError: If the user has no account with this id.
+        """
+        from equicast.pies._mapping import _holdings_from_rows
+
+        pies = self.for_account(user_id, account_id)
+        rows = self._pies.holdings_by_pie(account_id)
+        return {pie.id: _holdings_from_rows(rows.get(pie.id, []), price_of) for pie in pies}
+
     def replace_holdings(
         self,
         user_id: int,

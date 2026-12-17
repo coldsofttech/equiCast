@@ -1,7 +1,5 @@
 """Moving quantity between an account and its pies, and a pie's holdings and allocations."""
 
-from fastapi import HTTPException, status
-
 from equicast_api._routers._v1._ids import AccountId, PieId
 from equicast_api._routers._v1._market._common import Market
 from equicast_api._routers._v1._users._accounts._pies._errors import (
@@ -12,6 +10,7 @@ from equicast_api._routers._v1._users._accounts._pies._errors import (
 from equicast_api._routers._v1._users._accounts._pies._responses import _holding_responses
 from equicast_api._routers._v1._users._accounts._pies._router import _new_router
 from equicast_api._routers._v1._users._accounts._valuation import Valued
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import PieAllocationsReplace, PieHoldingResponse, PieMove
 from equicast_api._sessions import CurrentSession
 
@@ -36,16 +35,11 @@ def import_into_pie(
     The account no longer holds what moved. Targets never change; a symbol new to the pie starts
     at a 0% target.
     """
-    from equicast import NotFoundError
 
-    try:
+    with account_errors(invalid=True):
         holdings = session.pies.import_holding(
             account_id, pie_id, body.symbol, body.percent, valued.price
         )
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _holding_responses(holdings, valued, market, session)
 
 
@@ -66,16 +60,11 @@ def export_from_pie(
 
     The pie keeps the row and its target, even when its quantity reaches zero.
     """
-    from equicast import NotFoundError
 
-    try:
+    with account_errors(invalid=True):
         holdings = session.pies.export_holding(
             account_id, pie_id, body.symbol, body.percent, valued.price
         )
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _holding_responses(holdings, valued, market, session)
 
 
@@ -92,12 +81,9 @@ def list_pie_holdings(
     Actual weight is each holding's value (quantity x latest price) over the pie's total value.
     A holding with a quantity but no known price has null value, weight and drift.
     """
-    from equicast import NotFoundError
 
-    try:
+    with account_errors():
         holdings = session.pies.holdings(account_id, pie_id, valued.price)
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return _holding_responses(holdings, valued, market, session)
 
 
@@ -116,19 +102,13 @@ def replace_pie_holdings(
     and at most 100, to 2 decimals. Symbols already in the pie keep their quantity; new ones
     start at zero. Leaving out a symbol that still has a quantity is refused.
     """
-    from equicast import NotFoundError, PieHoldingInUseError
+    from equicast import PieHoldingInUseError
 
-    try:
+    with account_errors(PieHoldingInUseError, invalid=True):
         holdings = session.pies.replace_holdings(
             account_id,
             pie_id,
             [(item.symbol, item.target_pct) for item in body.allocations],
             valued.price,
         )
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except PieHoldingInUseError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _holding_responses(holdings, valued, market, session)

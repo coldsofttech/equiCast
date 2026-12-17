@@ -18,7 +18,7 @@ class Holdings:
     """The positions the user holds in their accounts."""
 
     def __init__(self, database: Database, scope: _Scope) -> None:
-        from equicast._holdings import _HoldingStore
+        from equicast.holdings._store import _HoldingStore
 
         self._store = _HoldingStore(database)
         self._scope = scope
@@ -81,7 +81,7 @@ class Holdings:
         ``describe`` returns ``(name, exchange, instrument_type, website)`` for a ticker. Return
         how many holdings were filled in.
         """
-        from equicast._holding_details import _fill_details
+        from equicast.holdings._details import _fill_details
 
         return _fill_details(self._store, self._scope.id, account_id, describe)
 

@@ -4,7 +4,7 @@ from datetime import date
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
-import equicast._addons as addons
+import equicast._addons._loader as addons
 from equicast.errors import MarketDataError
 from equicast.watchlists import WatchlistQuote, ex_dividends_soon, market_symbols, rank_quotes
 from equicast.watchlists._builtins._rank import _pick_movers, _pick_near

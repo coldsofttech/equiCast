@@ -42,3 +42,35 @@ class PieSummaryResponse(BaseModel):
         description="That change as a percentage of the value at the previous close.",
         examples=[-0.28],
     )
+
+
+class AccountTodayResponse(BaseModel):
+    """How an account moved since the previous close."""
+
+    change: float | None = Field(
+        description="Change in the account's value since the previous close, in the user's "
+        "currency; null when no holding has two closes.",
+        examples=[-1.49],
+    )
+    pct: float | None = Field(
+        description="That change as a percentage of the value at the previous close.",
+        examples=[-0.28],
+    )
+
+
+_UNPRICED = (
+    "How many symbols could not be valued yet because their prices are not stored; they are "
+    "fetched in the background, so ask again while this is above zero."
+)
+
+
+class AccountHistoryResponse(PieHistoryResponse):
+    """The account's daily value, from the prices stored so far."""
+
+    unpriced_count: int = Field(description=_UNPRICED, examples=[0])
+
+
+class AccountIntradayResponse(PieIntradayResponse):
+    """The account's intraday value, from the prices stored so far."""
+
+    unpriced_count: int = Field(description=_UNPRICED, examples=[0])

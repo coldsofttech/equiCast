@@ -104,8 +104,23 @@ def test_object_keys_differ_per_symbol(
     assert vendor.count(method) == 2
 
 
-@pytest.mark.parametrize(("method", "value"), CACHED_OBJECTS)
-def test_missing_object_is_not_cached(
+_TABLE_KEPT = {"details", "profile"}  # kept in the info tables, where a missing answer is not
+
+
+@pytest.mark.parametrize(
+    ("method", "value"), [o for o in CACHED_OBJECTS if o[0] not in _TABLE_KEPT]
+)
+def test_missing_object_is_remembered_so_the_vendor_is_not_asked_again(
+    cached: CachedProvider, vendor: FakeProvider, method: str, value: Any
+) -> None:
+    call: Callable[[str], Any] = getattr(cached, method)
+    assert call("AAPL") is None
+    assert call("AAPL") is None
+    assert vendor.count(method) == 1
+
+
+@pytest.mark.parametrize(("method", "value"), [o for o in CACHED_OBJECTS if o[0] in _TABLE_KEPT])
+def test_missing_info_is_not_kept(
     cached: CachedProvider, vendor: FakeProvider, method: str, value: Any
 ) -> None:
     call: Callable[[str], Any] = getattr(cached, method)

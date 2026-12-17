@@ -12,9 +12,7 @@ class MarketSyncStatusResponse(BaseModel):
     )
     done: int = Field(description="Steps finished in the current or last run.", examples=[120])
     total: int = Field(description="Steps the current or last run covers.", examples=[400])
-    pending: int = Field(
-        description="Steps that are due now, when no run is active.", examples=[0]
-    )
+    pending: int = Field(description="Steps that are due now, when no run is active.", examples=[0])
     last_completed: datetime | None = Field(
         default=None, description="When a run last finished, if one has."
     )

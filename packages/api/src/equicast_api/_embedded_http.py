@@ -22,10 +22,15 @@ class _ApiPathsOnly:
         self._api = middleware(app, **options)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        from equicast_api._routers._v1._paths import API_V1_PREFIX
-
-        is_api = scope["type"] == "http" and scope["path"].startswith(f"{API_V1_PREFIX}/")
+        is_api = scope["type"] == "http" and _is_api_path(scope["path"])
         await (self._api if is_api else self._app)(scope, receive, send)
+
+
+def _is_api_path(path: str) -> bool:
+    """Return whether ``path`` belongs to the API rather than to the host application."""
+    from equicast_api._routers._v1._paths import API_V1_PREFIX
+
+    return path.startswith(f"{API_V1_PREFIX}/")
 
 
 def _for_api_paths(
@@ -49,9 +54,7 @@ def _for_api_paths(
     async def handle(request: Request, exc: Exception) -> Response:
         from starlette.responses import PlainTextResponse
 
-        from equicast_api._routers._v1._paths import API_V1_PREFIX
-
-        if request.url.path.startswith(f"{API_V1_PREFIX}/"):
+        if _is_api_path(request.url.path):
             return await call(handler, request, exc)
         if fallback is None:
             return PlainTextResponse("Internal Server Error", status_code=500)

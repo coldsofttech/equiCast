@@ -55,7 +55,7 @@ class _GoalRepository:
             session.add(goal)
             session.flush()
             self._insert_sources(session, goal.id, sources)
-            session.commit()
+            session.flush()
             return goal.id
 
     def _update(self, goal_id: int, values: dict[str, Any]) -> None:
@@ -66,7 +66,6 @@ class _GoalRepository:
 
         with self._database.session() as session:
             session.execute(update(GoalTable).where(GoalTable.id == goal_id).values(**values))
-            session.commit()
 
     def _replace_sources(self, goal_id: int, sources: list[_SourceRow], now: str) -> None:
         """Store the goal's sources as one set."""
@@ -78,7 +77,6 @@ class _GoalRepository:
             session.execute(delete(GoalSourceTable).where(GoalSourceTable.goal_id == goal_id))
             self._insert_sources(session, goal_id, sources)
             session.execute(update(GoalTable).where(GoalTable.id == goal_id).values(updated_at=now))
-            session.commit()
 
     def _insert_sources(self, session: Session, goal_id: int, sources: list[_SourceRow]) -> None:
         from equicast._db.models import GoalSourceTable
@@ -94,7 +92,6 @@ class _GoalRepository:
         with self._database.session() as session:
             session.execute(delete(GoalSourceTable).where(GoalSourceTable.goal_id == goal_id))
             session.execute(delete(GoalTable).where(GoalTable.id == goal_id))
-            session.commit()
 
     def _reorder(self, goal_ids: list[int]) -> None:
         """Place the goals in the order given."""
@@ -107,4 +104,3 @@ class _GoalRepository:
                 session.execute(
                     update(GoalTable).where(GoalTable.id == goal_id).values(position=position)
                 )
-            session.commit()

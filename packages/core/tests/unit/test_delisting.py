@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from equicast._delisting import _is_delisted
 from equicast.errors import MarketDataError
+from equicast.holdings._delisting import _is_delisted
 from equicast.market import PriceBar
 
 TODAY = date(2026, 12, 15)

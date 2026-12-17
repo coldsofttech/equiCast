@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from functools import cache
+from functools import cache, lru_cache
 from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast import MarketSearch
 from equicast.market import Provider
 from equicast.screener import Scope, ScreenerStore, ScreenerSync
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
 
 from equicast_api._live import LiveQuotes
+from equicast_api._routers._v1._market._params import ProviderHeader
 from equicast_api._sessions import CurrentSession, get_equicast
 
 if TYPE_CHECKING:
@@ -40,7 +41,7 @@ def _get_user_guid(session: CurrentSession) -> str:
 Guid = Annotated[str, Depends(_get_user_guid)]
 
 
-@cache
+@lru_cache(maxsize=64)
 def _workspace(guid: str) -> Workspace:
     from equicast import Workspace
 
@@ -138,6 +139,7 @@ def forget_user(guid: str) -> None:
         _workspace(guid).delete()
     except OSError:
         logging.getLogger(__name__).warning("could not delete the user's cache", exc_info=True)
+    _workspace.cache_clear()
 
 
 def _get_screener_store(guid: Guid) -> ScreenerStore:
@@ -152,9 +154,7 @@ def _get_screener_sync(guid: Guid) -> ScreenerSync:
 
 def _get_market_search(
     guid: Guid,
-    x_market_provider: Annotated[
-        Provider, Header(description="The market data provider the signed-in user chose.")
-    ] = Provider.YAHOO_FINANCE,
+    x_market_provider: ProviderHeader = Provider.YAHOO_FINANCE,
 ) -> MarketSearch:
     """Return a search over the market data vendor the request names, cached on disk."""
     return _market_search(guid, x_market_provider)
@@ -164,9 +164,7 @@ Market = Annotated[MarketSearch, Depends(_get_market_search)]
 
 
 def _get_shared_market(
-    x_market_provider: Annotated[
-        Provider, Header(description="The market data provider the signed-in user chose.")
-    ] = Provider.YAHOO_FINANCE,
+    x_market_provider: ProviderHeader = Provider.YAHOO_FINANCE,
 ) -> MarketSearch:
     """Return a search for what belongs to no user, such as company icons."""
     return _shared_workspace().market_search(x_market_provider)

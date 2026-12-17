@@ -36,15 +36,13 @@ def test_cached_list_is_a_fresh_list(
 
 
 @pytest.mark.parametrize(("method", "item"), CACHED_LISTS)
-def test_empty_list_is_not_cached(
+def test_empty_list_is_remembered_so_the_vendor_is_not_asked_again(
     cached: CachedProvider, vendor: FakeProvider, method: str, item: Any
 ) -> None:
     call: Callable[[str], Any] = getattr(cached, method)
     assert call("AAPL") == []
     assert call("AAPL") == []
-    assert vendor.count(method) == 2
-    vendor.results[method] = [item]
-    assert call("AAPL") == [item]
+    assert vendor.count(method) == 1
 
 
 @pytest.mark.parametrize(("method", "item"), CACHED_LISTS)
@@ -110,7 +108,7 @@ def test_intraday_passes_the_interval(cached: CachedProvider, vendor: FakeProvid
     assert vendor.calls == [("intraday", ("AAPL", "5m")), ("intraday", ("AAPL", "1h"))]
 
 
-def test_a_history_that_ended_long_ago_is_never_kept(
+def test_a_history_that_ended_long_ago_is_kept_only_briefly_and_not_downloaded_again(
     cached: CachedProvider, vendor: FakeProvider
 ) -> None:
     from dataclasses import replace
@@ -120,4 +118,4 @@ def test_a_history_that_ended_long_ago_is_never_kept(
     vendor.results["history"] = [old]
     assert cached.history("EA") == [old]
     assert cached.history("EA") == [old]
-    assert vendor.count("history") == 2
+    assert vendor.count("history") == 1

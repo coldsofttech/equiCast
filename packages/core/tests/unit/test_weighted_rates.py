@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from equicast._allocation import weighted_rates
+from equicast.holdings._allocation import weighted_rates
 
 
 def test_blends_by_value() -> None:

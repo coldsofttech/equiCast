@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from functools import cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from equicast.market import MarketSync, Quote
+    from collections.abc import Callable
+
+    from equicast.market import FundHoldings, MarketSync, Quote
 
 
 def _symbols() -> list[str]:
@@ -37,15 +39,27 @@ def get_market_sync() -> MarketSync:
     )
 
 
-def refresh_minutes() -> int | None:
-    """Return how often prices are refreshed, shared by every user, or ``None`` if unknown."""
+_READ_FAILED = "cannot read the market database"
+
+
+def _safe[T](call: Callable[[MarketSync], Any], default: T, message: str) -> T:
+    """Run ``call`` on the market sync, and log a failure instead of raising it.
+
+    The market data is an extra, so a failure gives ``default`` and never fails the request.
+    """
     import logging
 
     try:
-        return get_market_sync().refresh_minutes
-    except Exception:  # noqa: BLE001
-        logging.getLogger("equicast_api").warning("cannot read the refresh interval", exc_info=True)
-        return None
+        result: T = call(get_market_sync())
+        return result
+    except Exception:
+        logging.getLogger("equicast_api").warning(message, exc_info=True)
+        return default
+
+
+def refresh_minutes() -> int | None:
+    """Return how often prices are refreshed, shared by every user, or ``None`` if unknown."""
+    return _safe(lambda sync: sync.refresh_minutes, None, "cannot read the refresh interval")
 
 
 def stored_quotes(symbols: list[str]) -> dict[str, tuple[Quote, str]]:
@@ -54,13 +68,79 @@ def stored_quotes(symbols: list[str]) -> dict[str, tuple[Quote, str]]:
     Nothing is fetched. If the database cannot be read the result is empty, so the caller falls
     back on the live prices.
     """
-    import logging
+    return _safe(lambda sync: sync.quotes(symbols), {}, _READ_FAILED)
 
-    try:
-        return get_market_sync().quotes(symbols)
-    except Exception:  # noqa: BLE001
-        logging.getLogger("equicast_api").warning("cannot read the market database", exc_info=True)
-        return {}
+
+def stored_closes(
+    symbols: list[str], interval: str | None = None
+) -> dict[str, tuple[list[str], list[float]]]:
+    """Return the closes stored in the market database as ``(keys, closes)``, by upper-case symbol.
+
+    The keys are ISO dates, or ISO times for an intraday ``interval``. Nothing is fetched: a symbol
+    with no bars is queued for the background sync, and left out. If the database cannot be read
+    the result is empty.
+    """
+    return _safe(lambda sync: sync.closes(symbols, interval), {}, _READ_FAILED)
+
+
+def stored_cagr(symbol: str) -> dict[int, float | None] | None:
+    """Return the growth worked out from the bars in the market database, by trailing years.
+
+    Nothing is fetched: a symbol with no bars is queued for the background sync and gives ``None``,
+    as does a database that cannot be read, so the caller can ask again shortly.
+    """
+    return _safe(lambda sync: sync.cagr(symbol), None, _READ_FAILED)
+
+
+def stored_instruments(symbols: list[str]) -> dict[str, tuple[str, str]]:
+    """Return the ``(quote_type, name)`` stored in the market database, by upper-case symbol.
+
+    Nothing is fetched: a symbol with no stored instrument is queued for the background sync, and
+    left out. If the database cannot be read the result is empty.
+    """
+    return _safe(lambda sync: sync.instruments(symbols), {}, _READ_FAILED)
+
+
+def stored_fund_categories(symbols: list[str]) -> dict[str, str]:
+    """Return the fund categories stored in the market database, by upper-case symbol.
+
+    Nothing is fetched: a fund whose facts are not stored yet is queued for the background sync,
+    and left out. If the database cannot be read the result is empty.
+    """
+    return _safe(lambda sync: sync.fund_categories(symbols), {}, _READ_FAILED)
+
+
+def stored_profiles(symbols: list[str]) -> dict[str, tuple[str, str]]:
+    """Return the ``(sector, industry)`` stored in the market database, by upper-case symbol.
+
+    Nothing is fetched: a symbol with no stored profile is queued for the background sync, and
+    left out. If the database cannot be read the result is empty.
+    """
+    return _stored("profiles", symbols, {})
+
+
+def stored_market_caps(symbols: list[str]) -> dict[str, float | None]:
+    """Return the market caps (net assets for a fund) stored, by upper-case symbol.
+
+    Nothing is fetched: a symbol whose figure is not stored yet is queued for the background
+    sync, and left out. If the database cannot be read the result is empty.
+    """
+    return _stored("market_caps", symbols, {})
+
+
+def stored_fund_holdings(symbols: list[str]) -> dict[str, FundHoldings | None]:
+    """Return what each fund holds, by upper-case symbol; ``None`` if the vendor has no figures.
+
+    Nothing is fetched: a fund that is not stored yet is queued for the background sync, and
+    left out. If the database cannot be read the result is empty.
+    """
+    return _stored("fund_holdings", symbols, {})
+
+
+def _stored(reader: str, symbols: list[str], empty: dict[str, Any]) -> dict[str, Any]:
+    if not symbols:
+        return empty
+    return _safe(lambda sync: getattr(sync, reader)(symbols), empty, _READ_FAILED)
 
 
 def request_market_sync(symbols: list[str]) -> None:
@@ -68,22 +148,12 @@ def request_market_sync(symbols: list[str]) -> None:
 
     The market data is an extra, so a failure here never fails the request that asked.
     """
-    import logging
-
-    try:
-        get_market_sync().request(symbols)
-    except Exception:  # noqa: BLE001
-        logging.getLogger("equicast_api").warning("cannot start the market sync", exc_info=True)
+    return _safe(lambda sync: sync.request(symbols), None, "cannot start the market sync")
 
 
 def start_market_sync() -> None:
     """Start the market sync's schedule: it fetches whatever is due now, then every minute."""
-    import logging
-
-    try:
-        get_market_sync().begin()
-    except Exception:  # noqa: BLE001
-        logging.getLogger("equicast_api").warning("cannot start the market sync", exc_info=True)
+    return _safe(lambda sync: sync.begin(), None, "cannot start the market sync")
 
 
 def stop_market_sync(wait: float) -> None:

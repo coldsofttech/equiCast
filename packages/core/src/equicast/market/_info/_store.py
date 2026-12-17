@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from equicast.market._info._icons import _IconStore
 from equicast.market._info._instruments import _InstrumentStore
@@ -15,15 +15,13 @@ if TYPE_CHECKING:
     from equicast.market._models import CompanyProfile, InstrumentDetails
     from equicast.market._settings import CacheTtls
 
-_T = TypeVar("_T")
 
-
-def _through(
-    stored: tuple[_T | None, bool] | None,
-    fetch: Callable[[], _T | None],
-    keep: Callable[[_T | None], None],
+def _through[T](
+    stored: tuple[T | None, bool] | None,
+    fetch: Callable[[], T | None],
+    keep: Callable[[T | None], None],
     on_older: Callable[[], None] | None = None,
-) -> _T | None:
+) -> T | None:
     """Return a fresh stored answer; otherwise fetch and keep it.
 
     If the vendor cannot be reached, an older stored answer is better than none; ``on_older`` runs

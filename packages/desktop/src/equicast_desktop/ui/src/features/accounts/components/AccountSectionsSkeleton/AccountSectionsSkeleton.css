@@ -1,0 +1,15 @@
+.account-sections-skeleton {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.account-sections-skeleton__card {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.account-sections-skeleton__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}

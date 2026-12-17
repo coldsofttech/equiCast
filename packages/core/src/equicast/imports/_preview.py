@@ -9,8 +9,8 @@ from equicast.imports._convert import _ConvertPart
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from equicast._isin_lookup import _Search
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._isin_lookup import _Search
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.imports._types import ImportPreview, _Pending
     from equicast.integrations import AveragePriceRow, TradeRow
 
@@ -53,9 +53,9 @@ class _PreviewPart(_ConvertPart):
         import time
         import uuid
 
-        from equicast._holdings import _validate
         from equicast.errors import DuplicateImportError, UnknownAccountError
         from equicast.errors._base import ValidationError
+        from equicast.holdings._store import _validate
         from equicast.imports._positions_plan import _detect_source
         from equicast.imports._types import (
             _POSITIONS_REFUSED,

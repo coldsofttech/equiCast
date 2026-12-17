@@ -2,9 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, status
+from fastapi import APIRouter, Path
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market
+from equicast_api._routers._v1._market._market_errors import market_errors
 from equicast_api._schemas._v1 import FundHoldingsResponse
 
 router = APIRouter()
@@ -25,14 +26,8 @@ def get_instrument_holdings(
     """
     from dataclasses import asdict
 
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         found = market.fund_holdings(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if found is None:
         return FundHoldingsResponse()
     return FundHoldingsResponse.model_validate(asdict(found))

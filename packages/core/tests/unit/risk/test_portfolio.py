@@ -76,7 +76,7 @@ def test_nothing_to_rate() -> None:
 
 
 def test_no_insights_without_the_add_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    from equicast import _addons
+    from equicast._addons import _loader as _addons
 
     monkeypatch.setattr(_addons, "_load_addons", dict)
     assert risk_insights(rate_portfolio([])) is None

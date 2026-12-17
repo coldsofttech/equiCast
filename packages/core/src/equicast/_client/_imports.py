@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
-    from equicast._isin_lookup import _Search
+    from equicast.imports._isin_lookup import _Search
     from equicast.imports._types import ImportPreview, ImportResult
 
 

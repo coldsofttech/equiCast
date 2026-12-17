@@ -1,7 +1,7 @@
 import config from '../../../../config/config.js';
 import { usePager } from '../../../../hooks/usePager.js';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
-import { SortHeader } from '../../../screener/components/ScreenerResults/SortHeader.jsx';
+import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 
 /**
  * @typedef {{ row_number: number, ticker: string | null, reason: string }} InvalidRow
@@ -20,15 +20,15 @@ export function LeftOutTable({ rows, sort, onSort }) {
       <table className="screener-table import-table import-table-errors">
         <thead>
           <tr>
-            <SortHeader id="row" sort={sort} onSort={onSort}>
+            <SortHead id="row" sort={sort} onSort={onSort}>
               Row
-            </SortHeader>
-            <SortHeader id="ticker" sort={sort} onSort={onSort}>
+            </SortHead>
+            <SortHead id="ticker" sort={sort} onSort={onSort}>
               Ticker
-            </SortHeader>
-            <SortHeader id="reason" sort={sort} onSort={onSort}>
+            </SortHead>
+            <SortHead id="reason" sort={sort} onSort={onSort}>
               Reason
-            </SortHeader>
+            </SortHead>
           </tr>
         </thead>
         <tbody>

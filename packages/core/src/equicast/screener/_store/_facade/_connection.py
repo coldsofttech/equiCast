@@ -38,7 +38,7 @@ class _Connection:
         with database.session() as session:
             try:
                 yield session
-                session.commit()
+                session.flush()
             except SQLAlchemyError as exc:
                 _logger.exception("cache.db operation failed (%s)", self._path)
                 raise ScreenerDatabaseError(f"the Screener's data failed: {exc}") from exc

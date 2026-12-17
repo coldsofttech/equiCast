@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast._addons import risk_insights
+    from equicast._addons._loader import risk_insights
     from equicast.risk._anchors import risk_anchor
     from equicast.risk._config import risk_config
     from equicast.risk._models import (
@@ -44,7 +44,7 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "PortfolioRisk": "equicast.risk._portfolio_models",
     "RiskPosition": "equicast.risk._portfolio_models",
     "rate_portfolio": "equicast.risk._portfolio",
-    "risk_insights": "equicast._addons",
+    "risk_insights": "equicast._addons._loader",
     "RiskAnchor": "equicast.risk._models",
     "RiskConfig": "equicast.risk._models",
     "RiskLevel": "equicast.risk._models",

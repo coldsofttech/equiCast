@@ -4,9 +4,11 @@ from datetime import date
 from typing import Annotated, Literal
 
 from equicast.market import Provider
-from fastapi import APIRouter, Header, HTTPException, Path, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Guid, Live, Market, live_key
+from equicast_api._routers._v1._market._market_errors import market_errors
+from equicast_api._routers._v1._market._params import ProviderHeader, Symbol
 from equicast_api._schemas._v1 import (
     CloseResponse,
     HistoryResponse,
@@ -25,17 +27,11 @@ router = APIRouter()
 )
 def get_instrument_market_status(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> MarketStatusResponse:
     """Return whether the regular trading session is open now; null if the vendor does not say."""
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         is_open = market.market_open(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return MarketStatusResponse(open=is_open)
 
 
@@ -47,13 +43,11 @@ def get_instrument_market_status(
 def get_instrument_live_price(
     live: Live,
     guid: Guid,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
     refresh_minutes: Annotated[
         int, Query(ge=1, le=60, description="Minutes between refreshes.")
     ] = 5,
-    x_market_provider: Annotated[
-        Provider, Header(description="The market data provider the signed-in user chose.")
-    ] = Provider.YAHOO_FINANCE,
+    x_market_provider: ProviderHeader = Provider.YAHOO_FINANCE,
 ) -> LiveQuoteResponse:
     """Return the latest price a background thread has stored, and keep refreshing it.
 
@@ -87,17 +81,22 @@ def get_instrument_live_price(
 )
 def get_instrument_history(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
+    start: Annotated[date | None, Query(description="First day to include.")] = None,
+    end: Annotated[date | None, Query(description="Last day to include.")] = None,
 ) -> HistoryResponse:
-    """Return every daily open, high, low and close the vendor has, oldest first."""
-    from equicast.errors import MarketDataError
+    """Return the daily open, high, low and close the vendor has, oldest first.
 
-    try:
+    Every day is returned unless `start` or `end` narrow it, which keeps a long history small.
+    """
+    with market_errors():
         bars = market.history(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    if start is not None or end is not None:
+        bars = [
+            bar
+            for bar in bars
+            if (start is None or bar.day >= start) and (end is None or bar.day <= end)
+        ]
     return HistoryResponse(
         dates=[bar.day.isoformat() for bar in bars],
         open=[bar.open for bar in bars],
@@ -114,7 +113,7 @@ def get_instrument_history(
 )
 def get_instrument_close(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
     on: Annotated[date, Query(alias="date", description="The day to price.")],
     currency: Annotated[str, Query(max_length=10, description="The instrument's currency.")] = "",
     to: Annotated[str, Query(max_length=10, description="The currency to convert to.")] = "",
@@ -124,24 +123,21 @@ def get_instrument_close(
     `fx_rate` is the close of the pair from `currency` to `to` on the same day, and is only
     filled when both are given and differ. Days before the vendor's history get its first bar.
     """
-    from equicast.errors import MarketDataError
 
     def close_on(ticker: str) -> tuple[date, float] | None:
+        from bisect import bisect_right
+
         bars = market.history(ticker)
-        earlier = [bar for bar in bars if bar.day <= on]
-        found = earlier[-1] if earlier else (bars[0] if bars else None)
+        at = bisect_right([bar.day for bar in bars], on)
+        found = bars[at - 1] if at else (bars[0] if bars else None)
         return (found.day, found.close) if found and found.close > 0 else None
 
-    try:
+    with market_errors():
         found = close_on(symbol)
         rate = None
         if found and currency and to and currency.upper() != to.upper():
             pair = close_on(f"{currency.upper()}{to.upper()}=X")
             rate = pair[1] if pair else None
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if found is None:
         return CloseResponse(date=None, close=None)
     return CloseResponse(date=found[0], close=found[1], fx_rate=rate)
@@ -154,21 +150,15 @@ def get_instrument_close(
 )
 def get_instrument_intraday(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
     interval: Annotated[
         Literal["1h", "5m"],
         Query(description="Bar size: hourly for six months, or five-minute for 60 days."),
     ] = "1h",
 ) -> IntradayResponse:
     """Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first."""
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         series = market.intraday(symbol, interval)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return IntradayResponse(
         times=[bar.time.isoformat() for bar in series.bars],
         open=[bar.open for bar in series.bars],

@@ -44,7 +44,7 @@ class _Loaded:
 def _load(account: Account, session: Session) -> _Loaded:
     """Read an account's holdings, pies and pie holdings."""
     pies = session.pies.list(account.id)
-    items = [item for pie in pies for item in session.pies.holdings(account.id, pie.id)]
+    items = [i for in_pie in session.pies.holdings_by_pie(account.id).values() for i in in_pie]
     return _Loaded(session.holdings.list(account.id), pies, items)
 
 

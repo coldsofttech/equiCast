@@ -49,11 +49,31 @@ export function apiUrl(path) {
   return config.api.basePath + (userScoped ? '/users/me' : '') + path;
 }
 
+let pending = 0;
+
+/** How many calls to the API are on their way, so a page can wait for a quiet moment. */
+export function pendingRequests() {
+  return pending;
+}
+
 /**
  * @param {string} path
  * @param {RequestInit} [options]
  */
 export async function request(path, options) {
+  pending += 1;
+  try {
+    return await send(path, options);
+  } finally {
+    pending -= 1;
+  }
+}
+
+/**
+ * @param {string} path
+ * @param {RequestInit} [options]
+ */
+async function send(path, options) {
   const method = options?.method ?? 'GET';
   const url = apiUrl(path);
   const endpoint = url.split('?')[0];

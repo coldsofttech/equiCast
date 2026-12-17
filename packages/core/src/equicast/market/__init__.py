@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
-    from equicast._ticker_mapping import TickerMapper
+    from equicast.imports._ticker_mapping import TickerMapper
     from equicast.market._cache import CachedProvider
     from equicast.market._icons import domain_of
+    from equicast.market._isin import IsinSource, IsinStore, ResolvedIsin, report_url
     from equicast.market._models import (
         AssetAllocation,
         CompanyProfile,
@@ -95,8 +95,8 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "InstrumentDetails": "equicast.market._models",
     "IntradayBar": "equicast.market._models",
     "IntradaySeries": "equicast.market._models",
-    "IsinSource": "equicast._isin",
-    "IsinStore": "equicast._isin",
+    "IsinSource": "equicast.market._isin",
+    "IsinStore": "equicast.market._isin",
     "MarketDataProvider": "equicast.market._provider",
     "MarketEvent": "equicast.market._models",
     "MarketSearch": "equicast.market._search._search",
@@ -108,14 +108,14 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "Provider": "equicast.market.providers",
     "Quote": "equicast.market._models",
     "RatingEvent": "equicast.market._models",
-    "ResolvedIsin": "equicast._isin",
+    "ResolvedIsin": "equicast.market._isin",
     "Snapshot": "equicast.market._models",
     "SplitEvent": "equicast.market._models",
-    "TickerMapper": "equicast._ticker_mapping",
+    "TickerMapper": "equicast.imports._ticker_mapping",
     "create_provider": "equicast.market.providers",
     "domain_of": "equicast.market._icons",
     "fetch_news_image": "equicast.market.images",
-    "report_url": "equicast._isin",
+    "report_url": "equicast.market._isin",
 }
 
 __getattr__, __dir__ = lazy(__name__, _EXPORTS, __all__)

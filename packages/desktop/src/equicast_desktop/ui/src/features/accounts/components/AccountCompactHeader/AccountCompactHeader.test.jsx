@@ -9,11 +9,8 @@ const account = {
   icon: 'bs:BsBank',
   account_type: 'Stocks',
   vendor: 'Trading 212',
-  value: 1000,
-  profit: 50,
-  profit_pct: 5.26,
-  unpriced_count: 0,
 };
+const figures = { value: 1000, profit: 50, profit_pct: 5.26, unpriced_count: 0 };
 const money = (/** @type {number} */ amount) => `£${amount}`;
 
 /** @param {Record<string, any>} [overrides] @param {boolean} [hidden] */
@@ -21,6 +18,7 @@ const show = (overrides = {}, hidden = false) =>
   render(
     <AccountCompactHeader
       account={{ ...account, ...overrides }}
+      metrics={{ data: { ...figures, ...overrides }, error: '', gaveUp: false }}
       hidden={hidden}
       money={money}
       risk={<span>risk chip</span>}
@@ -48,9 +46,23 @@ describe('AccountCompactHeader', () => {
     expect(screen.queryByText('Trading 212')).not.toBeInTheDocument();
   });
 
-  it('says it is loading while holdings are unpriced', () => {
+  it('shows a placeholder for the profit while holdings are unpriced', () => {
     show({ unpriced_count: 2 });
-    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(screen.getByText('Loading profit / loss…')).toBeInTheDocument();
+    expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
+  });
+
+  it('shows a placeholder, never NaN, until the figures arrive', () => {
+    render(
+      <AccountCompactHeader
+        account={account}
+        metrics={{ data: null, error: '', gaveUp: false }}
+        hidden={false}
+        money={money}
+      />,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading figures…');
+    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
   });
 
   it('masks the figures when balances are hidden', () => {

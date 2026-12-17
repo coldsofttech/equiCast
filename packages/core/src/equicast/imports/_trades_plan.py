@@ -10,7 +10,7 @@ from equicast.integrations import AveragePriceRow, TradeRow
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.imports._types import LedgerEntry, PlannedPosition, TradePlan
     from equicast.integrations import InvalidRow
 
@@ -36,6 +36,7 @@ def _plan_trades(
     """
     from decimal import Decimal
 
+    from equicast.imports._decimal import _dec
     from equicast.imports._positions_plan import cost_price
     from equicast.imports._types import (
         _EPSILON,
@@ -76,7 +77,7 @@ def _plan_trades(
                 for i, e in enumerate(entries)
             ]
         elif key in held:
-            quantity, average = Decimal(held[key][0]), Decimal(held[key][1])
+            quantity, average = _dec(held[key][0]), _dec(held[key][1])
         events += [
             (t.trade_date, 1, t.row_number, t.side, t.no_of_shares, cost_price(t), t)
             for t in trades
@@ -86,7 +87,7 @@ def _plan_trades(
         net = bought = cost = Decimal(0)
         applied = 0
         for _, _, _, side, shares_f, price_f, trade in events:
-            shares, price = Decimal(shares_f), Decimal(price_f)
+            shares, price = _dec(shares_f), _dec(price_f)
             if side == "BUY":
                 average = (quantity * average + shares * price) / (quantity + shares)
                 quantity += shares

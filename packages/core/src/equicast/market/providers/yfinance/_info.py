@@ -29,7 +29,12 @@ def _load_info(symbol: str) -> dict[str, Any]:
             hit = _kept.get(symbol)
         if hit is not None and time.monotonic() - hit[0] < _TTL_SECONDS:
             return hit[1]
-        info: dict[str, Any] = yfinance.Ticker(symbol).info or {}
+        try:
+            info: dict[str, Any] = yfinance.Ticker(symbol).info or {}
+        except BaseException:
+            with _guard:
+                _prune()  # a symbol that fails is never kept, so its lock must not pile up
+            raise
         with _guard:
             _kept[symbol] = (time.monotonic(), info)
             _prune()
@@ -41,6 +46,9 @@ def _prune() -> None:
     for symbol in sorted(_kept, key=lambda s: _kept[s][0])[: max(0, len(_kept) - _MAX_ENTRIES)]:
         del _kept[symbol]
         if (lock := _locks.get(symbol)) is not None and not lock.locked():
+            del _locks[symbol]
+    if len(_locks) > _MAX_ENTRIES:
+        for symbol in [s for s, lock in _locks.items() if s not in _kept and not lock.locked()]:
             del _locks[symbol]
 
 

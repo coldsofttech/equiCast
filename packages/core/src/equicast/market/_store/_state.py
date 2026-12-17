@@ -20,7 +20,9 @@ class _SyncState:
     def __init__(self, database: _MarketDatabase) -> None:
         self._database = database
 
-    def _states(self, symbols: list[str]) -> dict[tuple[str, str], tuple[str | None, int, str | None]]:
+    def _states(
+        self, symbols: list[str]
+    ) -> dict[tuple[str, str], tuple[str | None, int, str | None]]:
         """Return ``(fetched_at, failures, next_due)`` for each ``(symbol, dataset)`` known."""
         from sqlalchemy import select
 
@@ -46,7 +48,11 @@ class _SyncState:
             return (row.oldest, row.newest) if row else (None, None)
 
     def _succeeded(
-        self, symbol: str, dataset: str, next_due: str, oldest: str | None = None,
+        self,
+        symbol: str,
+        dataset: str,
+        next_due: str,
+        oldest: str | None = None,
         newest: str | None = None,
     ) -> None:
         """Record a good fetch: clear the failures and say when it is due again."""
@@ -58,7 +64,6 @@ class _SyncState:
             row.oldest = oldest or row.oldest
             row.newest = newest or row.newest
             session.merge(row)
-            session.commit()
 
     def _cap_due(self, dataset: str, latest: str) -> None:
         """Make every ``dataset`` that is due later than ``latest`` due then, so a shorter interval
@@ -71,7 +76,6 @@ class _SyncState:
             session.execute(
                 update(T).where(T.dataset == dataset, T.next_due > latest).values(next_due=latest)
             )
-            session.commit()
 
     def _failed(self, symbol: str, dataset: str, next_due: str) -> None:
         """Record a failed fetch: count it and push the next attempt back to ``next_due``."""
@@ -81,4 +85,3 @@ class _SyncState:
             row = session.get(T, (symbol, dataset)) or T(symbol=symbol, dataset=dataset, failures=0)
             row.failures, row.next_due = (row.failures or 0) + 1, next_due
             session.merge(row)
-            session.commit()

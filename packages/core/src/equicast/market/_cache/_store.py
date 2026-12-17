@@ -69,7 +69,7 @@ class _DbStore:
                     return None
                 if row.expires_at is not None and row.expires_at <= time.time():
                     session.delete(row)
-                    session.commit()
+                    session.flush()
                     return None
                 return _unpack(row.value)
         except SQLAlchemyError:
@@ -93,7 +93,6 @@ class _DbStore:
                         expires_at=None if expire is None else time.time() + expire,
                     )
                 )
-                session.commit()
         except SQLAlchemyError:
             self._rebuild()
 
@@ -105,7 +104,6 @@ class _DbStore:
 
         with self._database.session() as session:
             session.execute(delete(T))
-            session.commit()
 
     def _rebuild(self) -> None:
         """Recreate a database that was deleted; the next lookup then works, this one is a miss."""

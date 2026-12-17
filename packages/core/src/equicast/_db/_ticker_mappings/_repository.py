@@ -44,7 +44,6 @@ class TickerMappingRepository:
 
         with self._database.session() as session:
             _add_mappings(session, user_id, source, mappings)
-            session.commit()
 
     def for_user(self, user_id: int, query: str = "") -> list[TickerMappingRow]:
         """Return the user's mappings, ordered by broker ticker; ``query`` matches a part of it."""
@@ -92,7 +91,7 @@ class TickerMappingRepository:
             row.symbol = symbol
             row.exchange = ""
             row.updated_at = datetime.now(UTC).isoformat()
-            session.commit()
+            session.flush()
             return _row(row)
 
     def delete(self, user_id: int, mapping_id: int) -> bool:
@@ -110,5 +109,5 @@ class TickerMappingRepository:
             if row is None:
                 return False
             session.delete(row)
-            session.commit()
+            session.flush()
             return True

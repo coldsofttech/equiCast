@@ -56,7 +56,7 @@ class _Threads:
         start = self._initial_minutes() or limits["price_fresh_minutes"]
         minutes = max(limits["min_refresh_minutes"], min(start, limits["max_refresh_minutes"]))
         self._store._set_meta("refresh_minutes", str(minutes))
-        return minutes
+        return int(minutes)
 
     def set_refresh_minutes(self, minutes: int) -> None:
         """Set how often latest prices are fetched again.

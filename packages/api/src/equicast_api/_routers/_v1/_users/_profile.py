@@ -53,8 +53,14 @@ def update_settings(body: SettingsUpdate, session: CurrentSession) -> UserRespon
     The transaction type cannot change while any of the user's accounts, or a pie in one, holds
     shares.
     """
+    import warnings
+
     from equicast import GeneralSettings, MarketSettings
 
+    with warnings.catch_warnings():
+        # The per-user refresh setting is deprecated, but the stored settings still carry it.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        refresh_minutes = body.live_refresh_minutes
     try:
         user = session.profile.update_settings(
             GeneralSettings(
@@ -64,7 +70,7 @@ def update_settings(body: SettingsUpdate, session: CurrentSession) -> UserRespon
                 body.market_provider,
                 body.news_days,
                 body.default_period,
-                body.live_refresh_minutes,
+                refresh_minutes,
                 body.screener_show_all,
                 body.risk_view,
             ),

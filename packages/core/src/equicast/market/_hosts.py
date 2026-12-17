@@ -75,8 +75,8 @@ def _remember_image_hosts(urls: Iterable[str]) -> None:
 
     The list is best effort: a file that cannot be written is skipped, never raised.
     """
-    import json
 
+    from equicast._files import _write_json_atomic
     from equicast.market._settings import _DEFAULT_HOSTS
 
     found = {host for url in urls if url and (host := _host_of(url))}
@@ -85,11 +85,8 @@ def _remember_image_hosts(urls: Iterable[str]) -> None:
         if found <= known:
             return
         path = _hosts_path()
-        temp = path.with_suffix(".tmp")
+        payload = {"hosts": sorted((known | found) - set(_DEFAULT_HOSTS))}
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            payload = {"hosts": sorted((known | found) - set(_DEFAULT_HOSTS))}
-            temp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-            temp.replace(path)
+            _write_json_atomic(path, payload)
         except OSError:
             return

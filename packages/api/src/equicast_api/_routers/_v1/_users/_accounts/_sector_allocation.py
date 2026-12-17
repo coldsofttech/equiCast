@@ -13,9 +13,10 @@ from equicast_api._schemas._v1 import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from equicast import Diversification, MarketSearch, Weight
+    from equicast import Diversification, Weight
 
     from equicast_api._schemas._v1 import IndustrySectionResponse, SectorContributorsResponse
+    from equicast_api._stored_market import StoredMarket
 
 
 def _weight(weight: Weight, shown: float | None = None) -> WeightResponse:
@@ -88,13 +89,13 @@ def _insights(
 
 
 def _sector_allocation(
-    values: dict[str, float | None], market: MarketSearch
+    values: dict[str, float | None], market: StoredMarket
 ) -> SectorAllocationResponse:
     from dataclasses import asdict
 
     from equicast import concentrate, diversify
 
-    found = diversify(values, market)
+    found = diversify(values, market)  # type: ignore[arg-type]
     free = asdict(concentrate(found))
     del free["largest"], free["largest_name"]
     insights = _insights(found)
@@ -109,6 +110,7 @@ def _sector_allocation(
         as_of=found.as_of,
         stale=found.stale,
         pro_locked=insights is None,
+        pending=market.pending,
         contributors=contributors,
         industries=industries,
     )

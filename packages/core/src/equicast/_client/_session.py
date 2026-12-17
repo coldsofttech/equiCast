@@ -21,8 +21,8 @@ class Session:
 
     def __init__(self, database: Database, users: _UserStore, user: User) -> None:
         from equicast._client._accounts import Accounts
-        from equicast._client._holdings import Holdings
         from equicast._client._goals import Goals
+        from equicast._client._holdings import Holdings
         from equicast._client._imports import Imports
         from equicast._client._pies import Pies
         from equicast._client._profile import Profile

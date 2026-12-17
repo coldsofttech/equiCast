@@ -1,5 +1,5 @@
 import { BsBagDash, BsBagPlus, BsPencil, BsTrash } from 'react-icons/bs';
-import { formatPrice } from '../../../utils/format.js';
+import { formatPrice, formatRate, formatShares } from '../../../utils/format.js';
 import { needsRate } from './TransactionForm.jsx';
 
 const HIDDEN = '••••••';
@@ -72,10 +72,10 @@ export function TransactionRow({
       </td>
       {showTicker && <td>{trade.ticker}</td>}
       {showPie && <td>{trade.pie_id ? <span className="chip">{trade.pie_name}</span> : '—'}</td>}
-      <td className="num">{mask(String(trade.quantity))}</td>
-      <td className="num">{mask(String(trade.balance))}</td>
+      <td className="num">{mask(formatShares(trade.quantity))}</td>
+      <td className="num">{mask(formatShares(trade.balance))}</td>
       <td className="num">{mask(formatPrice(trade.price, trade.currency || userCurrency))}</td>
-      <td className="num">{rated ? trade.fx_rate : '—'}</td>
+      <td className="num">{rated ? formatRate(trade.fx_rate) : '—'}</td>
       <td className="num">{mask(formatPrice(trade.cost_price, userCurrency))}</td>
       <td className="num">
         {mask(formatPrice(trade.total_value, userCurrency))}

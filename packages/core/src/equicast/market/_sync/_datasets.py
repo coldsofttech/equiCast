@@ -9,21 +9,27 @@ if TYPE_CHECKING:
     from equicast.market._provider import MarketDataProvider
     from equicast.market._store import _MarketStore
 
-# Fetched in this order after the batched prices and FX pairs. A stage is fetched for every
-# symbol before the next one starts; the datasets of a stage go symbol by symbol, so the instrument
-# and the profile of a symbol, which read the same vendor data, are fetched one right after the other.
-_STAGES = (
+# Fetched after the batched prices and FX pairs. The recent daily bars come first, as they are what
+# a value chart needs. A stage is fetched for every
+# symbol before the next one starts; the datasets of a stage go symbol by symbol, so the
+# instrument and the profile of a symbol, which read the same vendor data, are fetched one right
+# after the other.
+# The two lanes run at the same time, each with its own stages in order: history requests have
+# their own limiter at the vendor, so they do not wait behind instrument details and the like.
+_HISTORY_LANE = (("bars_recent",), ("intraday_5m",), ("intraday_1h",), ("bars_full",))
+_INFO_LANE = (
     ("instrument", "profile"),
+    ("fund_facts",),
+    ("fund_holdings",),
     ("icon",),
-    ("intraday_5m",),
-    ("bars_recent",),
-    ("intraday_1h",),
-    ("bars_full",),
     ("fundamentals",),
     ("events",),
     ("news",),
     ("dividends",),
 )
+_LANES = (_HISTORY_LANE, _INFO_LANE)
+_FUND_TYPES = ("ETF", "MUTUALFUND")
+_STAGES = tuple(stage for lane in _LANES for stage in lane)
 _DATASETS = tuple(dataset for stage in _STAGES for dataset in stage)
 
 
@@ -58,12 +64,30 @@ def _fetch_icon(provider: MarketDataProvider, symbol: str, store: _MarketStore) 
     return domain, provider.icon(website), details
 
 
+def _fetch_fund_facts(provider: MarketDataProvider, symbol: str, store: _MarketStore) -> Any:
+    """Return a fund's facts; anything that is not an ETF or fund gets none, without a request."""
+    from equicast.market._models import FundFacts
+
+    kind = store._instruments([symbol]).get(symbol, ("", ""))[0]
+    return provider.fund_facts(symbol) if kind.upper() in _FUND_TYPES else FundFacts()
+
+
+def _fetch_fund_holdings(provider: MarketDataProvider, symbol: str, store: _MarketStore) -> Any:
+    """Return a fund's holdings; anything that is not an ETF or fund gets none, with no request."""
+    kind = store._instruments([symbol]).get(symbol, ("", ""))[0]
+    return provider.fund_holdings(symbol) if kind.upper() in _FUND_TYPES else None
+
+
 def _fetch(provider: MarketDataProvider, symbol: str, dataset: str, store: _MarketStore) -> Any:
     """Ask the vendor for one dataset of a symbol."""
     from equicast.market._sync._settings import _settings
 
     if dataset == "icon":
         return _fetch_icon(provider, symbol, store)
+    if dataset == "fund_facts":
+        return _fetch_fund_facts(provider, symbol, store)
+    if dataset == "fund_holdings":
+        return _fetch_fund_holdings(provider, symbol, store)
     if dataset == "bars_recent":
         return provider.recent_history(symbol, _settings()["bars_recent_years"])
     if dataset.startswith("intraday_"):
@@ -97,11 +121,15 @@ def _save(
         newest = store._coverage(symbol, "bars_recent")[1] if dataset == "bars_recent" else None
         since = None
         if newest:
-            since = (date.fromisoformat(newest) - timedelta(days=settings["bars_overlap_days"])).isoformat()
+            since = (
+                date.fromisoformat(newest) - timedelta(days=settings["bars_overlap_days"])
+            ).isoformat()
         store._save_bars(symbol, result, since)
         days = [bar.day.isoformat() for bar in result]
         return (min(days), max(days)) if days else (None, None)
-    if dataset in ("instrument", "profile", "icon"):
+    if dataset == "fund_holdings":
+        store._save_fund_holdings(symbol, result)
+    elif dataset in ("instrument", "profile", "icon"):
         _save_info(store, symbol, dataset, result)
     else:
         store._save_document(symbol, dataset, result)

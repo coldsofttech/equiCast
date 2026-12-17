@@ -1,6 +1,9 @@
-import { renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getHoldingIcons } from '../../../api/accounts/index.js';
 import { useAccountDerived, useInstrumentLabels } from './useAccountDerived.js';
+
+vi.mock('../../../api/accounts/index.js', () => ({ getHoldingIcons: vi.fn() }));
 
 const sorts = {
   holdings: { key: 'alphabetical', descending: false },
@@ -54,13 +57,34 @@ describe('useAccountDerived', () => {
 });
 
 describe('useInstrumentLabels', () => {
+  beforeEach(() => {
+    vi.mocked(getHoldingIcons).mockResolvedValue({ icons: {} });
+  });
+
   it('prefers what a direct holding carries over a looked-up name', () => {
     const details = {
       aapl: { name: 'Looked up', icon: 'a.png' },
       msft: { name: 'Microsoft', icon: 'm.png' },
     };
-    const { result } = renderHook(() => useInstrumentLabels(details, [held('AAPL')]));
+    const { result } = renderHook(() => useInstrumentLabels(details, [held('AAPL')], 1));
     expect(result.current.AAPL).toEqual({ name: 'AAPL Inc', icon_url: '' });
     expect(result.current.MSFT).toEqual({ name: 'Microsoft', icon_url: 'm.png' });
+  });
+
+  it('gives a holding with no icon of its own the one stored in the market data', async () => {
+    vi.mocked(getHoldingIcons).mockResolvedValue({
+      icons: { AAPL: '/icon?website=apple', XYZ: null },
+    });
+    const { result } = renderHook(() => useInstrumentLabels({}, [held('AAPL'), held('XYZ')], 1));
+    await waitFor(() => expect(result.current.AAPL.icon_url).toBe('/icon?website=apple'));
+    expect(result.current.XYZ.icon_url).toBe('');
+  });
+
+  it('keeps the icon a holding carries over the stored one', async () => {
+    vi.mocked(getHoldingIcons).mockResolvedValue({ icons: { AAPL: '/icon?website=stored' } });
+    const own = { ...held('AAPL'), icon_url: '/icon?website=own' };
+    const { result } = renderHook(() => useInstrumentLabels({}, [own], 1));
+    await waitFor(() => expect(getHoldingIcons).toHaveBeenCalled());
+    expect(result.current.AAPL.icon_url).toBe('/icon?website=own');
   });
 });

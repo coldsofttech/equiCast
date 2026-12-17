@@ -6,7 +6,7 @@ import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
 import { InstrumentIcon } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { formatPrice, formatSize } from '../../../../utils/format.js';
 import { SORTS } from '../../helpers/screenerFilters.js';
-import { SortHeader } from './SortHeader.jsx';
+import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 
 const PERCENT_DECIMALS = config.format.percentDecimals;
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
@@ -48,22 +48,22 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
         <caption className="visually-hidden">Screener results, sorted by {SORTS[sort.key]}</caption>
         <thead>
           <tr>
-            <SortHeader id="symbol" sort={sort} onSort={changeSort}>
+            <SortHead id="symbol" sort={sort} onSort={changeSort}>
               Instrument
-            </SortHeader>
-            <SortHeader id="price" sort={sort} onSort={changeSort} align="num">
+            </SortHead>
+            <SortHead id="price" sort={sort} onSort={changeSort} align="num">
               Price
-            </SortHeader>
-            <SortHeader id="change" sort={sort} onSort={changeSort} align="num">
+            </SortHead>
+            <SortHead id="change" sort={sort} onSort={changeSort} align="num">
               Day change
-            </SortHeader>
+            </SortHead>
             {info.growth && (
               <th scope="col" className="screener-cagr">
                 <span className="visually-hidden">{growthYears}-year trend</span>
               </th>
             )}
             {info.growth && (
-              <SortHeader
+              <SortHead
                 id="cagr"
                 sort={sort}
                 onSort={changeSort}
@@ -71,27 +71,27 @@ export function ScreenerTable({ rows, busy, sort, info, growthYears = 1, onSort:
                 className="screener-cagr"
               >
                 {growthYears}-year growth
-              </SortHeader>
+              </SortHead>
             )}
             {info.volatility && (
-              <SortHeader id="volatility" sort={sort} onSort={changeSort} align="num">
+              <SortHead id="volatility" sort={sort} onSort={changeSort} align="num">
                 Volatility
-              </SortHeader>
+              </SortHead>
             )}
             {info.contracts && (
-              <SortHeader id="expiry" sort={sort} onSort={changeSort} align="num">
+              <SortHead id="expiry" sort={sort} onSort={changeSort} align="num">
                 Expiry
-              </SortHeader>
+              </SortHead>
             )}
             {info.volume && (
-              <SortHeader id="volume" sort={sort} onSort={changeSort} align="num">
+              <SortHead id="volume" sort={sort} onSort={changeSort} align="num">
                 Avg volume
-              </SortHeader>
+              </SortHead>
             )}
             {info.cap && (
-              <SortHeader id="market_cap" sort={sort} onSort={changeSort} align="num">
+              <SortHead id="market_cap" sort={sort} onSort={changeSort} align="num">
                 {info.cap}
-              </SortHeader>
+              </SortHead>
             )}
           </tr>
         </thead>

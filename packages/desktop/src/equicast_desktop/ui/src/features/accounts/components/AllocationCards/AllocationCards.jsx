@@ -1,6 +1,7 @@
 import './AllocationCards.css';
 import { useEffect, useState } from 'react';
 import { CagrCard } from '../../../../charts/cagr/CagrCard.jsx';
+import { useRefreshSignal } from '../../../../hooks/refreshSignal.js';
 import { HeatmapSection } from '../../../../shared/components/HoldingsHeatmap/HeatmapSection.jsx';
 import { SectorAllocation } from '../../../../shared/components/SectorAllocation/SectorAllocation.jsx';
 import { SectorBreakdown } from '../SectorBreakdown/SectorBreakdown.jsx';
@@ -24,6 +25,7 @@ import { SectorBreakdown } from '../SectorBreakdown/SectorBreakdown.jsx';
  * @param {import('../../../../shared/components/HoldingsHeatmap/buildTiles.js').HeatmapHolding[]} [props.holdings]
  * @param {Record<string, {name: string, icon_url: string}>} [props.instruments]
  * @param {(amount: number) => string} [props.money]
+ * @param {boolean} [props.heatmapReady] False holds the heatmap back behind a placeholder.
  */
 export function AllocationCards({
   scope,
@@ -32,9 +34,11 @@ export function AllocationCards({
   holdings = [],
   instruments = {},
   money = String,
+  heatmapReady = true,
 }) {
   const [assets, setAssets] = useState(/** @type {Weight[]} */ ([]));
   const [caps, setCaps] = useState(/** @type {Weight[]} */ ([]));
+  const refresh = useRefreshSignal();
 
   useEffect(() => {
     let current = true;
@@ -42,16 +46,16 @@ export function AllocationCards({
      * @template T
      * @param {Promise<T>} request
      * @param {(value: T) => void} set
-     * @param {T} empty
      */
-    const load = (request, set, empty) =>
-      request.then((value) => current && set(value)).catch(() => current && set(empty));
-    load(loaders.assets(), (a) => setAssets(a.items), { items: [] });
-    load(loaders.caps(), (a) => setCaps(a.items), { items: [] });
+    const load = (request, set) =>
+      // A failed call keeps what is shown, so a glitch mends itself at the next refresh.
+      request.then((value) => current && set(value)).catch(() => undefined);
+    load(loaders.assets(), (a) => setAssets(a.items));
+    load(loaders.caps(), (a) => setCaps(a.items));
     return () => {
       current = false;
     };
-  }, [loaders]);
+  }, [loaders, refresh]);
 
   return (
     <>
@@ -69,7 +73,12 @@ export function AllocationCards({
           note={`Compound annual growth rate over each trailing window, price return excluding dividends, blending each holding of the ${subject} by its current value.`}
         />
       )}
-      <HeatmapSection holdings={holdings} instruments={instruments} money={money} />
+      <HeatmapSection
+        holdings={holdings}
+        instruments={instruments}
+        money={money}
+        ready={heatmapReady}
+      />
     </>
   );
 }

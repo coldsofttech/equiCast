@@ -23,16 +23,16 @@ if TYPE_CHECKING:
 
 def _lenient(value: str | None) -> float | None:
     """Read a fee: blank, ``Not available`` and other text are no fee, and a sign is ignored."""
-    from math import isfinite
+    from equicast.integrations._number import _to_decimal
 
     text = clean(value)
     if text is None:
         return None
     try:
-        number = float(text.replace(",", ""))
+        number = _to_decimal(text)
     except ValueError:
         return None
-    return abs(number) if isfinite(number) else None
+    return float(abs(number)) if number.is_finite() else None
 
 
 def _fx_rate(value: str | None) -> float | None:
@@ -130,6 +130,7 @@ def parse_trading212(file: IO[Any]) -> ParseResult:
 def _hash_key(row: dict[str, str | None], columns: dict[str, Any]) -> str:
     """A key for a row with no ``ID``: the same trade in two files gets the same key."""
     from equicast.integrations._generic._trades import dedup_key
+    from equicast.integrations._number import _to_decimal
 
     names = columns["names"]
     time = next((row[name] for name in columns["time"] if row.get(name)), None)
@@ -138,6 +139,6 @@ def _hash_key(row: dict[str, str | None], columns: dict[str, Any]) -> str:
         clean(time) or "",
         clean(row.get(names["ticker"])) or "",
         _actions.side(clean(row.get(names["action"])) or "") or "",
-        float(clean(row.get(names["shares"])) or 0),
-        float(clean(row.get(names["price"])) or 0),
+        float(_to_decimal(clean(row.get(names["shares"])) or "0")),
+        float(_to_decimal(clean(row.get(names["price"])) or "0")),
     )

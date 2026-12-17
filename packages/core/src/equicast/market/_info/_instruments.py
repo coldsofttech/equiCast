@@ -9,7 +9,7 @@ from equicast.market._info._base import _Kept, _symbol
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.market._models import InstrumentDetails
 
 
@@ -99,7 +99,6 @@ class _InstrumentStore(_Kept):
                         )
                     elif not row.isin:
                         row.isin, row.tax_domicile = isin, isin[:2]
-                session.commit()
 
         if wanted:
             self._guarded(write)

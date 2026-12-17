@@ -4,38 +4,29 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
-### Changed
-
-- Changing "Requests at once" while market data is updating now speeds up or slows down the running update within moments.
-- Updating market data now while an update is running restarts it with the current settings.
-
 ### Added
 
-- An import saves the ISIN of each matched instrument with its details, so it is no longer blank when the market data source has none.
-- Company icons, instrument details and company profiles are kept in tables of their own in the market database, and fetched along with prices. An icon is shared by every symbol on the same domain.
-- A market database shared by all users, filled in the background with prices, history and instrument data for held and watched symbols, with one shared setting for how often prices refresh.
+- A market database shared by all users, filled in the background with prices, history, details and fund holdings for held and watched symbols, with one setting for how often prices refresh.
+- Stored market data can be read without waiting on the vendor.
 - Progress reporting for import previews and saves.
-- The Screener refresh can be paused and resumed.
-- Imported instruments carry their name, type and exchange.
-- A quick symbol search for looking many up at once.
+- Imported instruments carry their name, type and exchange, and holdings saved without a name can be filled in afterwards.
 - Holdings are flagged as delisted when a ticker has no usable market data.
-- Market snapshots say what kind of instrument each symbol is.
-- Holdings saved without a name can be looked up and filled in afterwards.
-- Market snapshots say when their price last traded.
+- The Screener refresh can be paused and resumed.
+- A pie's holdings for a whole account, and one goal's progress, can be read in one go instead of one by one.
+- A quick symbol search for looking many up at once.
 
 ### Changed
 
-- The market database fills in a better order: prices, then names, profiles and icons, then charts. Newly added or imported holdings are filled first.
-- Company icons are kept for 30 days (a domain with no icon, 1 day), details for 30 days and profiles for 7. An older answer is used if the vendor cannot be reached.
-- Import settings now live in a single file.
-- Saving a large import no longer downloads each ticker's price history to check for delisting; tickers with a live price are cleared at once.
-- Previewing and saving an import are faster.
-- The market data cache now lives in the shared market database instead of a separate `cache.db`; the old file is deleted on first use.
-- Looking up the symbols of a large import runs more requests at once, so the preview is faster.
-- Valuing holdings prices many symbols in one request instead of one request each.
-- Prices and other market data load faster: several Yahoo Finance requests run at once, and ease off if Yahoo asks to slow down.
-- Price history loads faster, with its own faster pace for the many requests a portfolio needs.
+- Market data updates are faster and run in a better order, with new or imported holdings first. Changing "Requests at once" takes effect while an update runs.
+- Previewing, saving and valuing imports and holdings are faster, and price history loads faster.
+- Imports read European-style numbers such as `1.234,56` and negatives in brackets, refuse ambiguous ones like `1,234`, and combine prices and quantities exactly.
+- Saving to the local databases is all-or-nothing, so a failed save no longer leaves half of it behind.
+- The market data cache now lives in the shared market database; the old `cache.db` is deleted on first use.
 - A committed import result says which account it went into.
+
+### Fixed
+
+- An import saves the ISIN of each matched instrument, so it is no longer blank when the market data source has none.
 - Price history that ended long ago, as a delisted symbol's does, is no longer cached.
 
 ## [0.1.0] - 2026-12-13

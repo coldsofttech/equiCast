@@ -47,5 +47,4 @@ class _WatchlistRepository(_ItemsPart):
                 self._touch(session, target_id, now)
                 if move:
                     self._touch(session, source_id, now)
-            session.commit()
         return skipped

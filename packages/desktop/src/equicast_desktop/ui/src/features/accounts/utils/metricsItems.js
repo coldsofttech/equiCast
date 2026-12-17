@@ -1,4 +1,4 @@
-import { formatMoneyCompact } from '../../../utils/format.js';
+import { formatMoneyCompact, moneyFormat } from '../../../utils/format.js';
 
 const HIDDEN = '••••••';
 
@@ -10,15 +10,13 @@ const HIDDEN = '••••••';
  * @param {boolean} pricing Whether some price is still on its way, so profit or loss is not final.
  * @param {string} currency
  * @param {boolean} hidden Whether balances are hidden.
+ * @param {import('../hooks/useAccountToday.js').AccountToday | null} [today] Today's change; a
+ *   dash while it loads.
  * @returns {import('../../../shared/components/SummaryStrip/SummaryStrip.jsx').SummaryItem[]}
  */
-export function metricsItems(metrics, pricing, currency, hidden) {
-  const format = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-  });
-  const money = (/** @type {number} */ amount) => (hidden ? HIDDEN : format.format(amount));
+export function metricsItems(metrics, pricing, currency, hidden, today = null) {
+  const format = moneyFormat(currency);
+  const money = (/** @type {number} */ amount) => (hidden ? HIDDEN : format(amount));
   const compact = (/** @type {number} */ amount) =>
     hidden ? HIDDEN : formatMoneyCompact(amount, currency);
   const { profit, profit_pct: pct } = metrics;
@@ -30,6 +28,7 @@ export function metricsItems(metrics, pricing, currency, hidden) {
     { label: 'Value', value: money(metrics.value), short: compact(metrics.value) },
     { label: 'Invested', value: money(metrics.invested), short: compact(metrics.invested) },
     { label: 'Holdings', value: String(metrics.holdings_count) },
+    todayItem(today, money, compact, hidden),
     {
       label: 'Profit / loss',
       value: unlessPricing(`${sign}${money(Math.abs(profit))}`),
@@ -40,4 +39,26 @@ export function metricsItems(metrics, pricing, currency, hidden) {
     },
     { label: 'Income / dividends', value: money(metrics.income) },
   ];
+}
+
+/**
+ * The Today tile: a dash until the change is known.
+ *
+ * @param {import('../hooks/useAccountToday.js').AccountToday | null} today
+ * @param {(amount: number) => string} money
+ * @param {(amount: number) => string} compact
+ * @param {boolean} hidden
+ */
+function todayItem(today, money, compact, hidden) {
+  const change = today?.today_change ?? null;
+  if (change === null) return { label: 'Today', value: '—' };
+  const sign = change < 0 ? '-' : '+';
+  const pct = Math.abs(today?.today_pct ?? 0).toFixed(2);
+  return {
+    label: 'Today',
+    value: `${sign}${money(Math.abs(change))}`,
+    short: `${sign}${compact(Math.abs(change))}`,
+    pct: hidden ? '••••' : `${sign}${pct}%`,
+    profit: change,
+  };
 }

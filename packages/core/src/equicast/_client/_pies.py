@@ -59,6 +59,12 @@ class Pies:
         """Return what a pie holds."""
         return self._store.holdings(self._scope.id, account_id, pie_id, price_of)
 
+    def holdings_by_pie(
+        self, account_id: int, price_of: _PriceOf | None = None
+    ) -> dict[int, builtins.list[PieHolding]]:
+        """Return what every pie of an account holds, by pie id, without a query per pie."""
+        return self._store.holdings_by_pie(self._scope.id, account_id, price_of)
+
     def replace_holdings(
         self,
         account_id: int,

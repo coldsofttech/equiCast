@@ -2,15 +2,30 @@
 
 from typing import Any
 
+import pytest
 from equicast.models import InstrumentStats, PriceRange
 from fastapi.testclient import TestClient
+
+from equicast_api import _market_sync
 
 BASE = "/api/v1/users/me/market/instruments"
 
 
-def test_growth_is_keyed_by_years_as_text(client: TestClient, market: Any) -> None:
-    market.results["cagr"] = {1: 0.1, 5: None, 10: 0.07}
-    assert client.get(f"{BASE}/AAPL/cagr").json() == {"cagr": {"1": 0.1, "5": None, "10": 0.07}}
+def test_growth_is_keyed_by_years_as_text(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_market_sync, "stored_cagr", lambda _: {1: 0.1, 5: None, 10: 0.07})
+    assert client.get(f"{BASE}/AAPL/cagr").json() == {
+        "cagr": {"1": 0.1, "5": None, "10": 0.07},
+        "pending": False,
+    }
+
+
+def test_growth_is_pending_until_the_history_is_stored(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_market_sync, "stored_cagr", lambda _: None)
+    assert client.get(f"{BASE}/AAPL/cagr").json() == {"cagr": {}, "pending": True}
 
 
 def test_stats_copy_every_figure(client: TestClient, market: Any) -> None:

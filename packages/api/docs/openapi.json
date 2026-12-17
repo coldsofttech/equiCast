@@ -176,6 +176,108 @@
         "title": "AccountDetailResponse",
         "type": "object"
       },
+      "AccountHistoryResponse": {
+        "description": "The account's daily value, from the prices stored so far.",
+        "properties": {
+          "close": {
+            "description": "Closing prices.",
+            "examples": [
+              [
+                341.07
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Close",
+            "type": "array"
+          },
+          "dates": {
+            "description": "Trading days, as ISO dates.",
+            "examples": [
+              [
+                "2026-09-25"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Dates",
+            "type": "array"
+          },
+          "high": {
+            "description": "Highest prices.",
+            "examples": [
+              [
+                345.34
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "High",
+            "type": "array"
+          },
+          "invested": {
+            "description": "What the shares held that day cost, in the user's currency.",
+            "examples": [
+              [
+                1200.0
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Invested",
+            "type": "array"
+          },
+          "low": {
+            "description": "Lowest prices.",
+            "examples": [
+              [
+                309.9
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Low",
+            "type": "array"
+          },
+          "open": {
+            "description": "Opening prices.",
+            "examples": [
+              [
+                316.98
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "unpriced_count": {
+            "description": "How many symbols could not be valued yet because their prices are not stored; they are fetched in the background, so ask again while this is above zero.",
+            "examples": [
+              0
+            ],
+            "title": "Unpriced Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "dates",
+          "open",
+          "high",
+          "low",
+          "close",
+          "invested",
+          "unpriced_count"
+        ],
+        "title": "AccountHistoryResponse",
+        "type": "object"
+      },
       "AccountInfoResponse": {
         "description": "An account's own details, with nothing valued.",
         "properties": {
@@ -187,6 +289,12 @@
             "default": "",
             "title": "Description",
             "type": "string"
+          },
+          "has_transactions": {
+            "default": false,
+            "description": "Whether the account has at least one transaction.",
+            "title": "Has Transactions",
+            "type": "boolean"
           },
           "icon": {
             "anyOf": [
@@ -219,6 +327,134 @@
           "account_type"
         ],
         "title": "AccountInfoResponse",
+        "type": "object"
+      },
+      "AccountIntradayResponse": {
+        "description": "The account's intraday value, from the prices stored so far.",
+        "properties": {
+          "close": {
+            "description": "Closing prices.",
+            "examples": [
+              [
+                344.8
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Close",
+            "type": "array"
+          },
+          "high": {
+            "description": "Highest prices.",
+            "examples": [
+              [
+                345.0
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "High",
+            "type": "array"
+          },
+          "invested": {
+            "description": "What the shares held then cost, in the user's currency.",
+            "examples": [
+              [
+                1200.0
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Invested",
+            "type": "array"
+          },
+          "low": {
+            "description": "Lowest prices.",
+            "examples": [
+              [
+                343.9
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Low",
+            "type": "array"
+          },
+          "open": {
+            "description": "Opening prices.",
+            "examples": [
+              [
+                344.41
+              ]
+            ],
+            "items": {
+              "type": "number"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "session_end": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End of the latest day's regular session, if known.",
+            "title": "Session End"
+          },
+          "session_start": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Start of the latest day's regular session, if known.",
+            "title": "Session Start"
+          },
+          "times": {
+            "description": "Bar start times, as ISO date-times with offset.",
+            "examples": [
+              [
+                "2026-11-27T09:30:00-05:00"
+              ]
+            ],
+            "items": {
+              "type": "string"
+            },
+            "title": "Times",
+            "type": "array"
+          },
+          "unpriced_count": {
+            "description": "How many symbols could not be valued yet because their prices are not stored; they are fetched in the background, so ask again while this is above zero.",
+            "examples": [
+              0
+            ],
+            "title": "Unpriced Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "times",
+          "open",
+          "high",
+          "low",
+          "close",
+          "invested",
+          "unpriced_count"
+        ],
+        "title": "AccountIntradayResponse",
         "type": "object"
       },
       "AccountMetricDetailsResponse": {
@@ -520,6 +756,47 @@
         "title": "AccountResponse",
         "type": "object"
       },
+      "AccountTodayResponse": {
+        "description": "How an account moved since the previous close.",
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change in the account's value since the previous close, in the user's currency; null when no holding has two closes.",
+            "examples": [
+              -1.49
+            ],
+            "title": "Change"
+          },
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That change as a percentage of the value at the previous close.",
+            "examples": [
+              -0.28
+            ],
+            "title": "Pct"
+          }
+        },
+        "required": [
+          "change",
+          "pct"
+        ],
+        "title": "AccountTodayResponse",
+        "type": "object"
+      },
       "AddonUiList": {
         "properties": {
           "items": {
@@ -588,6 +865,12 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "pending": {
+            "default": false,
+            "description": "True while some of the market data is not stored yet, so the answer is partial; it is being fetched, so ask again shortly.",
+            "title": "Pending",
+            "type": "boolean"
           },
           "total": {
             "description": "What everything counted is worth, in the user's currency.",
@@ -795,6 +1078,12 @@
             ],
             "title": "Cagr",
             "type": "object"
+          },
+          "pending": {
+            "default": false,
+            "description": "True while the price history is not stored yet, so the rates are empty. It is fetched in the background; ask again shortly.",
+            "title": "Pending",
+            "type": "boolean"
           }
         },
         "required": [
@@ -2325,6 +2614,40 @@
         "title": "HoldingCreate",
         "type": "object"
       },
+      "HoldingIconsResponse": {
+        "description": "The icon link of each holding whose website is stored.",
+        "properties": {
+          "icons": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxLength": 600,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "By the holding's ticker, in upper case: the link to its company icon, or null when its website is not stored yet. Nothing here waits on the market data vendor.",
+            "examples": [
+              {
+                "AAPL": "/api/v1/market/icon?website=https%3A%2F%2Fwww.apple.com"
+              }
+            ],
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "title": "Icons",
+            "type": "object"
+          }
+        },
+        "required": [
+          "icons"
+        ],
+        "title": "HoldingIconsResponse",
+        "type": "object"
+      },
       "HoldingResponse": {
         "properties": {
           "average_price": {
@@ -3844,6 +4167,7 @@
                   "examples": [
                     1
                   ],
+                  "maximum": 9.223372036854776e+18,
                   "minimum": 1.0,
                   "type": "integer"
                 },
@@ -3883,6 +4207,7 @@
             "examples": [
               1
             ],
+            "maximum": 9.223372036854776e+18,
             "minimum": 1.0,
             "title": "Target Id",
             "type": "integer"
@@ -4824,7 +5149,7 @@
           },
           "base_approximate": {
             "default": false,
-            "description": "True when the base cost uses today's exchange rate.",
+            "description": "True when the base cost uses today's exchange rate, not what was paid.",
             "title": "Base Approximate",
             "type": "boolean"
           },
@@ -4837,7 +5162,7 @@
                 "type": "null"
               }
             ],
-            "description": "Average price per unit in the base currency.",
+            "description": "Average price paid per unit in the base currency.",
             "title": "Base Average Price"
           },
           "base_cost": {
@@ -7079,6 +7404,12 @@
             ],
             "description": "Pro: the industry section; `null` when locked."
           },
+          "pending": {
+            "default": false,
+            "description": "True while some of the market data is not stored yet, so the answer is partial; it is being fetched, so ask again shortly.",
+            "title": "Pending",
+            "type": "boolean"
+          },
           "pro_locked": {
             "description": "Whether the Pro fields are withheld, as no licensed add-on supplies them.",
             "title": "Pro Locked",
@@ -8549,6 +8880,7 @@
               "examples": [
                 1
               ],
+              "maximum": 9.223372036854776e+18,
               "minimum": 1.0,
               "type": "integer"
             },
@@ -10028,7 +10360,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/asset-allocation": {
       "get": {
-        "description": "Return the account's current value spread across asset classes (stocks, ETFs and so on).\n\nA holding the market has no type for counts under `Unknown`.",
+        "description": "Return the account's current value spread across asset classes (stocks, ETFs and so on).\n\nA holding the market has no type for counts under `Unknown`. While some data is not stored\nyet, `pending` is true and the answer is partial, so ask again shortly.",
         "operationId": "get_account_asset_allocation_api_v1_users_me_accounts__account_id__asset_allocation_get",
         "parameters": [
           {
@@ -10154,6 +10486,65 @@
           }
         ],
         "summary": "Get an account's growth",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/holding-icons": {
+      "get": {
+        "description": "Returns the link to each direct holding's company icon, built from the website kept in the market database, so it answers at once. The image itself is kept the first time it is opened. A holding whose website is not stored yet is null; it is queued for the background market update, so a later call finds it.",
+        "operationId": "get_holding_icons_api_v1_users_me_accounts__account_id__holding_icons_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingIconsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get the icons of an account's holdings",
         "tags": [
           "v1",
           "accounts"
@@ -10793,7 +11184,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/info": {
       "get": {
-        "description": "Return only the account's own details: name, description, type, vendor and icon. Nothing is valued and no market data is looked up, so it answers straight from the database.",
+        "description": "Return only the account's own details: name, description, type, vendor and icon, and whether it has any transactions. Nothing is valued and no market data is looked up, so it answers straight from the database.",
         "operationId": "get_account_info_api_v1_users_me_accounts__account_id__info_get",
         "parameters": [
           {
@@ -10849,7 +11240,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/market-cap-allocation": {
       "get": {
-        "description": "Return the account's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.",
+        "description": "Return the account's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.\nWhile some data is not stored yet, `pending` is true and the answer is partial, so ask again\nshortly.",
         "operationId": "get_account_market_cap_allocation_api_v1_users_me_accounts__account_id__market_cap_allocation_get",
         "parameters": [
           {
@@ -11308,7 +11699,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/asset-allocation": {
       "get": {
-        "description": "Return the pie's current value spread across asset classes (stocks, ETFs, funds and so on).\n\nA holding the market has no type for counts under `Unknown`.",
+        "description": "Return the pie's current value spread across asset classes (stocks, ETFs, funds and so on).\n\nA holding the market has no type for counts under `Unknown`. While some data is not stored\nyet, `pending` is true and the answer is partial, so ask again shortly.",
         "operationId": "get_pie_asset_allocation_api_v1_users_me_accounts__account_id__pies__pie_id__asset_allocation_get",
         "parameters": [
           {
@@ -11814,7 +12205,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/market-cap-allocation": {
       "get": {
-        "description": "Return the pie's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.",
+        "description": "Return the pie's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.\nWhile some data is not stored yet, `pending` is true and the answer is partial, so ask again\nshortly.",
         "operationId": "get_pie_market_cap_allocation_api_v1_users_me_accounts__account_id__pies__pie_id__market_cap_allocation_get",
         "parameters": [
           {
@@ -11974,7 +12365,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/sector-allocation": {
       "get": {
-        "description": "Return the pie's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.",
+        "description": "Return the pie's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.\n\nRead from the stored market data only: while some of it is not stored yet, `pending` is true\nand the answer is partial, so ask again shortly.",
         "operationId": "get_pie_sector_allocation_api_v1_users_me_accounts__account_id__pies__pie_id__sector_allocation_get",
         "parameters": [
           {
@@ -12527,7 +12918,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/sector-allocation": {
       "get": {
-        "description": "Return the account's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.",
+        "description": "Return the account's current value spread across sectors.\n\nETFs and mutual funds are spread by what they hold. Sector percentages are of the value\nclassified into sectors. Bonds, cash, crypto and commodities are in `buckets`. What cannot be\nclassified is listed in `unclassified` with a reason, and `coverage` says how much of the value\nis in each. `sector_concentration` gives the group count and a Well spread, Moderate or\nConcentrated label (guidance only). `rounded_percent` is `percent` rounded to add up to 100.\n\nPro, with a licensed add-on: the largest sector, effective number and top-3 share in\n`sector_concentration`, the holdings behind each sector in `contributors`, and the\n`industries` section. Without it `pro_locked` is true and these are `null`.\n\n`as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.\n\nRead from the stored market data only: while some of it is not stored yet, `pending` is true\nand the answer is partial, so ask again shortly.",
         "operationId": "get_account_sector_allocation_api_v1_users_me_accounts__account_id__sector_allocation_get",
         "parameters": [
           {
@@ -12656,6 +13047,76 @@
           }
         ],
         "summary": "Get an account's realised profit and today's change",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/today": {
+      "get": {
+        "description": "Returns the change in the account's value, and its percentage, since the previous close, from the live quotes. Both are null when no holding has a previous close.",
+        "operationId": "get_account_today_api_v1_users_me_accounts__account_id__today_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountTodayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get an account's change since the previous close",
         "tags": [
           "v1",
           "accounts"
@@ -12792,7 +13253,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/value-history": {
       "get": {
-        "description": "Return the account's worth and cost on each trading day from its first trade, oldest first.\n\nEach day values the shares the account held then at that day's close and exchange rate, in\nthe user's currency. A symbol with no known price or rate is left out of the worth, not of\nthe cost.",
+        "description": "Return the account's daily worth and cost. It answers at once from the prices stored so far: a symbol with no stored prices is left out of the worth and counted in `unpriced_count`, and its prices are fetched in the background, so ask again while that count is above zero.",
         "operationId": "get_account_value_history_api_v1_users_me_accounts__account_id__value_history_get",
         "parameters": [
           {
@@ -12825,7 +13286,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PieHistoryResponse"
+                  "$ref": "#/components/schemas/AccountHistoryResponse"
                 }
               }
             },
@@ -12862,7 +13323,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/value-history/intraday": {
       "get": {
-        "description": "Return the account's worth at each intraday bar the vendor has, oldest first.",
+        "description": "Return the account's worth at each stored intraday bar. Like the daily history it answers from the prices stored so far and counts the symbols still missing in `unpriced_count`.",
         "operationId": "get_account_intraday_value_api_v1_users_me_accounts__account_id__value_history_intraday_get",
         "parameters": [
           {
@@ -12911,7 +13372,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PieIntradayResponse"
+                  "$ref": "#/components/schemas/AccountIntradayResponse"
                 }
               }
             },
@@ -14517,7 +14978,7 @@
     },
     "/api/v1/users/me/market/instruments/{symbol}/cagr": {
       "get": {
-        "description": "Return the compound annual growth rate over the last 1, 2, 3, 5 and 10 years.",
+        "description": "Return the compound annual growth rate over the last 1, 2, 3, 5 and 10 years.\n\nWorked out from the prices stored in the market database; nothing is fetched while you wait.\nWhile the history is not stored yet, `pending` is true and the rates are empty.",
         "operationId": "get_instrument_cagr_api_v1_users_me_market_instruments__symbol__cagr_get",
         "parameters": [
           {
@@ -14533,17 +14994,6 @@
               "maxLength": 20,
               "title": "Symbol",
               "type": "string"
-            }
-          },
-          {
-            "description": "The market data provider the signed-in user chose.",
-            "in": "header",
-            "name": "x-market-provider",
-            "required": false,
-            "schema": {
-              "$ref": "#/components/schemas/Provider",
-              "default": "yahoo_finance",
-              "description": "The market data provider the signed-in user chose."
             }
           }
         ],
@@ -14565,11 +15015,6 @@
             "description": "The market data vendor could not be reached."
           }
         },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
         "summary": "Get an instrument's growth",
         "tags": [
           "v1",
@@ -14820,7 +15265,7 @@
     },
     "/api/v1/users/me/market/instruments/{symbol}/history": {
       "get": {
-        "description": "Return every daily open, high, low and close the vendor has, oldest first.",
+        "description": "Return the daily open, high, low and close the vendor has, oldest first.\n\nEvery day is returned unless `start` or `end` narrow it, which keeps a long history small.",
         "operationId": "get_instrument_history_api_v1_users_me_market_instruments__symbol__history_get",
         "parameters": [
           {
@@ -14836,6 +15281,44 @@
               "maxLength": 20,
               "title": "Symbol",
               "type": "string"
+            }
+          },
+          {
+            "description": "First day to include.",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "First day to include.",
+              "title": "Start"
+            }
+          },
+          {
+            "description": "Last day to include.",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Last day to include.",
+              "title": "End"
             }
           },
           {
@@ -16776,7 +17259,7 @@
     },
     "/api/v1/users/me/market/sync/refresh": {
       "post": {
-        "description": "Start fetching whatever market data is due, in the background.",
+        "description": "Start fetching whatever market data is due, in the background.\n\nA run already in progress is stopped and started again with the current settings.",
         "operationId": "refresh_market_data_api_v1_users_me_market_sync_refresh_post",
         "responses": {
           "202": {

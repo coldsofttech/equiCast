@@ -12,26 +12,13 @@ from equicast._exports import _EXPORTS
 __version__ = "0.1.0"
 
 if TYPE_CHECKING:
-    from equicast._addon_benchmark import benchmark_available, benchmark_history
-    from equicast._addon_heatmap import heatmap_insights
-    from equicast._addon_ui import AddonUi, addon_ui, addon_ui_file
-    from equicast._addons import diversification_insights, use_addons_dir
-    from equicast._allocation import SectorWeight, Weight, by_group, by_sector, weighted_rates
+    from equicast._addons._benchmark import benchmark_available, benchmark_history
+    from equicast._addons._heatmap import heatmap_insights
+    from equicast._addons._loader import diversification_insights, use_addons_dir
+    from equicast._addons._ui import AddonUi, addon_ui, addon_ui_file
     from equicast._classes import asset_class, cap_band, cap_bands
     from equicast._client import EquiCast, Session
     from equicast._db import default_db_path
-    from equicast.metrics._diversification import (
-        Concentration,
-        Contribution,
-        Coverage,
-        Diversification,
-        Unclassified,
-        concentrate,
-        diversify,
-        label_for,
-        rounded_percents,
-    )
-    from equicast._isin import IsinSource, IsinStore, ResolvedIsin, report_url
     from equicast._license import (
         LicensedFeature,
         LicenseInfo,
@@ -43,8 +30,6 @@ if TYPE_CHECKING:
         set_license,
     )
     from equicast._logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, setup_logging
-    from equicast._ticker_mapping import TickerMapper
-    from equicast._valuation import QUOTE_BATCH_SIZE, Valuation, Valuer, total_of
     from equicast.accounts import AccountHistory
     from equicast.community import (
         CommunityFundFamilies,
@@ -52,7 +37,28 @@ if TYPE_CHECKING:
         CommunityTickers,
     )
     from equicast.errors import *  # noqa: F403
+    from equicast.holdings._allocation import (
+        SectorWeight,
+        Weight,
+        by_group,
+        by_sector,
+        weighted_rates,
+    )
+    from equicast.holdings._valuation import QUOTE_BATCH_SIZE, Valuation, Valuer, total_of
+    from equicast.imports._ticker_mapping import TickerMapper
     from equicast.market import MarketSearch
+    from equicast.market._isin import IsinSource, IsinStore, ResolvedIsin, report_url
+    from equicast.metrics._diversification import (
+        Concentration,
+        Contribution,
+        Coverage,
+        Diversification,
+        Unclassified,
+        concentrate,
+        diversify,
+        label_for,
+        rounded_percents,
+    )
     from equicast.models import (
         Account,
         GeneralSettings,

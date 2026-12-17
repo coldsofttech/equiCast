@@ -49,11 +49,12 @@ describe('MarketDataCard', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(/Up to date as of/);
   });
 
-  it('shows progress and blocks a second update while running', async () => {
+  it('shows progress and offers a restart while running', async () => {
     mockApi({ state: 'running', done: 3, total: 10 });
     render(<MarketDataCard />);
     expect(await screen.findByRole('status')).toHaveTextContent('Updating: 3 of 10');
-    expect(screen.getByRole('button', { name: 'Update now' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Update now' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Restart update' })).toBeEnabled();
   });
 
   it('starts an update', async () => {

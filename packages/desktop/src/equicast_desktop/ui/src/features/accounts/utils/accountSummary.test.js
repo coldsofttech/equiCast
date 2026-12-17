@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { accountStats, accountSummaryItems, combineHoldings } from './accountSummary.js';
 
-vi.mock('../../../utils/format.js', () => ({
+vi.mock('../../../utils/format.js', async (importOriginal) => ({
+  ...(await importOriginal()),
   formatMoneyCompact: (/** @type {number} */ amount) => `c${amount}`,
 }));
 

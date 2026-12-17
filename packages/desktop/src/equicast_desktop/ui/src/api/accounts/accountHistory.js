@@ -22,3 +22,10 @@ export const getAccountValueIntraday = (accountId, interval) =>
  * @returns {Promise<{ realised: number, today_change: number | null, today_pct: number | null }>}
  */
 export const getAccountSummary = (accountId) => request(`/users/me/accounts/${accountId}/summary`);
+
+/**
+ * The account's change since the previous close, and that change as a percentage.
+ * @param {number} accountId
+ * @returns {Promise<{ change: number | null, pct: number | null }>}
+ */
+export const getAccountToday = (accountId) => request(`/users/me/accounts/${accountId}/today`);

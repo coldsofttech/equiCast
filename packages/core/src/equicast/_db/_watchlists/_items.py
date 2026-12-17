@@ -57,7 +57,6 @@ class _ItemsPart(_ListsPart):
                     position += 1
                 if len(skipped[watchlist_id]) < len(entries):
                     self._touch(session, watchlist_id, now)
-            session.commit()
         return skipped
 
     def _update_note(self, watchlist_id: int, symbol: str, note: str, now: str) -> None:
@@ -69,7 +68,6 @@ class _ItemsPart(_ListsPart):
         with self._database.session() as session:
             self._require(self._stored(session, watchlist_id), [symbol])[0].note = note
             self._touch(session, watchlist_id, now)
-            session.commit()
 
     def _remove_items(self, watchlist_id: int, symbols: list[str], now: str) -> None:
         """Remove the symbols, all or nothing.
@@ -81,7 +79,6 @@ class _ItemsPart(_ListsPart):
             for item in self._require(self._stored(session, watchlist_id), symbols):
                 session.delete(item)
             self._touch(session, watchlist_id, now)
-            session.commit()
 
     def _reorder_items(self, watchlist_id: int, symbols: list[str], now: str) -> None:
         """Place the items in the order given, which must name each of them once.
@@ -98,7 +95,6 @@ class _ItemsPart(_ListsPart):
             for position, symbol in enumerate(symbols):
                 stored[symbol.casefold()].position = position
             self._touch(session, watchlist_id, now)
-            session.commit()
 
     @staticmethod
     def _stored(session: Session, watchlist_id: int) -> dict[str, WatchlistItemTable]:

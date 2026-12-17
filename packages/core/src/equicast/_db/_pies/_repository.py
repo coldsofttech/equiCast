@@ -9,8 +9,6 @@ from equicast._db._pies._pies import _PiesPart
 if TYPE_CHECKING:
     from equicast._db._pies._rows import PieHoldingRow, PieRow
 
-    pass
-
 
 class PieRepository(_PiesPart):
     """Store and look up the pies of an account."""
@@ -38,7 +36,7 @@ class PieRepository(_PiesPart):
                 return None
             pie.name, pie.description, pie.icon = name, description, icon
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise PieExistsError("this account already has a pie with this name") from None
             return _row(pie)
@@ -68,7 +66,6 @@ class PieRepository(_PiesPart):
             _delete_for_pie(session, pie_id)
             session.execute(delete(PieHoldingTable).where(PieHoldingTable.pie_id == pie_id))
             session.execute(delete(PieTable).where(PieTable.id == pie_id))
-            session.commit()
 
     def replace_allocations(
         self, pie_id: int, allocations: list[tuple[str, float]]
@@ -110,7 +107,6 @@ class PieRepository(_PiesPart):
                     session.add(PieHoldingTable(pie_id=pie_id, symbol=symbol, target_pct=pct))
                 else:
                     current.target_pct = pct
-            session.commit()
         return self.holdings(pie_id)
 
     def delete_for_account(self, account_id: int) -> None:
@@ -125,4 +121,3 @@ class PieRepository(_PiesPart):
             pie_ids = select(PieTable.id).where(PieTable.account_id == account_id)
             session.execute(delete(PieHoldingTable).where(PieHoldingTable.pie_id.in_(pie_ids)))
             session.execute(delete(PieTable).where(PieTable.account_id == account_id))
-            session.commit()

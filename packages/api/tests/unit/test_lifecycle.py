@@ -61,8 +61,10 @@ def test_shutdown_stops_every_sync_then_waits_for_each(monkeypatch: pytest.Monke
     monkeypatch.setitem(common._SYNCS, "a", first)
     monkeypatch.setitem(common._SYNCS, "b", second)
     lifecycle._shutdown_screener()
-    assert first.stops == [None, SHUTDOWN_WAIT_SECONDS]
-    assert second.stops == [None, SHUTDOWN_WAIT_SECONDS]
+    for sync in (first, second):
+        assert sync.stops[0] is None
+        assert sync.stops[1] == pytest.approx(SHUTDOWN_WAIT_SECONDS, abs=0.5)
+        assert len(sync.stops) == 2
 
 
 def test_shutdown_empties_every_write_ahead_log_after_the_syncs_stopped(

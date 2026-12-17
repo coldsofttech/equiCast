@@ -127,12 +127,12 @@ def _is_stale(as_of: date | None) -> bool:
     """Return whether fund figures taken on ``as_of`` are older than the configuration allows."""
     if as_of is None:
         return False
-    from datetime import date
 
+    from equicast._clock import _today
     from equicast._config import _catalog as catalog
 
     rule = catalog._section("freshness", catalog._DIVERSIFICATION)
-    return (date.today() - as_of).days > int(rule["fund_stale_after_days"])
+    return (_today() - as_of).days > int(rule["fund_stale_after_days"])
 
 
 def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversification:
@@ -141,8 +141,8 @@ def diversify(values: dict[str, float | None], market: MarketSearch) -> Diversif
     A value of ``None`` means the holding has no known price. A symbol worth nothing is left out.
     Vendor failures never raise: the affected holdings are reported as unavailable.
     """
-    from equicast._allocation import Weight, by_sector
     from equicast.errors import MarketDataError
+    from equicast.holdings._allocation import Weight, by_sector
 
     priced = {symbol: value for symbol, value in values.items() if value and value > 0}
     snapshots: dict[str, Snapshot] | None

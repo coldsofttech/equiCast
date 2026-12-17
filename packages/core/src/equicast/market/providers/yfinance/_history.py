@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import PriceBar
 
@@ -18,22 +20,13 @@ def _load_history(symbol: str) -> list[PriceBar]:
     """
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
     from equicast.market import PriceBar
 
-    try:
+    with _vendor_call("could not load the price history from Yahoo Finance"):
         frame = yfinance.Ticker(symbol).history(period="max", auto_adjust=True)
         frame = frame.dropna(subset=["Close"])
+        rows = frame[["Open", "High", "Low", "Close", "Volume"]].to_numpy(dtype=float).tolist()
         return [
-            PriceBar(
-                day=day.date(),
-                open=float(row["Open"]),
-                high=float(row["High"]),
-                low=float(row["Low"]),
-                close=float(row["Close"]),
-                volume=float(row["Volume"]),
-            )
-            for day, row in frame.iterrows()
+            PriceBar(day=day.date(), open=o, high=h, low=lo, close=c, volume=v)
+            for day, (o, h, lo, c, v) in zip(frame.index, rows, strict=True)
         ]
-    except Exception as exc:
-        raise MarketDataError("could not load the price history from Yahoo Finance") from exc

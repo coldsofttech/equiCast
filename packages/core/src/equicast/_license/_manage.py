@@ -23,7 +23,7 @@ def _no_addons() -> NoAddonsError:
 
 def _licensed_addons() -> dict[str, Any]:
     """Return the installed add-ons that take a license."""
-    from equicast._addons import _load_addons
+    from equicast._addons._loader import _load_addons
 
     return {name: addon for name, addon in _load_addons().items() if hasattr(addon, "license")}
 

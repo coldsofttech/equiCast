@@ -31,7 +31,7 @@ class _PiesPart:
         with self._database.session() as session:
             session.add(pie)
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise PieExistsError("this account already has a pie with this name") from None
             return _row(pie)
@@ -76,6 +76,25 @@ class _PiesPart:
                 .order_by(PieHoldingTable.id)
             )
             return [_holding_row(row) for row in rows]
+
+    def holdings_by_pie(self, account_id: int) -> dict[int, list[PieHoldingRow]]:
+        """Return the holdings of every pie of the account in one query, oldest first."""
+        from sqlalchemy import select
+
+        from equicast._db._pies._rows import _holding_row
+        from equicast._db.models import PieHoldingTable, PieTable
+
+        found: dict[int, list[PieHoldingRow]] = {}
+        with self._database.session() as session:
+            rows = session.scalars(
+                select(PieHoldingTable)
+                .join(PieTable, PieTable.id == PieHoldingTable.pie_id)
+                .where(PieTable.account_id == account_id)
+                .order_by(PieHoldingTable.id)
+            )
+            for row in rows:
+                found.setdefault(row.pie_id, []).append(_holding_row(row))
+        return found
 
     def move(
         self, account_id: int, pie_id: int, symbol: str, percent: float, *, into_pie: bool
@@ -136,5 +155,4 @@ class _PiesPart:
             ) / total
             target.quantity = total
             source.quantity = 0.0 if percent >= 100 else quantity - moved
-            session.commit()
         return self.holdings(pie_id)

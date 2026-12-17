@@ -58,7 +58,7 @@ class EquiCast:
         return self._users.guids()
 
     def shortest_live_refresh_minutes(self) -> int | None:
-        """Return the shortest live price refresh interval any user chose, or ``None`` if no users."""
+        """Return the shortest live price refresh interval any user chose, or ``None``."""
         return min(self._users.all_live_refresh_minutes(), default=None)
 
     def base_currencies(self) -> set[str]:

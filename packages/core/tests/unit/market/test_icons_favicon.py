@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from email.message import Message
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -19,6 +20,7 @@ class FakeReply:
     def __init__(self, body: bytes) -> None:
         self.body = body
         self.read_sizes: list[int] = []
+        self.headers = Message()
 
     def __enter__(self) -> FakeReply:
         return self

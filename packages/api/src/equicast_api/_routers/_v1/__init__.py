@@ -15,9 +15,11 @@ from equicast_api._routers._v1 import (
 from equicast_api._routers._v1._users import _goals, _isin, _ticker_mappings, _watchlists
 from equicast_api._routers._v1._users._accounts import (
     _account_allocation,
+    _account_day,
     _account_history,
     _account_metrics,
     _accounts,
+    _holding_icons,
     _holdings,
     _imports,
     _pie_allocation,
@@ -37,11 +39,13 @@ router.include_router(_logs.router)
 router.include_router(_license.router)
 router.include_router(_accounts.router)
 router.include_router(_holdings.router)
+router.include_router(_holding_icons.router)
 router.include_router(_transactions.router)
 router.include_router(_scope_transactions.router)
 router.include_router(_imports.router)
 router.include_router(_isin.router)
 router.include_router(_ticker_mappings.router)
+router.include_router(_account_day.router)
 router.include_router(_account_history.router)
 router.include_router(_account_metrics.router)
 router.include_router(_account_allocation.router)

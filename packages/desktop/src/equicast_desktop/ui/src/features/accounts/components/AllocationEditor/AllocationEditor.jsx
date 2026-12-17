@@ -1,7 +1,8 @@
 import './AllocationEditor.css';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { BsChevronDown, BsPlusLg, BsTrash } from 'react-icons/bs';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
+import { useDismiss } from '../../../../hooks/useDismiss.js';
 import {
   InstrumentIcon,
   TypeBadge,
@@ -56,23 +57,8 @@ export function AllocationEditor({ holdings, onSave, onCancel, instruments = {} 
   const closeSearch = useCallback(() => setAdding(false), []);
 
   // Close the rebalance menu on an outside click or Escape.
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    /** @param {MouseEvent} event */
-    const onClick = (event) => {
-      if (!menuRef.current?.contains(/** @type {Node} */ (event.target))) setMenuOpen(false);
-    };
-    /** @param {KeyboardEvent} event */
-    const onKey = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onClick);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onClick);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  useDismiss(menuOpen, menuRef, closeMenu);
 
   const parsed = rows.map((row) => toHundredths(row.text));
   const valid = parsed.every((value) => value !== null && value > 0 && value <= FULL);

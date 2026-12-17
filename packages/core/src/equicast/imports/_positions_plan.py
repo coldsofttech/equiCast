@@ -27,15 +27,15 @@ def cost_price(trade: TradeRow) -> float:
     also carries its ``sdrt`` and ``fx_fee``, spread over its shares; a sell's fees do not change
     the average.
     """
-    from decimal import Decimal
+    from equicast.imports._decimal import _dec
 
-    price = Decimal(trade.price)
+    price = _dec(trade.price)
     price /= split_currency(trade.currency or "")[1]
     if trade.fx_rate:
-        price *= Decimal(trade.fx_rate)
+        price *= _dec(trade.fx_rate)
     if trade.side == "BUY":
-        fees = Decimal(trade.sdrt or 0) + Decimal(trade.fx_fee or 0)
-        price += fees / Decimal(trade.no_of_shares)
+        fees = _dec(trade.sdrt or 0) + _dec(trade.fx_fee or 0)
+        price += fees / _dec(trade.no_of_shares)
     return float(price)
 
 
@@ -49,11 +49,12 @@ def _detect_source(content: bytes) -> str:
 def _combine(
     quantity: float, average_price: float, add_quantity: float, add_price: float
 ) -> tuple[float, float]:
+    from equicast.imports._decimal import _dec
     from equicast.imports._types import _QUANTITY_DECIMALS
 
-    total = quantity + add_quantity
-    average = (quantity * average_price + add_quantity * add_price) / total
-    return round(total, _QUANTITY_DECIMALS), average
+    total = _dec(quantity) + _dec(add_quantity)
+    average = (_dec(quantity) * _dec(average_price) + _dec(add_quantity) * _dec(add_price)) / total
+    return float(round(total, _QUANTITY_DECIMALS)), float(average)
 
 
 def _plan_average_positions(
@@ -71,8 +72,7 @@ def _plan_average_positions(
     default one; a price in that currency is converted (a minor currency such as ``GBp`` is first
     turned into its major one) and a row in another currency is taken as already converted.
     """
-    from decimal import Decimal
-
+    from equicast.imports._decimal import _dec
     from equicast.imports._types import _QUANTITY_DECIMALS, PlannedPosition
 
     combined: dict[str, tuple[str, float, float]] = {}
@@ -86,7 +86,7 @@ def _plan_average_positions(
         applied[key] = fx_rate or applied.get(key, 1.0)
         price = row.average_price
         if fx_rate:
-            price = float(Decimal(price) / split_currency(row.currency or "")[1] * Decimal(fx_rate))
+            price = float(_dec(price) / split_currency(row.currency or "")[1] * _dec(fx_rate))
         if key in combined:
             ticker, quantity, total = combined[key]
             before = quantity

@@ -46,7 +46,7 @@ class AccountRepository:
         with self._database.session() as session:
             session.add(account)
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise AccountExistsError("you already have an account with this name") from None
             return _row(account)
@@ -117,7 +117,7 @@ class AccountRepository:
             account.vendor = vendor
             account.icon = icon
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise AccountExistsError("you already have an account with this name") from None
             return _row(account)
@@ -134,5 +134,5 @@ class AccountRepository:
                     AccountTable.id == account_id, AccountTable.user_id == user_id
                 )
             )
-            session.commit()
+            session.flush()
             return int(getattr(result, "rowcount", 0)) > 0

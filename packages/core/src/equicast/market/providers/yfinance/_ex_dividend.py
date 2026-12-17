@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 
 def _load_ex_dividend(symbol: str) -> str:
     """Return the latest declared ex-dividend date as ``YYYY-MM-DD``, or ``""`` if it has none.
@@ -13,10 +15,6 @@ def _load_ex_dividend(symbol: str) -> str:
 
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
-
-    try:
+    with _vendor_call("could not load the ex-dividend date from Yahoo Finance"):
         stamp = (yfinance.Ticker(symbol).info or {}).get("exDividendDate")
         return datetime.fromtimestamp(stamp, UTC).date().isoformat() if stamp else ""
-    except Exception as exc:
-        raise MarketDataError("could not load the ex-dividend date from Yahoo Finance") from exc

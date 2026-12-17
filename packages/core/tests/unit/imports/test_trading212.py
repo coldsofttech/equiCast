@@ -10,12 +10,12 @@ from equicast import (
     DuplicateImportError,
     ValidationError,
 )
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
-from equicast._ticker_mapping import TickerMapper
 from equicast.accounts._store import _AccountStore
+from equicast.holdings._store import _HoldingStore
 from equicast.imports import TradeRow, cost_price
 from equicast.imports._store import _ImportStore
+from equicast.imports._ticker_mapping import TickerMapper
 from equicast.users._store._store import _UserStore
 
 FIXTURES = Path(__file__).resolve().parents[5] / "tests" / "fixtures" / "imports" / "trading212"

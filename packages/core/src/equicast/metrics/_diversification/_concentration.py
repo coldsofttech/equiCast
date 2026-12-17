@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from equicast._allocation import Weight
+    from equicast.holdings._allocation import Weight
     from equicast.metrics._diversification._models import Diversification
 
 

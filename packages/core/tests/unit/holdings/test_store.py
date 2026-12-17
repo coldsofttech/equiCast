@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from equicast._config import _catalog as catalog
-from equicast._holdings import _holding, _HoldingStore, _validate
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
 from equicast.errors import (
@@ -16,6 +15,7 @@ from equicast.errors import (
     UnknownHoldingError,
     ValidationError,
 )
+from equicast.holdings._store import _holding, _HoldingStore, _validate
 from equicast.models import Holding
 from equicast.users._store._store import _UserStore
 

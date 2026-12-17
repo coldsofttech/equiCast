@@ -5,20 +5,20 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
+from equicast.market._sync._readers import _Readers
 from equicast.market._sync._steps import _Steps
-from equicast.market._sync._threads import _Threads, _max_threads
+from equicast.market._sync._threads import _max_threads, _Threads
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from equicast.market._models import Quote
     from equicast.market._provider import MarketDataProvider
-    from equicast.market.providers import Provider
     from equicast.market._store import _MarketStore
     from equicast.market._sync._status import MarketSyncStatus
+    from equicast.market.providers import Provider
 
 
-class MarketSync(_Threads, _Steps):
+class MarketSync(_Threads, _Steps, _Readers):
     """Fetches prices, history and instrument data for every symbol in scope into the database.
 
     Only one run is active at a time. It saves after each step, so a stopped run carries on at
@@ -47,7 +47,8 @@ class MarketSync(_Threads, _Steps):
         self._ticker: threading.Thread | None = None
         self._halt = threading.Event()
         self._queue: list[str] = []
-        self._state, self._error = "idle", None
+        self._state = "idle"
+        self._error: str | None = None
         self._init_steps()
 
     @classmethod
@@ -67,13 +68,17 @@ class MarketSync(_Threads, _Steps):
 
         if provider is not Provider.YAHOO_FINANCE:
             raise ValueError(f"unsupported provider: {provider}")
-        from equicast.market.providers.yfinance import _YahooProvider
-
         from equicast.market._db import _MarketDatabase
         from equicast.market._db._paths import _market_db_path
         from equicast.market._store import _MarketStore
+        from equicast.market.providers.yfinance import _YahooProvider
 
-        return cls(_MarketStore(_MarketDatabase(_market_db_path())), _YahooProvider(), symbols, bases, initial_minutes
+        return cls(
+            _MarketStore(_MarketDatabase(_market_db_path())),
+            _YahooProvider(),
+            symbols,
+            bases,
+            initial_minutes,
         )
 
     def status(self) -> MarketSyncStatus:
@@ -82,27 +87,17 @@ class MarketSync(_Threads, _Steps):
 
         pending = len(self._pending(self._scope())) if self._state != "running" else 0
         return MarketSyncStatus(
-            self._state, self._done, self._total, pending,
-            self._store._meta("last_completed"), self._error, self._limited, self.threads,
-            _max_threads(), self.refresh_minutes,
+            self._state,
+            self._done,
+            self._total,
+            pending,
+            self._store._meta("last_completed"),
+            self._error,
+            self._limited,
+            self.threads,
+            _max_threads(),
+            self.refresh_minutes,
         )
-
-    def quotes(self, symbols: list[str]) -> dict[str, tuple[Quote, str]]:
-        """Return the stored latest price of each symbol that has one, with when it was reported.
-
-        The result is keyed by the symbol in upper case. The caller never waits on the vendor: a
-        symbol with no stored price is put first in the sync's line, which fetches and stores it in
-        the background, so a later call finds it.
-        """
-        from equicast.market._models import Quote
-
-        wanted = list(dict.fromkeys(s.upper() for s in symbols))
-        stored = self._store._prices(wanted)
-        if missing := [s for s in wanted if s not in stored]:
-            self.request(missing)
-        return {
-            s: (Quote(p.price, p.previous_close, p.currency), p.as_of) for s, p in stored.items()
-        }
 
     def request(self, symbols: list[str]) -> None:
         """Put symbols first in line (a holding was added) and start a run if none is active."""
@@ -141,7 +136,8 @@ class MarketSync(_Threads, _Steps):
 
     def start_if_due(self) -> bool:
         """Start a run if anything is due; return whether one was started."""
-        return bool(self._pending(self._scope())) and self.start()
+        scope = self._scope()
+        return bool(self._pending([*scope, *self._fx_pairs(scope)])) and self.start()
 
     def begin(self) -> None:
         """Check for due work now and then every minute, until :meth:`stop`."""
@@ -190,6 +186,10 @@ class MarketSync(_Threads, _Steps):
             if fx:
                 self._total += len(fx)
                 self._price_step([s for s, d in self._pending(fx) if d == "price"])
+            # The FX pairs are kept like any symbol, and first, because every chart needs their
+            # history to value a holding in each user's currency.
+            if fx:
+                self._datasets_step(fx)
             with self._lock:
                 requested = set(self._queue)
             # Symbols just added or imported go through every dataset first, then the rest.
@@ -204,7 +204,7 @@ class MarketSync(_Threads, _Steps):
             with self._lock:
                 self._queue.clear()
             self._state = "idle"
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             _logger.exception("market sync failed")
             self._state, self._error = "failed", str(exc)
         finally:

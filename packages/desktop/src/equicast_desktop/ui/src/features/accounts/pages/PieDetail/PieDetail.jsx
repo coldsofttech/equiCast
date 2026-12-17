@@ -8,6 +8,7 @@ import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { changeText, moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import {
   exportFromPie,
@@ -64,13 +65,7 @@ export function PieDetail({ user, balancesHidden = false }) {
   const params = useParams();
   const accountId = Number(params.accountId);
   const pieId = Number(params.pieId);
-  /** @param {number} amount */
-  const money = (amount) =>
-    new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency: user.currency || 'GBP',
-      currencyDisplay: 'narrowSymbol',
-    }).format(amount);
+  const money = moneyFormat(user.currency || 'GBP');
   const [pie, setPie] = useState(/** @type {Pie | null} */ (null));
   const [holdings, setHoldings] = useState(/** @type {PieHolding[]} */ ([]));
   const [accountName, setAccountName] = useState('');
@@ -308,7 +303,6 @@ export function PieDetail({ user, balancesHidden = false }) {
               }),
               holdingSort,
             ).map(({ holding, gain, profit_pct: gainPct }) => {
-              const gainSign = gain < 0 ? '-' : '+';
               const instrument = instruments[holding.symbol];
               return (
                 <HoldingCard
@@ -329,9 +323,7 @@ export function PieDetail({ user, balancesHidden = false }) {
                   }
                 >
                   <span className={profitClass(gain, 'muted')}>
-                    {balancesHidden
-                      ? '••••'
-                      : `${gainSign}${money(Math.abs(gain))} (${gainSign}${Math.abs(gainPct).toFixed(1)}%)`}
+                    {balancesHidden ? '••••' : changeText(money, gain, gainPct)}
                   </span>
                 </HoldingCard>
               );

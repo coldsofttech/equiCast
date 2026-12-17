@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, Field
 
+from equicast_api._schemas._v1._users._accounts._base_currency import BaseCurrencyFields
+
 
 class PieCreate(BaseModel):
     name: str = Field(max_length=100, examples=["Tech giants"])
@@ -48,7 +50,7 @@ class PieMove(BaseModel):
     )
 
 
-class PieHoldingResponse(BaseModel):
+class PieHoldingResponse(BaseCurrencyFields):
     symbol: str
     target_pct: float
     quantity: float
@@ -60,22 +62,6 @@ class PieHoldingResponse(BaseModel):
     )
     drift_pct: float | None = Field(
         default=None, description="Actual minus target, in percentage points; null if no price."
-    )
-    base_currency: str = Field(
-        default="",
-        description="The currency the market quotes in, when it differs from yours; else empty.",
-    )
-    base_price: float | None = Field(
-        default=None, description="Latest price per unit in the base currency; null if unknown."
-    )
-    base_average_price: float | None = Field(
-        default=None, description="Average price per unit in the base currency."
-    )
-    base_cost: float | None = Field(
-        default=None, description="Quantity x average price in the base currency."
-    )
-    base_approximate: bool = Field(
-        default=False, description="True when the base cost uses today's exchange rate."
     )
     delisted: bool = Field(
         default=False,

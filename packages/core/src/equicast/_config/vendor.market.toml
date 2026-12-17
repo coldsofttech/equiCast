@@ -1,5 +1,7 @@
 [http]
 timeout_seconds = 5
+# Sent when fetching news thumbnails, which some hosts refuse from a client without a browser name.
+image_user_agent = "Mozilla/5.0"
 
 [hosts]
 company_dir = "ColdSoft Technologies"
@@ -34,3 +36,4 @@ fund_holdings = 86_400
 market_open = 60
 icon = 2_592_000
 icon_missing = 86_400
+missing = 86_400

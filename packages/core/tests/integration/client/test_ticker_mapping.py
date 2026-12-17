@@ -12,7 +12,7 @@ from equicast import (
     UnknownTickerMappingError,
     ValidationError,
 )
-from equicast._ticker_mapping import ImportInstrument
+from equicast.imports._ticker_mapping import ImportInstrument
 
 
 @pytest.fixture

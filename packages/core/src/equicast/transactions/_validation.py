@@ -16,13 +16,14 @@ def _validate(
     """
     from datetime import date
 
+    from equicast._clock import _today
     from equicast.errors import ValidationError
 
     try:
         day = date.fromisoformat(trade_date)
     except ValueError as exc:
         raise ValidationError("date must be YYYY-MM-DD") from exc
-    if day > date.today():
+    if day > _today():
         raise ValidationError("date cannot be in the future")
     side = side.strip().upper()
     if side not in _SIDES:

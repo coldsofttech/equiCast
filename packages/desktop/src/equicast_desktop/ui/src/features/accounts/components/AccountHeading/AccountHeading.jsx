@@ -1,6 +1,6 @@
 import '../PieHeading/PieHeading.css';
 import { BsPencil, BsTrash, BsUpload } from 'react-icons/bs';
-import { ChangeSkeleton } from '../ChangeSkeleton/ChangeSkeleton.jsx';
+import { TodayChange } from '../TodayChange/TodayChange.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { GoalStrip } from '../../../../shared/components/GoalStrip/GoalStrip.jsx';
 
@@ -31,10 +31,6 @@ export function AccountHeading({
   onDelete,
   onEdit,
 }) {
-  const change = summary?.today_change ?? null;
-  const pct = summary?.today_pct ?? null;
-  const up = change !== null && change >= 0;
-  const time = summary?.updated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return (
     <>
       <div className="page-heading" ref={headingRef}>
@@ -58,25 +54,7 @@ export function AccountHeading({
           </div>
         </div>
         <div className="pie-heading-side">
-          {summary === null && <ChangeSkeleton />}
-          {change !== null && (
-            <div className="live-price" role="status" aria-label="Today's change">
-              <span className="live-price-value">
-                {hidden ? '••••••' : `${up ? '+' : '-'}${money(Math.abs(change))}`}
-              </span>
-              <div className="live-price-meta">
-                {pct !== null && (
-                  <span className={up ? 'live-price-up' : 'live-price-down'}>
-                    {up ? '▲' : '▼'} {Math.abs(pct).toFixed(2)}%
-                  </span>
-                )}
-                <span className="muted" aria-hidden="true">
-                  |
-                </span>
-                <span className="muted live-price-time">Today · Updated {time}</span>
-              </div>
-            </div>
-          )}
+          <TodayChange today={summary} hidden={hidden} money={money} />
           <div className="account-actions">
             <button
               type="button"

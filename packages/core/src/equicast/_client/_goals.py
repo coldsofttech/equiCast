@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
-    from equicast._valuation import Valuer
+    from equicast.holdings._valuation import Valuer
     from equicast.models import Goal, GoalProgress, GoalSource
 
 
@@ -115,3 +115,11 @@ class Goals:
         An active goal that has reached its target is recorded as achieved.
         """
         return self._store._all_progress(self._scope.id, valuer)
+
+    def progress_of(self, goal_id: int, valuer: Valuer) -> GoalProgress:
+        """Return one goal's progress at the valuer's prices, valuing only what it draws on.
+
+        Raises:
+            UnknownGoalError: If the user has no goal with this id.
+        """
+        return self._store._goal_progress(self._scope.id, goal_id, valuer)

@@ -50,7 +50,7 @@ class HoldingRepository:
         with self._database.session() as session:
             session.add(holding)
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise HoldingExistsError("this account already holds this ticker") from None
             return _row(holding)
@@ -124,7 +124,7 @@ class HoldingRepository:
             if holding is not None:
                 holding.delisted = delisted
                 holding.delisted_checked = checked
-                session.commit()
+                session.flush()
 
     def set_details(
         self, account_id: int, ticker: str, name: str, exchange: str, kind: str, website: str
@@ -143,7 +143,7 @@ class HoldingRepository:
             if holding is not None and not holding.name:
                 holding.name, holding.exchange = name, exchange
                 holding.instrument_type, holding.website = kind, website
-                session.commit()
+                session.flush()
 
     def delete_for_account(self, account_id: int) -> None:
         """Remove every holding of an account."""
@@ -153,7 +153,6 @@ class HoldingRepository:
 
         with self._database.session() as session:
             session.execute(delete(HoldingTable).where(HoldingTable.account_id == account_id))
-            session.commit()
 
     def delete(self, account_id: int, ticker: str) -> bool:
         """Remove a holding kept directly in an account, with its trades.
@@ -177,5 +176,5 @@ class HoldingRepository:
                     HoldingTable.account_id == account_id, HoldingTable.ticker == ticker
                 )
             )
-            session.commit()
+            session.flush()
             return int(getattr(result, "rowcount", 0)) > 0

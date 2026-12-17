@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
 from equicast.errors import UnknownAccountError
+from equicast.holdings._store import _HoldingStore
 from equicast.market import PriceBar, Snapshot
 from equicast.users._store._store import _UserStore
 
@@ -144,7 +144,7 @@ def test_a_failed_batch_falls_back_to_the_history_check(
 
 
 def test_symbols_are_asked_in_batches(monkeypatch: pytest.MonkeyPatch) -> None:
-    from equicast import _delisting
+    from equicast.holdings import _delisting
 
     monkeypatch.setattr(_delisting, "_BATCH", 2)
     asked: list[list[str]] = []
@@ -159,7 +159,7 @@ def test_symbols_are_asked_in_batches(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_holdings_without_a_name_are_filled_in(setup: tuple[_HoldingStore, int, int]) -> None:
-    from equicast._holding_details import _fill_details
+    from equicast.holdings._details import _fill_details
 
     store, user, account = setup
     asked: list[str] = []
@@ -181,7 +181,7 @@ def test_holdings_without_a_name_are_filled_in(setup: tuple[_HoldingStore, int, 
 
 
 def test_filling_in_never_replaces_a_name(setup: tuple[_HoldingStore, int, int]) -> None:
-    from equicast._holding_details import _fill_details
+    from equicast.holdings._details import _fill_details
 
     store, user, account = setup
     _fill_details(store, user, account, lambda t: ("First", "", "", ""))

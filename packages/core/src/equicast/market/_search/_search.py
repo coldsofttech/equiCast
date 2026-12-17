@@ -9,7 +9,7 @@ from equicast.market._search._finding import _FindingPart
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.market import (
         CompanyProfile,
         InstrumentDetails,

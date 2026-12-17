@@ -10,9 +10,9 @@ from equicast import (
     DuplicateImportError,
 )
 from equicast._db import Database
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
+from equicast.holdings._store import _HoldingStore
 from equicast.imports import (
     ImportParseError,
     InvalidRow,

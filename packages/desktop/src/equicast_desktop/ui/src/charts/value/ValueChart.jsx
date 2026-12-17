@@ -22,6 +22,8 @@ import {
   toBars,
   toIntradayBars,
 } from '../price/helpers/priceSeries.js';
+import { ChartSkeleton } from './helpers/ChartSkeleton.jsx';
+import { useOnSettled } from '../../hooks/useOnSettled.js';
 import { useSeries } from './helpers/useSeries.js';
 import { useValueCompare } from './helpers/useValueCompare.js';
 import { ValueComparePicker } from './helpers/ValueComparePicker.jsx';
@@ -46,6 +48,7 @@ const NO_BARS = /** @type {import('../price/helpers/priceSeries.js').Bar[]} */ (
  * @param {(id: string) => Promise<any>} [props.loadCompare] Loads the daily history of a comparison.
  * @param {number} [props.refreshMinutes] Minutes between intraday reloads.
  * @param {string} [props.defaultPeriod] The period shown first; the full range when the history is shorter.
+ * @param {() => void} [props.onSettled] Called once the daily history has arrived or failed.
  */
 export function ValueChart({
   name,
@@ -57,8 +60,10 @@ export function ValueChart({
   loadCompare,
   refreshMinutes = 5,
   defaultPeriod = 'MAX',
+  onSettled,
 }) {
-  const { bars, error } = useSeries(loadDaily, toBars);
+  const { bars, error, pricing, waiting } = useSeries(loadDaily, toBars);
+  useOnSettled({ bars, error }, onSettled);
   const [mode, setMode] = useState('Line');
   const [chosenPeriod, setPeriod] = useState(defaultPeriod);
   const { compare, setCompare, compareSeries } = useValueCompare(loadCompare);
@@ -154,20 +159,18 @@ export function ValueChart({
       </section>
     );
   }
-  if (!bars) {
-    return (
-      <section className="chart-card" aria-busy="true">
-        <div role="status">
-          <span className="visually-hidden">Loading chart…</span>
-          <span className="chart-skeleton" />
-        </div>
-      </section>
-    );
+  // Nothing to draw yet: the prices are still being fetched in the background.
+  if (!bars || (pricing && visible.length === 0)) {
+    return <ChartSkeleton />;
   }
   if (visible.length === 0) {
     return (
       <section className="chart-card">
-        <p className="muted">No value history yet.</p>
+        <p className="muted">
+          {waiting
+            ? 'Prices are still being fetched, so the chart will fill in soon.'
+            : 'No value history yet.'}
+        </p>
       </section>
     );
   }

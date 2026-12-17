@@ -92,8 +92,8 @@ class _ImportStore(_PreviewPart):
                 not the account's.
             DuplicateImportError: If the file was already imported into the account.
         """
-        from equicast._isin_lookup import _described
         from equicast.errors._base import ValidationError
+        from equicast.imports._isin_lookup import _described
         from equicast.imports._trades_plan import _mapping_source, _positions, _with_symbols
         from equicast.imports._types import _POSITIONS_REFUSED, ImportResult
         from equicast.integrations import PROVIDERS

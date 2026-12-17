@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from equicast import _addons, benchmark_available, benchmark_history
+from equicast import benchmark_available, benchmark_history
+from equicast._addons import _loader as _addons
 
 if TYPE_CHECKING:
     from collections.abc import Callable

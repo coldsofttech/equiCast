@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import config from '../../../config/config.js';
+import { useRefreshSignal } from '../../../hooks/refreshSignal.js';
 
 const RETRY_MS = config.polling.pricesRetryMs;
 const MAX_RETRIES = config.polling.pricesMaxRetries;
@@ -13,7 +14,8 @@ const MAX_RETRIES = config.polling.pricesMaxRetries;
  * Loads figures that come from stored prices, and asks again every few seconds while some price is
  * still unknown (`unpriced_count` above zero), because the prices are fetched in the background.
  * After a number of answers that still lack a price it stops and reports `gaveUp`, so a holding
- * that never gets a price does not keep the page loading. A refresh that fails keeps what is shown.
+ * that never gets a price does not keep the page loading. The page's refresh signal asks again,
+ * quietly, whatever happened before. A refresh that fails keeps what is shown.
  *
  * @template {{ unpriced_count: number }} T
  * @param {number} accountId
@@ -22,6 +24,7 @@ const MAX_RETRIES = config.polling.pricesMaxRetries;
  */
 export function usePricedFetch(accountId, load) {
   const [state, setState] = useState({ id: accountId, data: null, error: '', gaveUp: false });
+  const refresh = useRefreshSignal();
   useEffect(() => {
     let alive = true;
     let timer = 0;
@@ -53,7 +56,7 @@ export function usePricedFetch(accountId, load) {
       alive = false;
       window.clearTimeout(timer);
     };
-  }, [accountId, load]);
+  }, [accountId, load, refresh]);
   // An answer kept for another account is stale, so it counts as still loading.
   return state.id === accountId ? state : { data: null, error: '', gaveUp: false };
 }

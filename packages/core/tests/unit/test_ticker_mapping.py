@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from equicast._isin_lookup import _Search
 from equicast._security import _passwords as password_module
-from equicast._symbol_guess import _guess
-from equicast._ticker_mapping import ImportInstrument, TickerMapper
 from equicast.errors import UnknownTickerMappingError, ValidationError
+from equicast.imports._isin_lookup import _Search
+from equicast.imports._symbol_guess import _guess
+from equicast.imports._ticker_mapping import ImportInstrument, TickerMapper
 from equicast.users._store._store import _UserStore
 
 

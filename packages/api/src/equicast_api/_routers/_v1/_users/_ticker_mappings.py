@@ -1,18 +1,16 @@
 """Ticker mappings, served under ``/api/v1/users/me/ticker-mappings``."""
 
-from functools import lru_cache
 from typing import TYPE_CHECKING, Annotated, Any
 
 from equicast import TickerMapper
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from equicast_api._routers._v1._ids import MappingId
+from equicast_api._routers._v1._users._stores import cached_store, store_dependency
 from equicast_api._schemas._v1 import TickerMappingResponse, TickerMappingUpdate
-from equicast_api._sessions import CurrentSession, Equi
+from equicast_api._sessions import CurrentSession
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from equicast.models import TickerMappingRow
 
 router = APIRouter(prefix="/users/me/ticker-mappings", tags=["ticker-mappings"])
@@ -22,14 +20,8 @@ _NOT_FOUND: dict[int | str, dict[str, Any]] = {
 }
 
 
-@lru_cache
-def _mapper_at(path: Path) -> TickerMapper:
-    return TickerMapper(path)
-
-
-def _get_ticker_mapper(equicast: Equi) -> TickerMapper:
-    """Return the ticker mapper for the equiCast database in use."""
-    return _mapper_at(equicast.path)
+_mapper_at = cached_store(TickerMapper)
+_get_ticker_mapper = store_dependency(_mapper_at)
 
 
 _Mapper = Annotated[TickerMapper, Depends(_get_ticker_mapper)]

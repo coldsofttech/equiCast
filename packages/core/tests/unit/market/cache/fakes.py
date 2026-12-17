@@ -94,11 +94,11 @@ class FakeProvider:
         return self._call("icon", website)  # type: ignore[no-any-return]
 
 
-DAY = date.today()
-BAR = PriceBar(DAY, 1.0, 2.0, 0.5, 1.5, 100.0)
+TODAY = date.today()
+BAR = PriceBar(TODAY, 1.0, 2.0, 0.5, 1.5, 100.0)
 ARTICLE = NewsArticle("T", "P", "https://x.example", datetime(2026, 3, 1, 12))
-DIVIDEND = Dividend(DAY, 0.5)
-EVENT = EarningsEvent(DAY, 1.0)
+DIVIDEND = Dividend(TODAY, 0.5)
+EVENT = EarningsEvent(TODAY, 1.0)
 INSTRUMENT = Instrument("AAPL", "Apple Inc.")
 
 

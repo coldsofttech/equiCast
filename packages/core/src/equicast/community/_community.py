@@ -66,8 +66,8 @@ class CommunityList[T]:
         """
         import json
         from urllib.error import HTTPError, URLError
-        from urllib.request import Request, urlopen
 
+        from equicast._files import _http_get
         from equicast._logs import _logger
 
         with self._lock:
@@ -76,10 +76,7 @@ class CommunityList[T]:
             if etag := (stored or {}).get("etag"):
                 headers["If-None-Match"] = str(etag)
             try:
-                request = Request(self._url, headers=headers)  # noqa: S310 - fixed https address
-                with urlopen(request, timeout=self._timeout) as response:  # noqa: S310
-                    body = response.read(self._max_bytes + 1)
-                    etag = response.headers.get("ETag")
+                body, _, etag = _http_get(self._url, self._timeout, self._max_bytes + 1, headers)
                 if len(body) > self._max_bytes:
                     _logger.warning("community list %s is too large; keeping the old one", self.KEY)
                     return False
@@ -104,15 +101,11 @@ class CommunityList[T]:
         return data if isinstance(data, dict) else None
 
     def _write(self, payload: dict[str, Any]) -> None:
-        import json
-
+        from equicast._files import _write_json_atomic
         from equicast._logs import _logger
 
-        temp = self._path.with_suffix(".tmp")
         try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
-            temp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-            temp.replace(self._path)
+            _write_json_atomic(self._path, payload)
         except OSError:
             _logger.warning("could not save the community list to %s", self._path, exc_info=True)
             return

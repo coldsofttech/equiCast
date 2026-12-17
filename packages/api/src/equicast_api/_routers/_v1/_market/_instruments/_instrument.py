@@ -1,10 +1,10 @@
 """Instrument details and company profile."""
 
-from typing import Annotated
-
-from fastapi import APIRouter, HTTPException, Path, status
+from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market, icon_url
+from equicast_api._routers._v1._market._market_errors import market_errors
+from equicast_api._routers._v1._market._params import Symbol
 from equicast_api._schemas._v1 import InstrumentDetailsResponse, ProfileResponse
 
 router = APIRouter()
@@ -20,17 +20,11 @@ router = APIRouter()
 )
 def get_instrument(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> InstrumentDetailsResponse:
     """Return the details of one instrument, such as its exchange, ISIN and tax domicile."""
-    from equicast.errors import MarketDataError
-
-    try:
+    with market_errors():
         found = market.details(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no instrument with this symbol")
     return InstrumentDetailsResponse(
@@ -55,19 +49,13 @@ def get_instrument(
 )
 def get_instrument_profile(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> ProfileResponse:
     """Return what the vendor says about the company: description, sector, address, CEO."""
-    from equicast.errors import MarketDataError
-
     from equicast_api._schemas._v1 import OfficerResponse
 
-    try:
+    with market_errors():
         found = market.profile(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no instrument with this symbol")
     return ProfileResponse(

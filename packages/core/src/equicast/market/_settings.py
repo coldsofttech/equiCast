@@ -14,6 +14,7 @@ _COMPRESS_FROM: int = _CONFIG["cache"]["compress_from"]
 _COMPRESSION_LEVEL: int = _CONFIG["cache"]["compression_level"]
 
 _TIMEOUT_SECONDS: float = _CONFIG["http"]["timeout_seconds"]
+_IMAGE_USER_AGENT: str = _CONFIG["http"]["image_user_agent"]
 
 _FAVICON_URL: str = _CONFIG["icons"]["favicon_url"]
 _MAX_ICON_BYTES: int = _CONFIG["icons"]["max_bytes"]
@@ -70,3 +71,4 @@ class CacheTtls:
     fund_holdings: float = _TTL["fund_holdings"]
     icon: float = _TTL["icon"]
     icon_missing: float = _TTL["icon_missing"]
+    missing: float = _TTL["missing"]

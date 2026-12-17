@@ -14,8 +14,8 @@ from equicast import (
     UnknownAccountError,
     ValidationError,
 )
-from equicast._holdings import _HoldingStore
 from equicast.accounts._store import _AccountStore
+from equicast.holdings._store import _HoldingStore
 from equicast.pies._store._store import _PieStore
 from equicast.users._store._store import _UserStore
 

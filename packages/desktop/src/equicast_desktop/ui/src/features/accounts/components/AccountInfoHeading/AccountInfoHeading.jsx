@@ -1,14 +1,18 @@
 import '../PieHeading/PieHeading.css';
 import { Icon } from '../../../../icons/Icon.jsx';
+import { TodayChange } from '../TodayChange/TodayChange.jsx';
 
 /**
  * An account's icon, name, type and vendor chips and description, with its actions on the right.
  *
  * @param {object} props
  * @param {import('../../hooks/useAccountInfo.js').AccountInfo} props.info
+ * @param {import('../../hooks/useAccountToday.js').AccountToday | null} props.today Today's change.
+ * @param {boolean} props.hidden Whether balances are hidden.
+ * @param {(amount: number) => string} props.money
  * @param {import('react').ReactNode} [props.children] The action buttons.
  */
-export function AccountInfoHeading({ info, children }) {
+export function AccountInfoHeading({ info, today, hidden, money, children }) {
   return (
     <div className="page-heading">
       <div className="account-card-summary">
@@ -29,7 +33,10 @@ export function AccountInfoHeading({ info, children }) {
           )}
         </div>
       </div>
-      <div className="pie-heading-side">{children}</div>
+      <div className="pie-heading-side">
+        <TodayChange today={today} hidden={hidden} money={money} />
+        {children}
+      </div>
     </div>
   );
 }

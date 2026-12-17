@@ -8,8 +8,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from equicast._db._database import Database
-    from equicast._valuation import Valuer
     from equicast.goals._progress import _Key
+    from equicast.holdings._valuation import Valuer
 
 
 class _WorthPart:

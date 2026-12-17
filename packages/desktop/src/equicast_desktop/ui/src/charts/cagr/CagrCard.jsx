@@ -2,11 +2,15 @@ import './CagrCard.css';
 import { useEffect, useMemo, useState } from 'react';
 import { getCagr } from '../../api/instruments/index.js';
 import config from '../../config/config.js';
+import { useRefreshSignal } from '../../hooks/refreshSignal.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
 const PERIODS = config.charts.cagr.periods;
 
 const COUNT_MS = config.charts.countMs;
+
+const RETRY_MS = config.polling.pricesRetryMs;
+const MAX_RETRIES = config.polling.pricesMaxRetries;
 
 /** @param {number} value */
 function percent(value) {
@@ -65,8 +69,11 @@ function Figure({ value, active, delay, className }) {
  * `load` replaces the instrument lookup for a symbol with another source of rates, such as a pie's;
  * keep it stable (memoised), since a new one reloads the card.
  *
+ * While `ready` is false it waits, showing the loading state, so it can load after the price chart.
+ *
  * @param {{ symbol: string, priceOnly?: boolean, income?: string, rateChange?: boolean,
- *   load?: () => Promise<{cagr: Record<number, number | null>}>, note?: string }} props
+ *   load?: () => Promise<{cagr: Record<number, number | null>, pending?: boolean}>, note?: string,
+ *   ready?: boolean }} props
  */
 export function CagrCard({
   symbol,
@@ -75,11 +82,13 @@ export function CagrCard({
   rateChange = false,
   load: loadRates,
   note,
+  ready = true,
 }) {
   const load = useMemo(() => loadRates ?? (() => getCagr(symbol)), [loadRates, symbol]);
   /** @type {[{ symbol: string | null, rates: Record<number, number | null> | null, error: string }, Function]} */
   const [result, setResult] = useState({ symbol: null, rates: null, error: '' });
   const [revealedFor, setRevealedFor] = useState(/** @type {string | null} */ (null));
+  const refresh = useRefreshSignal();
 
   // Results are keyed by symbol, so a symbol change shows the loading state without resetting in the effect.
   const settled = result.symbol === symbol;
@@ -88,22 +97,40 @@ export function CagrCard({
   const revealed = revealedFor === symbol;
 
   useEffect(() => {
+    if (!ready) return undefined;
     let current = true;
-    load()
-      .then((body) => {
-        if (!current) return;
-        setResult({ symbol, rates: body.cagr, error: '' });
-        requestAnimationFrame(() => {
-          if (current) setRevealedFor(symbol);
+    let timer = 0;
+    let tries = 0;
+    // The history may not be stored yet (`pending`); it is fetched in the background, so ask again.
+    const run = () =>
+      load()
+        .then((body) => {
+          if (!current) return;
+          if (body.pending && (tries += 1) < MAX_RETRIES) {
+            timer = window.setTimeout(run, RETRY_MS);
+            return;
+          }
+          setResult({ symbol, rates: body.pending ? {} : body.cagr, error: '' });
+          requestAnimationFrame(() => {
+            if (current) setRevealedFor(symbol);
+          });
+        })
+        .catch((err) => {
+          // A failed refresh keeps the rates already shown.
+          if (current) {
+            setResult((was) =>
+              was.symbol === symbol && was.rates
+                ? was
+                : { symbol, rates: null, error: err.message },
+            );
+          }
         });
-      })
-      .catch((err) => {
-        if (current) setResult({ symbol, rates: null, error: err.message });
-      });
+    run();
     return () => {
       current = false;
+      window.clearTimeout(timer);
     };
-  }, [symbol, load]);
+  }, [symbol, load, ready, refresh]);
 
   const rows = rates
     ? PERIODS.flatMap((years) => {

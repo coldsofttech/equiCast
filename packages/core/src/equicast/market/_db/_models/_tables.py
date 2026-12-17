@@ -29,13 +29,13 @@ class _PriceTable(_Base):
 
 
 class _DailyBarTable(_Base):
-    """One day's bar of a symbol; ``day`` counts days since 1970-01-01."""
+    """One day's bar of a symbol; ``day_number`` counts days since 1970-01-01."""
 
     __tablename__ = "bars_daily"
-    __table_args__ = {"sqlite_with_rowid": False}
+    __table_args__ = {"sqlite_with_rowid": False}  # noqa: RUF012
 
     symbol: Mapped[str] = mapped_column(String, primary_key=True)
-    day: Mapped[int] = mapped_column(Integer, primary_key=True)
+    day_number: Mapped[int] = mapped_column(Integer, primary_key=True)
     open: Mapped[float | None] = mapped_column(Float)
     high: Mapped[float | None] = mapped_column(Float)
     low: Mapped[float | None] = mapped_column(Float)
@@ -44,14 +44,14 @@ class _DailyBarTable(_Base):
 
 
 class _IntradayBarTable(_Base):
-    """One intraday bar; ``interval`` is ``5m`` or ``1h`` and ``at`` is in Unix seconds."""
+    """One intraday bar; ``interval`` is ``5m`` or ``1h`` and ``at_epoch_s`` is in Unix seconds."""
 
     __tablename__ = "bars_intraday"
-    __table_args__ = {"sqlite_with_rowid": False}
+    __table_args__ = {"sqlite_with_rowid": False}  # noqa: RUF012
 
     symbol: Mapped[str] = mapped_column(String, primary_key=True)
     interval: Mapped[str] = mapped_column(String, primary_key=True)
-    at: Mapped[int] = mapped_column(Integer, primary_key=True)
+    at_epoch_s: Mapped[int] = mapped_column(Integer, primary_key=True)
     open: Mapped[float | None] = mapped_column(Float)
     high: Mapped[float | None] = mapped_column(Float)
     low: Mapped[float | None] = mapped_column(Float)
@@ -143,3 +143,14 @@ class _IconTable(_Base):
     found: Mapped[bool] = mapped_column(Boolean, default=True)
     fetched_at: Mapped[float] = mapped_column(Float)
     expires_at: Mapped[float] = mapped_column(Float)
+
+
+class _FundHoldingsTable(_Base):
+    """What an ETF or fund holds, kept so sector allocation can look through it."""
+
+    __tablename__ = "fund_holdings"
+
+    symbol: Mapped[str] = mapped_column(String, primary_key=True)
+    holdings: Mapped[str] = mapped_column(String, default="{}")  # JSON of FundHoldings
+    as_of: Mapped[str] = mapped_column(String, default="")
+    fetched_at: Mapped[str] = mapped_column(String)

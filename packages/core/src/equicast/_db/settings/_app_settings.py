@@ -32,4 +32,3 @@ class AppSettingsRepository:
                 session.add(AppSettingTable(key=key, value=value))
             else:
                 row.value = value
-            session.commit()

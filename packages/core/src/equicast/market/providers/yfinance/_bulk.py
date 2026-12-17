@@ -104,6 +104,7 @@ def _load_fund_facts(symbol: str) -> FundFacts:
         expense_ratio=None if cost is None else round(cost * 100, 4),
         inception=launched,
         beta=beta,
+        net_assets=_number((stats.get("totalAssets") or {}).get("raw")),
     )
 
 
@@ -111,7 +112,9 @@ def _at(values: Any, index: int) -> float | None:
     if not isinstance(values, list) or index >= len(values):
         return None
     value = values[index]
-    return float(value) if isinstance(value, int | float) and value == value else None
+    from math import isnan
+
+    return float(value) if isinstance(value, int | float) and not isnan(value) else None
 
 
 def _load_recent_history(symbol: str, years: int = 1) -> list[PriceBar]:

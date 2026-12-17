@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from equicast.market.providers.yfinance._guard import _lookup_errors
+
 if TYPE_CHECKING:
     from equicast.market import MarketEvent
 
@@ -17,7 +19,7 @@ def _quote_type(ticker: Any) -> str:
     """Return Yahoo's quote type of the ticker; an unreachable lookup gives an empty one."""
     try:
         return str((ticker.info or {}).get("quoteType") or "").upper()
-    except Exception:
+    except _lookup_errors():
         return ""
 
 

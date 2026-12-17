@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from equicast._db import PieHoldingRow
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
 from equicast.errors import (
@@ -17,6 +16,7 @@ from equicast.errors import (
     UnknownPieError,
     ValidationError,
 )
+from equicast.holdings._store import _HoldingStore
 from equicast.pies._mapping import _holdings_from_rows
 from equicast.pies._store._store import _PieStore
 from equicast.pies._validation import _validate_allocations

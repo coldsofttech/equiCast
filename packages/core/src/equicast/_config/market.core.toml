@@ -72,6 +72,7 @@ ex_dividend = 86_400
 market_open = 60
 icon = 2_592_000
 icon_missing = 86_400
+missing = 86_400
 
 # Search size when the caller gives none.
 [market_defaults]
@@ -117,6 +118,8 @@ intraday_5m_minutes = 15
 intraday_1h_minutes = 60
 instrument_days = 30
 profile_days = 7
+fund_facts_days = 30
+fund_holdings_days = 7
 icon_days = 30
 fundamentals_days = 1
 dividends_days = 1

@@ -29,6 +29,9 @@ class AccountInfoResponse(BaseModel):
     account_type: str
     vendor: str = ""
     icon: str | None = None
+    has_transactions: bool = Field(
+        default=False, description="Whether the account has at least one transaction."
+    )
 
 
 class AccountResponse(BaseModel):

@@ -1,30 +1,34 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { logout } from './api/auth/index.js';
 import { endSession, onSessionExpired } from './api/core/index.js';
 import { getRecovery } from './api/users/index.js';
 import { useTheme } from './hooks/useTheme.js';
+import {
+  AccountDetail,
+  PieDetail,
+  Accounts,
+  Help,
+  GlobalSettings,
+  LicensePlans,
+  SignedInSettings,
+  Goals,
+  GoalDetail,
+  Dashboard,
+  HoldingDetail,
+  Profile,
+  Screener,
+  Watchlists,
+  RecoverySetup,
+  Import,
+  ImportReview,
+  Settings,
+} from './appPages.js';
+import { PageLoading } from './shared/components/PageLoading/PageLoading.jsx';
 import { Dock } from './shared/components/Dock/Dock.jsx';
 import { LicenseProvider } from './shared/components/LicenseProvider/LicenseProvider.jsx';
-import { AccountInfo } from './features/accounts/pages/AccountInfo/AccountInfo.jsx';
-import { PieDetail } from './features/accounts/pages/PieDetail/PieDetail.jsx';
-import { Accounts } from './features/accounts/pages/Accounts/Accounts.jsx';
-import { Help } from './features/help/pages/Help/Help.jsx';
-import { GlobalSettings } from './features/settings/pages/GlobalSettings/GlobalSettings.jsx';
-import { LicensePlans } from './features/settings/pages/LicensePlans/LicensePlans.jsx';
-import { SignedInSettings } from './features/settings/pages/SignedInSettings/SignedInSettings.jsx';
-import { Goals } from './features/goals/pages/Goals/Goals.jsx';
-import { GoalDetail } from './features/goals/pages/GoalDetail/GoalDetail.jsx';
-import { Dashboard } from './features/dashboard/pages/Dashboard/Dashboard.jsx';
-import { HoldingDetail } from './features/holdings/pages/HoldingDetail/HoldingDetail.jsx';
+import { AccountRefresh } from './features/accounts/components/AccountRefresh/AccountRefresh.jsx';
 import { Login } from './features/auth/pages/Login/Login.jsx';
-import { Profile } from './features/profile/pages/Profile/Profile.jsx';
-import { Screener } from './features/screener/pages/Screener/Screener.jsx';
-import { Watchlists } from './features/watchlists/pages/Watchlists/Watchlists.jsx';
-import { RecoverySetup } from './features/auth/pages/RecoverySetup/RecoverySetup.jsx';
-import { Import } from './features/accounts/pages/Import/Import.jsx';
-import { ImportReview } from './features/accounts/pages/ImportReview/ImportReview.jsx';
-import { Settings } from './features/settings/pages/Settings/Settings.jsx';
 
 /** @typedef {import('./features/profile/pages/Profile/Profile.jsx').ProfileUser & { currency: string }} AppUser */
 
@@ -70,7 +74,9 @@ export function App() {
   if (!user && appSettingsOpen) {
     return (
       <main className="page">
-        <GlobalSettings onBack={() => setAppSettingsOpen(false)} />
+        <Suspense fallback={<PageLoading label="Loading" />}>
+          <GlobalSettings onBack={() => setAppSettingsOpen(false)} />
+        </Suspense>
       </main>
     );
   }
@@ -104,63 +110,69 @@ export function App() {
           }}
         />
         <main className="page">
-          {!hasRecovery ? (
-            <RecoverySetup onDone={() => setHasRecovery(true)} />
-          ) : (
-            <Routes>
-              <Route
-                path="/dashboard"
-                element={<Dashboard user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route
-                path="/accounts"
-                element={<Accounts user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route
-                path="/accounts/:accountId"
-                element={<AccountInfo user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route
-                path="/accounts/:accountId/pies/:pieId"
-                element={<PieDetail user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route
-                path="/holdings/:symbol"
-                element={<HoldingDetail user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
-              <Route
-                path="/goals"
-                element={<Goals user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route
-                path="/goals/:goalId"
-                element={<GoalDetail user={user} balancesHidden={balancesHidden} />}
-              />
-              <Route path="/watchlists" element={<Watchlists />} />
-              <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
-              <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />
-              <Route path="/app-settings" element={<SignedInSettings />} />
-              <Route path="/app-settings/plans" element={<LicensePlans />} />
-              <Route
-                path="/profile"
-                element={
-                  <Profile
-                    user={user}
-                    onSaved={(updated) =>
-                      setUser((current) => current && { ...current, ...updated })
-                    }
-                    onDeleted={() => setUser(null)}
-                  />
-                }
-              />
-              <Route path="/import" element={<Import user={user} />} />
-              <Route path="/import/review" element={<ImportReview user={user} />} />
-              <Route path="/settings" element={<Settings user={user} onSaved={setUser} />} />
-              <Route path="/help" element={<Help />} />
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
-          )}
+          <Suspense fallback={<PageLoading label="Loading" />}>
+            {!hasRecovery ? (
+              <RecoverySetup onDone={() => setHasRecovery(true)} />
+            ) : (
+              <Routes>
+                <Route
+                  path="/dashboard"
+                  element={<Dashboard user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route
+                  path="/accounts"
+                  element={<Accounts user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route
+                  path="/accounts/:accountId"
+                  element={
+                    <AccountRefresh>
+                      <AccountDetail user={user} balancesHidden={balancesHidden} />
+                    </AccountRefresh>
+                  }
+                />
+                <Route
+                  path="/accounts/:accountId/pies/:pieId"
+                  element={<PieDetail user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route
+                  path="/holdings/:symbol"
+                  element={<HoldingDetail user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route path="/screener" element={<Screener user={user} onSaved={setUser} />} />
+                <Route
+                  path="/goals"
+                  element={<Goals user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route
+                  path="/goals/:goalId"
+                  element={<GoalDetail user={user} balancesHidden={balancesHidden} />}
+                />
+                <Route path="/watchlists" element={<Watchlists />} />
+                <Route path="/watchlists/:watchlistId" element={<Watchlists />} />
+                <Route path="/watchlists/built-in/:builtInKey" element={<Watchlists />} />
+                <Route path="/app-settings" element={<SignedInSettings />} />
+                <Route path="/app-settings/plans" element={<LicensePlans />} />
+                <Route
+                  path="/profile"
+                  element={
+                    <Profile
+                      user={user}
+                      onSaved={(updated) =>
+                        setUser((current) => current && { ...current, ...updated })
+                      }
+                      onDeleted={() => setUser(null)}
+                    />
+                  }
+                />
+                <Route path="/import" element={<Import user={user} />} />
+                <Route path="/import/review" element={<ImportReview user={user} />} />
+                <Route path="/settings" element={<Settings user={user} onSaved={setUser} />} />
+                <Route path="/help" element={<Help />} />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            )}
+          </Suspense>
         </main>
       </HashRouter>
     </LicenseProvider>

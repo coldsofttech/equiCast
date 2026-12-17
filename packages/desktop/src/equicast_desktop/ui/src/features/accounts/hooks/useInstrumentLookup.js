@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { getInstrument } from '../../../api/instruments/index.js';
+import config from '../../../config/config.js';
 
 /**
  * @typedef {Record<string, { name: string, icon_url: string, instrument_type: string }>}
@@ -35,7 +36,7 @@ export function useInstrumentLookup(holdings, instruments, setInstruments) {
         return await getInstrument(symbol);
       } catch (err) {
         if (attempts <= 1 || !mounted.current) throw err;
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise((resolve) => setTimeout(resolve, config.accounts.lookupRetryMs));
         return lookup(symbol, attempts - 1);
       }
     };

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from equicast.market.providers.yfinance._guard import _lookup_errors, _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import Fundamentals
 
@@ -22,7 +24,7 @@ def _dividends_last_year(ticker: Any) -> int:
         payments = ticker.dividends
         since = pandas.Timestamp.now(tz=payments.index.tz) - pandas.DateOffset(years=1)
         return int((payments.index >= since).sum())
-    except Exception:
+    except _lookup_errors():
         return 0
 
 
@@ -34,15 +36,12 @@ def _load_fundamentals(symbol: str) -> Fundamentals | None:
     """
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
     from equicast.market import Fundamentals
     from equicast.market._values import _number
 
-    try:
+    with _vendor_call("could not load the figures from Yahoo Finance"):
         ticker = yfinance.Ticker(symbol)
         info: dict[str, Any] = ticker.info or {}
-    except Exception as exc:
-        raise MarketDataError("could not load the figures from Yahoo Finance") from exc
     if not info.get("quoteType"):
         return None
     return Fundamentals(

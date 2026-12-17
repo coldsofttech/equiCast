@@ -35,8 +35,8 @@ def _fetch_favicon(website: str) -> bytes | None:
         MarketDataError: If the icon service cannot be reached.
     """
     from urllib.parse import quote
-    from urllib.request import urlopen
 
+    from equicast._files import _http_get
     from equicast.errors._market import MarketDataError
     from equicast.market._logs import _logger
     from equicast.market._settings import _FAVICON_URL, _MAX_ICON_BYTES, _TIMEOUT_SECONDS
@@ -48,8 +48,7 @@ def _fetch_favicon(website: str) -> bytes | None:
     try:
         # The scheme and host are fixed and the domain is validated, so this cannot be pointed
         # at another address.
-        with urlopen(url, timeout=_TIMEOUT_SECONDS) as reply:  # noqa: S310
-            return bytes(reply.read(_MAX_ICON_BYTES)) or None
+        return _http_get(url, _TIMEOUT_SECONDS, _MAX_ICON_BYTES)[0] or None
     except OSError as exc:
         _logger.warning("could not fetch the icon for %s: %s", domain, exc)
         raise MarketDataError("could not fetch the company icon") from exc

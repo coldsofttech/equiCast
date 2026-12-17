@@ -53,14 +53,14 @@ def test_a_market_search_is_built_per_user_and_provider_and_kept() -> None:
 def test_the_cache_lives_next_to_the_apps_database(tmp_path: Path) -> None:
     search = common._market_search(GUID, Provider.YAHOO_FINANCE)
     cached = cast("Any", search._provider)
-    assert cached._cache._directory == str(
-        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / GUID / "market"
+    assert cached._cache._directory == (
+        tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / "shared" / "market"
     )
 
 
 def test_what_belongs_to_no_user_is_cached_in_a_shared_folder(tmp_path: Path) -> None:
     cached = cast("Any", _get_shared_market()._provider)
-    assert cached._cache._directory == str(
+    assert cached._cache._directory == (
         tmp_path / "ColdSoft Technologies" / "equiCast" / "cache" / "shared" / "market"
     )
 

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
     from typing import IO, Any
 
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.integrations import (
         AveragePriceRow,
         CorporateAction,

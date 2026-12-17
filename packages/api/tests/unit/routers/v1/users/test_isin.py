@@ -31,10 +31,11 @@ def issue(report_url: str) -> dict[str, str]:
 
 
 def test_the_dependency_builds_one_store_per_database(tmp_path: Path) -> None:
-    module._isin_store_at.cache_clear()
+    store_at: Any = module._isin_store_at
+    store_at.cache_clear()
     path = tmp_path / "one.db"
-    assert module._isin_store_at(path) is module._isin_store_at(path)
-    module._isin_store_at.cache_clear()
+    assert store_at(path) is store_at(path)
+    store_at.cache_clear()
 
 
 def test_the_users_own_isin_wins(client: TestClient, stores: SimpleNamespace, market: Any) -> None:

@@ -7,7 +7,7 @@ from typing import Any
 import equicast.risk
 import pytest
 from equicast import EquiCast
-from equicast.market import InstrumentDetails, PriceBar, Snapshot
+from equicast.market import PriceBar, Quote
 from fastapi.testclient import TestClient
 
 BASE = "/api/v1/users/me/accounts"
@@ -32,18 +32,33 @@ def ids(client: TestClient, make_user, equicast: EquiCast) -> tuple[int, int]:  
     return int(account["id"]), int(pie["id"])
 
 
-def _priced(market: Any, currency: str = "") -> None:
+def _priced(market: Any, monkeypatch: pytest.MonkeyPatch, currency: str = "") -> None:
+    """Price AAPL live, and store its kind, price and weekly bars in the market database."""
+    from equicast_api import _market_sync
+
     market.results["quote"] = SimpleNamespace(price=7.0, currency="")
-    market.results["details"] = InstrumentDetails("AAPL", "Apple", quote_type="EQUITY")
-    market.results["snapshots"] = [Snapshot("AAPL", currency=currency)]
-    market.results["history"] = _weeks()
+    weeks = _weeks()
+    bars = {"AAPL": ([b.day.isoformat() for b in weeks], [b.close for b in weeks])}
+    quotes = {"AAPL": (Quote(7.0, None, currency), "2026-01-02T00:00:00+00:00")}
+    monkeypatch.setattr(_market_sync, "stored_quotes", lambda symbols: quotes)
+    monkeypatch.setattr(_market_sync, "stored_instruments", lambda s: {"AAPL": ("EQUITY", "Apple")})
+    monkeypatch.setattr(_market_sync, "stored_fund_categories", lambda symbols: {})
+    monkeypatch.setattr(
+        _market_sync,
+        "stored_closes",
+        lambda symbols, interval=None: {s: bars[s] for s in map(str.upper, symbols) if s in bars},
+    )
 
 
 @pytest.mark.parametrize("path", ["{0}/risk", "{0}/pies/{1}/risk"])
 def test_free_answer_has_one_level(
-    client: TestClient, ids: tuple[int, int], market: Any, path: str
+    client: TestClient,
+    ids: tuple[int, int],
+    market: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    path: str,
 ) -> None:
-    _priced(market)
+    _priced(market, monkeypatch)
     body = client.get(f"{BASE}/{path.format(*ids)}").json()
     assert body["level"] in range(1, 8)
     assert (body["total"], body["coverage"], body["unrated"]) == (14.0, 100.0, [])
@@ -57,7 +72,7 @@ def test_pro_fields_come_from_the_addon(
     market: Any,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _priced(market)
+    _priced(market, monkeypatch)
     data = {
         "composition": [{"level": 5, "value": 14.0, "share": 100.0}],
         "contributors": [{"symbol": "AAPL", "level": 5, "weight": 100.0, "contribution": 100.0}],
@@ -76,11 +91,9 @@ def test_pro_fields_come_from_the_addon(
 
 
 def test_without_an_exchange_rate_the_holding_is_unrated(
-    client: TestClient, ids: tuple[int, int], market: Any
+    client: TestClient, ids: tuple[int, int], market: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _priced(market, currency="JPY")
-    history = _weeks()
-    market.history = lambda symbol: [] if symbol.endswith("=X") else history
+    _priced(market, monkeypatch, currency="JPY")
     body = client.get(f"{BASE}/{ids[0]}/risk").json()
     assert (body["level"], body["reason"], body["coverage"]) == (None, "low_coverage", 0)
     assert body["unrated"][0]["reason"] == "no_exchange_rate"

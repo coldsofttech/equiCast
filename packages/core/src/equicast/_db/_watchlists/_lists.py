@@ -59,7 +59,7 @@ class _ListsPart:
             )
             session.add(watchlist)
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise WatchlistExistsError("you already have a watchlist with this name") from None
             return watchlist.id
@@ -84,7 +84,7 @@ class _ListsPart:
                 session.execute(
                     statement.values(name=name, description=description, icon=icon, updated_at=now)
                 )
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise WatchlistExistsError("you already have a watchlist with this name") from None
 
@@ -99,7 +99,6 @@ class _ListsPart:
                 delete(WatchlistItemTable).where(WatchlistItemTable.watchlist_id == watchlist_id)
             )
             session.execute(delete(WatchlistTable).where(WatchlistTable.id == watchlist_id))
-            session.commit()
 
     def _reorder(self, watchlist_ids: list[int]) -> None:
         """Place the watchlists in the order given."""
@@ -114,7 +113,6 @@ class _ListsPart:
                     .where(WatchlistTable.id == watchlist_id)
                     .values(position=position)
                 )
-            session.commit()
 
     def _set_default(self, user_id: int, watchlist_id: int) -> None:
         """Make this the user's one default watchlist."""
@@ -127,7 +125,6 @@ class _ListsPart:
             # Clear first: the database allows only one default per user at any moment.
             session.execute(mine.values(is_default=False))
             session.execute(mine.where(WatchlistTable.id == watchlist_id).values(is_default=True))
-            session.commit()
 
     def _set_pinned(self, watchlist_id: int, pinned: bool) -> None:
         """Pin or unpin a watchlist."""
@@ -141,4 +138,3 @@ class _ListsPart:
                 .where(WatchlistTable.id == watchlist_id)
                 .values(pinned=pinned)
             )
-            session.commit()

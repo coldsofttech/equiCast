@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
-    from equicast._valuation import Valuer, _QuoteOf
+    from equicast.holdings._valuation import Valuer, _QuoteOf
     from equicast.market import Snapshot
     from equicast.screener import ScreenerRow
     from equicast.watchlists._quote import WatchlistQuote
@@ -40,7 +40,7 @@ def watchlist_quotes(
     Raises:
         equicast.market.MarketDataError: If ``snapshots`` cannot reach the vendor.
     """
-    from equicast._valuation import Valuer
+    from equicast.holdings._valuation import Valuer
     from equicast.screener._sync._settings import BATCH_SIZE
 
     found: dict[str, Snapshot] = {}

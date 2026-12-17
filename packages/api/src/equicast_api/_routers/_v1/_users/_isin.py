@@ -1,6 +1,5 @@
 """ISINs, served under ``/api/v1/users/me/isin``, and the community list behind them."""
 
-from functools import lru_cache
 from typing import TYPE_CHECKING, Annotated
 
 from equicast import IsinStore
@@ -8,29 +7,24 @@ from equicast.market import Provider
 from fastapi import APIRouter, Depends, Header, HTTPException, Path, Query, Response, status
 
 from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._users._stores import cached_store, store_dependency
 from equicast_api._schemas._v1._users._isin import (
     CommunityRefreshResponse,
     IsinOverride,
     IsinResponse,
 )
-from equicast_api._sessions import CurrentSession, Equi
+from equicast_api._sessions import CurrentSession
 
 if TYPE_CHECKING:
-    from pathlib import Path as FilePath
+    pass
 
 router = APIRouter(tags=["isin"])
 
 _Symbol = Annotated[str, Path(max_length=20, description="Ticker.", examples=["VWRL"])]
 
 
-@lru_cache
-def _isin_store_at(path: FilePath) -> IsinStore:
-    return IsinStore(path)
-
-
-def _get_isin_store(equicast: Equi) -> IsinStore:
-    """Return the ISIN store for the equiCast database in use."""
-    return _isin_store_at(equicast.path)
+_isin_store_at = cached_store(IsinStore)
+_get_isin_store = store_dependency(_isin_store_at)
 
 
 _Isins = Annotated[IsinStore, Depends(_get_isin_store)]

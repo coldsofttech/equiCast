@@ -60,7 +60,7 @@ packages/core/src/equicast/
   integrations/     readers for CSV and Trading 212 files
   market/           re-exports of the market package
   screener/         the local securities screen: store, sync, filters and its own database
-  market/_db, _store, _sync  the shared market database and its background sync, see [market-database.md](market-database.md)
+  market/_db, _store, _sync  the shared market database and its background sync, see [Market database](market.md)
   metrics/          growth and risk measures: CAGR, volatility, Sharpe ratio, drawdown, pressure
   watchlists/       followed instruments: lists, symbols and their latest figures
   goals/            targets funded by accounts and pies, and their progress
@@ -101,6 +101,11 @@ Core adds no market data and no broker parsing of its own.
 One SQLite file per user, created and migrated on first use. Tables, queries and migrations live
 under `_db/`; callers get `equicast.errors` subclasses and `DatabaseError`, never SQLAlchemy
 errors. Passwords are hashed and a recovery phrase can be set; both live in `_security/`.
+
+## Market database
+
+`market.db` holds vendor data once, for every user on the machine, and a background sync keeps it
+fresh so screens never wait on the vendor. See [Market database](market.md).
 
 ## Settings
 

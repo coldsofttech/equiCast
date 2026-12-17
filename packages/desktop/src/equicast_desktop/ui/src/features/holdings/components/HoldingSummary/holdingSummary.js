@@ -1,4 +1,4 @@
-import { formatMoneyCompact } from '../../../../utils/format.js';
+import { formatMoneyCompact, moneyFormat } from '../../../../utils/format.js';
 
 const HIDDEN = '••••••';
 const APPROXIMATE = "Worked out at today's exchange rate, not the rate when it was bought.";
@@ -8,12 +8,7 @@ const APPROXIMATE = "Worked out at today's exchange rate, not the rate when it w
  * @returns {(amount: number) => string}
  */
 function formatter(currency) {
-  const format = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-  });
-  return (amount) => format.format(amount);
+  return moneyFormat(currency);
 }
 
 /**

@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast._ticker_mapping import ImportInstrument
     from equicast.imports._positions_plan import cost_price, split_currency
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.imports._types import (
         MAX_FILE_BYTES,
         MAX_ROWS,
@@ -63,7 +63,7 @@ __all__ = [
 _EXPORTS: dict[str, str | tuple[str, str]] = {
     "AveragePriceRow": "equicast.integrations",
     "CorporateAction": "equicast.integrations",
-    "ImportInstrument": "equicast._ticker_mapping",
+    "ImportInstrument": "equicast.imports._ticker_mapping",
     "ImportParseError": "equicast.integrations",
     "ImportPreview": "equicast.imports._types",
     "ImportProvider": "equicast.integrations",

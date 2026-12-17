@@ -188,8 +188,8 @@ def test_the_store_validates_with_the_two_validators(
 
 
 def _with_shares(world: World, quantity: float) -> int:
-    from equicast._holdings import _HoldingStore
     from equicast.accounts._store import _AccountStore
+    from equicast.holdings._store import _HoldingStore
 
     account = _AccountStore(world.path).create(world.alice, "ISA", "ISA").id
     _HoldingStore(world.path).add(world.alice, account, "AAPL", quantity=quantity, average_price=10)
@@ -235,8 +235,8 @@ def test_the_transaction_type_changes_when_nothing_is_held(world: World) -> None
 
 
 def test_another_users_shares_do_not_lock_the_transaction_type(world: World) -> None:
-    from equicast._holdings import _HoldingStore
     from equicast.accounts._store import _AccountStore
+    from equicast.holdings._store import _HoldingStore
 
     account = _AccountStore(world.path).create(world.bob, "ISA", "ISA").id
     _HoldingStore(world.path).add(world.bob, account, "AAPL", quantity=3, average_price=10)

@@ -7,7 +7,6 @@ import pytest
 
 from equicast._config import _catalog as catalog
 from equicast._config._choices import ACCOUNT_TYPE_CODES
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._mapping import _account_from_row as _account
 from equicast.accounts._store import _AccountStore
@@ -18,6 +17,7 @@ from equicast.errors import (
     UnknownUserError,
     ValidationError,
 )
+from equicast.holdings._store import _HoldingStore
 from equicast.models import Account
 from equicast.pies._store._store import _PieStore
 from equicast.users._store._store import _UserStore

@@ -10,9 +10,9 @@ from equicast import (
     ValidationError,
 )
 from equicast._db import Database, ImportRepository
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
+from equicast.holdings._store import _HoldingStore
 from equicast.imports._store import _ImportStore
 from equicast.users._store._store import _UserStore
 

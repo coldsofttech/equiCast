@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from equicast._ticker_mapping import ImportInstrument
+from equicast.imports._ticker_mapping import ImportInstrument
 from fastapi.testclient import TestClient
 
 from equicast_api._routers._v1._users import _ticker_mappings as module
@@ -28,10 +28,11 @@ def saved(stores: SimpleNamespace) -> None:
 
 
 def test_the_dependency_builds_one_mapper_per_database(tmp_path: Path) -> None:
-    module._mapper_at.cache_clear()
+    mapper_at: Any = module._mapper_at
+    mapper_at.cache_clear()
     path = tmp_path / "one.db"
-    assert module._mapper_at(path) is module._mapper_at(path)
-    module._mapper_at.cache_clear()
+    assert mapper_at(path) is mapper_at(path)
+    mapper_at.cache_clear()
 
 
 def test_mappings_are_listed_and_searched(client: TestClient, saved: None) -> None:

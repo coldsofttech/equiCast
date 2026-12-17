@@ -165,6 +165,9 @@ if TYPE_CHECKING:
         MarkResponse as MarkResponse,
     )
     from equicast_api._schemas._v1._users._accounts._pie_history import (
+        AccountHistoryResponse as AccountHistoryResponse,
+        AccountIntradayResponse as AccountIntradayResponse,
+        AccountTodayResponse as AccountTodayResponse,
         PieHistoryResponse as PieHistoryResponse,
         PieIntradayResponse as PieIntradayResponse,
         PieSummaryResponse as PieSummaryResponse,

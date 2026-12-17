@@ -64,5 +64,5 @@ class ScopeRepository:
                 ScopeRuleTable(user_id=user_id, field=field, values=list(values))
                 for field, values in scope.rules
             )
-            session.commit()
+            session.flush()
             return True

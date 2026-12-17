@@ -62,7 +62,7 @@ class _LookupsPart:
         with self._database.session() as session:
             session.add(user)
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise UserExistsError("username is already taken") from None
             return user.id

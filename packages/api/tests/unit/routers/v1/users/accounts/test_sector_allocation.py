@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 import equicast
@@ -19,7 +20,7 @@ def _found() -> Diversification:
 
 def _answer(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(equicast, "diversify", lambda values, market: _found())
-    return _sector_allocation({}, None)  # type: ignore[arg-type]
+    return _sector_allocation({}, SimpleNamespace(pending=False))  # type: ignore[arg-type]
 
 
 _PRO = {

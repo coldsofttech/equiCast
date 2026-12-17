@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from equicast._allocation import by_group, by_sector
 from equicast._classes import asset_class, cap_band, cap_bands
+from equicast.holdings._allocation import by_group, by_sector
 
 
 def test_by_sector_groups_industries_and_falls_back_to_other() -> None:

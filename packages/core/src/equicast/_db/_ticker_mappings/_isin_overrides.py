@@ -49,7 +49,6 @@ class _IsinOverrideRepository:
                 )
             else:
                 override.isin = isin
-            session.commit()
 
     def delete(self, user_id: int, ticker: str, exchange: str) -> bool:
         """Remove an override; return whether there was one."""
@@ -68,5 +67,5 @@ class _IsinOverrideRepository:
             if override is None:
                 return False
             session.delete(override)
-            session.commit()
+            session.flush()
             return True

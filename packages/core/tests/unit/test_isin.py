@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from equicast import IsinSource, IsinStore, ResolvedIsin, ValidationError
-from equicast._isin import _normalize_isin, report_url
 from equicast.community._isin import CommunityIsinList
+from equicast.market._isin import _normalize_isin, report_url
 
 VWRL = "IE00B3RBWM25"
 APPLE = "US0378331005"

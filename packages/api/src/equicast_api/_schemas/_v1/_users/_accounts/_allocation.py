@@ -32,6 +32,11 @@ class AllocationResponse(BaseModel):
         description="What everything counted is worth, in the user's currency.", examples=[532.77]
     )
     items: list[WeightResponse] = Field(description="Each group, in the order it is shown.")
+    pending: bool = Field(
+        default=False,
+        description="True while some of the market data is not stored yet, so the answer is "
+        "partial; it is being fetched, so ask again shortly.",
+    )
 
 
 class SectorWeightResponse(WeightResponse):
@@ -101,4 +106,9 @@ class SectorAllocationResponse(BaseModel):
     )
     industries: IndustrySectionResponse | None = Field(
         default=None, description="Pro: the industry section; `null` when locked."
+    )
+    pending: bool = Field(
+        default=False,
+        description="True while some of the market data is not stored yet, so the answer is "
+        "partial; it is being fetched, so ask again shortly.",
     )

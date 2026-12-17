@@ -1,3 +1,5 @@
+import config from '../../../config/config.js';
+
 /** @typedef {{ key: string, descending: boolean }} HoldingSort */
 
 export const HOLDING_SORT_OPTIONS = [
@@ -10,8 +12,8 @@ export const HOLDING_SORT_OPTIONS = [
 /** @type {HoldingSort} */
 export const DEFAULT_HOLDING_SORT = { key: 'value', descending: true };
 
-const STORAGE_KEY = 'equicast.holdingSort';
-export const PIE_SORT_STORAGE_KEY = 'equicast.pieSort';
+const STORAGE_KEY = config.accounts.holdingSortKey;
+export const PIE_SORT_STORAGE_KEY = config.accounts.pieSortKey;
 
 /** The saved sort, or the default when nothing valid is stored. */
 export function loadHoldingSort(storageKey = STORAGE_KEY) {

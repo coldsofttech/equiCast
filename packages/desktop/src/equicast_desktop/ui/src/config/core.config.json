@@ -2,7 +2,9 @@
   "imports": {
     "progressPollMs": 500,
     "detailWorkers": 3,
-    "pageSize": 25
+    "pageSize": 25,
+    "shareDecimals": 8,
+    "fxDecimals": 8
   },
   "theme": {
     "storageKey": "equicast.theme",
@@ -32,7 +34,12 @@
     "marketSyncStatusMs": 2000,
     "liveQuoteMs": 15000,
     "pricesRetryMs": 3000,
-    "pricesMaxRetries": 10
+    "pricesMaxRetries": 10,
+    "seriesMaxRetryMs": 30000,
+    "seriesMaxRetries": 60,
+    "infoMaxRetries": 3,
+    "accountRefreshMs": 60000,
+    "accountRefreshIdleMs": 2000
   },
   "lazyLoad": {
     "rootMargin": "400px"

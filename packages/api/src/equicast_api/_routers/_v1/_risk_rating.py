@@ -71,3 +71,13 @@ def _holding_risk(
     category = _category(market, details.symbol, details.quote_type)
     bars = market.history(details.symbol)
     return _risk_response(rate_holding(bars, details.quote_type, category, details.name, beta))
+
+
+def _risk_with_beta(market: MarketSearch, details: InstrumentDetails) -> RiskResponse:
+    """Rate one instrument, using the beta the market has for it.
+
+    Raises:
+        equicast.market.MarketDataError: If the history or the figures cannot be fetched.
+    """
+    stats = market.stats(details.symbol)
+    return _holding_risk(market, details, stats.beta if stats else None)

@@ -15,12 +15,16 @@ router = APIRouter()
 )
 def get_heatmap_insights(market: Market, body: HeatmapRequest) -> HeatmapResponse:
     """Return each holding's sector, industry, risk level and day, month and year price return."""
+    from functools import cache
+
     from equicast import heatmap_insights
 
-    from equicast_api._routers._v1._risk_rating import _holding_risk
+    from equicast_api._routers._v1._risk_rating import _risk_with_beta
+
+    details_of = cache(market.details)  # facts and risk both ask for it, so ask the vendor once
 
     def facts(symbol: str) -> dict[str, str]:
-        details = market.details(symbol)
+        details = details_of(symbol)
         profile = market.profile(symbol)
         return {
             "quote_type": details.quote_type if details else "",
@@ -29,11 +33,10 @@ def get_heatmap_insights(market: Market, body: HeatmapRequest) -> HeatmapRespons
         }
 
     def risk_level(symbol: str) -> int | None:
-        details = market.details(symbol)
+        details = details_of(symbol)
         if details is None:
             return None
-        stats = market.stats(symbol)
-        return _holding_risk(market, details, stats.beta if stats else None).level
+        return _risk_with_beta(market, details).level
 
     symbols = list(dict.fromkeys(body.symbols))
     found = heatmap_insights(symbols, facts, market.history, risk_level)

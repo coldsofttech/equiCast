@@ -28,7 +28,10 @@ def start_logging() -> None:
         level = get_equicast().log_level()
     except Exception:  # the app still starts, at the default level
         level = DEFAULT_LOG_LEVEL
+    from equicast_api._shutdown_log import _quiet_cancelled_requests
+
     setup_logging(level)
+    _quiet_cancelled_requests()
     logger.info("logging started at %s", level)
 
 

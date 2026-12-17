@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from equicast._db._database import Database
-    from equicast._isin_lookup import _Search
-    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._isin_lookup import _Search
+    from equicast.imports._ticker_mapping import ImportInstrument
     from equicast.imports._types import _Pending
     from equicast.integrations import AveragePriceRow, TradeRow
 
@@ -28,7 +28,7 @@ class _ResolvePart:
             PieRepository,
             UserRepository,
         )
-        from equicast._ticker_mapping import TickerMapper
+        from equicast.imports._ticker_mapping import TickerMapper
 
         database = Database.of(path)
         self._accounts = AccountRepository(database)
@@ -93,8 +93,8 @@ class _ResolvePart:
         self, instruments: list[ImportInstrument], mappings: Mapping[str, str]
     ) -> list[ImportInstrument]:
         """Apply symbols the user chose, by broker ticker, over the suggestions."""
-        from equicast._holdings import _validate
         from equicast.errors._base import ValidationError
+        from equicast.holdings._store import _validate
         from equicast.imports._types import _MANUAL
 
         wanted = {ticker.strip().upper(): symbol for ticker, symbol in mappings.items()}
@@ -131,7 +131,7 @@ class _ResolvePart:
 
         A generic file's tickers are symbols already, so only one the user changed is kept.
         """
-        from equicast._ticker_mapping import _NONE, _SAVED
+        from equicast.imports._ticker_mapping import _NONE, _SAVED
         from equicast.imports._types import _MANUAL
 
         return [

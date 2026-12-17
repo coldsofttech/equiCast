@@ -24,29 +24,31 @@ def _save_holdings(
 
     from equicast._db.models import HoldingTable
 
-    for ticker, quantity, average_price in positions:
-        holding = session.scalar(
-            select(HoldingTable).where(
-                HoldingTable.account_id == account_id, HoldingTable.ticker == ticker
-            )
+    # One query for the account's holdings rather than one per position.
+    kept = {
+        row.ticker: row
+        for row in session.scalars(
+            select(HoldingTable).where(HoldingTable.account_id == account_id)
         )
+    }
+    for ticker, quantity, average_price in positions:
+        holding = kept.get(ticker)
         if holding is None:
             name, exchange, instrument_type, website = (details or {}).get(ticker, ("", "", "", ""))
-            session.add(
-                HoldingTable(
-                    account_id=account_id,
-                    ticker=ticker,
-                    name=name,
-                    exchange=exchange,
-                    instrument_type=instrument_type,
-                    website=website,
-                    quantity=quantity,
-                    average_price=average_price,
-                    currency=(currencies or {}).get(ticker, ""),
-                    imported_on=imported_on,
-                    fx_rate=(fx_rates or {}).get(ticker, 1.0),
-                )
+            holding = kept[ticker] = HoldingTable(
+                account_id=account_id,
+                ticker=ticker,
+                name=name,
+                exchange=exchange,
+                instrument_type=instrument_type,
+                website=website,
+                quantity=quantity,
+                average_price=average_price,
+                currency=(currencies or {}).get(ticker, ""),
+                imported_on=imported_on,
+                fx_rate=(fx_rates or {}).get(ticker, 1.0),
             )
+            session.add(holding)
         else:
             holding.quantity = quantity
             holding.average_price = average_price
@@ -62,22 +64,25 @@ def _save_pie_holdings(
 
     from equicast._db.models import PieHoldingTable
 
-    for pie_id, symbol, quantity, average_price in pie_positions:
-        in_pie = session.scalar(
-            select(PieHoldingTable).where(
-                PieHoldingTable.pie_id == pie_id, PieHoldingTable.symbol == symbol
-            )
+    positions = list(pie_positions)
+    pie_ids = {pie_id for pie_id, *_ in positions}
+    kept = {
+        (row.pie_id, row.symbol): row
+        for row in session.scalars(
+            select(PieHoldingTable).where(PieHoldingTable.pie_id.in_(pie_ids))
         )
+    }
+    for pie_id, symbol, quantity, average_price in positions:
+        in_pie = kept.get((pie_id, symbol))
         if in_pie is None:
-            session.add(
-                PieHoldingTable(
-                    pie_id=pie_id,
-                    symbol=symbol,
-                    target_pct=0.0,
-                    quantity=quantity,
-                    average_price=average_price,
-                )
+            in_pie = kept[(pie_id, symbol)] = PieHoldingTable(
+                pie_id=pie_id,
+                symbol=symbol,
+                target_pct=0.0,
+                quantity=quantity,
+                average_price=average_price,
             )
+            session.add(in_pie)
         else:
             in_pie.quantity = quantity
             in_pie.average_price = average_price

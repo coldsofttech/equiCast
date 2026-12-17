@@ -1,6 +1,6 @@
 """The market data sync's status and controls."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from equicast.errors import InvalidThreadsError
@@ -9,6 +9,8 @@ from equicast.market import MarketSyncStatus
 from equicast_api._market_sync import get_market_sync
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from fastapi.testclient import TestClient
 
 BASE = "/api/v1/users/me/market/sync"
@@ -40,18 +42,19 @@ class FakeSync:
 
 
 @pytest.fixture
-def sync(client: "TestClient") -> FakeSync:
+def sync(client: TestClient) -> FakeSync:
     fake = FakeSync()
-    client.app.dependency_overrides[get_market_sync] = lambda: fake
+    app: Any = client.app
+    app.dependency_overrides[get_market_sync] = lambda: fake
     return fake
 
 
 @pytest.fixture(autouse=True)
-def _signed_in(make_user) -> None:  # noqa: ANN001
+def _signed_in(make_user: Callable[[], object]) -> None:
     make_user()
 
 
-def test_status_reports_progress(client: "TestClient", sync: FakeSync) -> None:
+def test_status_reports_progress(client: TestClient, sync: FakeSync) -> None:
     sync.current = MarketSyncStatus(
         "running", 4, 10, 0, "2026-12-17T10:00:00+00:00", None, True, 2, 8
     )
@@ -62,20 +65,20 @@ def test_status_reports_progress(client: "TestClient", sync: FakeSync) -> None:
     assert body["last_completed"].startswith("2026-12-17T10:00:00")
 
 
-def test_refresh_starts_or_conflicts(client: "TestClient", sync: FakeSync) -> None:
+def test_refresh_starts_or_conflicts(client: TestClient, sync: FakeSync) -> None:
     assert client.post(f"{BASE}/refresh").status_code == 202
     sync.can_start = False
     assert client.post(f"{BASE}/refresh").status_code == 409
 
 
-def test_threads_are_set_or_refused(client: "TestClient", sync: FakeSync) -> None:
+def test_threads_are_set_or_refused(client: TestClient, sync: FakeSync) -> None:
     assert client.put(f"{BASE}/threads", json={"threads": 3}).status_code == 204
     assert sync.threads == [3]
     sync.error = InvalidThreadsError("too many")
     assert client.put(f"{BASE}/threads", json={"threads": 99}).status_code == 422
 
 
-def test_refresh_minutes_are_set_or_refused(client: "TestClient", sync: FakeSync) -> None:
+def test_refresh_minutes_are_set_or_refused(client: TestClient, sync: FakeSync) -> None:
     from equicast.errors import InvalidRefreshIntervalError
 
     assert client.get(f"{BASE}/status").json()["refresh_minutes"] == 5

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast._valuation import Valuation, Valuer, total_of
+    from equicast.holdings._valuation import Valuation, Valuer, total_of
 
 __all__ = [
     "Valuation",
@@ -16,9 +16,9 @@ __all__ = [
 ]
 
 _EXPORTS: dict[str, str | tuple[str, str]] = {
-    "Valuation": "equicast._valuation",
-    "Valuer": "equicast._valuation",
-    "total_of": "equicast._valuation",
+    "Valuation": "equicast.holdings._valuation",
+    "Valuer": "equicast.holdings._valuation",
+    "total_of": "equicast.holdings._valuation",
 }
 
 __getattr__, __dir__ = lazy(__name__, _EXPORTS, __all__)

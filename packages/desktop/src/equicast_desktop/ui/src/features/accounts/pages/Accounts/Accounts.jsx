@@ -1,6 +1,7 @@
 import './Accounts.css';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import { createAccount, listAccounts } from '../../../../api/accounts/index.js';
 import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
@@ -23,13 +24,7 @@ import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
  */
 export function Accounts({ user, balancesHidden = false }) {
   const location = useLocation();
-  /** @param {number} amount */
-  const money = (amount) =>
-    new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency: user.currency || 'GBP',
-      currencyDisplay: 'narrowSymbol',
-    }).format(amount);
+  const money = moneyFormat(user.currency || 'GBP');
   const [accounts, setAccounts] = useState(/** @type {Account[]} */ ([]));
   const [loadError, setLoadError] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(Boolean(location.state?.create));

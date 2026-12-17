@@ -45,7 +45,7 @@ class UserRepository(_LookupsPart):
             _delete_for_user(session, user_id)
             _delete_goals(session, user_id)
             result = session.execute(delete(UserTable).where(UserTable.id == user_id))
-            session.commit()
+            session.flush()
             return int(getattr(result, "rowcount", 0)) > 0
 
     def recovery_answers(self, user_id: int) -> list[tuple[int, bytes, bytes]]:
@@ -86,7 +86,6 @@ class UserRepository(_LookupsPart):
                 )
                 for question_set, (question, salt, answer_hash) in enumerate(answers)
             )
-            session.commit()
 
     def password_history(self, user_id: int) -> list[tuple[bytes, bytes]]:
         """Return the ``(salt, hash)`` of the passwords this user replaced, newest first."""
@@ -136,7 +135,7 @@ class UserRepository(_LookupsPart):
             )
             user.salt = salt
             user.password_hash = password_hash
-            session.commit()
+            session.flush()
             return True
 
     def update_profile(
@@ -169,7 +168,7 @@ class UserRepository(_LookupsPart):
             user.picture = picture
             user.picture_type = picture_type
             try:
-                session.commit()
+                session.flush()
             except IntegrityError:
                 raise UserExistsError("username is already taken") from None
             return _user_row(user)

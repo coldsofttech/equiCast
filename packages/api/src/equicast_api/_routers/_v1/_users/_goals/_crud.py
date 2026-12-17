@@ -38,8 +38,10 @@ def _sorted(goals: list[GoalResponse], sort: str, order: str) -> list[GoalRespon
         "progress": lambda goal: goal.percent,
     }
     # A goal without a target date comes last, whichever way the dates run.
-    undated = [g for g in goals if sort == "target_date" and g.target_date is None]
-    rest = [g for g in goals if g not in undated]
+    undated: list[GoalResponse] = []
+    rest: list[GoalResponse] = []
+    for goal in goals:
+        (undated if sort == "target_date" and goal.target_date is None else rest).append(goal)
     return sorted(rest, key=keys[sort], reverse=order == "desc") + undated
 
 

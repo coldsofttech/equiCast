@@ -4,6 +4,6 @@ from fastapi import APIRouter
 
 from equicast_api._routers._v1._users import _account, _profile
 
-router = APIRouter()
+router: APIRouter = APIRouter()
 router.include_router(_profile.router)
 router.include_router(_account.router)

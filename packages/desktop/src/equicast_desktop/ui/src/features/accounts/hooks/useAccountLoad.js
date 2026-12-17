@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getAccount } from '../../../api/accounts/index.js';
 import config from '../../../config/config.js';
+import { useRefreshSignal } from '../../../hooks/refreshSignal.js';
 import { useRefreshTick } from '../../../hooks/useRefreshTick.js';
 import { settled } from '../utils/settlePrices.js';
 import { awaitsPrice } from '../utils/sortHoldings.js';
@@ -96,10 +97,16 @@ export function useAccountLoad(accountId, userId, version, minutes) {
     tries.current = 0;
     runRef.current(true);
   }, [key, version]);
-  // A tick is only a reminder to look again, so it is dropped while a request is on its way.
+  // A tick is only a reminder to look again, so it is dropped while a request is on its way. The
+  // page's refresh signal is one too, and lets the account try again for a price it gave up on.
   useEffect(() => {
     runRef.current(false);
   }, [tick]);
+  const refresh = useRefreshSignal();
+  useEffect(() => {
+    tries.current = 0;
+    runRef.current(false);
+  }, [refresh]);
 
   /** @param {'account' | 'holdings' | 'pies'} field */
   const setter = useCallback(

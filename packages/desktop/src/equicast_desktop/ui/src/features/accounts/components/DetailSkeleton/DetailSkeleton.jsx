@@ -1,27 +1,9 @@
 import './DetailSkeleton.css';
 import { SkeletonBlock } from '../../../../shared/components/SkeletonBlock/SkeletonBlock.jsx';
+import { CardRowSkeleton } from '../CardRowSkeleton/CardRowSkeleton.jsx';
 
 const TILES = [0, 1, 2, 3, 4, 5];
 const CARDS = [0, 1, 2];
-
-/** One shimmering row in the shape of a holding or pie card. */
-function CardRow() {
-  return (
-    <li className="profile-card holding-item holding-position" aria-hidden="true">
-      <span className="holding-main">
-        <span className="instrument-name">
-          <SkeletonBlock width="32px" height="32px" radius="50%" />
-          <SkeletonBlock width="9rem" height="1rem" />
-        </span>
-        <SkeletonBlock width="5rem" height="0.8rem" />
-      </span>
-      <span className="holding-figures detail-skeleton__figures">
-        <SkeletonBlock width="5.5rem" height="1rem" />
-        <SkeletonBlock width="7rem" height="0.8rem" />
-      </span>
-    </li>
-  );
-}
 
 /**
  * What an account or pie page looks like before its first answer: the title bar, the row of
@@ -64,7 +46,7 @@ export function DetailSkeleton({ label, sections = 2 }) {
             </div>
             <ul className="holding-list">
               {CARDS.map((card) => (
-                <CardRow key={card} />
+                <CardRowSkeleton key={card} />
               ))}
             </ul>
           </section>

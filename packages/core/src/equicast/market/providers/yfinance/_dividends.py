@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import Dividend
 
@@ -16,10 +18,9 @@ def _load_dividends(symbol: str) -> list[Dividend]:
     """
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
     from equicast.market import Dividend
 
-    try:
+    with _vendor_call("could not load the dividends from Yahoo Finance"):
         payments = yfinance.Ticker(symbol).get_dividends()
         if payments is None:
             return []
@@ -28,5 +29,3 @@ def _load_dividends(symbol: str) -> list[Dividend]:
             for stamp, amount in payments.items()
             if amount and float(amount) > 0
         ]
-    except Exception as exc:
-        raise MarketDataError("could not load the dividends from Yahoo Finance") from exc

@@ -1,5 +1,6 @@
 // Calls to how a pie's value is spread across sectors.
 import { request } from '../core/api.js';
+import { untilStored } from '../core/pending.js';
 
 /**
  * @typedef {{name: string, value: number, percent: number,
@@ -26,7 +27,7 @@ import { request } from '../core/api.js';
  * @returns {Promise<SectorAllocationData>}
  */
 export const getPieSectorAllocation = (accountId, pieId) =>
-  request(`/users/me/accounts/${accountId}/pies/${pieId}/sector-allocation`);
+  untilStored(() => request(`/users/me/accounts/${accountId}/pies/${pieId}/sector-allocation`));
 
 /**
  * The pie's compound annual growth over each trailing window, in years, or null where too little
@@ -49,7 +50,7 @@ export const getPieCagr = (accountId, pieId) =>
  * @returns {Promise<Allocation>}
  */
 export const getPieAssetAllocation = (accountId, pieId) =>
-  request(`/users/me/accounts/${accountId}/pies/${pieId}/asset-allocation`);
+  untilStored(() => request(`/users/me/accounts/${accountId}/pies/${pieId}/asset-allocation`));
 
 /**
  * The pie's current value spread across market cap bands, largest company first.
@@ -58,4 +59,4 @@ export const getPieAssetAllocation = (accountId, pieId) =>
  * @returns {Promise<Allocation>}
  */
 export const getPieMarketCapAllocation = (accountId, pieId) =>
-  request(`/users/me/accounts/${accountId}/pies/${pieId}/market-cap-allocation`);
+  untilStored(() => request(`/users/me/accounts/${accountId}/pies/${pieId}/market-cap-allocation`));

@@ -35,9 +35,23 @@ def test_lookup_keeps_a_value_for_its_ttl_and_fetches_once() -> None:
     assert store.expiries == [7]
 
 
-def test_lookup_does_not_keep_a_missing_value() -> None:
+def test_lookup_remembers_a_missing_value_for_a_short_while() -> None:
     lookups, store = _lookups()
     assert lookups._lookup("details", "A", lambda: None) is None
+    assert lookups._lookup("details", "A", lambda: "later") is None
+    assert store.expiries == [CacheTtls().missing]
+
+
+def test_lookup_skips_the_vendor_for_what_a_currency_pair_never_has() -> None:
+    lookups, store = _lookups()
+    calls: list[str] = []
+
+    def fetch() -> None:
+        calls.append("asked")
+
+    assert lookups._lookup("fundamentals", "EURGBP=X", fetch) is None
+    assert lookups._lookup_list("events", "EURGBP=X", list) == []
+    assert calls == []
     assert store.values == {}
 
 
@@ -49,12 +63,12 @@ def test_lookup_list_returns_a_fresh_list_from_the_store() -> None:
     assert store.expiries == [9]
 
 
-def test_lookup_list_keeps_an_empty_list_only_when_asked() -> None:
+def test_lookup_list_keeps_an_empty_list_for_the_full_time_only_when_asked() -> None:
     lookups, store = _lookups()
     lookups._lookup_list("search", "a", list)
-    assert store.values == {}
-    lookups._lookup_list("search", "a", list, keep_empty=True)
-    assert list(store.values.values()) == [()]
+    lookups._lookup_list("search", "b", list, keep_empty=True)
+    assert list(store.values.values()) == [(), ()]
+    assert store.expiries == [CacheTtls().missing, 9]
 
 
 def test_cache_version_is_positive_int() -> None:

@@ -8,9 +8,9 @@ from equicast import (
     NotFoundError,
     ValidationError,
 )
-from equicast._holdings import _HoldingStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
+from equicast.holdings._store import _HoldingStore
 from equicast.transactions._store import _TransactionStore
 from equicast.users._store._store import _UserStore
 

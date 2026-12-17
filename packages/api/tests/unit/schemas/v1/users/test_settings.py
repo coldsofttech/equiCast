@@ -15,6 +15,7 @@ SETTINGS = {
 }
 
 
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
 def test_settings_have_defaults_for_the_market_part() -> None:
     body = SettingsUpdate(**SETTINGS)  # type: ignore[arg-type]
     assert (
@@ -68,6 +69,7 @@ def test_each_choice_accepts_only_its_values(
             SettingsUpdate(**{**SETTINGS, field: value})  # type: ignore[arg-type]
 
 
+@pytest.mark.filterwarnings("ignore::DeprecationWarning")
 @pytest.mark.parametrize("minutes", [1, 30, 60])
 def test_a_refresh_rate_inside_the_range(minutes: int) -> None:
     assert SettingsUpdate(**SETTINGS, live_refresh_minutes=minutes).live_refresh_minutes == minutes  # type: ignore[arg-type]

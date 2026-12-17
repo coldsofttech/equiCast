@@ -1,9 +1,11 @@
 """Requests and responses for goals."""
 
 from datetime import date
-from typing import Annotated, Literal
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+from equicast_api._schemas._v1._types import Id, Money
 
 GoalPurpose = Literal[
     "buy_home",
@@ -17,17 +19,15 @@ GoalPurpose = Literal[
 ]
 GoalStatus = Literal["active", "achieved", "archived"]
 _Share = Literal["percent", "amount"]
-_Id = Annotated[int, Field(ge=1, le=2**63 - 1, examples=[1])]
-_Money = Annotated[float, Field(gt=0, allow_inf_nan=False, examples=[25000])]
 
 
 class GoalSourceDetails(BaseModel):
     """The share of an account, or of a pie, that funds a goal. Give exactly one of the two."""
 
-    account_id: _Id | None = Field(default=None, description="The account.")
-    pie_id: _Id | None = Field(default=None, description="The pie.")
+    account_id: Id | None = Field(default=None, description="The account.")
+    pie_id: Id | None = Field(default=None, description="The pie.")
     share_type: _Share = Field(description="A percentage, or a fixed sum in the user's currency.")
-    share_value: _Money = Field(description="At most 100 for a percentage.", examples=[50])
+    share_value: Money = Field(description="At most 100 for a percentage.", examples=[50])
 
 
 class GoalSources(BaseModel):
@@ -41,7 +41,7 @@ class GoalDetails(BaseModel):
 
     name: str = Field(max_length=80, examples=["House deposit"])
     purpose: GoalPurpose
-    target_amount: _Money = Field(description="In the user's currency.")
+    target_amount: Money = Field(description="In the user's currency.")
     target_date: date | None = Field(default=None, examples=["2030-01-31"])
     custom_purpose: str = Field(default="", max_length=40, description="Needed for 'other'.")
     description: str = Field(default="", max_length=500, description="Optional notes.")
@@ -54,7 +54,7 @@ class GoalChanges(BaseModel):
 
     name: str | None = Field(default=None, max_length=80)
     purpose: GoalPurpose | None = None
-    target_amount: _Money | None = None
+    target_amount: Money | None = None
     target_date: date | None = Field(default=None, description="Null to clear it.")
     custom_purpose: str | None = Field(default=None, max_length=40)
     description: str | None = Field(default=None, max_length=500)
@@ -64,7 +64,7 @@ class GoalChanges(BaseModel):
 class GoalOrder(BaseModel):
     """Every goal id, in the order wanted."""
 
-    ids: list[_Id] = Field(description="Each goal id once.")
+    ids: list[Id] = Field(description="Each goal id once.")
 
 
 class GoalSourceResponse(BaseModel):

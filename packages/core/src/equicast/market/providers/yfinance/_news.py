@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import NewsArticle
 
@@ -48,14 +50,11 @@ def _load_news(symbol: str) -> list[NewsArticle]:
     """
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
     from equicast.market._hosts import _remember_image_hosts
     from equicast.market._settings import _NEWS_COUNT
 
-    try:
+    with _vendor_call("could not load the news from Yahoo Finance"):
         items = yfinance.Ticker(symbol).get_news(count=_NEWS_COUNT) or []
-    except Exception as exc:
-        raise MarketDataError("could not load the news from Yahoo Finance") from exc
     articles = (_article(item) for item in items if isinstance(item, dict))
     found = [article for article in articles if article is not None]
     _remember_image_hosts(article.image for article in found)

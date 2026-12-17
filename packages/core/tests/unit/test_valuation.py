@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from equicast._valuation import Valuation, Valuer, total_of
+from equicast.holdings._valuation import Valuation, Valuer, total_of
 
 _QUOTES: dict[str, tuple[float, str]] = {
     "AAPL": (100.0, "USD"),
@@ -78,7 +78,7 @@ def test_warm_leaves_failures_unknown() -> None:
 
 
 def test_warm_leaves_slow_quotes_unknown(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("equicast._valuation._WAIT_SECONDS", 0.01)
+    monkeypatch.setattr("equicast.holdings._valuation._WAIT_SECONDS", 0.01)
 
     def slow(symbol: str) -> tuple[float, str]:
         time.sleep(0.2)

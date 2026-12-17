@@ -1,4 +1,4 @@
-.owned-shares-sort {
+.sort-head-button {
   padding: 0;
   background: none;
   border: 0;
@@ -9,7 +9,7 @@
   cursor: pointer;
 }
 
-.owned-shares-sort span {
+.sort-head-button span {
   display: inline-block;
   min-width: 1em;
   margin-left: 0.25rem;

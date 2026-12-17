@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from datetime import date
 
-    from equicast._allocation import SectorWeight, Weight
+    from equicast.holdings._allocation import SectorWeight, Weight
 
 
 @dataclass(frozen=True)

@@ -12,7 +12,7 @@ import '../../../screener/pages/Screener/Screener.css';
 import '../../../screener/components/ScreenerResults/ScreenerTable.css';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import '../../../screener/components/ScreenerResults/ScreenerResults.css';
-import { SortHeader } from '../../../screener/components/ScreenerResults/SortHeader.jsx';
+import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
 import { HoldingTable, TradeTable } from '../ImportTables/ImportTables.jsx';
 
@@ -210,9 +210,9 @@ export function ImportTransactions({ user, onImport }) {
           <thead>
             <tr>
               {COLUMNS.map(([id, title, align]) => (
-                <SortHeader key={id} id={id} sort={sort} onSort={sortBy} align={align}>
+                <SortHead key={id} id={id} sort={sort} onSort={sortBy} align={align}>
                   {title}
-                </SortHeader>
+                </SortHead>
               ))}
             </tr>
           </thead>

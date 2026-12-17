@@ -1,4 +1,4 @@
-import './OwnedShares.css';
+import '../../../../styles/ownedShares.css';
 import { useState } from 'react';
 import { BsTrash } from 'react-icons/bs';
 import { deleteHolding } from '../../../../api/accounts/index.js';

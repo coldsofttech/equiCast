@@ -1,6 +1,7 @@
 import './SortMenu.css';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { BsArrowDown, BsArrowUp, BsSortDown } from 'react-icons/bs';
+import { useDismiss } from '../../../hooks/useDismiss.js';
 
 /**
  * @typedef {{ value: string, label: string }} SortOption
@@ -21,23 +22,8 @@ export function SortMenu({ label, options, sort, onSelect }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 
-  useEffect(() => {
-    if (!open) return undefined;
-    /** @param {MouseEvent} event */
-    const onPointerDown = (event) => {
-      if (!rootRef.current?.contains(/** @type {Node} */ (event.target))) setOpen(false);
-    };
-    /** @param {KeyboardEvent} event */
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, rootRef, close);
 
   return (
     <div className="sort-menu" ref={rootRef}>

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from equicast._db._sqlite import _migrate_lock  # one lock for every database file
+
 if TYPE_CHECKING:
-    import threading
     from pathlib import Path
 
     from sqlalchemy import Engine
@@ -14,18 +15,6 @@ if TYPE_CHECKING:
 _BASELINE = "0001"
 # Databases from before Alembic recorded their version in ``PRAGMA user_version``.
 _PRE_ALEMBIC_VERSION = 4
-_locks: dict[str, threading.Lock] = {}
-
-
-def _migrate_lock() -> threading.Lock:
-    """Return the lock for migrating, created on first use.
-
-    Alembic keeps its state in module globals, so only one thread may migrate at a time.
-    """
-    import threading
-
-    # ``setdefault`` is atomic, so threads racing on the first call still share one lock.
-    return _locks.setdefault("migrate", threading.Lock())
 
 
 class Database:
@@ -60,10 +49,10 @@ class Database:
         return self._engine
 
     def session(self) -> Session:
-        """Open a session; use it in a ``with`` block so it is closed afterwards."""
-        from sqlalchemy.orm import Session
+        """Open a session; a ``with`` block commits it, or rolls back if the block raises."""
+        from equicast._db._session import _open_session
 
-        return Session(self._engine, expire_on_commit=False)
+        return _open_session(self._engine)
 
     def _migrate(self) -> None:
         """Bring the file up to the latest schema.

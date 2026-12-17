@@ -31,8 +31,13 @@ class _Reads(_Connection):
         if not wanted:
             return {}
         with self._connect() as db:
-            records = db.execute(select(*COLUMNS).where(Instrument.symbol.in_(wanted)))
-            return {row.symbol: row for row in map(_to_row, records)}
+            found: dict[str, ScreenerRow] = {}
+            for start in range(0, len(wanted), 500):  # keeps each IN list small
+                records = db.execute(
+                    select(*COLUMNS).where(Instrument.symbol.in_(wanted[start : start + 500]))
+                )
+                found.update((row.symbol, row) for row in map(_to_row, records))
+            return found
 
     def charted(self, market_cap_min: float) -> list[ScreenerRow]:
         """Return the stocks of this size or more whose chart is downloaded, each company once."""

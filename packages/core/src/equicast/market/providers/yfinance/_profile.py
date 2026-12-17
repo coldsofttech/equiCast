@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import CompanyProfile, Officer
 
@@ -59,17 +61,14 @@ def _load_profile(symbol: str) -> CompanyProfile | None:
     Raises:
         MarketDataError: If Yahoo Finance cannot be reached or returns unusable data.
     """
-    from equicast.errors import MarketDataError
     from equicast.market import CompanyProfile
     from equicast.market._families.fund import fund_family_website
     from equicast.market._families.index import index_provider_website
     from equicast.market._values import _number, _text
     from equicast.market.providers.yfinance._info import _load_info
 
-    try:
+    with _vendor_call("could not load the company profile from Yahoo Finance"):
         info: dict[str, Any] = _load_info(symbol)
-    except Exception as exc:
-        raise MarketDataError("could not load the company profile from Yahoo Finance") from exc
     if not info.get("quoteType"):
         return None
     employees = _number(info.get("fullTimeEmployees"))

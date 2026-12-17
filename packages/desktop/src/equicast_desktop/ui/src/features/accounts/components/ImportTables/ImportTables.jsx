@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import config from '../../../../config/config.js';
 import { usePager } from '../../../../hooks/usePager.js';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
-import { formatPrice } from '../../../../utils/format.js';
+import { formatPrice, formatRate, formatShares } from '../../../../utils/format.js';
 import {
   InstrumentIcon,
   TypeBadge,
@@ -32,7 +32,7 @@ export function TradeTable({ trades, label, currency, details, onPage }) {
   }, [onPage, onPageTickers]);
   return (
     <>
-      <table className="screener-table import-table" aria-label={label}>
+      <table className="screener-table import-table import-table-trades" aria-label={label}>
         <thead>
           <tr>
             <th scope="col">Date</th>
@@ -76,13 +76,13 @@ export function TradeTable({ trades, label, currency, details, onPage }) {
               <td>
                 <span className="chip">{trade.side === 'SELL' ? 'Sell' : 'Buy'}</span>
               </td>
-              <td className="num">{trade.no_of_shares}</td>
+              <td className="num">{formatShares(trade.no_of_shares)}</td>
               <td className="num">{formatPrice(trade.price, trade.currency || currency)}</td>
               <td
                 className="num"
                 title={trade.fx_rate_date ? `Rate on ${trade.fx_rate_date}` : undefined}
               >
-                {trade.fx_rate ?? '–'}
+                {trade.fx_rate == null ? '–' : formatRate(trade.fx_rate)}
               </td>
               <td className="num">{formatPrice(trade.average_price ?? trade.price, currency)}</td>
             </tr>

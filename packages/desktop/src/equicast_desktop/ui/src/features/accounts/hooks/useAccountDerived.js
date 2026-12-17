@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { accountStats } from '../utils/accountSummary.js';
 import { sortHoldings } from '../utils/sortHoldings.js';
+import { useHoldingIcons } from './useHoldingIcons.js';
 
 /**
  * What the account page works out from what it holds, kept between renders so a refresh that
@@ -42,13 +43,16 @@ export function useAccountDerived(combined, holdings, pies, sorts) {
 
 /**
  * The name and icon of every symbol on the page: a looked-up one for a pie symbol, and what the
- * holding itself carries for a direct holding, which wins.
+ * holding itself carries for a direct holding, which wins. A direct holding with no icon of its own
+ * gets the one stored in the market data, which loads in the background.
  *
  * @param {Record<string, { name: string, icon: string }>} details Looked up, by symbol.
  * @param {{ ticker: string, name: string, icon_url: string }[]} holdings
+ * @param {number} accountId
  * @returns {Record<string, { name: string, icon_url: string }>} By upper-case symbol.
  */
-export function useInstrumentLabels(details, holdings) {
+export function useInstrumentLabels(details, holdings, accountId) {
+  const stored = useHoldingIcons(accountId, holdings);
   return useMemo(
     () => ({
       ...Object.fromEntries(
@@ -58,9 +62,12 @@ export function useInstrumentLabels(details, holdings) {
         ]),
       ),
       ...Object.fromEntries(
-        holdings.map((h) => [h.ticker.toUpperCase(), { name: h.name, icon_url: h.icon_url }]),
+        holdings.map((h) => [
+          h.ticker.toUpperCase(),
+          { name: h.name, icon_url: h.icon_url || stored[h.ticker.toUpperCase()] || '' },
+        ]),
       ),
     }),
-    [details, holdings],
+    [details, holdings, stored],
   );
 }

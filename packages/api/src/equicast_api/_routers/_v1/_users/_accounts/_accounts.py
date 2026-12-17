@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._users._accounts._account_history import Histories
 from equicast_api._routers._v1._users._accounts._account_view import (
     _ACCOUNT_ERRORS,
     _CREATE_ERRORS,
@@ -16,6 +17,7 @@ from equicast_api._routers._v1._users._accounts._details import _vendor_describe
 from equicast_api._routers._v1._users._accounts._prefetch_history import HistoryQueue
 from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._routers._v1._users._accounts._valuation import StoredValued, Valued
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import (
     AccountCreate,
     AccountDetailResponse,
@@ -78,20 +80,22 @@ def create_account(body: AccountCreate, session: CurrentSession) -> AccountRespo
     "/{account_id}/info",
     summary="Get an account's details",
     description=(
-        "Return only the account's own details: name, description, type, vendor and icon. Nothing "
-        "is valued and no market data is looked up, so it answers straight from the database."
+        "Return only the account's own details: name, description, type, vendor and icon, and "
+        "whether it has any transactions. Nothing is valued and no market data is looked up, so "
+        "it answers straight from the database."
     ),
     responses=_ACCOUNT_ERRORS,
 )
-def get_account_info(account_id: AccountId, session: CurrentSession) -> AccountInfoResponse:
+def get_account_info(
+    account_id: AccountId, session: CurrentSession, histories: Histories
+) -> AccountInfoResponse:
     """Return one account's name, description, type, vendor and icon."""
-    from equicast import UnknownAccountError
 
-    try:
+    with account_errors():
         account = session.accounts.get(account_id)
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    return AccountInfoResponse.model_validate(account, from_attributes=True)
+    info = AccountInfoResponse.model_validate(account, from_attributes=True)
+    info.has_transactions = bool(histories.steps(session.user.id, account_id))
+    return info
 
 
 @router.get(
@@ -117,17 +121,13 @@ def get_account(
     The account's totals cover the direct holdings and the pies together. A holding saved without
     a name, such as after an import that was closed early, is looked up in the background.
     """
-    from equicast import NotFoundError, UnknownAccountError
 
     timings = _Timings()
-    try:
-        with timings.measure("db"):
-            account = session.accounts.get(account_id)
-            held = session.holdings.list(account_id)
-            pie_list = session.pies.list(account_id)
-            pie_holdings = {pie.id: session.pies.holdings(account_id, pie.id) for pie in pie_list}
-    except (UnknownAccountError, NotFoundError) as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    with account_errors(), timings.measure("db"):
+        account = session.accounts.get(account_id)
+        held = session.holdings.list(account_id)
+        pie_list = session.pies.list(account_id)
+        pie_holdings = session.pies.holdings_by_pie(account_id)
     if any(not h.name for h in held):
         background.add_task(session.holdings.fill_details, account_id, _vendor_describe(market))
     with timings.measure("warm"):
@@ -147,9 +147,9 @@ def update_account(
     account_id: AccountId, body: AccountCreate, session: CurrentSession
 ) -> AccountResponse:
     """Replace an account's details. Refused if another account already has the name."""
-    from equicast import AccountExistsError, UnknownAccountError
+    from equicast import AccountExistsError
 
-    try:
+    with account_errors(AccountExistsError, invalid=True):
         account = session.accounts.update(
             account_id,
             body.name,
@@ -158,12 +158,6 @@ def update_account(
             body.vendor,
             body.icon,
         )
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except AccountExistsError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return _response(account)
 
 
@@ -175,9 +169,6 @@ def update_account(
 )
 def delete_account(account_id: AccountId, session: CurrentSession) -> None:
     """Permanently remove an account."""
-    from equicast import UnknownAccountError
 
-    try:
+    with account_errors():
         session.accounts.delete(account_id)
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

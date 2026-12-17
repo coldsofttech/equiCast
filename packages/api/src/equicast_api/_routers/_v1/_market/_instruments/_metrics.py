@@ -1,10 +1,12 @@
 """Key figures, growth and buy and sell pressure."""
 
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, HTTPException, Path, status
+from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market
+from equicast_api._routers._v1._market._market_errors import market_errors
+from equicast_api._routers._v1._market._params import Symbol
 from equicast_api._schemas._v1 import CagrResponse, PressureResponse, StatsResponse
 
 if TYPE_CHECKING:
@@ -38,19 +40,14 @@ def _risk(market: MarketSearch, symbol: str, beta: float | None) -> RiskResponse
 )
 def get_instrument_stats(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> StatsResponse:
     """Return market cap, P/E, beta, volatility, dividends, day/52-week ranges and risk level."""
-    from equicast.errors import MarketDataError
 
     from equicast_api._schemas._v1 import RangeResponse
 
-    try:
+    with market_errors():
         found = market.stats(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if found is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no instrument with this symbol")
     return StatsResponse(
@@ -92,18 +89,18 @@ def get_instrument_stats(
     responses=SEARCH_ERRORS,
 )
 def get_instrument_cagr(
-    market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> CagrResponse:
-    """Return the compound annual growth rate over the last 1, 2, 3, 5 and 10 years."""
-    from equicast.errors import MarketDataError
+    """Return the compound annual growth rate over the last 1, 2, 3, 5 and 10 years.
 
-    try:
-        rates = market.cagr(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    Worked out from the prices stored in the market database; nothing is fetched while you wait.
+    While the history is not stored yet, `pending` is true and the rates are empty.
+    """
+    from equicast_api import _market_sync
+
+    rates = _market_sync.stored_cagr(symbol.strip())
+    if rates is None:
+        return CagrResponse(cagr={}, pending=True)
     return CagrResponse(cagr={str(years): rate for years, rate in rates.items()})
 
 
@@ -114,20 +111,15 @@ def get_instrument_cagr(
 )
 def get_instrument_pressure(
     market: Market,
-    symbol: Annotated[str, Path(max_length=20, description="Ticker.", examples=["AAPL"])],
+    symbol: Symbol,
 ) -> PressureResponse:
     """Return buyers' and sellers' share of volume pressure over the last year.
 
     A technical proxy for order-flow sentiment, not literal buy and sell order counts.
     """
-    from equicast.errors import MarketDataError
 
-    try:
+    with market_errors():
         split = market.pressure(symbol)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     if split is None:
         return PressureResponse(buyers=None, sellers=None)
     return PressureResponse(buyers=split[0], sellers=split[1])

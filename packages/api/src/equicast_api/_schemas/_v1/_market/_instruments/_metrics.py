@@ -11,6 +11,11 @@ class CagrResponse(BaseModel):
         "Null where there is not enough history.",
         examples=[{"1": 0.3327, "5": 0.1894, "10": None}],
     )
+    pending: bool = Field(
+        default=False,
+        description="True while the price history is not stored yet, so the rates are empty. "
+        "It is fetched in the background; ask again shortly.",
+    )
 
 
 class RangeResponse(BaseModel):

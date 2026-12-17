@@ -1,4 +1,4 @@
-import { formatMoneyCompact } from '../../../utils/format.js';
+import { formatMoneyCompact, moneyFormat } from '../../../utils/format.js';
 
 const HIDDEN = '••••••';
 
@@ -90,12 +90,8 @@ export function accountStats(holdings, pies, directCount) {
  * @returns {import('../../../shared/components/SummaryStrip/SummaryStrip.jsx').SummaryItem[]}
  */
 export function accountSummaryItems(account, stats, summary, currency, hidden) {
-  const format = new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-  });
-  const money = (/** @type {number} */ amount) => (hidden ? HIDDEN : format.format(amount));
+  const format = moneyFormat(currency);
+  const money = (/** @type {number} */ amount) => (hidden ? HIDDEN : format(amount));
   const compact = (/** @type {number} */ amount) =>
     hidden ? HIDDEN : formatMoneyCompact(amount, currency);
   /** @param {number} amount */

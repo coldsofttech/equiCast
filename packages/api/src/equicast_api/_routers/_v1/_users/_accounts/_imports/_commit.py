@@ -1,7 +1,7 @@
 """Committing a previewed import."""
 
-from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from functools import cache
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, HTTPException, Response, status
 
@@ -14,6 +14,9 @@ from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._schemas._v1 import ImportCommit, ImportCommitResponse
 from equicast_api._sessions import CurrentSession
 
+if TYPE_CHECKING:
+    from concurrent.futures import ThreadPoolExecutor
+
 _router = APIRouter()
 
 _COMMIT_ERRORS: dict[int | str, dict[str, Any]] = {
@@ -23,6 +26,14 @@ _COMMIT_ERRORS: dict[int | str, dict[str, Any]] = {
         "description": "A chosen ticker is not in the file, or a pie is not the account's."
     },
 }
+
+
+@cache
+def _pool() -> ThreadPoolExecutor:
+    """Return the workers every commit shares, so each request does not start its own."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    return ThreadPoolExecutor(max_workers=4, thread_name_prefix="import-commit")
 
 
 @_router.post(
@@ -104,10 +115,10 @@ def commit_import(
                 result.account_id, market.history, held, market.snapshots
             )
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        naming = pool.submit(name_holdings)
-        delisted = pool.submit(check_delisting).result()
-        naming.result()
+    pool = _pool()
+    naming = pool.submit(name_holdings)
+    delisted = pool.submit(check_delisting).result()
+    naming.result()
     timings.apply(response, "commit import")
     return ImportCommitResponse(
         positions=[_position(position) for position in result.positions],

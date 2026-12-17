@@ -14,6 +14,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+@pytest.fixture(autouse=True)
+def _own_market_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep a search away from the market database shared by every user."""
+    monkeypatch.setattr(
+        "equicast.market._db._paths._market_db_path", lambda: tmp_path / "shared" / "market.db"
+    )
+
+
 def test_the_store_is_created_once(tmp_path: Path) -> None:
     workspace = Workspace(tmp_path)
 

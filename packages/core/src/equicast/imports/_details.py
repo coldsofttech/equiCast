@@ -24,7 +24,7 @@ def _details_of(
     """
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    from equicast._isin_lookup import _LOOKUP_WORKERS
+    from equicast.imports._isin_lookup import _LOOKUP_WORKERS
 
     wanted = [p for p in positions if not p.existing and describe is not None]
     if progress is not None:
@@ -51,4 +51,7 @@ def _ask(
     try:
         return describe(ticker)
     except Exception:  # a failed lookup must never fail the import
+        from equicast._logs import _logger
+
+        _logger.debug("could not look up an instrument's details", exc_info=True)
         return None

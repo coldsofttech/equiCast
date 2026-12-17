@@ -6,20 +6,21 @@ both adding up."""
 
 from typing import TYPE_CHECKING, Any
 
-from equicast import by_group
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market
-from equicast_api._routers._v1._users._accounts._pie_allocation import (
-    _quote_type,
-    _response,
-    _usd,
+from equicast_api._routers._v1._users._accounts._allocation_service import (
+    asset_allocation,
+    cagr,
+    market_cap_allocation,
 )
 from equicast_api._routers._v1._users._accounts._sector_allocation import _sector_allocation
 from equicast_api._routers._v1._users._accounts._valuation import Valued
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import AllocationResponse, CagrResponse, SectorAllocationResponse
 from equicast_api._sessions import CurrentSession
+from equicast_api._stored_market import StoredMarket
 
 if TYPE_CHECKING:
     from equicast import Session, Valuer
@@ -35,17 +36,14 @@ def _account_positions(
     session: Session, account_id: int, valued: Valuer
 ) -> dict[str, float | None]:
     """Return what each holding of the account is worth, ``None`` where it has no price."""
-    from equicast import NotFoundError, UnknownAccountError
 
-    try:
+    with account_errors():
         direct = session.holdings.list(account_id)
         in_pies = [
             item
-            for pie in session.pies.list(account_id)
-            for item in session.pies.holdings(account_id, pie.id, valued.price)
+            for in_pie in session.pies.holdings_by_pie(account_id, valued.price).values()
+            for item in in_pie
         ]
-    except (UnknownAccountError, NotFoundError) as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     valued.warm([h.ticker for h in direct] + [p.symbol for p in in_pies])
     values: dict[str, float | None] = {}
     positions = [(h.ticker, valued.value(h).value) for h in direct] + [
@@ -67,7 +65,6 @@ def _account_values(session: Session, account_id: int, valued: Valuer) -> dict[s
 def get_account_sector_allocation(
     account_id: AccountId,
     session: CurrentSession,
-    market: Market,
     valued: Valued,
 ) -> SectorAllocationResponse:
     """Return the account's current value spread across sectors.
@@ -83,26 +80,26 @@ def get_account_sector_allocation(
     `industries` section. Without it `pro_locked` is true and these are `null`.
 
     `as_of` is when the oldest fund figures used were fetched, and `stale` flags old ones.
+
+    Read from the stored market data only: while some of it is not stored yet, `pending` is true
+    and the answer is partial, so ask again shortly.
     """
-    return _sector_allocation(_account_positions(session, account_id, valued), market)
+    positions = _account_positions(session, account_id, valued)
+    return _sector_allocation(positions, StoredMarket(positions))
 
 
 @router.get("/asset-allocation", summary="Get an account's asset allocation", responses=ERRORS)
 def get_account_asset_allocation(
     account_id: AccountId,
     session: CurrentSession,
-    market: Market,
     valued: Valued,
 ) -> AllocationResponse:
     """Return the account's current value spread across asset classes (stocks, ETFs and so on).
 
-    A holding the market has no type for counts under `Unknown`.
+    A holding the market has no type for counts under `Unknown`. While some data is not stored
+    yet, `pending` is true and the answer is partial, so ask again shortly.
     """
-    from equicast import asset_class
-
-    values = _account_values(session, account_id, valued)
-    groups = {symbol: asset_class(_quote_type(market, symbol)) for symbol in values}
-    return _response(by_group(values, groups))
+    return asset_allocation(_account_values(session, account_id, valued))
 
 
 @router.get(
@@ -111,28 +108,15 @@ def get_account_asset_allocation(
 def get_account_market_cap_allocation(
     account_id: AccountId,
     session: CurrentSession,
-    market: Market,
     valued: Valued,
 ) -> AllocationResponse:
     """Return the account's current value spread across market cap bands, largest company first.
 
     A fund counts by its net assets. A holding with no known market cap counts under `Unknown`.
+    While some data is not stored yet, `pending` is true and the answer is partial, so ask again
+    shortly.
     """
-    from equicast import cap_band, cap_bands
-    from equicast.errors import MarketDataError
-
-    values = _account_values(session, account_id, valued)
-    try:
-        snapshots = market.snapshots(list(values))
-    except MarketDataError, ValueError:
-        snapshots = []
-    rates: dict[str, float | None] = {}
-    groups: dict[str, str] = {}
-    for snapshot in snapshots:
-        usd = _usd(market, snapshot.currency or valued.currency, rates)
-        cap = snapshot.market_cap
-        groups[snapshot.symbol.upper()] = cap_band(cap * usd if cap is not None and usd else None)
-    return _response(by_group(values, groups, cap_bands()))
+    return market_cap_allocation(_account_values(session, account_id, valued), valued.currency)
 
 
 @router.get("/cagr", summary="Get an account's growth", responses=ERRORS)
@@ -148,15 +132,4 @@ def get_account_cagr(
     holdings performed, not when they were bought. A period is `null` unless holdings making up
     at least half of the account's value have that much history.
     """
-    from equicast import weighted_rates
-    from equicast.errors import MarketDataError
-
-    values = _account_values(session, account_id, valued)
-    rates: dict[str, dict[int, float | None]] = {}
-    for symbol in values:
-        try:
-            rates[symbol] = market.cagr(symbol)
-        except MarketDataError, ValueError:
-            continue
-    blended = weighted_rates(values, rates)
-    return CagrResponse(cagr={str(years): rate for years, rate in blended.items()})
+    return cagr(_account_values(session, account_id, valued), market)

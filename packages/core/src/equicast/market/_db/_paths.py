@@ -14,4 +14,5 @@ def _market_db_path() -> Path:
     from equicast.workspace._workspace import _SHARED_DIR, _cache_root
 
     layout = catalog._section("workspace", catalog._PATHS)
-    return _cache_root() / _SHARED_DIR / layout["market_db_dir"] / layout["market_db"]
+    path: Path = _cache_root() / _SHARED_DIR / layout["market_db_dir"] / layout["market_db"]
+    return path

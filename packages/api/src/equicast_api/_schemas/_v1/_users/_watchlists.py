@@ -1,11 +1,8 @@
 """Requests and responses for watchlists."""
 
-from typing import Annotated
-
 from pydantic import BaseModel, Field
 
-_Symbol = Annotated[str, Field(max_length=32, examples=["AAPL"])]
-_Id = Annotated[int, Field(ge=1, examples=[1])]
+from equicast_api._schemas._v1._types import Id, Symbol
 
 
 class WatchlistDetails(BaseModel):
@@ -42,7 +39,7 @@ class WatchlistResponse(BaseModel):
 class WatchlistOrder(BaseModel):
     """Every watchlist id, in the order wanted."""
 
-    ids: list[_Id] = Field(description="Each watchlist id once.")
+    ids: list[Id] = Field(description="Each watchlist id once.")
 
 
 class ItemResponse(BaseModel):
@@ -59,13 +56,13 @@ class ItemResponse(BaseModel):
 class SymbolList(BaseModel):
     """One or more symbols."""
 
-    symbols: list[_Symbol] = Field(description="Ticker symbols.")
+    symbols: list[Symbol] = Field(description="Ticker symbols.")
 
 
 class ItemsAdd(SymbolList):
     """Symbols to add, to the default watchlist unless others are named."""
 
-    watchlist_ids: list[_Id] | None = Field(default=None, description="The watchlists to add to.")
+    watchlist_ids: list[Id] | None = Field(default=None, description="The watchlists to add to.")
 
 
 class SkippedResponse(BaseModel):
@@ -84,7 +81,7 @@ class NoteChange(BaseModel):
 class ItemsSend(SymbolList):
     """Symbols to move or copy to another watchlist."""
 
-    target_id: _Id = Field(description="The watchlist to move or copy to.")
+    target_id: Id = Field(description="The watchlist to move or copy to.")
 
 
 class WatchlistQuoteResponse(BaseModel):

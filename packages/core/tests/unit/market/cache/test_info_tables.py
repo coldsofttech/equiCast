@@ -36,7 +36,9 @@ def test_details_are_kept_for_thirty_days(
     assert vendor.count("details") == 2
 
 
-def test_details_keep_the_domain_of_the_website(cached: CachedProvider, vendor: FakeProvider) -> None:
+def test_details_keep_the_domain_of_the_website(
+    cached: CachedProvider, vendor: FakeProvider
+) -> None:
     from sqlalchemy import select
 
     from equicast.market._db._models import _InstrumentTable

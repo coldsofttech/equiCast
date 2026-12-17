@@ -63,3 +63,15 @@
 .transaction-realised.loss {
   color: var(--loss, #d1495b);
 }
+
+.transactions-skeleton__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+}
+
+.transactions .owned-shares-table td {
+  vertical-align: middle;
+}

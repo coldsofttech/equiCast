@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from equicast.market.providers.yfinance._guard import _lookup_errors, _vendor_call
+
 if TYPE_CHECKING:
     from equicast.market import Instrument
 
@@ -26,7 +28,7 @@ def _website(symbol: str) -> str:
             )
             or index_provider_website(info)
         )
-    except Exception:
+    except _lookup_errors():
         return ""
 
 
@@ -40,16 +42,13 @@ def _search_instruments(query: str, limit: int) -> list[Instrument]:
 
     import yfinance
 
-    from equicast.errors import MarketDataError
     from equicast.market import Instrument
     from equicast.market._settings import _UNSUPPORTED_TYPES
 
-    try:
+    with _vendor_call("could not search Yahoo Finance"):
         quotes: list[dict[str, Any]] = yfinance.Search(
             query, max_results=limit, news_count=0
         ).quotes
-    except Exception as exc:
-        raise MarketDataError("could not search Yahoo Finance") from exc
     found = [
         quote
         for quote in quotes

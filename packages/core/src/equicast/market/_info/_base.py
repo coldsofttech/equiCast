@@ -30,9 +30,11 @@ class _Kept:
                 row = session.get(model, key)
                 if row is None:
                     return None
-                return convert(row), row.expires_at > time.time()
+                answer: Any = convert(row)
+                return answer, bool(row.expires_at > time.time())
 
-        return self._guarded(read)
+        result: tuple[Any, bool] | None = self._guarded(read)
+        return result
 
     def _write(self, row: Any) -> None:
         """Keep a row, replacing the one with the same key."""
@@ -40,7 +42,6 @@ class _Kept:
         def write() -> None:
             with self._database.session() as session:
                 session.merge(row)
-                session.commit()
 
         self._guarded(write)
 
@@ -50,7 +51,6 @@ class _Kept:
 
         with self._database.session() as session:
             session.execute(delete(model))
-            session.commit()
 
     def _guarded(self, action: Callable[[], Any]) -> Any:
         """Run a database step; if the file was deleted, recreate it and answer as if empty."""

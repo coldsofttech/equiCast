@@ -20,7 +20,6 @@ from .endpoints import QUERY1
 from .world import Clock, World
 
 
-
 @pytest.fixture
 def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     fake = Clock()

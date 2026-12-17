@@ -14,8 +14,9 @@ import { ValueChart } from '../../../../charts/value/ValueChart.jsx';
  * @param {{ id: number, currency?: string, live_refresh_minutes?: number, default_period?: string }} props.user
  * @param {number} props.accountId
  * @param {string} props.accountName
+ * @param {() => void} [props.onSettled] Called once the chart's daily history has arrived or failed.
  */
-export function AccountValueChart({ user, accountId, accountName }) {
+export function AccountValueChart({ user, accountId, accountName, onSettled }) {
   const [compareItems, setCompareItems] = useState(
     /** @type {{ id: string, label: string, group: string, icon: string | null }[]} */ ([]),
   );
@@ -71,6 +72,7 @@ export function AccountValueChart({ user, accountId, accountName }) {
       loadCompare={loadCompare}
       refreshMinutes={user.live_refresh_minutes ?? 5}
       defaultPeriod={user.default_period ?? 'MAX'}
+      onSettled={onSettled}
     />
   );
 }

@@ -43,20 +43,108 @@
   max-width: none;
 }
 
-.import-table-ready th:nth-child(2),
-.import-table-ready td:nth-child(2),
 .import-table-errors th:last-child,
 .import-table-errors td:last-child {
   width: 100%;
 }
 
+/* Fixed layout: the checkbox and figure columns keep a set width and Holding takes the rest. */
+.import-table-ready {
+  table-layout: fixed;
+}
+
+.import-table-ready th,
+.import-table-ready td {
+  width: 8rem;
+  vertical-align: middle;
+}
+
 .import-table-ready th:first-child,
 .import-table-ready td:first-child {
-  width: 2.5rem;
+  width: 3rem;
+}
+
+.import-table-ready th:nth-child(2),
+.import-table-ready td:nth-child(2) {
+  width: auto;
+}
+
+.import-table-ready .instrument-name {
+  min-width: 0;
+}
+
+.import-table-ready .instrument-name .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .import-table-errors td:last-child {
   white-space: normal;
+}
+
+/* Trades to add: same fixed layout, with Holding taking the spare room. */
+.import-table-trades {
+  table-layout: fixed;
+}
+
+.import-table-trades th,
+.import-table-trades td {
+  width: 8rem;
+  vertical-align: middle;
+}
+
+.import-table-trades th:nth-child(2),
+.import-table-trades td:nth-child(2) {
+  width: auto;
+}
+
+.import-table-trades th:nth-child(7),
+.import-table-trades td:nth-child(7) {
+  width: 12rem;
+}
+
+.import-table-trades .instrument-name,
+.import-table-trades .instrument-name .muted {
+  min-width: 0;
+}
+
+.import-table-trades .instrument-name .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Instruments: fixed layout; the columns share the width in proportion. */
+.import-table-instruments {
+  table-layout: fixed;
+}
+
+.import-table-instruments th,
+.import-table-instruments td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.import-table-instruments th:nth-child(2),
+.import-table-instruments td:nth-child(2) {
+  width: 10%;
+}
+
+.import-table-instruments th:nth-child(3),
+.import-table-instruments td:nth-child(3) {
+  width: 40%;
+}
+
+.import-table-instruments th:nth-child(4),
+.import-table-instruments td:nth-child(4) {
+  width: 20%;
+}
+
+.import-table-instruments th:nth-child(5),
+.import-table-instruments td:nth-child(5) {
+  width: 16%;
 }
 
 /* The price as the file gives it only fits on a wide window. */

@@ -1,10 +1,10 @@
-import { formatPrice } from '../../../../utils/format.js';
+import { formatPrice, formatShares } from '../../../../utils/format.js';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
 import {
   InstrumentIcon,
   TypeBadge,
 } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
-import { SortHeader } from '../../../screener/components/ScreenerResults/SortHeader.jsx';
+import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 
 /**
  * @typedef {{ ticker: string, quantity: number, average_price: number, existing: boolean,
@@ -47,18 +47,18 @@ export function ReadyTable({
                 onChange={onToggleAll}
               />
             </th>
-            <SortHeader id="ticker" sort={sort} onSort={onSort}>
+            <SortHead id="ticker" sort={sort} onSort={onSort}>
               Holding
-            </SortHeader>
-            <SortHeader id="type" sort={sort} onSort={onSort}>
+            </SortHead>
+            <SortHead id="type" sort={sort} onSort={onSort}>
               Type
-            </SortHeader>
-            <SortHeader id="status" sort={sort} onSort={onSort}>
+            </SortHead>
+            <SortHead id="status" sort={sort} onSort={onSort}>
               Status
-            </SortHeader>
-            <SortHeader id="shares" sort={sort} onSort={onSort} align="num">
+            </SortHead>
+            <SortHead id="shares" sort={sort} onSort={onSort} align="num">
               Shares
-            </SortHeader>
+            </SortHead>
             {showRates && (
               <>
                 <th scope="col" className="num import-wide">
@@ -69,9 +69,9 @@ export function ReadyTable({
                 </th>
               </>
             )}
-            <SortHeader id="price" sort={sort} onSort={onSort} align="num">
+            <SortHead id="price" sort={sort} onSort={onSort} align="num">
               Average price
-            </SortHeader>
+            </SortHead>
           </tr>
         </thead>
         <tbody>
@@ -104,7 +104,7 @@ export function ReadyTable({
               <td>
                 <span className="chip">{item.existing ? 'Held' : 'New'}</span>
               </td>
-              <td className="num">{item.quantity}</td>
+              <td className="num">{formatShares(item.quantity)}</td>
               {showRates && (
                 <>
                   <td className="num import-wide">

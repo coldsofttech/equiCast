@@ -1,9 +1,11 @@
 """A symbol the market cannot price is left alone for a while, longer after each miss."""
 
+import time
+
 import pytest
 from equicast.market import Quote
 
-from equicast_api import _live
+from equicast_api import _live_watch
 from equicast_api._live import LiveQuotes
 
 
@@ -30,7 +32,7 @@ def test_the_wait_doubles_and_is_capped(monkeypatch: pytest.MonkeyPatch) -> None
 
     monkeypatch.setattr(_config._settings, "MISS_BASE_SECONDS", 10.0)
     monkeypatch.setattr(_config._settings, "MISS_MAX_SECONDS", 50.0)
-    assert [_live._delay(n) for n in (1, 2, 3, 4, 5)] == [10.0, 20.0, 40.0, 50.0, 50.0]
+    assert [_live_watch._delay(n) for n in (1, 2, 3, 4, 5)] == [10.0, 20.0, 40.0, 50.0, 50.0]
 
 
 def test_the_symbol_is_tried_again_once_the_wait_is_over(
@@ -38,8 +40,8 @@ def test_the_symbol_is_tried_again_once_the_wait_is_over(
 ) -> None:
     live.watch("p", "RNO.L", 5)
     live.miss("p", "RNO.L")
-    now = _live.time.monotonic()
-    monkeypatch.setattr(_live.time, "monotonic", lambda: now + 3600.0)
+    now = time.monotonic()
+    monkeypatch.setattr(time, "monotonic", lambda: now + 3600.0)
     assert not live.cooling("p", "RNO.L")
 
 

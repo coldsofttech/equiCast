@@ -1,0 +1,17 @@
+.chart-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.chart-skeleton__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart-skeleton__plot {
+  height: 7rem;
+  width: 100%;
+  border-radius: 12px;
+}

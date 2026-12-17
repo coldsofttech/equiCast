@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AccountDetail } from './AccountDetail.jsx';
 
@@ -10,6 +10,7 @@ const api = vi.hoisted(() => ({
   createHolding: vi.fn(),
   createPie: vi.fn(),
   getAccount: vi.fn(),
+  getAccountInfo: vi.fn(),
   previewImport: vi.fn(),
   commitImport: vi.fn(),
   removeAccount: vi.fn(),
@@ -107,6 +108,7 @@ describe('AccountDetail', () => {
     );
     vi.resetAllMocks();
     api.getAccount.mockResolvedValue({ ...account, holdings: [holding], pies: [pie] });
+    api.getAccountInfo.mockResolvedValue(account);
   });
 
   it('shows the account with its pies and holdings', async () => {
@@ -137,8 +139,14 @@ describe('AccountDetail', () => {
   });
 
   it('shows a failed load with a way back', async () => {
-    api.getAccount.mockRejectedValue(new Error('Account not found'));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.getAccountInfo.mockRejectedValue(new Error('Account not found'));
     renderPage();
+    // The details are asked for again three times before the error is shown.
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    vi.useRealTimers();
+    // StrictMode runs the first load twice.
+    expect(api.getAccountInfo).toHaveBeenCalledTimes(5);
     expect(await screen.findByRole('alert')).toHaveTextContent('Account not found');
     expect(screen.getByRole('link', { name: 'Back to accounts' })).toHaveAttribute(
       'href',

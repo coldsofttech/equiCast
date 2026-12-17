@@ -48,7 +48,10 @@ _EXPORTS = {
         "LiveQuoteResponse",
         "MarketStatusResponse",
     ),
-    "equicast_api._schemas._v1._market._sync": ("MarketSyncStatusResponse", "RefreshMinutesRequest"),
+    "equicast_api._schemas._v1._market._sync": (
+        "MarketSyncStatusResponse",
+        "RefreshMinutesRequest",
+    ),
     "equicast_api._schemas._v1._market._screener": (
         "ExchangeResponse",
         "GroupResponse",
@@ -128,6 +131,9 @@ _EXPORTS = {
         "MarkResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._pie_history": (
+        "AccountHistoryResponse",
+        "AccountIntradayResponse",
+        "AccountTodayResponse",
         "PieHistoryResponse",
         "PieIntradayResponse",
         "PieSummaryResponse",

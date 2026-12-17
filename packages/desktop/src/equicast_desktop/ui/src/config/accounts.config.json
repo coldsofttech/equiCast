@@ -1,6 +1,9 @@
 {
   "accounts": {
     "nameMaxLength": 100,
-    "descriptionMaxLength": 500
+    "descriptionMaxLength": 500,
+    "holdingSortKey": "equicast.holdingSort",
+    "pieSortKey": "equicast.pieSort",
+    "lookupRetryMs": 1500
   }
 }

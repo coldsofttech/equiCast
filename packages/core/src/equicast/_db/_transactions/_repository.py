@@ -53,14 +53,16 @@ class TransactionRepository(_TransactionLedger):
                 query = query.where(TransactionTable.pie_id == pie_id)
             live = list(session.scalars(query))
             originals: dict[int, _TradeOriginal] = {}
-            for edit in session.scalars(
-                select(TransactionEditTable)
-                .where(TransactionEditTable.transaction_id.in_([t.id for t in live]))
-                .order_by(TransactionEditTable.id.desc())
-            ):
-                originals[edit.transaction_id] = _TradeOriginal(
-                    edit.trade_date, edit.side, edit.quantity, edit.price, edit.fx_rate
-                )
+            ids = [t.id for t in live]
+            for start in range(0, len(ids), 500):  # keeps each IN list small
+                for edit in session.scalars(
+                    select(TransactionEditTable)
+                    .where(TransactionEditTable.transaction_id.in_(ids[start : start + 500]))
+                    .order_by(TransactionEditTable.id.desc())
+                ):
+                    originals[edit.transaction_id] = _TradeOriginal(
+                        edit.trade_date, edit.side, edit.quantity, edit.price, edit.fx_rate
+                    )
             rows = [
                 _TradeRow(
                     t.id,
@@ -122,7 +124,7 @@ class TransactionRepository(_TransactionLedger):
             session.add(row)
             session.flush()
             self._recompute(session, account_id, ticker, pie_id)
-            session.commit()
+            session.flush()
             return row.id
 
     def update(
@@ -154,7 +156,7 @@ class TransactionRepository(_TransactionLedger):
             self._recompute(session, account_id, ticker, source)
             if row.pie_id != source:
                 self._recompute(session, account_id, ticker, row.pie_id)
-            session.commit()
+            session.flush()
             return row.id
 
     def remove(self, account_id: int, ticker: str, trade_id: int, now: str) -> bool:
@@ -170,7 +172,7 @@ class TransactionRepository(_TransactionLedger):
             self._snapshot(session, row, "delete", now)
             row.deleted_at = now
             self._recompute(session, account_id, ticker, row.pie_id)
-            session.commit()
+            session.flush()
             return True
 
     def _find(

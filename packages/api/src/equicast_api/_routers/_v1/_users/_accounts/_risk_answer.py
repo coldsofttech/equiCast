@@ -3,8 +3,7 @@
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from equicast import MarketSearch
-    from equicast.market import PriceBar, Snapshot
+    from equicast.market import PriceBar
     from equicast.risk import PortfolioHolding, PortfolioRisk, RiskPosition
 
     from equicast_api._schemas._v1 import (
@@ -16,67 +15,66 @@ if TYPE_CHECKING:
     from equicast_api._schemas._v1._risk import UnratedReason
 
 
-def _snapshots(market: MarketSearch, symbols: list[str]) -> dict[str, Snapshot]:
-    """Return the vendor snapshot of each known symbol, by upper-case symbol, in one request."""
-    from equicast.errors import MarketDataError
+def _bars_of(series: tuple[list[str], list[float]] | None) -> list[PriceBar]:
+    """Return stored ``(days, closes)`` as price bars, which the rating reads only the close of."""
+    from datetime import date
 
-    try:
-        found = market.snapshots(symbols)
-    except MarketDataError, ValueError:
-        return {}
-    return {s.symbol.upper(): s for s in found}
+    from equicast.market import PriceBar
+
+    if not series:
+        return []
+    days, closes = series
+    pairs = zip(days, closes, strict=True)
+    return [PriceBar(date.fromisoformat(d), c, c, c, c, 0) for d, c in pairs]
 
 
-def _currency_of(snapshot: Snapshot | None, base: str) -> str | None:
-    """Return the major currency a symbol is priced in, ``base`` if none is given, or ``None``."""
+def _currencies(symbols: list[str], base: str) -> dict[str, str | None]:
+    """Return the major currency each symbol is priced in, ``base`` if none is stored with it."""
     from equicast.imports import split_currency
 
-    if snapshot is None:
-        return None
-    return split_currency(snapshot.currency)[0] if snapshot.currency else base
+    from equicast_api import _market_sync
+
+    quotes = _market_sync.stored_quotes(symbols)
+    found: dict[str, str | None] = {}
+    for symbol in symbols:
+        quote = quotes.get(symbol.upper())
+        if quote is None:
+            found[symbol.upper()] = None
+        else:
+            currency = quote[0].currency
+            found[symbol.upper()] = split_currency(currency)[0] if currency else base
+    return found
 
 
-def _history(market: MarketSearch, symbol: str) -> list[PriceBar]:
-    from equicast.errors import MarketDataError
+def _positions_to_rate(values: dict[str, float], base: str) -> tuple[list[RiskPosition], set[str]]:
+    """Return a position for each priced holding, and the symbols with no exchange rate.
 
-    try:
-        return market.history(symbol)
-    except MarketDataError, ValueError:
-        return []
-
-
-def _positions_to_rate(
-    values: dict[str, float], market: MarketSearch, base: str
-) -> tuple[list[RiskPosition], set[str]]:
-    """Return a position for each priced holding, and the symbols with no exchange rate."""
+    Everything is read from the market database in a few bulk reads. A holding it has nothing for
+    is queued for the background sync and is left unrated until that has stored it.
+    """
     from dataclasses import replace
 
-    from equicast.errors import MarketDataError
     from equicast.risk import RiskPosition
 
-    from equicast_api._routers._v1._risk_rating import _category
+    from equicast_api import _market_sync
+    from equicast_api._routers._v1._risk_rating import _FUND_TYPES
 
-    snapshots = _snapshots(market, list(values))
-    rates: dict[str, list[PriceBar]] = {base: []}
+    symbols = list(values)
+    currencies = _currencies(symbols, base)
+    kinds = _market_sync.stored_instruments(symbols)
+    funds = [s for s in symbols if kinds.get(s.upper(), ("", ""))[0].upper() in _FUND_TYPES]
+    categories = _market_sync.stored_fund_categories(funds)
+    closes = _market_sync.stored_closes(symbols)
+    pairs = {c: f"{c}{base}=X" for c in set(currencies.values()) if c and c != base}
+    stored_rates = _market_sync.stored_closes(list(pairs.values()))
+    rates = {c: _bars_of(stored_rates.get(pair.upper())) for c, pair in pairs.items()}
     positions: list[RiskPosition] = []
     unconverted: set[str] = set()
     for symbol, value in values.items():
-        snapshot = snapshots.get(symbol.upper())
-        # The batch quote already carries the kind and the name, so only a symbol it left out
-        # or gave no kind for is looked up on its own.
-        if snapshot is not None and snapshot.quote_type:
-            quote_type, name = snapshot.quote_type, snapshot.name
-        else:
-            try:
-                details = market.details(symbol)
-            except MarketDataError, ValueError:
-                details = None
-            quote_type = details.quote_type if details else ""
-            name = details.name if details else ""
-        bars = _history(market, symbol)
-        currency = _currency_of(snapshot, base)
-        if currency and currency not in rates:
-            rates[currency] = _history(market, f"{currency}{base}=X")
+        key = symbol.upper()
+        quote_type, name = kinds.get(key, ("", ""))
+        bars = _bars_of(closes.get(key))
+        currency = currencies[key]
         converting = rates.get(currency) if currency else None
         if bars and currency != base and not converting:
             # Core reads empty rates as "same currency". A zero rate leaves the holding out of
@@ -89,7 +87,7 @@ def _positions_to_rate(
                 value=value,
                 bars=bars,
                 quote_type=quote_type,
-                category=_category(market, symbol, quote_type),
+                category=categories.get(key, ""),
                 name=name,
                 rates=converting or (),
             )
@@ -155,9 +153,7 @@ def _insights(
         return None
 
 
-def _portfolio_risk(
-    values: dict[str, float | None], market: MarketSearch, base: str
-) -> PortfolioRiskResponse:
+def _portfolio_risk(values: dict[str, float | None], base: str) -> PortfolioRiskResponse:
     """Rate holdings worth ``values`` in ``base``, ``None`` marking those with no price."""
     from equicast.risk import rate_portfolio
 
@@ -165,7 +161,7 @@ def _portfolio_risk(
     from equicast_api._schemas._v1 import PortfolioRiskResponse, UnratedHoldingResponse
 
     priced = {symbol: value for symbol, value in values.items() if value}
-    positions, unconverted = _positions_to_rate(priced, market, base)
+    positions, unconverted = _positions_to_rate(priced, base)
     found = rate_portfolio(positions)
     answer = _risk_response(found.rating).model_dump()
     if not found.holdings:

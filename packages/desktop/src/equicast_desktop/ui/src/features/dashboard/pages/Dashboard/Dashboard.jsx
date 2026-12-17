@@ -8,6 +8,7 @@ import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { Logo } from '../../../../shared/components/Logo/Logo.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { changeText, moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
 import { DashboardGoals } from '../../components/DashboardGoals/DashboardGoals.jsx';
@@ -22,24 +23,19 @@ import { SectionHeading } from '../../components/SectionHeading/SectionHeading.j
  */
 
 const { defaultCurrency, mask, shortMask } = config.format;
-const currencyDisplay = /** @type {'narrowSymbol'} */ (config.format.currencyDisplay);
 const { accounts: accountsRoute } = config.dock.routes;
 
 /** @param {{ user: User, balancesHidden?: boolean }} props */
 export function Dashboard({ user, balancesHidden = false }) {
   const navigate = useNavigate();
   const currency = user.currency || defaultCurrency;
-  const money = (/** @type {number} */ amount) =>
-    new Intl.NumberFormat(undefined, { style: 'currency', currency, currencyDisplay }).format(
-      amount,
-    );
+  const money = moneyFormat(currency);
   const [accounts, setAccounts] = useState(/** @type {Account[]} */ ([]));
   const [loadError, setLoadError] = useState('');
   const [loaded, setLoaded] = useState(false);
   const headingRef = useRef(null);
   const change = (/** @type {number} */ profit, /** @type {number} */ percent) => {
-    const sign = profit < 0 ? '-' : '+';
-    return `${sign}${money(Math.abs(profit))} (${sign}${Math.abs(percent).toFixed(1)}%)`;
+    return changeText(money, profit, percent);
   };
 
   useEffect(() => {

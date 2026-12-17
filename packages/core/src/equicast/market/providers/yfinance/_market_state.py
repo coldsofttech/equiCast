@@ -1,5 +1,7 @@
 """Loads whether an instrument's market is open on Yahoo Finance."""
 
+from equicast.market.providers.yfinance._guard import _vendor_call
+
 
 def _load_market_open(symbol: str) -> bool | None:
     """Return whether the regular trading session is open, or ``None`` if Yahoo does not say.
@@ -11,12 +13,8 @@ def _load_market_open(symbol: str) -> bool | None:
     """
     import yfinance  # type: ignore[import-untyped]
 
-    from equicast.errors import MarketDataError
-
-    try:
+    with _vendor_call("could not load the market state from Yahoo Finance"):
         state = (yfinance.Ticker(symbol).info or {}).get("marketState")
-    except Exception as exc:
-        raise MarketDataError("could not load the market state from Yahoo Finance") from exc
     if not state:
         return None
     return str(state).upper() == "REGULAR"

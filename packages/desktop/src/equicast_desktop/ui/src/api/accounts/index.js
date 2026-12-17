@@ -6,4 +6,5 @@ export * from './pieHistory.js';
 export * from './pieAllocation.js';
 export * from './accountHistory.js';
 export * from './accountAllocation.js';
+export * from './holdingIcons.js';
 export { importProgress, previewImport } from './importPreview.js';

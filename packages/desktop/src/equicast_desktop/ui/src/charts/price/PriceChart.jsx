@@ -20,6 +20,7 @@ import {
   stampLabel,
   intradayInterval,
 } from './helpers/priceSeries.js';
+import { useOnSettled } from '../../hooks/useOnSettled.js';
 import { useCompare } from './helpers/useCompare.js';
 import { useEvents, useHistory, useIntraday } from './helpers/usePriceData.js';
 
@@ -41,6 +42,7 @@ const NO_BARS = [];
  * @param {string} [props.currency] Currency the instrument is quoted in.
  * @param {number} [props.refreshMinutes]
  * @param {string} [props.defaultPeriod]
+ * @param {() => void} [props.onSettled] Called once the daily history has arrived or failed.
  */
 export function PriceChart({
   symbol,
@@ -51,8 +53,10 @@ export function PriceChart({
   currency,
   refreshMinutes = 5,
   defaultPeriod = 'MAX',
+  onSettled,
 }) {
   const { bars, error } = useHistory(symbol);
+  useOnSettled({ bars, error }, onSettled);
   const [mode, setMode] = useState('Line');
   const [chosenPeriod, setPeriod] = useState(defaultPeriod);
   const { compare, setCompare, compareBars, compareError } = useCompare(symbol, instrumentType);

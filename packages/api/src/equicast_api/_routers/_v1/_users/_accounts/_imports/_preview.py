@@ -10,6 +10,7 @@ from equicast_api._routers._v1._users._accounts._imports._ids import _ImportId
 from equicast_api._routers._v1._users._accounts._imports._progress import _forget, _reporter
 from equicast_api._routers._v1._users._accounts._imports._responses import _preview_response
 from equicast_api._routers._v1._users._accounts._timing import _Timings
+from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import ImportPreviewRequest, ImportPreviewResponse, ImportRemap
 from equicast_api._sessions import CurrentSession
 
@@ -67,7 +68,7 @@ def preview_import(
     trades already imported, and a sell larger than the quantity held on its date is listed in
     `invalid_rows`.
     """
-    from equicast import DuplicateImportError, UnknownAccountError
+    from equicast import DuplicateImportError
 
     def find(query: str) -> list[Instrument]:
         return market.quick_search(query, 5)
@@ -79,21 +80,33 @@ def preview_import(
             return None
         return quote.price if quote and quote.price > 0 else None
 
+    pair_days: dict[str, tuple[list[str], list[float]] | None] = {}
+
     def rate_on(currency: str, default: str, day: str) -> float | None:
-        try:
-            bars = market.history(f"{currency}{default}=X")
-        except Exception:
+        from bisect import bisect_right
+
+        pair = f"{currency}{default}=X"
+        if pair not in pair_days:  # one history per pair, however many trades ask for it
+            try:
+                bars = market.history(pair)
+            except Exception:
+                bars = None
+            pair_days[pair] = None
+            if bars is not None:
+                pair_days[pair] = ([b.day.isoformat() for b in bars], [b.close for b in bars])
+        found = pair_days[pair]
+        if not found or not found[0]:
             return None
-        earlier = [bar for bar in bars if bar.day.isoformat() <= day]
+        days, closes = found
         # A trade older than the history gets the first rate.
-        found = earlier[-1] if earlier else (bars[0] if bars else None)
-        return found.close if found and found.close > 0 else None
+        close = closes[max(bisect_right(days, day) - 1, 0)]
+        return close if close > 0 else None
 
     user_id, progress_id = session.user.id, body.progress_id
     timings = _Timings()
     sync.pause()  # the Screener waits while the file loads, and carries on right after
     try:
-        with timings.measure("read"):
+        with account_errors(DuplicateImportError, invalid=True), timings.measure("read"):
             preview = session.imports.preview(
                 account_id,
                 body.source,
@@ -103,12 +116,6 @@ def preview_import(
                 rate_on,
                 _reporter(user_id, progress_id) if progress_id else None,
             )
-    except UnknownAccountError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except DuplicateImportError as exc:
-        raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     finally:
         sync.resume()
         if progress_id:

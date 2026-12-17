@@ -3,29 +3,21 @@
 from __future__ import annotations
 
 from datetime import UTC, date, timedelta
-from functools import lru_cache
 from typing import TYPE_CHECKING, Annotated
 
 from equicast import PieHistory
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends
 
-from equicast_api._sessions import Equi
+from equicast_api._routers._v1._users._errors import account_errors
+from equicast_api._routers._v1._users._stores import cached_store, store_dependency
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from equicast import MarketSearch, Valuer
     from equicast.pies import Point, Priced, Step
 
 
-@lru_cache
-def _history_at(path: Path) -> PieHistory:
-    return PieHistory(path)
-
-
-def _get_pie_history(equicast: Equi) -> PieHistory:
-    """Return the pie history reader for the equiCast database in use."""
-    return _history_at(equicast.path)
+_history_at = cached_store(PieHistory)
+_get_pie_history = store_dependency(_history_at)
 
 
 Histories = Annotated[PieHistory, Depends(_get_pie_history)]
@@ -85,17 +77,11 @@ def _points(
     ids: tuple[int, int, int],
     interval: str | None,
 ) -> list[Point]:
-    from equicast import NotFoundError
-    from equicast.errors import MarketDataError
     from equicast.imports import OPENING_DATE
     from equicast.pies import build_value_series, first_trade_date
 
-    try:
+    with account_errors(market=True):
         steps = histories.steps(*ids)
         fallback = (date.today() - timedelta(days=365)).isoformat()
         start = first_trade_date(steps, OPENING_DATE) or fallback
         return build_value_series(steps, _priced(market, valued, steps, interval), start)
-    except NotFoundError as exc:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc

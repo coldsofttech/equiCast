@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import threading
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from equicast.market._sync._datasets import _DATASETS, _STAGES, _fetch, _save
+from equicast.market._sync._datasets import _DATASETS, _LANES, _fetch, _save
 from equicast.market._sync._settings import _intervals, _minor_majors, _settings
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from equicast.market._models import Quote
     from equicast.market._provider import MarketDataProvider
     from equicast.market._store import _MarketStore
 
@@ -32,11 +33,20 @@ class _Steps:
     _provider: MarketDataProvider
     _stop: threading.Event
     _bases: Callable[[], set[str]]
-    refresh_minutes: int
-    threads: int
+
+    @property
+    def refresh_minutes(self) -> int:
+        """Return the minutes between price refreshes."""
+        raise NotImplementedError
+
+    @property
+    def threads(self) -> int:
+        """Return how many fetches run at once."""
+        raise NotImplementedError
 
     def _init_steps(self) -> None:
         self._done = 0
+        self._count_lock = threading.Lock()
         self._total = 0
         self._limited = False
 
@@ -49,7 +59,11 @@ class _Steps:
         """Return the ``(symbol, dataset)`` pairs that are due now, in fill order."""
         states = self._store._states(symbols)
         now = _later(timedelta())
-        due = lambda pair: (st := states.get(pair)) is None or st[2] is None or st[2] <= now  # noqa: E731
+
+        def due(pair: tuple[str, str]) -> bool:
+            st = states.get(pair)
+            return st is None or st[2] is None or st[2] <= now
+
         prices = [(s, "price") for s in symbols if due((s, "price"))]
         rest = [(s, d) for d in _DATASETS for s in symbols if due((s, d))]
         return prices + rest
@@ -95,12 +109,42 @@ class _Steps:
         if self.threads == 0:
             return 0
         caps = _settings()["worker_cap"]
-        return min([self.threads, *(caps[d] for d in stage if d in caps)])
+        return int(min([self.threads, *(caps[d] for d in stage if d in caps)]))
 
     def _datasets_step(self, symbols: list[str]) -> None:
-        """Fetch what is due of every dataset for ``symbols``, one stage after the other."""
+        """Fetch what is due of every dataset for ``symbols``, the lanes side by side.
+
+        Each lane takes its stages one after the other on a thread of its own, so history is
+        fetched while instrument details are. A failure in a lane is raised once all have ended.
+        """
         due = {p for p in self._pending(symbols) if p[1] != "price"}
-        for stage in _STAGES:
+        errors: list[BaseException] = []
+
+        def lane(stages: tuple[tuple[str, ...], ...]) -> None:
+            try:
+                self._lane_step(stages, symbols, due)
+            except BaseException as exc:
+                errors.append(exc)
+
+        threads = [
+            threading.Thread(target=lane, args=(stages,), name=f"market-sync-lane-{i}")
+            for i, stages in enumerate(_LANES)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        if errors:
+            raise errors[0]
+
+    def _lane_step(
+        self,
+        stages: tuple[tuple[str, ...], ...],
+        symbols: list[str],
+        due: set[tuple[str, str]],
+    ) -> None:
+        """Fetch what is due of one lane's datasets for ``symbols``, one stage after the other."""
+        for stage in stages:
             if self._stop.is_set():
                 return
             items = [(s, d) for s in symbols for d in stage if (s, d) in due]
@@ -124,7 +168,7 @@ class _Steps:
                 return _Skipped()
             try:
                 return _fetch(self._provider, *pair, self._store)
-            except Exception as exc:  # noqa: BLE001 - one symbol's failure must not stop the rest
+            except Exception as exc:
                 return exc
 
         for pair, result in _fetch_each(work, items, workers):
@@ -139,7 +183,8 @@ class _Steps:
             else:
                 oldest, newest = _save(self._store, symbol, dataset, result)
                 self._store._succeeded(symbol, dataset, _later(intervals[dataset]), oldest, newest)
-            self._done += 1
+            with self._count_lock:
+                self._done += 1
             if self._stop.is_set():
                 break
 
@@ -154,7 +199,7 @@ class _Skipped:
     """Marks an item that was not fetched because the run was stopped."""
 
 
-def _quote_of(snapshot: object):  # noqa: ANN202
+def _quote_of(snapshot: Any) -> Quote:
     """Return the snapshot's price as a quote, working out the previous close from the change."""
     from equicast.market._models import Quote
 

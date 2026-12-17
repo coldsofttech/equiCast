@@ -3,7 +3,7 @@
 import pytest
 
 from equicast import Valuer
-from equicast import _valuation as module
+from equicast.holdings import _valuation as module
 
 
 class Batches:

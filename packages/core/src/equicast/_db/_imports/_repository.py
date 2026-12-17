@@ -160,4 +160,3 @@ class ImportRepository(_HistoryPart):
             writes._save_pie_holdings(session, pie_positions)
             writes._save_ledger(session, user_id, account_id, batch.id, run.id, plans)
             _add_mappings(session, user_id, mapping_source, mappings)
-            session.commit()

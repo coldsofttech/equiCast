@@ -36,7 +36,10 @@ export function InstrumentTable({
   const pager = usePager(instruments, config.imports.pageSize);
   return (
     <>
-      <table className="screener-table import-table" aria-label="Instruments">
+      <table
+        className="screener-table import-table import-table-instruments"
+        aria-label="Instruments"
+      >
         <thead>
           <tr>
             <th scope="col">In your file</th>

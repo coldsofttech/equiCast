@@ -15,7 +15,7 @@ class _IconStore(_Kept):
     """The ``cache_icons`` table. A domain with no icon is kept too, but only briefly."""
 
     def _get(self, domain: str) -> tuple[bytes | None, bool] | None:
-        """Return ``(image or None, still_fresh)``, or ``None`` if the domain was never looked up."""
+        """Return ``(image or None, still_fresh)``, or ``None`` if never looked up."""
         from equicast.market._db._models import _IconTable
 
         return self._read(_IconTable, domain, _image_of)

@@ -10,3 +10,7 @@ miss_max_seconds = 3600.0
 # symbol is not queued again for the recheck time.
 prefetch_workers = 8
 prefetch_recheck_seconds = 900
+# A refresh does not wait longer than this for the market data vendor, so one hung request cannot
+# hold up the other providers. Providers are fetched side by side on this many workers.
+fetch_timeout_seconds = 60.0
+fetch_workers = 4

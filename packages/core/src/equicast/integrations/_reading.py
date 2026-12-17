@@ -57,34 +57,34 @@ def currency(value: str | None) -> str | None:
 
 def positive(value: str | None, field: str) -> float:
     """Read a number above 0, or raise a ``ValueError`` that names the field."""
-    from math import isfinite
+    from equicast.integrations._number import _to_decimal
 
     text = clean(value)
     if text is None:
         raise ValueError(f"{field} is missing")
     try:
-        number = float(text.replace(",", ""))
+        number = _to_decimal(text)
     except ValueError:
         raise ValueError(f"{field} {text!r} is not a number") from None
-    if not isfinite(number) or number <= 0:
+    if not number.is_finite() or number <= 0:
         raise ValueError(f"{field} must be above 0, got {text!r}")
-    return number
+    return float(number)
 
 
 def optional_number(value: str | None, field: str) -> float | None:
     """Read a number of 0 or more, ``None`` when blank, or raise a ``ValueError``."""
-    from math import isfinite
+    from equicast.integrations._number import _to_decimal
 
     text = clean(value)
     if text is None:
         return None
     try:
-        number = float(text.replace(",", ""))
+        number = _to_decimal(text)
     except ValueError:
         raise ValueError(f"{field} {text!r} is not a number") from None
-    if not isfinite(number) or number < 0:
+    if not number.is_finite() or number < 0:
         raise ValueError(f"{field} must be 0 or more, got {text!r}")
-    return number
+    return float(number)
 
 
 def is_blank(row: dict[str, str | None]) -> bool:

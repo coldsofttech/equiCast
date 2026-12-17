@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 import equicast
-from equicast import _addons
+from equicast._addons import _loader as _addons
 from equicast._license import _device
 from equicast._license._host import _Host
 
