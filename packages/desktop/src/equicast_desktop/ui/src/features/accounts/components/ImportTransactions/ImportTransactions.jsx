@@ -15,8 +15,8 @@ import '../../../screener/components/ScreenerResults/ScreenerResults.css';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 import { useInstrumentDetails } from '../../hooks/useInstrumentDetails.js';
 import { HoldingTable, TradeTable } from '../ImportTables/ImportTables.jsx';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
-const PAGE_SIZE = 10;
 /** The sort key of each column, as the API names it. */
 const COLUMNS = /** @type {const} */ ([
   ['created_at', 'Date'],
@@ -165,8 +165,8 @@ export function ImportTransactions({ user, onImport }) {
     listImportRuns({
       sort: sort.key,
       descending: !sort.ascending,
-      limit: PAGE_SIZE,
-      offset: page * PAGE_SIZE,
+      limit: defaultPageSize(),
+      offset: page * defaultPageSize(),
     })
       .then((result) => {
         if (!live) return;
@@ -188,7 +188,7 @@ export function ImportTransactions({ user, onImport }) {
     setSort((now) => ({ key, ascending: now.key === key ? !now.ascending : key === 'account_id' }));
   }
 
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(total / defaultPageSize()));
   if (error) return <p role="alert">{error}</p>;
   if (names === null || (loading && runs.length === 0)) return <p className="muted">Loading…</p>;
   if (!loading && total === 0) {
@@ -230,7 +230,7 @@ export function ImportTransactions({ user, onImport }) {
           </tbody>
         </table>
       </div>
-      {total > PAGE_SIZE && (
+      {total > defaultPageSize() && (
         <nav className="screener-pager" aria-label="Pages">
           <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
             Previous

@@ -6,6 +6,8 @@ import { HoldingTable, TradeTable } from './ImportTables.jsx';
 vi.mock('../../../../utils/format.js', () => ({
   formatPrice: (/** @type {number} */ value, /** @type {string} */ currency) =>
     `${currency} ${value}`,
+  formatRate: (/** @type {number} */ value) => String(value),
+  formatShares: (/** @type {number} */ value) => String(value),
 }));
 vi.mock('../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx', () => ({
   InstrumentIcon: () => null,

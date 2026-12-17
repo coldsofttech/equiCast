@@ -4,7 +4,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { ScreenerResults } from './ScreenerResults.jsx';
-import { PAGE_SIZE, typeInfo } from '../../helpers/screenerFilters.js';
+import { typeInfo } from '../../helpers/screenerFilters.js';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 const ROWS = [
   {
@@ -107,12 +108,12 @@ describe('ScreenerResults', () => {
   });
 
   it('has no pager when everything fits on one page', () => {
-    setup({ total: PAGE_SIZE });
+    setup({ total: defaultPageSize() });
     expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument();
   });
 
   it('pages forwards and backwards', async () => {
-    const total = PAGE_SIZE * 3;
+    const total = defaultPageSize() * 3;
     const { onPage, rerender } = setup({ total, page: 0 });
     expect(screen.getByText('Page 1 of 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();

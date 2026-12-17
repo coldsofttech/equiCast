@@ -32,7 +32,14 @@ def test_income_tax_band() -> None:
         (IncomeTaxBand, ["code", "name", "rate"]),
         (
             GeneralSettings,
-            ["currency", "transaction_type", "tax_residency", "income_tax_band"],
+            [
+                "currency",
+                "transaction_type",
+                "tax_residency",
+                "income_tax_band",
+                "page_size",
+                "holding_card_style",
+            ],
         ),
     ],
 )

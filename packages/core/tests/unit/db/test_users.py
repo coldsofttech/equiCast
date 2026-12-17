@@ -37,6 +37,8 @@ def test_a_row_is_a_named_tuple_with_these_fields() -> None:
         "guid",
         "screener_show_all",
         "risk_view",
+        "page_size",
+        "holding_card_style",
     )
 
 
@@ -330,6 +332,8 @@ def test_user_row_copies_a_table_object() -> None:
         guid="g-7",
         screener_show_all=True,
         risk_view="average",
+        page_size=50,
+        holding_card_style="slim",
     )
     assert _user_row(table) == UserRow(
         7,
@@ -351,6 +355,8 @@ def test_user_row_copies_a_table_object() -> None:
         "g-7",
         True,
         "average",
+        50,
+        "slim",
     )
     assert module._user_row is _user_row
 

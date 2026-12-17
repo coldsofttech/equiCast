@@ -10,6 +10,7 @@ import {
   getAccountMetricDetails,
   getAccountMetrics,
   listAccounts,
+  listAccountsPage,
   listHoldings,
   listPies,
   remapImport,
@@ -44,6 +45,11 @@ beforeEach(() => vi.mocked(request).mockClear());
 /** @type {[name: string, call: () => Promise<unknown>, path: string, options?: RequestInit][]} */
 const cases = [
   ['lists accounts', () => listAccounts(), `/users/me/accounts`],
+  [
+    'lists a page of accounts',
+    () => listAccountsPage(2, 10),
+    `/users/me/accounts/page?page=2&size=10`,
+  ],
   [
     'creates an account',
     () => createAccount(account),

@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import config from '../../../../config/config.js';
 import { usePager } from '../../../../hooks/usePager.js';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
 import { formatPrice, formatRate, formatShares } from '../../../../utils/format.js';
@@ -7,6 +6,7 @@ import {
   InstrumentIcon,
   TypeBadge,
 } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 /**
  * @typedef {{ name: string, type: string, icon: string, currency: string }} Details
@@ -24,7 +24,7 @@ import {
  *   details: Record<string, Details>, onPage?: (tickers: string[]) => void }} props
  */
 export function TradeTable({ trades, label, currency, details, onPage }) {
-  const pager = usePager(trades, config.imports.pageSize);
+  const pager = usePager(trades, defaultPageSize());
   const onPageTickers = [...new Set(pager.shown.map((trade) => trade.ticker))].join(',');
   useEffect(() => {
     onPage?.(onPageTickers ? onPageTickers.split(',') : []);
@@ -89,7 +89,14 @@ export function TradeTable({ trades, label, currency, details, onPage }) {
           ))}
         </tbody>
       </table>
-      <Pager page={pager.page} pages={pager.pages} onPage={pager.setPage} />
+      <Pager
+        label={`${label} pages`}
+        page={pager.page}
+        pages={pager.pages}
+        onPage={pager.setPage}
+        pageSize={pager.pageSize}
+        onPageSize={pager.setPageSize}
+      />
     </>
   );
 }

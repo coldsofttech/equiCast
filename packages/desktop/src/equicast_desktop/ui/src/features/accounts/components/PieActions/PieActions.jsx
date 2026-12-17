@@ -1,4 +1,4 @@
-import { BsBoxArrowInDown, BsBoxArrowUp, BsPencil, BsSliders } from 'react-icons/bs';
+import { BsUpload, BsDownload, BsPencil, BsSliders } from 'react-icons/bs';
 
 /**
  * The pie page's heading buttons.
@@ -11,8 +11,8 @@ import { BsBoxArrowInDown, BsBoxArrowUp, BsPencil, BsSliders } from 'react-icons
  */
 export function PieActions({ onImport, onExport, onEditAllocations, onEditPie }) {
   const actions = [
-    { label: 'Import', Glyph: BsBoxArrowInDown, onClick: onImport },
-    { label: 'Export', Glyph: BsBoxArrowUp, onClick: onExport },
+    { label: 'Import', Glyph: BsUpload, onClick: onImport },
+    { label: 'Export', Glyph: BsDownload, onClick: onExport },
     { label: 'Edit allocations', Glyph: BsSliders, onClick: onEditAllocations },
     { label: 'Edit pie', Glyph: BsPencil, onClick: onEditPie },
   ];

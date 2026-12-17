@@ -30,6 +30,8 @@ class UserRow(NamedTuple):
     guid: str = ""
     screener_show_all: bool = False
     risk_view: str = "single"
+    page_size: int = 25
+    holding_card_style: str = "normal"
 
 
 def _user_row(user: UserTable) -> UserRow:
@@ -53,4 +55,6 @@ def _user_row(user: UserTable) -> UserRow:
         user.guid,
         user.screener_show_all,
         user.risk_view,
+        user.page_size,
+        user.holding_card_style,
     )

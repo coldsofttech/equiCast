@@ -141,6 +141,7 @@
 
 .holding-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin: 1.5rem 0 0;
   padding: 0;
@@ -181,4 +182,57 @@
   flex-shrink: 0;
   text-align: right;
   white-space: nowrap;
+}
+
+/* Slim holding and pie cards: one row with the name giving way to the figures. */
+.holding-slim {
+  /* Anchors the ticker link's stretched click area to this row. */
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.holding-slim-name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.holding-slim-ticker,
+.holding-slim-count,
+.holding-slim-value,
+.holding-slim-change {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.holding-slim-ticker {
+  min-width: 5rem;
+}
+
+.holding-slim-count {
+  min-width: 6rem;
+  text-align: right;
+}
+
+.holding-slim-value,
+.holding-slim-change {
+  min-width: 6rem;
+  text-align: right;
+}
+
+.holding-slim-change {
+  min-width: 8rem;
+}
+
+@media (max-width: 640px) {
+  .holding-slim-count {
+    display: none;
+  }
 }

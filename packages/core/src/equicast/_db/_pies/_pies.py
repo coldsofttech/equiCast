@@ -111,6 +111,8 @@ class _PiesPart:
         """
         from sqlalchemy import select
 
+        from equicast._db._transactions._ledger._ledger import _TransactionLedger
+        from equicast._db._transactions._ledger._shift import _shift_trades
         from equicast._db.models import HoldingTable, PieHoldingTable
         from equicast.errors import UnknownHoldingError, ValidationError
 
@@ -134,6 +136,11 @@ class _PiesPart:
             moved = quantity if percent >= 100 else min(quantity, share)
             if moved <= 0:
                 raise ValidationError(f"there is no {symbol} quantity to move")
+            # The trades move with the quantity, so each position keeps its real rows.
+            ledger = _TransactionLedger()
+            shifted = _shift_trades(
+                ledger, session, account_id, symbol, pie_id, into_pie, moved / quantity
+            )
             if target is None:
                 target = (
                     PieHoldingTable(
@@ -149,10 +156,18 @@ class _PiesPart:
                     )
                 )
                 session.add(target)
-            total = target.quantity + moved
-            target.average_price = (
-                target.quantity * target.average_price + moved * source.average_price
-            ) / total
-            target.quantity = total
-            source.quantity = 0.0 if percent >= 100 else quantity - moved
+            if shifted:
+                kept = source.average_price
+                ledger._recompute(session, account_id, symbol, 0)
+                ledger._recompute(session, account_id, symbol, pie_id)
+                if source.quantity == 0:
+                    source.average_price = kept  # an emptied holding keeps its last average
+                session.flush()
+            else:
+                total = target.quantity + moved
+                target.average_price = (
+                    target.quantity * target.average_price + moved * source.average_price
+                ) / total
+                target.quantity = total
+                source.quantity = 0.0 if percent >= 100 else quantity - moved
         return self.holdings(pie_id)

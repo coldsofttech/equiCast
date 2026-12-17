@@ -11,11 +11,12 @@ import { LogoMark } from '../Logo/Logo.jsx';
 import { ThemeMenu } from '../ThemeMenu/ThemeMenu.jsx';
 import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
+import { AccountsTool } from './AccountsTool.jsx';
+import { ImportTool } from './ImportTool.jsx';
 import { InfoTool } from './InfoTool.jsx';
 import { ScreenerTool } from './ScreenerTool.jsx';
 import { WatchlistsTool } from './WatchlistsTool.jsx';
 import { GoalsTool } from './GoalsTool.jsx';
-import { AppSettingsTool } from './AppSettingsTool.jsx';
 
 const { logoSize, routes } = config.dock;
 const { defaultCurrency } = config.format;
@@ -114,25 +115,6 @@ function AccountTool({ user, onLogout }) {
             <strong>{user?.username}</strong>
           </p>
           <a
-            href={`#${routes.accounts}`}
-            role="menuitem"
-            className="account-item"
-            aria-keyshortcuts={accountsKeys.aria}
-            title={`All accounts (${accountsKeys.label})`}
-            onClick={() => setOpen(false)}
-          >
-            Accounts
-          </a>
-          <a
-            href={`#${routes.import}`}
-            role="menuitem"
-            className="account-item"
-            onClick={() => setOpen(false)}
-          >
-            Import
-          </a>
-          <hr className="account-divider" />
-          <a
             href={`#${routes.profile}`}
             role="menuitem"
             className="account-item"
@@ -140,14 +122,24 @@ function AccountTool({ user, onLogout }) {
           >
             Profile
           </a>
+          <hr className="account-divider" />
           <a
             href={`#${routes.settings}`}
             role="menuitem"
             className="account-item"
             onClick={() => setOpen(false)}
           >
-            Settings
+            User Settings
           </a>
+          <a
+            href={`#${routes.appSettings}`}
+            role="menuitem"
+            className="account-item"
+            onClick={() => setOpen(false)}
+          >
+            App Settings
+          </a>
+          <hr className="account-divider" />
           <a
             href={`#${routes.help}`}
             role="menuitem"
@@ -158,6 +150,7 @@ function AccountTool({ user, onLogout }) {
           >
             Help
           </a>
+          <hr className="account-divider" />
           <button type="button" role="menuitem" className="account-item" onClick={onLogout}>
             Log out
           </button>
@@ -202,15 +195,20 @@ export function Dock({
       </a>
       <span className="dock-divider" aria-hidden="true" />
       <NavArrows />
-      <SearchTool />
-      <ScreenerTool />
+      <AccountsTool />
+      <ImportTool />
+      <span className="dock-divider" aria-hidden="true" />
       <WatchlistsTool />
       <GoalsTool />
-      <AppSettingsTool />
+      <span className="dock-divider" aria-hidden="true" />
+      <SearchTool />
+      <ScreenerTool />
+      <span className="dock-divider" aria-hidden="true" />
       <InfoTool />
       <span className="chip" title="Display currency">
         {currency}
       </span>
+      <span className="dock-divider" aria-hidden="true" />
       <button
         type="button"
         className="dock-button"

@@ -6,46 +6,39 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
-- A loading indicator shows while a page opens.
-- The account page's holding cards fill in their company icons in the background from the stored market data, instead of staying empty.
-- The account page refreshes all its figures every minute, quietly and only while it is visible, so a glitch mends itself without a reload.
-- Transactions show placeholder rows while they load, instead of "Loading…".
-- Sector, asset and market cap allocations load faster and ask again on their own while market data is still being downloaded.
-- The account page fills in step by step: its name and details first, then its figures, highlights, today's change and value chart, then its pies and holdings.
-- The account page's sticky header shows the real value and profit or loss again instead of NaN.
-- The account's risk rating loads right after its value chart first answers, even when some holdings have no market data, and asks again for a short while if it is not rated yet or the request fails.
-- The account's value chart shows a small chart-shaped placeholder while its prices load, and fills in once they arrive.
-- The account page's Today figures load on their own, so they appear without waiting for the profit summary.
-- The account page shows placeholders for the value chart, pies, holdings, allocations, heatmap and transactions while it loads, instead of a blank page.
-- The account page's sticky header shows a loading bar instead of "Loading…" for profit / loss while prices arrive.
-- The account's holdings heatmap loads once the value chart has answered, so the first load no longer waits on live prices.
-- The profit / loss figure shows a loading bar instead of text while prices arrive.
-- App settings show how market data is kept up to date, with an update-now button and settings for how often prices refresh and how many requests run at once. The price refresh setting moved here from your own settings and applies to everyone on the computer.
+- Account and pie pages fill in step by step, with placeholders for the title, figures, risk, today's change, charts, pies, holdings, allocations, heatmap and transactions, and a loading indicator while a page opens.
+- Account and pie pages refresh their figures every minute while visible, and holding icons fill in from stored market data.
+- Lists are shown in pages with a "Rows per page" choice (5, 10, 25, 50 or 100), including accounts, pies, holdings, transactions and the import review. A "Page size" setting (default 25) sets the default.
+- A Holding card style setting (Normal or Slim) in Settings. Slim shows holdings and pies as one compact row each.
+- The import review's instruments can be filtered by match and sorted by ticker or match, and its long lists load one page at a time, so large files open faster.
+- Importing and saving a file show progress and time left, and importing can be cancelled.
+- Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost. After an import, a notice names them.
+- A pie's Import opens at once and loads the account's holdings inside the dialog, and the up and down arrow keys move through its holdings.
+- App settings show how market data is kept up to date, with an update-now button and settings for the price refresh rate and the number of requests at once. The price refresh setting moved here and applies to everyone on the computer.
 - `--browser-mode` serves the app and prints its address to paste into a browser.
 - `--demo` starts an empty, unlicensed app whose data is deleted on exit.
-- Importing and saving a file show progress and time left, and importing can be cancelled.
-- Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost.
-- After an import, a notice names the holdings that have no market data.
-- The import review shows long lists one page at a time, and looks up names and icons only for the rows on show, so a large file loads faster, and saving no longer waits behind those lookups.
 
 ### Changed
 
-- Pages load only when opened, so the app starts faster.
-- Money amounts are formatted faster across the app.
-- The account page now loads only the account's own details (name, type, vendor, icon and description) while it is rebuilt to load each section separately; holdings, pies and charts return step by step.
-- The account page shows its import, delete and edit buttons, headline figures and highlights straight away, each with a loading placeholder, without waiting for live prices.
-- An account no longer shows "Loading…" for profit or loss when a holding has no price: after a short wait that holding shows a dash and is valued at cost.
-- The Windows app builds faster, as its compiled parts are now built side by side.
-- Account and pie pages open with a shimmering outline of the title, figures, risk chip, today's change and cards, and charts and allocations appear only once their data has loaded.
-- An account's allocations and transactions load only when you scroll near them, so the top of the page shows sooner.
-- The account page does less work on each refresh while prices arrive.
+- Pie pages load like account pages, and a pie opens faster from its account, showing its name straight away.
+- Accounts and Import have their own dock buttons, and App settings moved into the account menu, below Settings.
+- A pie's Import and Export open in the same centred dialog as Create account, and the pie page's buttons and header match the account page's.
+- Allocations and transactions load as you scroll near them, and allocations ask again on their own while market data downloads.
+- Profit or loss shows a loading bar while prices arrive, and a holding still without a price shows a dash and is valued at cost.
+- Pages load only when opened and money amounts format faster, so the app starts and runs faster.
+- The Windows app builds faster.
+- Each page selector has its own name for screen readers, such as "Holding pages" and "Pie pages".
 
 ### Fixed
 
-- The sort and rebalance menus close on an outside click or Escape, like the other menus.
+- Clicking a holding, a pie or Add pie on a busy account page no longer waits behind background loading, and Add pie no longer opens a holding page.
+- An account's card shows its real pie count instead of 0, and its sticky header shows the real value and profit or loss instead of NaN.
+- The account's risk rating, heatmap and Today figures load without waiting on live prices or missing market data.
+- A slow-to-price account fills in instead of staying on "Loading…", and its charts and allocations no longer reload every few seconds.
+- A pie's value, holdings, chart and transactions update right after you import into or export from it.
 - Instrument names show as soon as you review an import, and logos fill in from the top of the list.
-- An account that is slow to price no longer keeps asking again and cancelling its own answers, so it fills in instead of staying on "Loading…".
-- The charts and allocations on an account no longer reload every few seconds while prices arrive.
+- The sort and rebalance menus close on an outside click or Escape.
+- Pages with several page selectors no longer fail the accessibility check for repeated names.
 
 ## [0.1.0] - 2026-12-13
 

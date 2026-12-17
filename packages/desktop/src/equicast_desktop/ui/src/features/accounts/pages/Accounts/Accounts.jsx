@@ -1,19 +1,17 @@
 import './Accounts.css';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
-import { createAccount, listAccounts } from '../../../../api/accounts/index.js';
+import { createAccount } from '../../../../api/accounts/index.js';
 import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
+import { AccountListSkeleton } from '../../components/AccountListSkeleton/AccountListSkeleton.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
+import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
+import { useAccountsPage } from '../../hooks/useAccountsPage.js';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
-
-/**
- * @typedef {{ id: number, name: string, description: string, icon: string, account_type: string, vendor: string,
- *   value: number, profit: number, profit_pct: number, holdings_count: number, unpriced_count: number }} Account
- */
 
 /**
  * The user's investment accounts. New ones are added from a spotlight dialog.
@@ -25,28 +23,16 @@ import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 export function Accounts({ user, balancesHidden = false }) {
   const location = useLocation();
   const money = moneyFormat(user.currency || 'GBP');
-  const [accounts, setAccounts] = useState(/** @type {Account[]} */ ([]));
-  const [loadError, setLoadError] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(Boolean(location.state?.create));
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-  const tick = useRefreshTick(
-    user.live_refresh_minutes ?? 5,
-    accounts.some((account) => account.unpriced_count > 0),
-  );
-
-  useEffect(() => {
-    let current = true;
-    listAccounts()
-      .then((items) => {
-        if (current) setAccounts(items);
-      })
-      .catch((err) => {
-        if (current) setLoadError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      current = false;
-    };
-  }, [tick]);
+  const [unpriced, setUnpriced] = useState(false);
+  const tick = useRefreshTick(user.live_refresh_minutes ?? 5, unpriced);
+  const list = useAccountsPage(tick);
+  const accounts = list.items;
+  const loadError = list.error;
+  const hasUnpriced = accounts.some((account) => account.unpriced_count > 0);
+  if (hasUnpriced !== unpriced) setUnpriced(hasUnpriced);
+  const pages = Math.max(1, Math.ceil(list.total / list.size));
 
   return (
     <section className="profile" aria-labelledby="accounts-page-title">
@@ -67,7 +53,9 @@ export function Accounts({ user, balancesHidden = false }) {
             {loadError}
           </p>
         )}
-        {accounts.length === 0 && !loadError ? (
+        {list.loading && accounts.length === 0 && !loadError ? (
+          <AccountListSkeleton />
+        ) : list.total === 0 && !list.loading && !loadError ? (
           <EmptyState
             title="No accounts yet"
             description="Create an account to start tracking pies and holdings against it."
@@ -117,7 +105,7 @@ export function Accounts({ user, balancesHidden = false }) {
                     </div>
                     <div>
                       <dt>Pies</dt>
-                      <dd>0</dd>
+                      <dd>{account.pies_count}</dd>
                     </div>
                     <div>
                       <dt>Holdings</dt>
@@ -129,6 +117,15 @@ export function Accounts({ user, balancesHidden = false }) {
             })}
           </ul>
         )}
+        {list.total > 0 && (
+          <Pager
+            page={list.page - 1}
+            pages={pages}
+            onPage={(next) => list.setPage(next + 1)}
+            pageSize={list.size}
+            onPageSize={list.changeSize}
+          />
+        )}
       </div>
 
       <Spotlight open={drawerOpen} label="Create account" onClose={closeDrawer}>
@@ -137,8 +134,8 @@ export function Accounts({ user, balancesHidden = false }) {
           <AccountForm
             submitLabel="Create account"
             onSubmit={async (details) => {
-              const created = await createAccount(details);
-              setAccounts((items) => [...items, created]);
+              await createAccount(details);
+              list.reload();
               closeDrawer();
             }}
           />

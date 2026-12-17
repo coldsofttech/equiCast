@@ -20,7 +20,6 @@ const show = (props = {}) =>
       headingRef={() => {}}
       pie={pie}
       accountName="ISA"
-      currency="GBP"
       risk={<span>risk chip</span>}
       count={3}
       summary={null}
@@ -35,12 +34,13 @@ const show = (props = {}) =>
 const summary = (values) => ({ today_change: 0, today_pct: 0, updated: new Date(), ...values });
 
 describe('PieHeading', () => {
-  it('shows the pie, its holdings, account, currency, risk and actions', () => {
+  it('shows the pie, its holdings, account, risk and actions', () => {
     show();
     expect(screen.getByRole('heading', { name: 'Tech' })).toBeInTheDocument();
-    expect(screen.getByText('3 holdings · Big tech')).toBeInTheDocument();
+    expect(screen.getByText('3 holdings')).toBeInTheDocument();
+    expect(screen.getByText('Big tech')).toHaveClass('account-description');
     expect(screen.getByText('ISA')).toBeInTheDocument();
-    expect(screen.getByText('GBP')).toBeInTheDocument();
+    expect(screen.queryByText('GBP')).not.toBeInTheDocument();
     expect(screen.getByText('risk chip')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'act' })).toBeInTheDocument();
     expect(screen.getByTestId('goals')).toHaveTextContent('5 false');
@@ -49,6 +49,7 @@ describe('PieHeading', () => {
   it('uses the singular for one holding and leaves out a missing description', () => {
     show({ count: 1, pie: { ...pie, description: '' }, accountName: '' });
     expect(screen.getByText('1 holding')).toBeInTheDocument();
+    expect(screen.queryByText('Big tech')).not.toBeInTheDocument();
     expect(screen.queryByText('ISA')).not.toBeInTheDocument();
   });
 

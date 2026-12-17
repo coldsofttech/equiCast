@@ -98,11 +98,12 @@ class _Steps:
             self._done += len(chunk)
 
     def _fx_pairs(self, symbols: list[str]) -> list[str]:
-        """Return the FX pairs needed to value the stored prices in each user's currency."""
+        """Return the FX pairs, both ways, to value the stored prices in each user's currency."""
+        from equicast.market._sync._fx import _pairs
+
         majors = _minor_majors()
         quoted = {p.currency for p in self._store._prices(symbols).values() if p.currency}
-        quoted = {majors.get(c, c) for c in quoted}
-        return sorted(f"{m}{b}=X" for m in quoted for b in self._bases() if m != b)
+        return _pairs({majors.get(c, c) for c in quoted}, self._bases())
 
     def _workers(self, stage: tuple[str, ...]) -> int:
         """Return how many fetches of a stage run at once: the threads, up to the stage's cap."""

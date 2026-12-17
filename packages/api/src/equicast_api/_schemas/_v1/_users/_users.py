@@ -24,6 +24,10 @@ class UserResponse(BaseModel):
     risk_view: str = Field(
         default="single", description="How the risk of a pie or account is shown."
     )
+    page_size: int = Field(default=25, description="How many rows a list shows per page.")
+    holding_card_style: str = Field(
+        default="normal", description="How holding and pie cards are shown: normal or slim."
+    )
 
 
 class ProfileUpdate(BaseModel):

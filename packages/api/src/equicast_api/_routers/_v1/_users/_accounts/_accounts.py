@@ -9,8 +9,8 @@ from equicast_api._routers._v1._users._accounts._account_view import (
     _ACCOUNT_ERRORS,
     _CREATE_ERRORS,
     _UPDATE_ERRORS,
-    _load,
     _response,
+    _valued,
 )
 from equicast_api._routers._v1._users._accounts._detail_view import _detail
 from equicast_api._routers._v1._users._accounts._details import _vendor_describe
@@ -42,17 +42,7 @@ def list_accounts(
     session: CurrentSession, valuer: StoredValued, response: Response, queue: HistoryQueue
 ) -> list[AccountResponse]:
     """Return the user's accounts, oldest first, with what their holdings and pies are worth."""
-    timings = _Timings()
-    with timings.measure("db"):
-        accounts = [(account, _load(account, session)) for account in session.accounts.list()]
-    with timings.measure("warm"):
-        tickers = [ticker for _, loaded in accounts for ticker in loaded.tickers]
-        valuer.warm(tickers)
-    queue(list(dict.fromkeys(tickers)))
-    with timings.measure("build"):
-        result = [_response(account, loaded, valuer) for account, loaded in accounts]
-    timings.apply(response, "list accounts")
-    return result
+    return _valued(session.accounts.list(), session, valuer, queue, response, "list accounts")
 
 
 @router.post(

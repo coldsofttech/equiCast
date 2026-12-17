@@ -2,6 +2,7 @@ import '../../../../shared/components/HoldingSearch/HoldingSearch.css';
 import './PieMoveForm.css';
 import { useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
+import { usePickerKeys } from '../../hooks/usePickerKeys.js';
 import { InstrumentLabel } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 
 // A move may be given to up to 8 decimals, as quantities are held.
@@ -16,7 +17,7 @@ const DECIMAL = /^(\d+|\d*\.\d{1,8})$/;
 const shares = (quantity) => `${quantity} ${quantity === 1 ? 'share' : 'shares'}`;
 
 /**
- * The form shown in the Import and Export drawer. It is mounted only while the drawer is open.
+ * The form shown in the Import and Export dialog. It is mounted only while the dialog is open.
  *
  * @param {object} props
  * @param {'import' | 'export'} props.mode Import moves from the account into the pie; export, the
@@ -43,6 +44,8 @@ export function PieMoveForm({ mode, options, instruments = {}, onSubmit }) {
       item.symbol.toLowerCase().includes(needle) ||
       (instruments[item.symbol]?.name ?? '').toLowerCase().includes(needle),
   );
+
+  const { listRef, onKeyDown } = usePickerKeys(shown, symbol, chooseSymbol);
 
   // What the form asks for, as a percentage of the quantity held and as a number of shares.
   let percent = 0;
@@ -102,7 +105,7 @@ export function PieMoveForm({ mode, options, instruments = {}, onSubmit }) {
           ? 'The quantity moves out of the account into the pie; targets do not change.'
           : 'The quantity moves out of the pie into the account; its target stays.'}
       </p>
-      <div className="spotlight-form pie-move-picker">
+      <div className="spotlight-form pie-move-picker" onKeyDown={onKeyDown} role="presentation">
         <label className="holding-search">
           <span className="visually-hidden">Search holdings</span>
           <BsSearch aria-hidden="true" />
@@ -114,7 +117,7 @@ export function PieMoveForm({ mode, options, instruments = {}, onSubmit }) {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <ul className="holding-list" aria-label="Holdings">
+        <ul className="holding-list" aria-label="Holdings" ref={listRef}>
           {shown.map((item) => (
             <li key={item.symbol}>
               <button

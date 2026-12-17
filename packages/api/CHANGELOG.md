@@ -6,34 +6,28 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
-- `GET /users/me/accounts/{id}/info` returns an account's name, description, type, vendor, icon and whether it has transactions, with nothing valued.
-- `GET /users/me/accounts/{id}/metrics` and `/metrics/details` return an account's figures at once from stored prices.
-- `GET /users/me/accounts/{id}/today` returns an account's change since the previous close and its percentage.
-- `GET /users/me/accounts/{id}/holding-icons` gives each holding's company icon link from stored data.
-- `GET /instruments/{symbol}/history` takes optional `start` and `end` days to return part of a history.
-- One app-wide setting, with an endpoint, for how often prices refresh. The per-user setting is deprecated and ignored.
-- Market data shared by all users is fetched in the background, with a status, a refresh-now and a thread setting.
-- Progress of an import preview or save, and each instrument's name and type in the preview.
-- Holdings say whether they are delisted, and a committed import lists tickers with no market data.
-- Account and import responses say where their time went, in a `Server-Timing` header.
-- Committing an import saves each matched instrument's ISIN.
+- Account endpoints for a page of accounts, plus an account's info, figures, quantities, icons and today's change, all answered at once from stored prices.
+- The same info, figures, quantities, icons and today's change for a pie.
+- User settings for rows per page (`page_size`) and holding card style (`holding_card_style`), with the page sizes listed in the settings options.
+- Instrument history can be limited to part of a history with `start` and `end`.
+- One app-wide setting for how often prices refresh. The per-user setting is deprecated and ignored.
+- Market data shared by all users is fetched in the background, with a status and a refresh-now.
+- Import previews and saves show progress, each instrument's name and type, and tickers with no market data; committing an import saves each instrument's ISIN.
+- Holdings say whether they are delisted.
+- Account and import responses report where their time went in a `Server-Timing` header.
 
 ### Changed
 
-- Account lists, account pages, goals, risk levels, allocations, value history and growth (`/cagr`) answer much faster from stored market data, and may return `pending: true` while data is still being fetched.
+- Account lists and pages, goals, risk, allocations, value history, growth and pie history answer much faster from stored market data, and may return `pending: true` while data is still being fetched.
 - Previewing and committing an import are much faster.
-- Live prices are fetched in batches and from several providers side by side.
-- Opening an account starts downloading its holdings' price history in the background.
+- Live prices are fetched in batches from several providers side by side, and opening an account downloads its holdings' history in the background.
 - Company icons are kept for 30 days and support `ETag`.
-- Signing in gets the market data vendor ready in the background.
-- Fetching market data while a run is in progress restarts it instead of being refused.
-- The Screener pauses while an import file loads or is saved.
+- Fetching market data during a run restarts it instead of being refused, and the Screener pauses while an import loads or saves.
 
 ### Fixed
 
 - An unknown pie or holding answers 404 on more account routes instead of a server error.
-- Quitting during the market sync no longer logs a cancelled-request error.
-- A failed live price refresh logs one short line instead of a full traceback.
+- Quitting during the market sync and failed live price refreshes no longer log long errors.
 - A holding whose price cannot be found is no longer asked about on every request.
 
 ## [0.1.0] - 2026-12-13

@@ -11,7 +11,6 @@ import { GoalStrip } from '../../../../shared/components/GoalStrip/GoalStrip.jsx
  * @param {import('react').Ref<HTMLDivElement>} props.headingRef
  * @param {{ name: string, description: string, icon: string }} props.pie
  * @param {string} props.accountName
- * @param {string} props.currency
  * @param {import('react').ReactNode} [props.risk] The risk chip.
  * @param {number} props.count Holdings the pie has.
  * @param {import('../../hooks/usePieSummary.js').PieSummary | null} props.summary
@@ -23,7 +22,6 @@ export function PieHeading({
   headingRef,
   pie,
   accountName,
-  currency,
   risk,
   count,
   summary,
@@ -47,13 +45,16 @@ export function PieHeading({
             </h1>
             <p className="muted">
               {count} {count === 1 ? 'holding' : 'holdings'}
-              {pie.description && ` · ${pie.description}`}
             </p>
             <div className="pie-badges">
               {accountName && <span className="chip">{accountName}</span>}
-              <span className="chip">{currency}</span>
               {risk}
             </div>
+            {pie.description && (
+              <p className="account-description" title={pie.description}>
+                {pie.description}
+              </p>
+            )}
           </div>
         </div>
         <div className="pie-heading-side">

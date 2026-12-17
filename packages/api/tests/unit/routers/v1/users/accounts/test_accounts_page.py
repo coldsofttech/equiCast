@@ -1,0 +1,40 @@
+import pytest
+from fastapi.testclient import TestClient
+
+URL = "/api/v1/users/me/accounts/page"
+
+
+@pytest.fixture
+def user_id(make_user) -> int:  # type: ignore[no-untyped-def]
+    return int(make_user().id)
+
+
+def _add(client: TestClient, *names: str) -> None:
+    for name in names:
+        client.post("/api/v1/users/me/accounts", json={"name": name, "account_type": "ISA"})
+
+
+def test_a_user_without_accounts_gets_an_empty_page(client: TestClient, user_id: int) -> None:
+    assert client.get(URL).json() == {"total": 0, "items": []}
+
+
+def test_a_page_holds_its_accounts_and_the_total(client: TestClient, user_id: int) -> None:
+    _add(client, "A", "B", "C")
+    first = client.get(URL, params={"page": 1, "size": 2}).json()
+    second = client.get(URL, params={"page": 2, "size": 2}).json()
+    assert (first["total"], [a["name"] for a in first["items"]]) == (3, ["A", "B"])
+    assert (second["total"], [a["name"] for a in second["items"]]) == (3, ["C"])
+
+
+def test_a_page_past_the_end_is_empty(client: TestClient, user_id: int) -> None:
+    _add(client, "A")
+    assert client.get(URL, params={"page": 9}).json() == {"total": 1, "items": []}
+
+
+@pytest.mark.parametrize("params", [{"page": 0}, {"size": 0}, {"size": 101}])
+def test_bad_paging_is_422(client: TestClient, user_id: int, params: dict[str, int]) -> None:
+    assert client.get(URL, params=params).status_code == 422
+
+
+def test_a_signed_out_request_is_401(client: TestClient) -> None:
+    assert client.get(URL).status_code == 401

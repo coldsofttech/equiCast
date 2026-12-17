@@ -109,6 +109,7 @@ class _InstrumentTable(_Base):
     tax_domicile: Mapped[str] = mapped_column(String, default="")
     website: Mapped[str] = mapped_column(String, default="")
     domain: Mapped[str] = mapped_column(String, default="")
+    market_cap: Mapped[float | None] = mapped_column(Float)
     fetched_at: Mapped[float] = mapped_column(Float)
     expires_at: Mapped[float] = mapped_column(Float)
 

@@ -1,15 +1,12 @@
 import './AccountDetail.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BsPlusLg } from 'react-icons/bs';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { changeText, moneyFormat } from '../../../../utils/format.js';
-import { profitClass } from '../../../../utils/profit.js';
+import { moneyFormat } from '../../../../utils/format.js';
 import { createHolding, createPie, removeAccount } from '../../../../api/accounts/index.js';
 import { EditAccountModal } from '../../components/EditAccountModal/EditAccountModal.jsx';
-import { Icon } from '../../../../icons/Icon.jsx';
-import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
-import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
+import { AccountPies } from '../../components/AccountPies/AccountPies.jsx';
+import { AccountHoldings } from '../../components/AccountHoldings/AccountHoldings.jsx';
 import { ImportSourcePicker } from '../../components/ImportSourceSelect/ImportSourceSelect.jsx';
 import { DelistedNotice } from '../../components/DelistedNotice/DelistedNotice.jsx';
 import { DetailSkeleton } from '../../components/DetailSkeleton/DetailSkeleton.jsx';
@@ -34,11 +31,8 @@ import { accountDataKey } from '../../utils/accountDataKey.js';
 import { PieForm } from '../../components/PieForm/PieForm.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { AccountTransactions } from '../../components/AccountTransactions/AccountTransactions.jsx';
-import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
-  awaitsPrice,
   chooseHoldingSort,
-  HOLDING_SORT_OPTIONS,
   loadHoldingSort,
   PIE_SORT_STORAGE_KEY,
   saveHoldingSort,
@@ -165,12 +159,7 @@ export function AccountDetail({ user, balancesHidden = false }) {
   }
   if (!info) return <DetailSkeleton label="Loading account…" />;
 
-  const hidden = '••••••';
   const currency = user.currency || 'GBP';
-  /** @param {number} profit @param {number} percent */
-  const profitText = (profit, percent) => {
-    return changeText(money, profit, percent);
-  };
   // With nothing held there is no history, growth or trade to show.
   const invested = combined.length > 0;
   return (
@@ -221,133 +210,26 @@ export function AccountDetail({ user, balancesHidden = false }) {
       {!account && !loadError && <AccountSectionsSkeleton />}
       {account && (
         <div className="account-sections">
-          <section aria-labelledby="pies-title">
-            <div className="account-section-heading">
-              <h2 id="pies-title" className="account-section-title">
-                Pies
-              </h2>
-              <div className="account-section-actions">
-                <SortMenu
-                  label="Sort pies"
-                  options={HOLDING_SORT_OPTIONS}
-                  sort={pieSort}
-                  onSelect={choosePieSort}
-                />
-                <button
-                  type="button"
-                  className="button-outline account-add"
-                  aria-label="Add Pie"
-                  title="Add Pie"
-                  onClick={() => setAddingPie(true)}
-                >
-                  <BsPlusLg aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-            {pies.length === 0 ? (
-              <div className="profile-card">
-                <EmptyState
-                  title="No pies yet"
-                  description="A pie holds a 100%-allocated slice of this account across one or more tickers."
-                />
-              </div>
-            ) : (
-              <ul className="holding-list">
-                {sortedPies.map((pie) => (
-                  <li
-                    key={pie.id}
-                    className="profile-card holding-item holding-position"
-                    title={pie.description || undefined}
-                  >
-                    <span className="holding-main">
-                      <span className="instrument-name">
-                        <Icon name={pie.icon} />
-                        <Link className="holding-link" to={`/accounts/${accountId}/pies/${pie.id}`}>
-                          <strong>{pie.name}</strong>
-                        </Link>
-                      </span>
-                      <span className="muted">
-                        {pie.holdings.length === 1
-                          ? '1 holding'
-                          : `${pie.holdings.length} holdings`}
-                      </span>
-                    </span>
-                    <span className="holding-figures">
-                      <strong>{balancesHidden ? hidden : money(pie.value)}</strong>
-                      <span className={profitClass(pie.profit, 'muted')}>
-                        {balancesHidden
-                          ? '••••'
-                          : pie.holdings.some(awaitsPrice)
-                            ? 'Loading…'
-                            : profitText(pie.profit, pie.profit_pct)}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-          <section aria-labelledby="holdings-title">
-            <div className="account-section-heading">
-              <h2 id="holdings-title" className="account-section-title">
-                Holdings
-              </h2>
-              <div className="account-section-actions">
-                <SortMenu
-                  label="Sort holdings"
-                  options={HOLDING_SORT_OPTIONS}
-                  sort={holdingSort}
-                  onSelect={chooseSort}
-                />
-                <button
-                  type="button"
-                  className="button-outline account-add"
-                  aria-label="Add Holding"
-                  title="Add Holding"
-                  onClick={() => setAddingHolding(true)}
-                >
-                  <BsPlusLg aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-            {holdings.length === 0 ? (
-              <div className="profile-card">
-                <EmptyState
-                  title="No direct holdings"
-                  description="Holdings added straight to this account (not inside a pie) will show up here."
-                />
-              </div>
-            ) : (
-              <ul className="holding-list">
-                {sortedHoldings.map((holding) => {
-                  // Until its live price arrives, a holding is valued at what it cost.
-                  const { value, profit, profit_pct: percent } = holding;
-                  return (
-                    <HoldingCard
-                      key={holding.id}
-                      ticker={holding.ticker}
-                      name={holding.name}
-                      instrumentType={holding.instrument_type}
-                      iconUrl={instruments[holding.ticker.toUpperCase()]?.icon_url}
-                      quantity={holding.quantity}
-                      delisted={holding.delisted}
-                      value={balancesHidden ? hidden : money(value)}
-                    >
-                      <span className={profitClass(holding.price == null ? 0 : profit, 'muted')}>
-                        {balancesHidden
-                          ? '••••'
-                          : holding.price == null
-                            ? holding.delisted || holding.noPrice
-                              ? '—'
-                              : 'Loading…'
-                            : profitText(profit, percent)}
-                      </span>
-                    </HoldingCard>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+          <AccountPies
+            accountId={accountId}
+            pies={pies}
+            sorted={sortedPies}
+            sort={pieSort}
+            onSort={choosePieSort}
+            onAdd={() => setAddingPie(true)}
+            money={money}
+            balancesHidden={balancesHidden}
+          />
+          <AccountHoldings
+            holdings={holdings}
+            sorted={sortedHoldings}
+            sort={holdingSort}
+            onSort={chooseSort}
+            onAdd={() => setAddingHolding(true)}
+            instruments={instruments}
+            money={money}
+            balancesHidden={balancesHidden}
+          />
         </div>
       )}
 

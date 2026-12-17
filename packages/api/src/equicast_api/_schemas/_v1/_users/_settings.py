@@ -9,6 +9,7 @@ from equicast.choices import (
     MAX_LIVE_REFRESH_MINUTES,
     MIN_LIVE_REFRESH_MINUTES,
     NEWS_DAY_VALUES,
+    PAGE_SIZES,
     PRICE_PERIOD_CODES,
     TAX_RESIDENCY_CODES,
     TRANSACTION_TYPE_CODES,
@@ -29,6 +30,7 @@ _CHOICES: dict[str, tuple[Any, ...]] = {
     "news_days": NEWS_DAY_VALUES,
     "market_provider": MARKET_PROVIDERS,
     "default_period": PRICE_PERIOD_CODES,
+    "page_size": PAGE_SIZES,
 }
 
 
@@ -87,6 +89,20 @@ class SettingsUpdate(BaseModel):
         ),
     )
 
+    page_size: int | None = Field(
+        default=None,
+        description="How many rows a list shows per page. Left out, the stored choice is kept.",
+        json_schema_extra=_enum(PAGE_SIZES),
+    )
+
+    holding_card_style: Literal["normal", "slim"] | None = Field(
+        default=None,
+        description=(
+            "How holding and pie cards are shown: full cards, or one slim row each. "
+            "Left out, the stored choice is kept."
+        ),
+    )
+
     risk_view: Literal["single", "composition"] | None = Field(
         default=None,
         description=(
@@ -99,6 +115,6 @@ class SettingsUpdate(BaseModel):
     @classmethod
     def _one_of_the_choices(cls, value: Any, info: Any) -> Any:
         allowed = _CHOICES[info.field_name]
-        if value not in allowed:
+        if value is not None and value not in allowed:
             raise ValueError(f"must be one of {', '.join(map(str, allowed))}")
         return value

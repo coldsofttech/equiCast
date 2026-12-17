@@ -7,12 +7,11 @@ import { PieDetail } from './PieDetail.jsx';
 
 const api = vi.hoisted(() => ({
   exportFromPie: vi.fn(),
-  getAccount: vi.fn(),
+  getPieInfo: vi.fn(),
   getInstrument: vi.fn(),
   importIntoPie: vi.fn(),
-  listHoldings: vi.fn(),
+  listHoldingQuantities: vi.fn(),
   listPieHoldings: vi.fn(),
-  listPies: vi.fn(),
   replacePieHoldings: vi.fn(),
 }));
 // Whatever a test does not set up stays pending, so cards that load their own figures stay quiet.
@@ -79,9 +78,8 @@ describe('PieDetail', () => {
         disconnect() {}
       },
     );
-    api.listPies.mockResolvedValue([pie]);
-    api.getAccount.mockResolvedValue({ id: 7, name: 'Main ISA' });
-    api.listHoldings.mockResolvedValue([accountHolding]);
+    api.getPieInfo.mockResolvedValue({ ...pie, account_name: 'Main ISA', has_transactions: false });
+    api.listHoldingQuantities.mockResolvedValue([accountHolding]);
     api.listPieHoldings.mockResolvedValue([inPie, empty]);
     api.getInstrument.mockRejectedValue(new Error('offline'));
   });
@@ -130,8 +128,11 @@ describe('PieDetail', () => {
   });
 
   it('shows an error and a way back when the pie cannot be loaded', async () => {
-    api.listPies.mockResolvedValue([]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    api.getPieInfo.mockRejectedValue(new Error('pie not found'));
     renderPage();
+    await vi.advanceTimersByTimeAsync(30_000);
+    vi.useRealTimers();
     expect(await screen.findByRole('alert')).toHaveTextContent('pie not found');
     expect(screen.getByRole('link', { name: 'Back to account' })).toHaveAttribute(
       'href',
@@ -182,7 +183,7 @@ describe('PieDetail', () => {
     const user = userEvent.setup();
     renderPage();
     await screen.findByRole('heading', { name: 'Growth' });
-    api.listHoldings.mockRejectedValue(new Error('network down'));
+    api.listHoldingQuantities.mockRejectedValue(new Error('network down'));
     await user.click(screen.getByRole('button', { name: 'Import' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('network down');
   });

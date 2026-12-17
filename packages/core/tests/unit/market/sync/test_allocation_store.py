@@ -29,12 +29,14 @@ def test_fund_holdings_round_trip(store: _MarketStore) -> None:
     assert found == {"VOO": held, "NOFUND": None}
 
 
-def test_market_cap_comes_from_the_dataset_of_the_kind(store: _MarketStore) -> None:
-    store._save_document("AAPL", "fundamentals", {"market_cap": 3e12})
-    store._save_document("VOO", "fund_facts", {"net_assets": 5e11})
-    store._save_document("VOO", "fundamentals", {"market_cap": 1.0})
-    store._save_document("EMPTY", "fundamentals", {"market_cap": None})
-    caps = store._market_caps({"AAPL": "EQUITY", "VOO": "ETF", "EMPTY": "EQUITY", "NEW": "EQUITY"})
+def test_market_cap_comes_from_the_instrument(store: _MarketStore) -> None:
+    from equicast.market._sync._datasets import _info_of
+
+    instruments = _info_of(store)._instruments
+    instruments._put("AAPL", InstrumentDetails("AAPL", quote_type="EQUITY", market_cap=3e12))
+    instruments._put("VOO", InstrumentDetails("VOO", quote_type="ETF", market_cap=5e11))
+    instruments._put("EMPTY", InstrumentDetails("EMPTY", quote_type="EQUITY"))
+    caps = store._market_caps(["AAPL", "VOO", "EMPTY", "NEW"])
     assert caps == {"AAPL": 3e12, "VOO": 5e11, "EMPTY": None}
 
 

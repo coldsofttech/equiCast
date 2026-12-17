@@ -3,7 +3,10 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { getPieSummary } from '../../../api/accounts/index.js';
 import { usePieSummary } from './usePieSummary.js';
 
-vi.mock('../../../api/accounts/index.js', () => ({ getPieSummary: vi.fn() }));
+vi.mock('../../../api/accounts/index.js', () => ({
+  getPieSummary: vi.fn(),
+  getPieToday: vi.fn(() => new Promise(() => undefined)),
+}));
 
 beforeEach(() => {
   vi.mocked(getPieSummary).mockReset();

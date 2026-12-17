@@ -110,7 +110,7 @@ export function Dashboard({ user, balancesHidden = false }) {
               accounts.length > 0 ? { to: accountsRoute, label: 'See all accounts' } : undefined
             }
             addLabel="New account"
-            onAdd={createAccount}
+            onAdd={accounts.length > 0 ? createAccount : undefined}
           />
           {loadError && (
             <p className="login-error" role="alert">

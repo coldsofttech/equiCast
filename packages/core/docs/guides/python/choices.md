@@ -19,6 +19,7 @@ for currency in CURRENCIES:
 | `ACCOUNT_TYPES`, `ACCOUNT_TYPE_CODES` | `Choice` | `ISA`, `GIA`, `SIPP`, `LISA`, `JISA` |
 | `NEWS_DAYS`, `NEWS_DAY_VALUES` | `NewsWindow(days, name)` | 7, 14, 30, 60, 90 |
 | `PRICE_PERIODS`, `PRICE_PERIOD_CODES` | `Choice` | `1D`, `1W`, `1M`, `3M`, `6M`, `YTD`, `1Y`, `2Y`, `3Y`, `5Y`, `10Y`, `MAX` |
+| `PAGE_SIZES` | `tuple[int, ...]` | 5, 10, 25, 50, 100 (rows per page) |
 | `MARKET_PROVIDERS` | `tuple[str, ...]` | `yahoo_finance` |
 | `MIN_LIVE_REFRESH_MINUTES`, `MAX_LIVE_REFRESH_MINUTES` | `int` | 1 and 60 |
 

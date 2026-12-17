@@ -64,4 +64,6 @@ def user_response(user: User) -> UserResponse:
         default_period=user.default_period,
         screener_show_all=user.screener_show_all,
         risk_view=user.risk_view,
+        page_size=user.page_size,
+        holding_card_style=user.holding_card_style,
     )

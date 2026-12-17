@@ -8,7 +8,7 @@ import { Accounts } from './Accounts.jsx';
 
 const api = vi.hoisted(() => ({
   createAccount: vi.fn(),
-  listAccounts: vi.fn(),
+  listAccountsPage: vi.fn(),
   useAccountTypes: () => [{ code: 'ISA', name: 'Individual Savings Account' }],
 }));
 vi.mock('../../../../api/accounts/index.js', () => api);
@@ -23,6 +23,8 @@ const isa = {
   value: 0,
   profit: 0,
   profit_pct: 1,
+  holdings_count: 150,
+  pies_count: 3,
 };
 
 /** @param {{ balancesHidden?: boolean, state?: object }} [options] */
@@ -39,24 +41,40 @@ function renderPage({ balancesHidden = false, state = undefined } = {}) {
 describe('Accounts', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    api.listAccounts.mockResolvedValue([isa]);
+    api.listAccountsPage.mockResolvedValue({ total: 1, items: [isa] });
   });
 
   it('lists the accounts, each linking to its page', async () => {
     const { container } = renderPage();
     const link = await screen.findByRole('link', { name: 'Main ISA' });
-    expect(api.listAccounts).toHaveBeenCalledWith();
+    expect(api.listAccountsPage).toHaveBeenCalledWith(1, expect.any(Number));
     expect(link).toHaveAttribute('href', '/accounts/7');
     expect(screen.getByText('Vanguard')).toBeInTheDocument();
     expect(screen.getByText('Long term')).toBeInTheDocument();
     expect(screen.getByText('£0.00')).toBeInTheDocument();
+    expect(screen.getByText('150')).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it('pages through the accounts', async () => {
+    const user = userEvent.setup();
+    api.listAccountsPage.mockImplementation(async (page) => ({
+      total: 40,
+      items: [{ ...isa, id: page, name: `Account ${page}` }],
+    }));
+    renderPage();
+    await screen.findByRole('link', { name: 'Account 1' });
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('link', { name: 'Account 2' })).toBeInTheDocument();
+    expect(api.listAccountsPage).toHaveBeenLastCalledWith(2, expect.any(Number));
+  });
+
   it('shows an empty state when there are no accounts', async () => {
-    api.listAccounts.mockResolvedValue([]);
+    api.listAccountsPage.mockResolvedValue({ total: 0, items: [] });
     renderPage();
     expect(await screen.findByText('No accounts yet')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Pages' })).not.toBeInTheDocument();
   });
 
   it('hides the balances when asked', async () => {
@@ -67,7 +85,7 @@ describe('Accounts', () => {
   });
 
   it('shows a failed load instead of the empty state', async () => {
-    api.listAccounts.mockRejectedValue(new Error('Server unavailable'));
+    api.listAccountsPage.mockRejectedValue(new Error('Server unavailable'));
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent('Server unavailable');
     expect(screen.queryByText('No accounts yet')).not.toBeInTheDocument();
@@ -75,8 +93,17 @@ describe('Accounts', () => {
 
   it('creates an account from the drawer and adds it to the list', async () => {
     const user = userEvent.setup();
-    api.listAccounts.mockResolvedValue([]);
-    api.createAccount.mockResolvedValue({ ...isa, id: 8, name: 'Work pension' });
+    // The list is empty until the account is created, however often StrictMode loads it.
+    let created = false;
+    api.createAccount.mockImplementation(async () => {
+      created = true;
+      return { ...isa, id: 8, name: 'Work pension' };
+    });
+    api.listAccountsPage.mockImplementation(async () =>
+      created
+        ? { total: 1, items: [{ ...isa, id: 8, name: 'Work pension' }] }
+        : { total: 0, items: [] },
+    );
     renderPage();
     await screen.findByText('No accounts yet');
     await user.click(screen.getByRole('button', { name: 'Create account' }));

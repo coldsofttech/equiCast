@@ -24,7 +24,8 @@ built in, so there is no server to set up, and your data stays on your own compu
   goal is marked achieved when it reaches its target; you can reopen, archive or delete it. Open
   Goals from the Dock or with Ctrl+Shift+G; filter them on the left and sort by the column headings. Targets are in your display currency. Dividends,
   forecasts, notifications and manual contributions are not included.
-- **Profile and settings**: currency, tax details, market data vendor, themes and a log viewer, with
+- **Profile and settings**: currency, tax details, market data vendor, holding card style (Normal or
+  Slim, one compact row per holding or pie), themes and a log viewer, with
   password reset by security questions.
 
 ## Install

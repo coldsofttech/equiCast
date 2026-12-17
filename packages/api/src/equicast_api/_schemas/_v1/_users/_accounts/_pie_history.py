@@ -4,6 +4,11 @@ from pydantic import BaseModel, Field
 
 from equicast_api._schemas._v1._market._instruments._price import HistoryResponse, IntradayResponse
 
+_UNPRICED = (
+    "How many symbols could not be valued yet because their prices are not stored; they are "
+    "fetched in the background, so ask again while this is above zero."
+)
+
 
 class PieHistoryResponse(HistoryResponse):
     """The pie's daily value as parallel lists, oldest first.
@@ -16,6 +21,7 @@ class PieHistoryResponse(HistoryResponse):
         description="What the shares held that day cost, in the user's currency.",
         examples=[[1200.0]],
     )
+    unpriced_count: int = Field(description=_UNPRICED, examples=[0])
 
 
 class PieIntradayResponse(IntradayResponse):
@@ -24,6 +30,7 @@ class PieIntradayResponse(IntradayResponse):
     invested: list[float] = Field(
         description="What the shares held then cost, in the user's currency.", examples=[[1200.0]]
     )
+    unpriced_count: int = Field(description=_UNPRICED, examples=[0])
 
 
 class PieSummaryResponse(BaseModel):
@@ -44,6 +51,20 @@ class PieSummaryResponse(BaseModel):
     )
 
 
+class PieTodayResponse(BaseModel):
+    """How a pie moved since the previous close."""
+
+    change: float | None = Field(
+        description="Change in the pie's value since the previous close, in the user's "
+        "currency; null when no holding has two closes.",
+        examples=[-1.49],
+    )
+    pct: float | None = Field(
+        description="That change as a percentage of the value at the previous close.",
+        examples=[-0.28],
+    )
+
+
 class AccountTodayResponse(BaseModel):
     """How an account moved since the previous close."""
 
@@ -58,19 +79,9 @@ class AccountTodayResponse(BaseModel):
     )
 
 
-_UNPRICED = (
-    "How many symbols could not be valued yet because their prices are not stored; they are "
-    "fetched in the background, so ask again while this is above zero."
-)
-
-
 class AccountHistoryResponse(PieHistoryResponse):
     """The account's daily value, from the prices stored so far."""
-
-    unpriced_count: int = Field(description=_UNPRICED, examples=[0])
 
 
 class AccountIntradayResponse(PieIntradayResponse):
     """The account's intraday value, from the prices stored so far."""
-
-    unpriced_count: int = Field(description=_UNPRICED, examples=[0])

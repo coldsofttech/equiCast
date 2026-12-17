@@ -76,6 +76,8 @@ def test_the_field_names() -> None:
         "market_provider",
         "screener_show_all",
         "risk_view",
+        "page_size",
+        "holding_card_style",
     ]
 
 

@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import config from '../../../config/config.js';
 import { arrangeRows } from '../utils/rows.js';
-
-const { pageSize } = config.watchlists;
+import { defaultPageSize } from '../../../utils/pageSize.js';
 
 /**
  * The filter, sort and page of a watchlist's table.
@@ -13,7 +11,7 @@ export function useTableView(rows) {
   const [sort, setSort] = useState({ key: 'position', ascending: true });
   const [page, setPage] = useState(0);
   const arranged = useMemo(() => arrangeRows(rows, text, sort), [rows, text, sort]);
-  const pages = Math.max(1, Math.ceil(arranged.length / pageSize));
+  const pages = Math.max(1, Math.ceil(arranged.length / defaultPageSize()));
   const current = Math.min(page, pages - 1);
 
   return {
@@ -22,7 +20,7 @@ export function useTableView(rows) {
     pages,
     page: current,
     setPage,
-    shown: arranged.slice(current * pageSize, (current + 1) * pageSize),
+    shown: arranged.slice(current * defaultPageSize(), (current + 1) * defaultPageSize()),
     /** @param {string} value */
     filter: (value) => {
       setText(value);

@@ -16,7 +16,8 @@ import { TransactionHead } from './TransactionHead.jsx';
 import { TransactionRow } from './TransactionRow.jsx';
 import { TransactionsSkeleton } from './TransactionsSkeleton.jsx';
 import { useTradePies } from './useTradePies.js';
-import { PAGE_SIZE, useTransactions } from './useTransactions.js';
+import { Pager } from '../Pager/Pager.jsx';
+import { useTransactions } from './useTransactions.js';
 
 /**
  * The trades of a holding in the chosen account, or of every holding in an account or a pie when
@@ -32,6 +33,7 @@ import { PAGE_SIZE, useTransactions } from './useTransactions.js';
  * @param {string} [props.marketCurrency] The instrument's currency.
  * @param {boolean} [props.balancesHidden]
  * @param {() => void} props.onChanged Called after a trade changes the holding.
+ * @param {string | null} [props.refreshKey] Reloads the list whenever it changes.
  */
 export function Transactions({
   accountId,
@@ -44,9 +46,10 @@ export function Transactions({
   marketCurrency = '',
   balancesHidden = false,
   onChanged,
+  refreshKey,
 }) {
-  const { items, total, error, loading, page, setPage, side, filterSide, sort, sortBy, reload } =
-    useTransactions(accountId, symbol, pieId);
+  const list = useTransactions(accountId, symbol, pieId, refreshKey);
+  const { items, total, error, loading, page, side, sort, reload } = list;
   const [editing, setEditing] = useState(
     /** @type {import('./useTransactions.js').Transaction | 'new' | null} */ (null),
   );
@@ -57,8 +60,7 @@ export function Transactions({
   const [busy, setBusy] = useState(false);
   const places = useTradePies(accountId, editing !== null && !pieId ? symbol : undefined);
   if (accountId === undefined) return null;
-
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(total / list.size));
   const showPie = !pieId && items.some((trade) => trade.pie_id !== 0);
   const showTicker = !symbol;
   const done = () => {
@@ -125,7 +127,7 @@ export function Transactions({
           Add transaction
         </button>
       </div>
-      <TransactionFilter side={side} onChange={filterSide} />
+      <TransactionFilter side={side} onChange={list.filterSide} />
       {error && (
         <p className="login-error" role="alert">
           {error}
@@ -144,7 +146,7 @@ export function Transactions({
               showPie={showPie}
               showTicker={showTicker}
               sort={sort}
-              onSort={sortBy}
+              onSort={list.sortBy}
             />
             <tbody>
               {items.map((trade) => (
@@ -163,20 +165,14 @@ export function Transactions({
           </table>
         </div>
       )}
-      {total > PAGE_SIZE && (
-        <nav className="screener-pager" aria-label="Transaction pages">
-          <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>
-            Previous
-          </button>
-          <span className="muted">
-            Page {page} of {pages}
-          </span>
-          <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-            Next
-          </button>
-        </nav>
-      )}
-
+      <Pager
+        label="Transaction pages"
+        page={page - 1}
+        pages={pages}
+        onPage={(next) => list.setPage(next + 1)}
+        pageSize={list.size}
+        onPageSize={list.changeSize}
+      />
       <Spotlight
         open={editing !== null}
         label={editing === 'new' ? 'Add transaction' : 'Edit transaction'}

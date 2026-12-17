@@ -5,10 +5,9 @@ import userEvent from '@testing-library/user-event';
 import { PieDetail } from './PieDetail.jsx';
 
 const api = vi.hoisted(() => ({
-  getAccount: vi.fn(),
-  listHoldings: vi.fn(),
+  getPieInfo: vi.fn(),
+  listHoldingQuantities: vi.fn(),
   listPieHoldings: vi.fn(),
-  listPies: vi.fn(),
   updatePie: vi.fn(),
 }));
 // Whatever a test does not set up stays pending, so cards that load their own figures stay quiet.
@@ -47,10 +46,9 @@ describe('PieDetail editing the pie', () => {
         disconnect() {}
       },
     );
-    api.listPies.mockResolvedValue([pie]);
+    api.getPieInfo.mockResolvedValue({ ...pie, account_name: 'ISA', has_transactions: false });
     api.listPieHoldings.mockResolvedValue([]);
-    api.listHoldings.mockResolvedValue([]);
-    api.getAccount.mockResolvedValue({ id: 7, name: 'ISA' });
+    api.listHoldingQuantities.mockResolvedValue([]);
   });
 
   it('saves the new details and shows them at once', async () => {

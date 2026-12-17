@@ -23,6 +23,19 @@ const renderActivity = () =>
 
 describe('PieActivity', () => {
   beforeEach(() => {
+    // The lazy sections open as soon as they are observed.
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback) {
+          this.callback = callback;
+        }
+        observe() {
+          this.callback([{ isIntersecting: true }]);
+        }
+        disconnect() {}
+      },
+    );
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } })),

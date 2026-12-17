@@ -90,9 +90,14 @@ _EXPORTS = {
         "AccountCreate",
         "AccountDetailResponse",
         "AccountInfoResponse",
+        "AccountPageResponse",
         "AccountResponse",
     ),
-    "equicast_api._schemas._v1._users._accounts._holdings": ("HoldingCreate", "HoldingResponse"),
+    "equicast_api._schemas._v1._users._accounts._holdings": (
+        "HoldingCreate",
+        "HoldingQuantityResponse",
+        "HoldingResponse",
+    ),
     "equicast_api._schemas._v1._users._accounts._imports": (
         "ImportCommit",
         "ImportCommitResponse",
@@ -137,6 +142,7 @@ _EXPORTS = {
         "PieHistoryResponse",
         "PieIntradayResponse",
         "PieSummaryResponse",
+        "PieTodayResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._pies": (
         "PieAllocation",

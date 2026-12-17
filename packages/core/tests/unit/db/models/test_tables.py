@@ -110,6 +110,8 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "scope_growth_years",
                 "screener_show_all",
                 "risk_view",
+                "page_size",
+                "holding_card_style",
             ],
         ),
     ],

@@ -52,20 +52,24 @@ class _Allocation:
                 found.update({r.symbol: json.loads(zlib.decompress(r.payload)) for r in rows})
         return found
 
-    def _market_caps(self, kinds: dict[str, str]) -> dict[str, float | None]:
+    def _market_caps(self, symbols: Iterable[str]) -> dict[str, float | None]:
         """Return the stored market cap of each symbol, or net assets for an ETF or fund.
 
-        ``kinds`` maps each symbol to its quote type. A symbol is left out until the dataset its
-        figure comes from (fundamentals, or fund facts for a fund) has been fetched; one the
-        vendor reports no figure for is ``None``.
+        A symbol is left out until its instrument has been fetched from the vendor (a row only
+        an import made is stored as already expired); one the vendor reports no figure for is
+        ``None``.
         """
-        funds = [s for s, kind in kinds.items() if kind.upper() in ("ETF", "MUTUALFUND")]
-        others = [s for s in kinds if s not in set(funds)]
-        found: dict[str, float | None] = {}
-        for symbol, doc in self._documents("fund_facts", funds).items():
-            found[symbol] = (doc or {}).get("net_assets")
-        for symbol, doc in self._documents("fundamentals", others).items():
-            found[symbol] = (doc or {}).get("market_cap")
+        from sqlalchemy import select
+
+        from equicast.market._db._models import _InstrumentTable as T
+
+        wanted, found = list(symbols), {}
+        with self._database.session() as session:
+            for start in range(0, len(wanted), _CHUNK):
+                query = select(T.symbol, T.market_cap).where(
+                    T.symbol.in_(wanted[start : start + _CHUNK]), T.expires_at > T.fetched_at
+                )
+                found.update({r.symbol: r.market_cap for r in session.execute(query)})
         return found
 
     def _fund_holdings(self, symbols: Iterable[str]) -> dict[str, FundHoldings | None]:

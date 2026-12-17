@@ -17,7 +17,8 @@ import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
  * import it.
  *
  * @param {{ rows: Position[], pager: { page: number, pages: number, shown: Position[],
- *   setPage: (page: number) => void }, details: Record<string, Details>, chosen: Set<string>,
+ *   setPage: (page: number) => void, pageSize: number, setPageSize: (size: number) => void },
+ *   details: Record<string, Details>, chosen: Set<string>,
  *   onToggle: (ticker: string) => void, onToggleAll: () => void,
  *   sort: { key: string, ascending: boolean }, onSort: (key: string) => void,
  *   showRates: boolean, currency: string }} props
@@ -123,7 +124,14 @@ export function ReadyTable({
           ))}
         </tbody>
       </table>
-      <Pager page={pager.page} pages={pager.pages} onPage={pager.setPage} />
+      <Pager
+        label="Ready to import pages"
+        page={pager.page}
+        pages={pager.pages}
+        onPage={pager.setPage}
+        pageSize={pager.pageSize}
+        onPageSize={pager.setPageSize}
+      />
     </>
   );
 }

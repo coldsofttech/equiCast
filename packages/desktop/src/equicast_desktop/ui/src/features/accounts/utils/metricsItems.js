@@ -11,7 +11,7 @@ const HIDDEN = '••••••';
  * @param {string} currency
  * @param {boolean} hidden Whether balances are hidden.
  * @param {import('../hooks/useAccountToday.js').AccountToday | null} [today] Today's change; a
- *   dash while it loads.
+ *   skeleton while it loads.
  * @returns {import('../../../shared/components/SummaryStrip/SummaryStrip.jsx').SummaryItem[]}
  */
 export function metricsItems(metrics, pricing, currency, hidden, today = null) {
@@ -42,7 +42,7 @@ export function metricsItems(metrics, pricing, currency, hidden, today = null) {
 }
 
 /**
- * The Today tile: a dash until the change is known.
+ * The Today tile: a skeleton until the change is known, then a dash if there is none.
  *
  * @param {import('../hooks/useAccountToday.js').AccountToday | null} today
  * @param {(amount: number) => string} money
@@ -50,7 +50,8 @@ export function metricsItems(metrics, pricing, currency, hidden, today = null) {
  * @param {boolean} hidden
  */
 function todayItem(today, money, compact, hidden) {
-  const change = today?.today_change ?? null;
+  if (!today) return { label: 'Today', value: 'Loading…', loading: !hidden };
+  const change = today.today_change ?? null;
   if (change === null) return { label: 'Today', value: '—' };
   const sign = change < 0 ? '-' : '+';
   const pct = Math.abs(today?.today_pct ?? 0).toFixed(2);

@@ -1,21 +1,14 @@
 import { SymbolSearch } from '../../../../shared/components/SymbolSearch/SymbolSearch.jsx';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
+import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 import { usePager } from '../../../../hooks/usePager.js';
-import config from '../../../../config/config.js';
+import { MATCH_LABELS, useInstrumentView } from '../../hooks/useInstrumentView.js';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 /**
  * @typedef {{ source_ticker: string, isin: string | null, currency: string | null,
  *   symbol: string | null, match: string, candidates: string[], rows: number }} Instrument
  */
-
-/** Where an instrument's symbol came from, as a reader would say it. */
-const MATCH = {
-  saved: 'Saved',
-  isin: 'Found by ISIN',
-  ticker: 'Guessed',
-  manual: 'Chosen',
-  none: 'Not found',
-};
 
 /**
  * The symbol of each file ticker, with a way to correct it: type one, or find it in the market.
@@ -33,21 +26,41 @@ export function InstrumentTable({
   destinations,
   onDestination,
 }) {
-  const pager = usePager(instruments, config.imports.pageSize);
+  const { view, match, setMatch, sort, sortBy } = useInstrumentView(instruments);
+  const pager = usePager(view, defaultPageSize());
   return (
     <>
+      <div className="login-field import-destination">
+        <label htmlFor="instrument-match-filter">Match</label>
+        <select
+          id="instrument-match-filter"
+          value={match}
+          onChange={(event) => setMatch(event.target.value)}
+        >
+          <option value="">All</option>
+          {Object.entries(MATCH_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
       <table
         className="screener-table import-table import-table-instruments"
         aria-label="Instruments"
       >
         <thead>
           <tr>
-            <th scope="col">In your file</th>
+            <SortHead id="ticker" sort={sort} onSort={sortBy}>
+              In your file
+            </SortHead>
             <th scope="col" className="num">
               Rows
             </th>
             <th scope="col">Symbol</th>
-            <th scope="col">Match</th>
+            <SortHead id="match" sort={sort} onSort={sortBy}>
+              Match
+            </SortHead>
             {pies.length > 0 && <th scope="col">Goes into</th>}
           </tr>
         </thead>
@@ -72,7 +85,7 @@ export function InstrumentTable({
                 </td>
                 <td>
                   <span className="chip">
-                    {MATCH[/** @type {keyof typeof MATCH} */ (item.match)]}
+                    {MATCH_LABELS[/** @type {keyof typeof MATCH_LABELS} */ (item.match)]}
                   </span>
                 </td>
                 {pies.length > 0 && (
@@ -100,7 +113,14 @@ export function InstrumentTable({
           })}
         </tbody>
       </table>
-      <Pager page={pager.page} pages={pager.pages} onPage={pager.setPage} />
+      <Pager
+        label="Instrument pages"
+        page={pager.page}
+        pages={pager.pages}
+        onPage={pager.setPage}
+        pageSize={pager.pageSize}
+        onPageSize={pager.setPageSize}
+      />
     </>
   );
 }

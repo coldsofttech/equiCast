@@ -5,8 +5,7 @@ import marketCaps from '../../../config/market-caps.json';
 import presets from '../../../config/presets.json';
 import futuresCategories from '../../../config/futures-categories.json';
 import { formatSize } from '../../../utils/format.js';
-
-export const PAGE_SIZE = config.screener.pageSize;
+import { defaultPageSize } from '../../../utils/pageSize.js';
 
 /** What can be screened: the API's type, its tab label and what its filters and columns include. */
 export const TYPES = config.screener.types;
@@ -204,8 +203,8 @@ export function toParams(filters, sort, page, inScopeOnly = false) {
     type: filters.type,
     sort: sort.key,
     ascending: String(sort.ascending),
-    offset: String(page * PAGE_SIZE),
-    size: String(PAGE_SIZE),
+    offset: String(page * defaultPageSize()),
+    size: String(defaultPageSize()),
   });
   if (inScopeOnly) params.set('in_scope', 'true');
   for (const [field, value] of Object.entries(filters)) {

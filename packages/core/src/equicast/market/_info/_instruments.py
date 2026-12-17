@@ -24,6 +24,7 @@ def _details_of(row: Any) -> InstrumentDetails:
         isin=row.isin,
         tax_domicile=row.tax_domicile,
         website=row.website,
+        market_cap=row.market_cap,
     )
 
 
@@ -57,6 +58,7 @@ class _InstrumentStore(_Kept):
                 tax_domicile=domicile,
                 website=details.website,
                 domain=domain_of(details.website) or "",
+                market_cap=details.market_cap,
                 fetched_at=now,
                 expires_at=now + self._ttls.details,
             )

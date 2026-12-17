@@ -24,6 +24,7 @@ def _load_details(symbol: str) -> InstrumentDetails | None:
     from equicast.market._families.fund import fund_family_website
     from equicast.market._families.index import index_provider_website
     from equicast.market._settings import _ISIN_LENGTH
+    from equicast.market._values import _number
     from equicast.market.providers.yfinance._info import _load_info
 
     with _vendor_call("could not load the instrument from Yahoo Finance"):
@@ -47,4 +48,5 @@ def _load_details(symbol: str) -> InstrumentDetails | None:
             info.get("fundFamily") or "", info.get("longName") or "", info.get("shortName") or ""
         )
         or index_provider_website(info),
+        market_cap=_number(info.get("marketCap")) or _number(info.get("netAssets")),
     )

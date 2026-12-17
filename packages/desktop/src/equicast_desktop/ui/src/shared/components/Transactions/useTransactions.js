@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listScopeTransactions, listTransactions } from '../../../api/accounts/index.js';
-
-export const PAGE_SIZE = 5;
+import { defaultPageSize } from '../../../utils/pageSize.js';
 
 /**
  * @typedef {{ id: number, trade_date: string, side: string, quantity: number, price: number,
@@ -17,9 +16,11 @@ export const PAGE_SIZE = 5;
  * @param {number | undefined} accountId
  * @param {string} [symbol]
  * @param {number} [pieId]
+ * @param {string | null} [refreshKey] Fetches the page again whenever it changes.
  */
-export function useTransactions(accountId, symbol, pieId) {
+export function useTransactions(accountId, symbol, pieId, refreshKey) {
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(defaultPageSize);
   const [side, setSide] = useState('');
   const [sort, setSort] = useState({ key: 'date', ascending: false });
   const [version, setVersion] = useState(0);
@@ -28,12 +29,12 @@ export function useTransactions(accountId, symbol, pieId) {
       null
     ),
   );
-  const key = `${accountId}|${symbol}|${pieId}|${page}|${side}|${sort.key}|${sort.ascending}|${version}`;
+  const key = `${accountId}|${symbol}|${pieId}|${page}|${size}|${side}|${sort.key}|${sort.ascending}|${version}|${refreshKey ?? ''}`;
 
   useEffect(() => {
     if (accountId === undefined) return undefined;
     let active = true;
-    const query = { page, size: PAGE_SIZE, side, sort: sort.key, ascending: sort.ascending };
+    const query = { page, size, side, sort: sort.key, ascending: sort.ascending };
     (symbol
       ? listTransactions(accountId, symbol, query)
       : listScopeTransactions(accountId, pieId ?? null, query)
@@ -48,7 +49,7 @@ export function useTransactions(accountId, symbol, pieId) {
     return () => {
       active = false;
     };
-  }, [accountId, symbol, pieId, page, side, sort, key]);
+  }, [accountId, symbol, pieId, page, size, side, sort, key]);
 
   /** @param {string} next */
   const filterSide = useCallback((next) => {
@@ -60,6 +61,11 @@ export function useTransactions(accountId, symbol, pieId) {
     setSort((was) => ({ key, ascending: was.key === key && !was.ascending }));
     setPage(1);
   }, []);
+  /** @param {number} next */
+  const changeSize = useCallback((next) => {
+    setSize(next);
+    setPage(1);
+  }, []);
   const reload = useCallback(() => setVersion((was) => was + 1), []);
   const ready = found?.key === key;
   return {
@@ -69,6 +75,8 @@ export function useTransactions(accountId, symbol, pieId) {
     loading: !ready,
     page,
     setPage,
+    size,
+    changeSize,
     side,
     filterSide,
     sort,

@@ -64,7 +64,7 @@ describe('ImportTransactions', () => {
     expect(api.listImportRuns).toHaveBeenCalledWith({
       sort: 'created_at',
       descending: true,
-      limit: 10,
+      limit: 25,
       offset: 0,
     });
   });
@@ -113,13 +113,13 @@ describe('ImportTransactions', () => {
   });
 
   it('pages through many imports', async () => {
-    vi.mocked(api.listImportRuns).mockResolvedValue(/** @type {any} */ (runs(25)));
+    vi.mocked(api.listImportRuns).mockResolvedValue(/** @type {any} */ (runs(60)));
     show();
     expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
-    expect(api.listImportRuns).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 10 }));
+    expect(api.listImportRuns).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 25 }));
   });
 
   it('sorts by a column and starts again from the first page', async () => {

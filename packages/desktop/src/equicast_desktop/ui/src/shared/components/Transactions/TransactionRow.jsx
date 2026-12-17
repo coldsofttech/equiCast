@@ -49,15 +49,6 @@ export function TransactionRow({
     <tr>
       <td>
         {day(trade.trade_date)}
-        {trade.opening && (
-          <small
-            className="muted transaction-note"
-            title="The position as it was when it was added"
-          >
-            {' '}
-            Opening balance
-          </small>
-        )}
         {trade.edited_at && (
           <small className="muted transaction-note" title={wasText(trade, trade.currency)}>
             {' '}

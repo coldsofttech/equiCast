@@ -1,7 +1,7 @@
-import config from '../../../../config/config.js';
 import { usePager } from '../../../../hooks/usePager.js';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 /**
  * @typedef {{ row_number: number, ticker: string | null, reason: string }} InvalidRow
@@ -14,7 +14,7 @@ import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
  *   onSort: (key: string) => void }} props
  */
 export function LeftOutTable({ rows, sort, onSort }) {
-  const pager = usePager(rows, config.imports.pageSize, `${sort.key}|${sort.ascending}`);
+  const pager = usePager(rows, defaultPageSize(), `${sort.key}|${sort.ascending}`);
   return (
     <>
       <table className="screener-table import-table import-table-errors">
@@ -41,7 +41,14 @@ export function LeftOutTable({ rows, sort, onSort }) {
           ))}
         </tbody>
       </table>
-      <Pager page={pager.page} pages={pager.pages} onPage={pager.setPage} />
+      <Pager
+        label="Left out pages"
+        page={pager.page}
+        pages={pager.pages}
+        onPage={pager.setPage}
+        pageSize={pager.pageSize}
+        onPageSize={pager.setPageSize}
+      />
     </>
   );
 }

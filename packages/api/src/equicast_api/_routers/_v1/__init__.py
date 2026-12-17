@@ -19,11 +19,13 @@ from equicast_api._routers._v1._users._accounts import (
     _account_history,
     _account_metrics,
     _accounts,
+    _accounts_page,
     _holding_icons,
     _holdings,
     _imports,
     _pie_allocation,
     _pie_history,
+    _pie_view,
     _pies,
     _risk,
     _scope_transactions,
@@ -37,6 +39,7 @@ router.include_router(_users.router)
 router.include_router(_settings.router)
 router.include_router(_logs.router)
 router.include_router(_license.router)
+router.include_router(_accounts_page.router)
 router.include_router(_accounts.router)
 router.include_router(_holdings.router)
 router.include_router(_holding_icons.router)
@@ -51,6 +54,7 @@ router.include_router(_account_metrics.router)
 router.include_router(_account_allocation.router)
 router.include_router(_pies.router)
 router.include_router(_pie_history.router)
+router.include_router(_pie_view.router)
 router.include_router(_pie_allocation.router)
 router.include_router(_risk.router)
 router.include_router(_watchlists.router)

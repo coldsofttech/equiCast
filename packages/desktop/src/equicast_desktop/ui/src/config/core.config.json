@@ -3,6 +3,7 @@
     "progressPollMs": 500,
     "detailWorkers": 3,
     "pageSize": 25,
+    "pageSizes": [5, 10, 25, 50, 100],
     "shareDecimals": 8,
     "fxDecimals": 8
   },
@@ -23,6 +24,7 @@
     "basePath": "/api/v1",
     "unversionedPrefixes": ["/api/bridge"],
     "marketProviderHeader": "X-Market-Provider",
+    "maxBackgroundRequests": 4,
     "marketPrefix": "/market",
     "publicMarketPaths": ["/market/icon", "/market/news-image"]
   },

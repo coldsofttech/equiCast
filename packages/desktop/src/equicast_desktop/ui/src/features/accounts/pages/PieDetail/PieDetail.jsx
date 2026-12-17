@@ -1,43 +1,42 @@
-import { SummaryStrip } from '../../../../shared/components/SummaryStrip/SummaryStrip.jsx';
 import { PieHeading } from '../../components/PieHeading/PieHeading.jsx';
-import { PieHighlights } from '../../components/PieHighlights/PieHighlights.jsx';
-import { usePieSummary } from '../../hooks/usePieSummary.js';
-import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
-import { pieStats, pieSummaryItems } from '../../utils/pieSummary.js';
+import { usePieLoad } from '../../hooks/usePieLoad.js';
+import { usePieInfo } from '../../hooks/usePieInfo.js';
+import { usePieToday } from '../../hooks/usePieToday.js';
+import { usePieMetrics } from '../../hooks/usePieMetrics.js';
+import { usePieQuantities } from '../../hooks/usePieQuantities.js';
+import { usePieInstruments } from '../../hooks/usePieInstruments.js';
+import { PieFigures } from '../../components/PieFigures/PieFigures.jsx';
+import { PieCompactHeader } from '../../components/PieCompactHeader/PieCompactHeader.jsx';
+import { pieStats } from '../../utils/pieSummary.js';
+import { pieDataKey } from '../../utils/pieDataKey.js';
 import '../AccountDetail/AccountDetail.css';
 import './PieDetail.css';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { changeText, moneyFormat } from '../../../../utils/format.js';
-import { profitClass } from '../../../../utils/profit.js';
+import { useLocation, useParams } from 'react-router-dom';
+import { moneyFormat } from '../../../../utils/format.js';
 import {
   exportFromPie,
-  getAccount,
   importIntoPie,
-  listHoldings,
-  listPieHoldings,
-  listPies,
   replacePieHoldings,
 } from '../../../../api/accounts/index.js';
-import { useInstrumentLookup } from '../../hooks/useInstrumentLookup.js';
+import { useChartSettled } from '../../../../hooks/useChartSettled.js';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
 import { AllocationEditor } from '../../components/AllocationEditor/AllocationEditor.jsx';
 import { DetailSkeleton } from '../../components/DetailSkeleton/DetailSkeleton.jsx';
-import { PieMoveForm } from '../../components/PieMoveForm/PieMoveForm.jsx';
-import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
-import { Icon } from '../../../../icons/Icon.jsx';
+import { PieLoadError } from '../../components/PieLoadError/PieLoadError.jsx';
+import { CardRowSkeleton } from '../../components/CardRowSkeleton/CardRowSkeleton.jsx';
+import { PieMoveDialog } from '../../components/PieMoveDialog/PieMoveDialog.jsx';
+import { usePieMove } from '../../hooks/usePieMove.js';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
   chooseHoldingSort,
   HOLDING_SORT_OPTIONS,
   loadHoldingSort,
   saveHoldingSort,
-  sortHoldings,
 } from '../../utils/sortHoldings.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
-import { HoldingCard } from '../../../../shared/components/HoldingCard/HoldingCard.jsx';
+import { PieHoldingList } from '../../components/PieHoldingList/PieHoldingList.jsx';
 import { PieActivity } from '../../components/PieActivity/PieActivity.jsx';
-import { PieValueChart } from '../../components/PieValueChart/PieValueChart.jsx';
 import { PieActions } from '../../components/PieActions/PieActions.jsx';
 import { EditPieModal } from '../../components/EditPieModal/EditPieModal.jsx';
 
@@ -47,12 +46,6 @@ import { EditPieModal } from '../../components/EditPieModal/EditPieModal.jsx';
  *   price: number | null, value: number | null, actual_pct: number | null,
  *   drift_pct: number | null, delisted?: boolean }} PieHolding
  */
-
-/**
- * @param {number | null} value
- * @param {string} [suffix]
- */
-const percent = (value, suffix = '%') => (value === null ? '—' : `${value.toFixed(2)}${suffix}`);
 
 /**
  * One pie: its holdings with each target allocation, actual weight and drift. Read-only.
@@ -66,79 +59,55 @@ export function PieDetail({ user, balancesHidden = false }) {
   const accountId = Number(params.accountId);
   const pieId = Number(params.pieId);
   const money = moneyFormat(user.currency || 'GBP');
-  const [pie, setPie] = useState(/** @type {Pie | null} */ (null));
-  const [holdings, setHoldings] = useState(/** @type {PieHolding[]} */ ([]));
-  const [accountName, setAccountName] = useState('');
+  // The account page hands over the pie it was showing, so the page opens without waiting for it.
+  const seeded = useLocation().state?.pie;
+  const known = seeded?.id === pieId ? seeded : null;
+  const [version, setVersion] = useState(0);
+  const { info, error: infoError, setInfo } = usePieInfo(accountId, pieId);
+  const pie = info ?? known;
+  const accountName = info?.account_name ?? '';
+  const { holdings, loaded, loadError, tick, setHoldings } = usePieLoad(
+    accountId,
+    pieId,
+    version,
+    user.live_refresh_minutes || 5,
+  );
+  const quantities = usePieQuantities(accountId, pieId, version);
+  const today = usePieToday(accountId, pieId, tick);
+  const metrics = usePieMetrics(accountId, pieId, version);
   const [compact, setCompact] = useState(false);
-  const tick = useRefreshTick(user.live_refresh_minutes || 5, false);
-  const summary = usePieSummary(accountId, pieId, tick);
   const [holdingSort, setHoldingSort] = useState(loadHoldingSort);
   const headingRef = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const [instruments, setInstruments] = useState(
-    /** @type {Record<string, { name: string, icon_url: string, instrument_type: string }>} */ ({}),
-  );
-  const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState(false);
-  const [version, setVersion] = useState(0);
+  const { instruments, held } = usePieInstruments(accountId, pieId, holdings, version);
+  const [chartSettled, onChartSettled] = useChartSettled(`${accountId}/${pieId}`, version);
   const [renaming, setRenaming] = useState(false);
-  const [moving, setMoving] = useState(/** @type {'import' | 'export' | null} */ (null));
-  const [moveOptions, setMoveOptions] = useState(
-    /** @type {{ symbol: string, quantity: number }[]} */ ([]),
-  );
-  const [moveError, setMoveError] = useState('');
+  const move = usePieMove(accountId, holdings);
 
   // Start from a blank page when the route points at another pie.
   const loadKey = `${user.id}/${accountId}/${pieId}`;
   const [shownKey, setShownKey] = useState(loadKey);
   if (shownKey !== loadKey) {
     setShownKey(loadKey);
-    setPie(null);
-    setHoldings([]);
-    setLoadError('');
     setEditing(false);
     setRenaming(false);
-    setMoving(null);
-    setMoveError('');
+    move.close();
   }
 
-  useEffect(() => {
-    let current = true;
-    Promise.all([
-      listPies(accountId),
-      listPieHoldings(accountId, pieId),
-      getAccount(accountId),
-      listHoldings(accountId),
-    ])
-      .then(([pies, items, owner, positions]) => {
-        if (!current) return;
-        setInstruments(
-          Object.fromEntries(
-            positions.map(
-              (
-                /** @type {{ ticker: string, name: string, icon_url: string, instrument_type: string }} */ item,
-              ) => [
-                item.ticker,
-                { name: item.name, icon_url: item.icon_url, instrument_type: item.instrument_type },
-              ],
-            ),
-          ),
-        );
-        const found = pies.find((/** @type {Pie} */ item) => item.id === pieId);
-        if (!found) throw new Error('pie not found');
-        setPie(found);
-        setAccountName(owner.name);
-        setHoldings(items);
-      })
-      .catch((err) => {
-        if (current) setLoadError(err instanceof Error ? err.message : String(err));
-      });
-    return () => {
-      current = false;
-    };
-  }, [accountId, pieId, version]);
-
-  useInstrumentLookup(holdings, instruments, setInstruments);
-  const chip = useRiskChip(accountId, pieId, holdings, holdings, user.risk_view);
+  // The risk reads the same market data as the chart, so it starts once the chart has answered;
+  // a pie with nothing held shows no chart and has no risk to wait for.
+  const hasChart =
+    Boolean(info?.has_transactions) ||
+    holdings.some((holding) => holding.quantity > 0) ||
+    Boolean(quantities?.some((item) => item.quantity > 0));
+  const dataKey = pieDataKey(holdings, loaded, version);
+  const chip = useRiskChip(
+    accountId,
+    pieId,
+    chartSettled || !hasChart ? dataKey : null,
+    holdings,
+    user.risk_view,
+  );
 
   // Show the compact header once the page heading has scrolled out of view.
   useEffect(() => {
@@ -156,76 +125,38 @@ export function PieDetail({ user, balancesHidden = false }) {
     saveHoldingSort(next);
   };
 
-  const closeMove = () => setMoving(null);
-
-  /** @param {'import' | 'export'} mode */
-  async function openMove(mode) {
-    setMoveError('');
-    try {
-      const source =
-        mode === 'import'
-          ? (await listHoldings(accountId)).map(
-              (/** @type {{ticker: string, quantity: number}} */ item) => ({
-                symbol: item.ticker,
-                quantity: item.quantity,
-              }),
-            )
-          : holdings.map((item) => ({ symbol: item.symbol, quantity: item.quantity }));
-      setMoveOptions(source.filter((item) => item.quantity > 0));
-      setMoving(mode);
-    } catch (err) {
-      setMoveError(err instanceof Error ? err.message : String(err));
-    }
-  }
-
-  if (loadError) {
-    return (
-      <section className="profile">
-        <p className="login-error" role="alert">
-          {loadError}
-        </p>
-        <Link to={`/accounts/${accountId}`}>Back to account</Link>
-      </section>
-    );
-  }
+  if (infoError) return <PieLoadError message={infoError} accountId={accountId} />;
   if (!pie) return <DetailSkeleton label="Loading pie…" sections={1} />;
 
-  const hidden = '••••••';
   const stats = pieStats(holdings);
-  const { value, profit, profitPct } = stats;
+  const figures = metrics.data;
   const currency = user.currency || 'GBP';
-  const sign = profit < 0 ? '-' : '+';
   return (
     <section className="profile profile-reveal" aria-labelledby="pie-title">
       {compact && (
-        <div className="pie-compact">
-          <Icon name={pie.icon} size={28} />
-          <span className="pie-compact-name">{pie.name}</span>
-          {accountName && <span className="chip">{accountName}</span>}
-          {chip}
-          <span className="pie-compact-figures">
-            <strong>{balancesHidden ? hidden : money(value)}</strong>
-            <span className={profitClass(profit, 'muted')}>
-              {balancesHidden ? '••••' : `${sign}${Math.abs(profitPct).toFixed(1)}%`}
-            </span>
-          </span>
-        </div>
+        <PieCompactHeader
+          pie={pie}
+          accountName={accountName}
+          metrics={metrics}
+          hidden={balancesHidden}
+          money={money}
+          risk={chip}
+        />
       )}
       <PieHeading
         headingRef={headingRef}
         pie={pie}
         accountName={accountName}
         risk={chip}
-        currency={currency}
-        count={stats.count}
-        summary={summary}
+        count={figures?.holdings_count ?? stats.count}
+        summary={today}
         hidden={balancesHidden}
         money={money}
         actions={
           !editing && (
             <PieActions
-              onImport={() => openMove('import')}
-              onExport={() => openMove('export')}
+              onImport={() => move.open('import')}
+              onExport={() => move.open('export')}
               onEditAllocations={() => setEditing(true)}
               onEditPie={() => setRenaming(true)}
             />
@@ -233,16 +164,25 @@ export function PieDetail({ user, balancesHidden = false }) {
         }
       />
 
-      <SummaryStrip compact items={pieSummaryItems(stats, summary, currency, balancesHidden)} />
-      <PieHighlights
-        stats={stats}
-        realised={summary?.realised ?? null}
+      <PieFigures
+        key={version}
+        user={user}
+        accountId={accountId}
+        pieId={pieId}
+        name={pie.name}
+        metrics={metrics}
+        today={today}
+        showChart={hasChart && !editing}
+        loadingChart={!loaded && quantities === null && !info && !loadError}
         hidden={balancesHidden}
         money={money}
+        onChartSettled={onChartSettled}
       />
 
-      {holdings.some((holding) => holding.quantity > 0) && !editing && (
-        <PieValueChart user={user} accountId={accountId} pieId={pieId} pieName={pie.name} />
+      {loadError && (
+        <p className="login-error" role="alert">
+          {loadError}
+        </p>
       )}
 
       <section aria-labelledby="pie-holdings-title">
@@ -261,11 +201,6 @@ export function PieDetail({ user, balancesHidden = false }) {
             </div>
           )}
         </div>
-        {moveError && (
-          <p className="login-error" role="alert">
-            {moveError}
-          </p>
-        )}
         {editing ? (
           <AllocationEditor
             holdings={holdings}
@@ -276,6 +211,19 @@ export function PieDetail({ user, balancesHidden = false }) {
               setEditing(false);
             }}
           />
+        ) : !loaded ? (
+          loadError ? null : (
+            <ul
+              className="holding-list"
+              role="status"
+              aria-busy="true"
+              aria-label="Loading holdings"
+            >
+              {Array.from({ length: Math.min(quantities?.length || 3, 6) }, (_, row) => (
+                <CardRowSkeleton key={row} />
+              ))}
+            </ul>
+          )
         ) : holdings.length === 0 ? (
           <div className="profile-card">
             <EmptyState
@@ -284,51 +232,13 @@ export function PieDetail({ user, balancesHidden = false }) {
             />
           </div>
         ) : (
-          <ul className="holding-list">
-            {sortHoldings(
-              holdings.map((holding) => {
-                const cost = holding.quantity * holding.average_price;
-                const gain = (holding.value ?? cost) - cost;
-                return {
-                  holding,
-                  cost,
-                  gain,
-                  name: instruments[holding.symbol]?.name ?? '',
-                  ticker: holding.symbol,
-                  value: holding.value ?? cost,
-                  profit: gain,
-                  profit_pct: cost > 0 ? (gain / cost) * 100 : 0,
-                  price: holding.value === null ? null : 1,
-                };
-              }),
-              holdingSort,
-            ).map(({ holding, gain, profit_pct: gainPct }) => {
-              const instrument = instruments[holding.symbol];
-              return (
-                <HoldingCard
-                  key={holding.symbol}
-                  ticker={holding.symbol}
-                  name={instrument?.name}
-                  instrumentType={instrument?.instrument_type}
-                  iconUrl={instrument?.icon_url}
-                  quantity={holding.quantity}
-                  delisted={holding.delisted}
-                  detail={
-                    <span title="Actual % / allocated %">
-                      {percent(holding.actual_pct)} / {percent(holding.target_pct)}
-                    </span>
-                  }
-                  value={
-                    holding.value === null ? '—' : balancesHidden ? hidden : money(holding.value)
-                  }
-                >
-                  <span className={profitClass(gain, 'muted')}>
-                    {balancesHidden ? '••••' : changeText(money, gain, gainPct)}
-                  </span>
-                </HoldingCard>
-              );
-            })}
-          </ul>
+          <PieHoldingList
+            holdings={holdings}
+            instruments={instruments}
+            sort={holdingSort}
+            money={money}
+            balancesHidden={balancesHidden}
+          />
         )}
       </section>
 
@@ -337,6 +247,9 @@ export function PieDetail({ user, balancesHidden = false }) {
         pieId={pieId}
         holdings={holdings}
         instruments={instruments}
+        held={held}
+        dataKey={dataKey}
+        heatmapReady={chartSettled || !hasChart}
         money={money}
         currency={currency}
         balancesHidden={balancesHidden}
@@ -348,27 +261,23 @@ export function PieDetail({ user, balancesHidden = false }) {
         accountId={accountId}
         pie={pie}
         onClose={() => setRenaming(false)}
-        onSaved={setPie}
+        onSaved={setInfo}
       />
 
-      <Drawer
-        open={moving !== null}
-        title={moving === 'import' ? 'Import into pie' : 'Export to account'}
-        onClose={closeMove}
-      >
-        {moving && (
-          <PieMoveForm
-            mode={moving}
-            options={moveOptions}
-            instruments={instruments}
-            onSubmit={async (move) => {
-              const run = moving === 'import' ? importIntoPie : exportFromPie;
-              setHoldings(await run(accountId, pieId, move));
-              closeMove();
-            }}
-          />
-        )}
-      </Drawer>
+      <PieMoveDialog
+        mode={move.mode}
+        options={move.options}
+        loading={move.loading}
+        error={move.error}
+        instruments={instruments}
+        onClose={move.close}
+        onSubmit={async (moved) => {
+          const run = move.mode === 'import' ? importIntoPie : exportFromPie;
+          setHoldings(await run(accountId, pieId, moved));
+          setVersion((was) => was + 1);
+          move.close();
+        }}
+      />
     </section>
   );
 }

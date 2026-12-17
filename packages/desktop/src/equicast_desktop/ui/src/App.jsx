@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { logout } from './api/auth/index.js';
 import { endSession, onSessionExpired } from './api/core/index.js';
 import { getRecovery } from './api/users/index.js';
+import { CancelOnLeave } from './shared/components/CancelOnLeave/CancelOnLeave.jsx';
 import { useTheme } from './hooks/useTheme.js';
 import {
   AccountDetail,
@@ -96,6 +97,7 @@ export function App() {
   return (
     <LicenseProvider>
       <HashRouter>
+        <CancelOnLeave />
         <Dock
           theme={theme}
           onThemeChange={setTheme}

@@ -4,6 +4,17 @@ import { request } from '../core/api.js';
 export const listAccounts = () => request(`/users/me/accounts`);
 
 /**
+ * One page of accounts, valued, with how many there are in all.
+ *
+ * @param {number} page From 1.
+ * @param {number} size
+ */
+export const listAccountsPage = (page, size) =>
+  request(
+    `/users/me/accounts/page?${new URLSearchParams({ page: String(page), size: String(size) })}`,
+  );
+
+/**
  * @param {{name: string, description: string, account_type: string, vendor: string, icon: string | null}} account
  */
 export const createAccount = (account) =>

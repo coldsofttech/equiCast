@@ -92,8 +92,7 @@ class _Readers:
         is put first in the sync's line and left out, so a later call finds it.
         """
         wanted = list(dict.fromkeys(s.upper() for s in symbols))
-        kinds = {s: kind for s, (kind, _) in self._store._instruments(wanted).items()}
-        found = self._store._market_caps(kinds)
+        found = self._store._market_caps(wanted)
         if missing := [s for s in wanted if s not in found]:
             self.request(missing)
         return found

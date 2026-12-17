@@ -55,7 +55,7 @@ def test_the_days_and_the_rate_must_be_whole_numbers() -> None:
         IncomeTaxBandResponse(code="a", name="b", rate=1.5)  # type: ignore[arg-type]
 
 
-def test_the_options_hold_seven_lists() -> None:
+def test_the_options_hold_eight_lists() -> None:
     assert list(SettingsOptionsResponse.model_fields) == [
         "currencies",
         "transaction_types",
@@ -64,6 +64,7 @@ def test_the_options_hold_seven_lists() -> None:
         "news_days",
         "price_periods",
         "account_types",
+        "page_sizes",
     ]
 
 
@@ -81,5 +82,6 @@ def test_the_options_round_trip() -> None:
         news_days=[NewsWindowResponse(days=7, name="7")],
         price_periods=[],
         account_types=[],
+        page_sizes=[10, 25],
     )
     assert SettingsOptionsResponse.model_validate(options.model_dump()) == options

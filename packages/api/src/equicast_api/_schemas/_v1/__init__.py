@@ -111,10 +111,12 @@ if TYPE_CHECKING:
         AccountCreate as AccountCreate,
         AccountDetailResponse as AccountDetailResponse,
         AccountInfoResponse as AccountInfoResponse,
+        AccountPageResponse as AccountPageResponse,
         AccountResponse as AccountResponse,
     )
     from equicast_api._schemas._v1._users._accounts._holdings import (
         HoldingCreate as HoldingCreate,
+        HoldingQuantityResponse as HoldingQuantityResponse,
         HoldingResponse as HoldingResponse,
     )
     from equicast_api._schemas._v1._users._accounts._imports import (
@@ -171,6 +173,7 @@ if TYPE_CHECKING:
         PieHistoryResponse as PieHistoryResponse,
         PieIntradayResponse as PieIntradayResponse,
         PieSummaryResponse as PieSummaryResponse,
+        PieTodayResponse as PieTodayResponse,
     )
     from equicast_api._schemas._v1._users._accounts._pies import (
         PieAllocation as PieAllocation,

@@ -1,5 +1,9 @@
 {
   "settings": {
+    "holdingCardStyles": [
+      ["normal", "Normal"],
+      ["slim", "Slim"]
+    ],
     "riskViews": [
       ["single", "Single level"],
       ["composition", "Composition"]

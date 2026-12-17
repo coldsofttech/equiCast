@@ -46,6 +46,7 @@ _LIVE_REFRESH = catalog._section("live_refresh_minutes", catalog._PREFERENCES)
 MIN_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["min"]
 MAX_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["max"]
 MARKET_PROVIDERS = tuple(provider.value for provider in Provider)
+PAGE_SIZES: tuple[int, ...] = (5, 10, 25, 50, 100)
 
 
 def _validate_general(settings: GeneralSettings) -> None:
@@ -61,6 +62,10 @@ def _validate_general(settings: GeneralSettings) -> None:
     for name, value, allowed in choices:
         if value not in allowed:
             raise ValidationError(f"{name} must be one of: {', '.join(allowed)}")
+    if settings.page_size is not None and settings.page_size not in PAGE_SIZES:
+        raise ValidationError(f"page size must be one of: {', '.join(map(str, PAGE_SIZES))}")
+    if settings.holding_card_style not in (None, "normal", "slim"):
+        raise ValidationError("holding card style must be one of: normal, slim")
 
 
 def _validate_market(settings: MarketSettings) -> None:

@@ -15,6 +15,7 @@ def options() -> SettingsOptionsResponse:
         CURRENCIES,
         INCOME_TAX_BANDS,
         NEWS_DAYS,
+        PAGE_SIZES,
         PRICE_PERIODS,
         TAX_RESIDENCIES,
         TRANSACTION_TYPES,
@@ -45,4 +46,5 @@ def options() -> SettingsOptionsResponse:
         news_days=[NewsWindowResponse(days=item.days, name=item.name) for item in NEWS_DAYS],
         price_periods=[ChoiceResponse(code=item.code, name=item.name) for item in PRICE_PERIODS],
         account_types=[ChoiceResponse(code=item.code, name=item.name) for item in ACCOUNT_TYPES],
+        page_sizes=list(PAGE_SIZES),
     )

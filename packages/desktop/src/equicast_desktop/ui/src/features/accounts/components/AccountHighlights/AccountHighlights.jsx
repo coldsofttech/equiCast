@@ -12,8 +12,17 @@ import { profitClass } from '../../../../utils/profit.js';
  * @param {number | null} props.realised Null until the summary has loaded.
  * @param {boolean} props.hidden Whether balances are hidden.
  * @param {(amount: number) => string} props.money
+ * @param {string} [props.label] Names the list for assistive technology. A pie has no pies or
+ *   direct holdings, so its counts (left undefined in `stats`) are not shown.
  */
-export function AccountHighlights({ stats, profit, realised, hidden, money }) {
+export function AccountHighlights({
+  stats,
+  profit,
+  realised,
+  hidden,
+  money,
+  label = 'Account highlights',
+}) {
   const { best, worst, bestPie, worstPie, top } = stats;
   /** @param {number} amount */
   const amount = (amount) => (hidden ? '••••' : money(amount));
@@ -28,11 +37,13 @@ export function AccountHighlights({ stats, profit, realised, hidden, money }) {
     </>
   );
   return (
-    <ul className="pie-highlights muted" aria-label="Account highlights">
-      <li>
-        <strong>{stats.pies}</strong> {stats.pies === 1 ? 'pie' : 'pies'} ·{' '}
-        <strong>{stats.direct}</strong> direct {stats.direct === 1 ? 'holding' : 'holdings'}
-      </li>
+    <ul className="pie-highlights muted" aria-label={label}>
+      {stats.pies !== undefined && (
+        <li>
+          <strong>{stats.pies}</strong> {stats.pies === 1 ? 'pie' : 'pies'} ·{' '}
+          <strong>{stats.direct}</strong> direct {stats.direct === 1 ? 'holding' : 'holdings'}
+        </li>
+      )}
       {best && <li>Best {mark(best)}</li>}
       {worst && <li>Worst {mark(worst)}</li>}
       {bestPie && <li>Best pie {mark(bestPie)}</li>}

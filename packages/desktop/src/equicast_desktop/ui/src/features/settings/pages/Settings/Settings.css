@@ -43,3 +43,10 @@
 .settings-layout .profile-card {
   margin-top: 0;
 }
+
+/* Stacks cards in one column of the settings grid. */
+.settings-column {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}

@@ -33,3 +33,4 @@ class SettingsOptionsResponse(BaseModel):
     news_days: list[NewsWindowResponse]
     price_periods: list[ChoiceResponse]
     account_types: list[ChoiceResponse]
+    page_sizes: list[int] = Field(description="The rows-per-page choices for a list.")

@@ -607,6 +607,29 @@
         "title": "AccountMetricsResponse",
         "type": "object"
       },
+      "AccountPageResponse": {
+        "properties": {
+          "items": {
+            "description": "The accounts on this page, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/AccountResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "description": "How many accounts the user has, across every page.",
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "title": "AccountPageResponse",
+        "type": "object"
+      },
       "AccountPieResponse": {
         "properties": {
           "cost": {
@@ -2646,6 +2669,28 @@
           "icons"
         ],
         "title": "HoldingIconsResponse",
+        "type": "object"
+      },
+      "HoldingQuantityResponse": {
+        "properties": {
+          "quantity": {
+            "description": "Number of units held.",
+            "title": "Quantity",
+            "type": "number"
+          },
+          "ticker": {
+            "examples": [
+              "AAPL"
+            ],
+            "title": "Ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticker",
+          "quantity"
+        ],
+        "title": "HoldingQuantityResponse",
         "type": "object"
       },
       "HoldingResponse": {
@@ -5116,6 +5161,14 @@
             },
             "title": "Open",
             "type": "array"
+          },
+          "unpriced_count": {
+            "description": "How many symbols could not be valued yet because their prices are not stored; they are fetched in the background, so ask again while this is above zero.",
+            "examples": [
+              0
+            ],
+            "title": "Unpriced Count",
+            "type": "integer"
           }
         },
         "required": [
@@ -5124,7 +5177,8 @@
           "high",
           "low",
           "close",
-          "invested"
+          "invested",
+          "unpriced_count"
         ],
         "title": "PieHistoryResponse",
         "type": "object"
@@ -5259,6 +5313,53 @@
         "title": "PieHoldingResponse",
         "type": "object"
       },
+      "PieInfoResponse": {
+        "description": "A pie's own details and the name of the account it sits in.",
+        "properties": {
+          "account_name": {
+            "description": "Name of the account the pie belongs to.",
+            "title": "Account Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "has_transactions": {
+            "default": false,
+            "description": "Whether the pie has at least one transaction.",
+            "title": "Has Transactions",
+            "type": "boolean"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "account_name"
+        ],
+        "title": "PieInfoResponse",
+        "type": "object"
+      },
       "PieIntradayResponse": {
         "description": "The pie's value at each intraday bar, oldest first, with what its shares cost.",
         "properties": {
@@ -5365,6 +5466,14 @@
             },
             "title": "Times",
             "type": "array"
+          },
+          "unpriced_count": {
+            "description": "How many symbols could not be valued yet because their prices are not stored; they are fetched in the background, so ask again while this is above zero.",
+            "examples": [
+              0
+            ],
+            "title": "Unpriced Count",
+            "type": "integer"
           }
         },
         "required": [
@@ -5373,7 +5482,8 @@
           "high",
           "low",
           "close",
-          "invested"
+          "invested",
+          "unpriced_count"
         ],
         "title": "PieIntradayResponse",
         "type": "object"
@@ -5539,6 +5649,47 @@
           "today_pct"
         ],
         "title": "PieSummaryResponse",
+        "type": "object"
+      },
+      "PieTodayResponse": {
+        "description": "How a pie moved since the previous close.",
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change in the pie's value since the previous close, in the user's currency; null when no holding has two closes.",
+            "examples": [
+              -1.49
+            ],
+            "title": "Change"
+          },
+          "pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That change as a percentage of the value at the previous close.",
+            "examples": [
+              -0.28
+            ],
+            "title": "Pct"
+          }
+        },
+        "required": [
+          "change",
+          "pct"
+        ],
+        "title": "PieTodayResponse",
         "type": "object"
       },
       "PieUpdate": {
@@ -7579,6 +7730,14 @@
             "title": "News Days",
             "type": "array"
           },
+          "page_sizes": {
+            "description": "The rows-per-page choices for a list.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Page Sizes",
+            "type": "array"
+          },
           "price_periods": {
             "items": {
               "$ref": "#/components/schemas/ChoiceResponse"
@@ -7608,7 +7767,8 @@
           "income_tax_bands",
           "news_days",
           "price_periods",
-          "account_types"
+          "account_types",
+          "page_sizes"
         ],
         "title": "SettingsOptionsResponse",
         "type": "object"
@@ -7647,6 +7807,22 @@
             "maxLength": 10,
             "title": "Default Period",
             "type": "string"
+          },
+          "holding_card_style": {
+            "anyOf": [
+              {
+                "enum": [
+                  "normal",
+                  "slim"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How holding and pie cards are shown: full cards, or one slim row each. Left out, the stored choice is kept.",
+            "title": "Holding Card Style"
           },
           "income_tax_band": {
             "description": "Income tax band: 20%, 40% or 45%.",
@@ -7690,6 +7866,25 @@
             ],
             "title": "News Days",
             "type": "integer"
+          },
+          "page_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many rows a list shows per page. Left out, the stored choice is kept.",
+            "enum": [
+              5,
+              10,
+              25,
+              50,
+              100
+            ],
+            "title": "Page Size"
           },
           "risk_view": {
             "anyOf": [
@@ -8665,6 +8860,12 @@
             "title": "First Name",
             "type": "string"
           },
+          "holding_card_style": {
+            "default": "normal",
+            "description": "How holding and pie cards are shown: normal or slim.",
+            "title": "Holding Card Style",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -8692,6 +8893,12 @@
           "news_days": {
             "default": 30,
             "title": "News Days",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 25,
+            "description": "How many rows a list shows per page.",
+            "title": "Page Size",
             "type": "integer"
           },
           "picture": {
@@ -10184,6 +10391,84 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/page": {
+      "get": {
+        "description": "Return one page of the user's accounts, oldest first, with what their holdings and pies are worth, and how many accounts there are in all. Only the accounts on the page are valued. The `Server-Timing` header breaks the time down into `db`, `warm` (live prices) and `build` (the response).",
+        "operationId": "list_accounts_page_api_v1_users_me_accounts_page_get",
+        "parameters": [
+          {
+            "description": "The page to return, from 1.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "The page to return, from 1.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Accounts per page.",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "description": "Accounts per page.",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List one page of accounts",
+        "tags": [
+          "v1",
+          "accounts"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}": {
       "delete": {
         "description": "Permanently remove an account.",
@@ -10687,6 +10972,66 @@
           }
         ],
         "summary": "Add a holding",
+        "tags": [
+          "v1",
+          "holdings"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/holdings/quantities": {
+      "get": {
+        "description": "Return each ticker the account holds with its quantity, read from stored data only.\n\nNothing is priced and no market data is read, so it answers at once; use it where only the\namounts held are needed.",
+        "operationId": "list_holding_quantities_api_v1_users_me_accounts__account_id__holdings_quantities_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HoldingQuantityResponse"
+                  },
+                  "title": "Response List Holding Quantities Api V1 Users Me Accounts  Account Id  Holdings Quantities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List holding quantities",
         "tags": [
           "v1",
           "holdings"
@@ -11944,6 +12289,75 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/holding-icons": {
+      "get": {
+        "description": "Return the link to each holding's company icon, built from the website kept in the market database, so it answers at once. A holding whose website is not stored yet is null; it is queued for the background market update, so a later call finds it.",
+        "operationId": "get_pie_holding_icons_api_v1_users_me_accounts__account_id__pies__pie_id__holding_icons_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HoldingIconsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get the icons of a pie's holdings",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/holdings": {
       "get": {
         "description": "Return the pie's holdings with target, actual weight and drift, oldest first.\n\nActual weight is each holding's value (quantity x latest price) over the pie's total value.\nA holding with a quantity but no known price has null value, weight and drift.",
@@ -12116,6 +12530,79 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/holdings/quantities": {
+      "get": {
+        "description": "Return each symbol the pie holds with its quantity, from stored data only: nothing is priced, so it answers at once.",
+        "operationId": "list_pie_holding_quantities_api_v1_users_me_accounts__account_id__pies__pie_id__holdings_quantities_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HoldingQuantityResponse"
+                  },
+                  "title": "Response List Pie Holding Quantities Api V1 Users Me Accounts  Account Id  Pies  Pie Id  Holdings Quantities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List a pie's holding quantities",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/import": {
       "post": {
         "description": "Move a percentage of an account holding's quantity, and its cost, into the pie.\n\nThe account no longer holds what moved. Targets never change; a symbol new to the pie starts\nat a 0% target.",
@@ -12203,6 +12690,75 @@
         ]
       }
     },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/info": {
+      "get": {
+        "description": "Return only the pie's own details: name, description, icon, its account's name and whether it has any transactions. Nothing is valued and no market data is looked up, so it answers straight from the database.",
+        "operationId": "get_pie_info_api_v1_users_me_accounts__account_id__pies__pie_id__info_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PieInfoResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a pie's details",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/market-cap-allocation": {
       "get": {
         "description": "Return the pie's current value spread across market cap bands, largest company first.\n\nA fund counts by its net assets. A holding with no known market cap counts under `Unknown`.\nWhile some data is not stored yet, `pending` is true and the answer is partial, so ask again\nshortly.",
@@ -12277,6 +12833,166 @@
           }
         ],
         "summary": "Get a pie's market cap allocation",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/metrics": {
+      "get": {
+        "description": "Return the pie's value, what was invested, profit or loss, holdings count and income. It answers at once from the prices stored so far: a position still without a price is valued at cost and counted in `unpriced_count`, so ask again while that is above zero.",
+        "operationId": "get_pie_metrics_api_v1_users_me_accounts__account_id__pies__pie_id__metrics_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMetricsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a pie's metrics",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/metrics/details": {
+      "get": {
+        "description": "Return the pie's best and worst holding, its largest weight, and its realised and unrealised profit, from stored prices. The pie and direct counts and the best and worst pie are zero or null, as a pie holds neither.",
+        "operationId": "get_pie_metric_details_api_v1_users_me_accounts__account_id__pies__pie_id__metrics_details_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMetricDetailsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a pie's metric details",
         "tags": [
           "v1",
           "pies"
@@ -12445,7 +13161,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/summary": {
       "get": {
-        "description": "Return the profit the pie's sells locked in and its change since the previous close.\n\nToday's change values the shares held now at each holding's last two closes, in the user's\ncurrency. It is null when no holding has two closes.",
+        "description": "Return the profit the pie's sells locked in and its change since the previous close.\n\nToday's change values the shares held now at each holding's previous close and latest price,\nin the user's currency, from the live quotes. It is null when no holding has a previous close.",
         "operationId": "get_pie_summary_api_v1_users_me_accounts__account_id__pies__pie_id__summary_get",
         "parameters": [
           {
@@ -12520,6 +13236,89 @@
           }
         ],
         "summary": "Get a pie's realised profit and today's change",
+        "tags": [
+          "v1",
+          "pies"
+        ]
+      }
+    },
+    "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/today": {
+      "get": {
+        "description": "Returns the change in the pie's value, and its percentage, since the previous close, from the live quotes. Both are null when no holding has a previous close.",
+        "operationId": "get_pie_today_api_v1_users_me_accounts__account_id__pies__pie_id__today_get",
+        "parameters": [
+          {
+            "description": "The account's id.",
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "description": "The account's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The pie's id.",
+            "in": "path",
+            "name": "pie_id",
+            "required": true,
+            "schema": {
+              "description": "The pie's id.",
+              "maximum": 9223372036854775807,
+              "minimum": -9223372036854775808,
+              "title": "Pie Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PieTodayResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such account or pie."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get a pie's change since the previous close",
         "tags": [
           "v1",
           "pies"
@@ -12669,7 +13468,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/value-history": {
       "get": {
-        "description": "Return the pie's worth and cost on each trading day from its first trade, oldest first.\n\nEach day values the shares the pie held then at that day's close and exchange rate, in the\nuser's currency. A quantity the pie holds that no trade explains counts from the first trade.\nA symbol with no known price or rate is left out of the worth, not of the cost.",
+        "description": "Returns the pie's daily worth and cost. It answers at once from the prices stored so far: a symbol with no stored prices is left out of the worth and counted in `unpriced_count`, and its prices are fetched in the background, so ask again while it is above zero.",
         "operationId": "get_pie_value_history_api_v1_users_me_accounts__account_id__pies__pie_id__value_history_get",
         "parameters": [
           {
@@ -12752,7 +13551,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/pies/{pie_id}/value-history/intraday": {
       "get": {
-        "description": "Return the pie's worth at each intraday bar the vendor has, oldest first.\n\nShares and cost are those held on the bar's day; exchange rates are that day's close.",
+        "description": "Returns the pie's worth at each stored intraday bar. Like the daily history it answers from the prices stored so far and counts the symbols still missing in `unpriced_count`.",
         "operationId": "get_pie_intraday_value_api_v1_users_me_accounts__account_id__pies__pie_id__value_history_intraday_get",
         "parameters": [
           {

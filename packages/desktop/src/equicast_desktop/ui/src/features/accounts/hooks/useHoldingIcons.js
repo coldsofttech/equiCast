@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getHoldingIcons } from '../../../api/accounts/index.js';
+import { getHoldingIcons, getPieHoldingIcons } from '../../../api/accounts/index.js';
 import config from '../../../config/config.js';
 import { useRefreshSignal } from '../../../hooks/refreshSignal.js';
 
@@ -16,10 +16,12 @@ const NONE = {};
  *
  * @param {number} accountId
  * @param {{ ticker: string }[]} holdings
+ * @param {number} [pieId] Reads a pie's holdings instead of the account's direct ones.
  * @returns {Record<string, string>} Links by upper-case ticker, for the holdings that have one.
  */
-export function useHoldingIcons(accountId, holdings) {
-  const [state, setState] = useState({ id: accountId, icons: NONE });
+export function useHoldingIcons(accountId, holdings, pieId) {
+  const scope = `${accountId}/${pieId ?? ''}`;
+  const [state, setState] = useState({ id: scope, icons: NONE });
   const refresh = useRefreshSignal();
   const key = holdings
     .map((holding) => holding.ticker.toUpperCase())
@@ -32,11 +34,11 @@ export function useHoldingIcons(accountId, holdings) {
     let timer = 0;
     let tries = 0;
     const run = () =>
-      getHoldingIcons(accountId)
+      (pieId === undefined ? getHoldingIcons(accountId) : getPieHoldingIcons(accountId, pieId))
         .then(({ icons }) => {
           if (!current) return;
           const found = Object.fromEntries(Object.entries(icons).filter(([, link]) => link));
-          setState({ id: accountId, icons: found });
+          setState({ id: scope, icons: found });
           tries += 1;
           const missing = Object.keys(icons).length > Object.keys(found).length;
           if (missing && tries < MAX_RETRIES) timer = window.setTimeout(run, RETRY_MS);
@@ -47,8 +49,8 @@ export function useHoldingIcons(accountId, holdings) {
       current = false;
       window.clearTimeout(timer);
     };
-  }, [accountId, key, refresh]);
+  }, [accountId, pieId, scope, key, refresh]);
 
-  // Icons kept for another account are not shown.
-  return state.id === accountId ? state.icons : NONE;
+  // Icons kept for another account or pie are not shown.
+  return state.id === scope ? state.icons : NONE;
 }

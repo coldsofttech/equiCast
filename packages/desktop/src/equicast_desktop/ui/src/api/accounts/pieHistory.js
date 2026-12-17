@@ -28,3 +28,12 @@ export const getPieValueIntraday = (accountId, pieId, interval) =>
  */
 export const getPieSummary = (accountId, pieId) =>
   request(`/users/me/accounts/${accountId}/pies/${pieId}/summary`);
+
+/**
+ * The pie's change since the previous close, and that change as a percentage.
+ * @param {number} accountId
+ * @param {number} pieId
+ * @returns {Promise<{ change: number | null, pct: number | null }>}
+ */
+export const getPieToday = (accountId, pieId) =>
+  request(`/users/me/accounts/${accountId}/pies/${pieId}/today`);

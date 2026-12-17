@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { getPieSummary } from '../../../api/accounts/index.js';
+import { useRefreshSignal } from '../../../hooks/refreshSignal.js';
+import { usePieToday } from './usePieToday.js';
 
 /**
- * @typedef {{ realised: number, today_change: number | null, today_pct: number | null,
+ * @typedef {{ realised: number | null, today_change: number | null, today_pct: number | null,
  *   updated: Date }} PieSummary
  */
 
 /**
- * The pie's realised profit and today's change, fetched again whenever `tick` goes up.
+ * The pie's realised profit and today's change, fetched again whenever `tick` goes up. Today's
+ * change comes from its own quicker request, so it shows before the realised profit does.
  *
  * @param {number} accountId
  * @param {number} pieId
@@ -15,6 +18,8 @@ import { getPieSummary } from '../../../api/accounts/index.js';
  * @returns {PieSummary | null} Null until the first answer; the last answer is kept if a refresh fails.
  */
 export function usePieSummary(accountId, pieId, tick) {
+  const today = usePieToday(accountId, pieId, tick);
+  const refresh = useRefreshSignal();
   const [summary, setSummary] = useState(/** @type {PieSummary | null} */ (null));
   useEffect(() => {
     let current = true;
@@ -24,6 +29,6 @@ export function usePieSummary(accountId, pieId, tick) {
     return () => {
       current = false;
     };
-  }, [accountId, pieId, tick]);
-  return summary;
+  }, [accountId, pieId, tick, refresh]);
+  return today ? { realised: null, ...summary, ...today } : summary;
 }

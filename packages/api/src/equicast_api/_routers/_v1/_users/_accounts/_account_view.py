@@ -8,7 +8,10 @@ from typing import TYPE_CHECKING, Any
 from fastapi import status
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from equicast import Account, Holding, Pie, PieHolding, Session, Valuer
+    from fastapi import Response
 
     from equicast_api._schemas._v1 import AccountResponse
 
@@ -46,6 +49,30 @@ def _load(account: Account, session: Session) -> _Loaded:
     pies = session.pies.list(account.id)
     items = [i for in_pie in session.pies.holdings_by_pie(account.id).values() for i in in_pie]
     return _Loaded(session.holdings.list(account.id), pies, items)
+
+
+def _valued(
+    accounts: list[Account],
+    session: Session,
+    valuer: Valuer,
+    queue: Callable[[list[str]], None],
+    response: Response,
+    label: str,
+) -> list[AccountResponse]:
+    """Value these accounts, timing the steps, and queue their holdings' price history."""
+    from equicast_api._routers._v1._users._accounts._timing import _Timings
+
+    timings = _Timings()
+    with timings.measure("db"):
+        loaded = [(account, _load(account, session)) for account in accounts]
+    with timings.measure("warm"):
+        tickers = [ticker for _, found in loaded for ticker in found.tickers]
+        valuer.warm(tickers)
+    queue(list(dict.fromkeys(tickers)))
+    with timings.measure("build"):
+        result = [_response(account, found, valuer) for account, found in loaded]
+    timings.apply(response, label)
+    return result
 
 
 def _response(

@@ -9,7 +9,7 @@ figure is never mistaken for zero.
 | Model | Fields |
 |---|---|
 | `Instrument` | `symbol`, `name`, `exchange`, `instrument_type`, `website` |
-| `InstrumentDetails` | `symbol`, `name`, `exchange`, `quote_type`, `isin`, `tax_domicile`, `website` |
+| `InstrumentDetails` | `symbol`, `name`, `exchange`, `quote_type`, `isin`, `tax_domicile`, `website`, `market_cap` (net assets for a fund; `None` if the vendor has none) |
 | `Quote` | `price`, `previous_close`, `currency` |
 | `Snapshot` | `symbol`, `name`, `exchange`, `currency`, `price`, `change_percent`, `market_cap`, `pe_ratio`, `dividend_yield`, `average_volume`, `sector`, `industry`, `quote_type` (the vendor's kind of instrument, such as `EQUITY` or `ETF`, or empty), and for crypto `circulating_supply`, for futures `expiry` and `open_interest` |
 | `PriceBar` | `day`, `open`, `high`, `low`, `close`, `volume` |

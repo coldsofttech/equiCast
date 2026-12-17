@@ -22,6 +22,7 @@ def test_every_list_of_choices_is_returned(client: TestClient) -> None:
         "news_days",
         "price_periods",
         "account_types",
+        "page_sizes",
     }
 
 

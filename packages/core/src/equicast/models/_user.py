@@ -25,3 +25,5 @@ class User:
     market_provider: str = "yahoo_finance"
     screener_show_all: bool = False
     risk_view: str = "single"
+    page_size: int = 25
+    holding_card_style: str = "normal"

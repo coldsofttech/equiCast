@@ -6,8 +6,7 @@ import {
   listTickerMappings,
   updateTickerMapping,
 } from '../../../../api/ticker-mappings/index.js';
-
-const PAGE_SIZE = 10;
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 /**
  * @typedef {{ id: number, source: string, source_ticker: string, isin: string, symbol: string,
@@ -76,7 +75,8 @@ export function TickerMappingsCard() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil((mappings?.length ?? 0) / PAGE_SIZE));
+  const pageSize = defaultPageSize();
+  const pages = Math.max(1, Math.ceil((mappings?.length ?? 0) / pageSize));
   // A delete can leave the current page empty, so never show past the last one.
   const current = Math.min(page, pages - 1);
 
@@ -148,7 +148,7 @@ export function TickerMappingsCard() {
                 </tr>
               </thead>
               <tbody>
-                {mappings.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map((mapping) => (
+                {mappings.slice(current * pageSize, (current + 1) * pageSize).map((mapping) => (
                   <MappingRow
                     key={`${mapping.id}|${mapping.symbol}`}
                     mapping={mapping}
@@ -159,7 +159,7 @@ export function TickerMappingsCard() {
                 ))}
               </tbody>
             </table>
-            {mappings.length > PAGE_SIZE && (
+            {mappings.length > pageSize && (
               <nav className="screener-pager" aria-label="Pages">
                 <button type="button" disabled={current === 0} onClick={() => setPage(current - 1)}>
                   Previous

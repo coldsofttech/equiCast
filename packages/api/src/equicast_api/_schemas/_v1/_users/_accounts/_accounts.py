@@ -81,3 +81,8 @@ class AccountDetailResponse(AccountResponse):
     pies: list[AccountPieResponse] = Field(
         description="The account's pies, each with its holdings."
     )
+
+
+class AccountPageResponse(BaseModel):
+    total: int = Field(description="How many accounts the user has, across every page.")
+    items: list[AccountResponse] = Field(description="The accounts on this page, oldest first.")

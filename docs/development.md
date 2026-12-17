@@ -57,15 +57,3 @@ To add a package to CI, add it to each `package` matrix and add its `pytest-<nam
 Publishing uses PyPI trusted publishing from the `core` environment, which needs approving in the repository settings. The desktop files are attached after the `desktop` environment is approved. The setup is signed if the `SIGNING_PASSWORD` and `WINDOWS_SIGNING_PFX_BASE64` secrets exist.
 
 For each package, see its development guide: [core](../packages/core/docs/development.md) and [api](../packages/api/docs/development.md), [addon-api](../packages/addon-api/docs/development.md) and [desktop](../packages/desktop/docs/development.md).
-
-## Testing the Pro add-ons locally
-
-With `equiCast-Premium` and `equiCast-Entitlements` checked out beside this repository:
-
-```sh
-python scripts/dev/local.py             # build the wheels and install the Pro bundle into .venv
-python scripts/dev/local.py --remove    # uninstall it
-```
-
-Building needs a C compiler, Node for the add-on screens, and access to the private repositories. `uv sync` removes the installed
-packages, so run the script again afterwards.

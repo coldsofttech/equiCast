@@ -42,8 +42,9 @@ async function otherPies(accountId, pieId) {
  * @param {number} props.accountId
  * @param {number} props.pieId
  * @param {string} props.pieName
+ * @param {() => void} [props.onSettled] Called once the chart's daily history has arrived or failed.
  */
-export function PieValueChart({ user, accountId, pieId, pieName }) {
+export function PieValueChart({ user, accountId, pieId, pieName, onSettled }) {
   const [compareItems, setCompareItems] = useState(/** @type {CompareItem[]} */ ([]));
 
   useEffect(() => {
@@ -83,6 +84,7 @@ export function PieValueChart({ user, accountId, pieId, pieName }) {
       loadCompare={loadCompare}
       refreshMinutes={user.live_refresh_minutes ?? 5}
       defaultPeriod={user.default_period ?? 'MAX'}
+      onSettled={onSettled}
     />
   );
 }

@@ -7,4 +7,6 @@ export * from './pieAllocation.js';
 export * from './accountHistory.js';
 export * from './accountAllocation.js';
 export * from './holdingIcons.js';
+export * from './holdingQuantities.js';
 export { importProgress, previewImport } from './importPreview.js';
+export * from './pieView.js';

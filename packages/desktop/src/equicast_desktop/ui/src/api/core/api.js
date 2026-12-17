@@ -1,6 +1,9 @@
 // Calls to Python. Cornea serves the page and the API from one address, so paths are relative and
 // its cookie is sent automatically. The API also needs the signed-in user's bearer token.
 import config from '../../config/config.js';
+import { rememberCardStyle } from '../../utils/cardStyle.js';
+import { rememberPageSize } from '../../utils/pageSize.js';
+import { scheduleRead } from './scheduler.js';
 import { checkUser, expireSession, sessionToken } from './session.js';
 
 // The market data provider the signed-in user chose, sent with every request once known. Until a
@@ -18,6 +21,8 @@ let marketProvider = null;
 export function remember(user) {
   checkUser(user.id);
   marketProvider = user.market_provider ?? marketProvider;
+  rememberPageSize(user);
+  rememberCardStyle(user);
   return user;
 }
 
@@ -63,6 +68,10 @@ export function pendingRequests() {
 export async function request(path, options) {
   pending += 1;
   try {
+    // Reads queue behind a cap and stop when the page is left; saves go straight out.
+    if ((options?.method ?? 'GET') === 'GET') {
+      return await scheduleRead((signal) => send(path, { ...options, signal }), options?.signal);
+    }
     return await send(path, options);
   } finally {
     pending -= 1;

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import config from '../../../config/config.js';
 import { usePager } from '../../../hooks/usePager.js';
 import { sortRows } from '../utils/sortRows.js';
 import { previewDetails, useReviewDetails } from './useReviewDetails.js';
+import { defaultPageSize } from '../../../utils/pageSize.js';
 
 /**
  * @typedef {{ ticker: string, quantity: number, average_price: number, existing: boolean }} Position
@@ -55,7 +55,7 @@ export function useReviewRows({
 
   const pager = usePager(
     visible,
-    config.imports.pageSize,
+    defaultPageSize(),
     `${query}|${status}|${selection}|${sort.key}|${sort.ascending}`,
   );
   // Icons are looked up only for the rows on show, so a big file does not queue hundreds of

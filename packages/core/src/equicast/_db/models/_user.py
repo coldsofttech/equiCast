@@ -43,3 +43,5 @@ class UserTable(Base):
     scope_growth_years: Mapped[int] = mapped_column(default=1, server_default="1")
     screener_show_all: Mapped[bool] = mapped_column(default=False, server_default="0")
     risk_view: Mapped[str] = mapped_column(default="single", server_default="single")
+    page_size: Mapped[int] = mapped_column(default=25, server_default="25")
+    holding_card_style: Mapped[str] = mapped_column(default="normal", server_default="normal")

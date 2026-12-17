@@ -3,7 +3,10 @@ import { useEffect, useState } from 'react';
 import config from '../../../../config/config.js';
 import { settingsOptions } from '../../../../api/settings/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
+import { PageSizeSelect } from '../../components/PageSizeSelect/PageSizeSelect.jsx';
 import { RiskViewSelect } from '../../components/RiskViewSelect/RiskViewSelect.jsx';
+import { DisplayCard } from '../../components/DisplayCard/DisplayCard.jsx';
+import { MarketCard } from '../../components/MarketCard/MarketCard.jsx';
 import { Select } from '../../components/Select/Select.jsx';
 
 // JSON arrays are typed string[][], so the pairs are asserted here.
@@ -26,6 +29,8 @@ export function Settings({ user, onSaved }) {
     user.default_period ?? config.settings.defaultPeriod,
   );
   const [riskView, setRiskView] = useState(user.risk_view ?? 'single');
+  const [cardStyle, setCardStyle] = useState(user.holding_card_style ?? 'normal');
+  const [pageSize, setPageSize] = useState(String(user.page_size ?? config.imports.pageSize));
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
   const [taxBands, setTaxBands] = useState(/** @type {any[]} */ ([]));
@@ -96,6 +101,8 @@ export function Settings({ user, onSaved }) {
         default_period: defaultPeriod,
         market_provider: provider,
         risk_view: riskView,
+        page_size: Number(pageSize),
+        holding_card_style: cardStyle,
       });
       onSaved(updated);
       setSaved(true);
@@ -152,31 +159,23 @@ export function Settings({ user, onSaved }) {
                 />
               </div>
               <RiskViewSelect value={riskView} onChange={edit(setRiskView)} />
+              <PageSizeSelect value={pageSize} onChange={edit(setPageSize)} />
             </div>
 
-            <div className="profile-card" role="group" aria-labelledby="market-title">
-              <h3 id="market-title" className="settings-danger-title">
-                Market data
-              </h3>
-              <Select
-                label="Provider"
-                value={provider}
-                options={PROVIDERS}
-                onChange={edit(setProvider)}
-                disabled={PROVIDERS.length === 1}
+            <div className="settings-column">
+              <MarketCard
+                provider={provider}
+                providers={PROVIDERS}
+                newsDays={newsDays}
+                newsOptions={newsOptions}
+                defaultPeriod={defaultPeriod}
+                periodOptions={choiceOptions(periods, defaultPeriod)}
+                edit={edit}
+                setProvider={setProvider}
+                setNewsDays={setNewsDays}
+                setDefaultPeriod={setDefaultPeriod}
               />
-              <Select
-                label="News shown on holdings"
-                value={newsDays}
-                options={newsOptions}
-                onChange={edit(setNewsDays)}
-              />
-              <Select
-                label="Default prices series"
-                value={defaultPeriod}
-                options={choiceOptions(periods, defaultPeriod)}
-                onChange={edit(setDefaultPeriod)}
-              />
+              <DisplayCard holdingCardStyle={cardStyle} onChange={edit(setCardStyle)} />
             </div>
           </div>
           <div className="profile-actions">

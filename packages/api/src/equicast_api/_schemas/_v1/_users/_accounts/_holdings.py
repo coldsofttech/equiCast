@@ -15,6 +15,11 @@ class HoldingCreate(BaseModel):
     average_price: float = Field(default=0, ge=0, description="Average price paid per unit.")
 
 
+class HoldingQuantityResponse(BaseModel):
+    ticker: str = Field(examples=["AAPL"])
+    quantity: float = Field(description="Number of units held.")
+
+
 class HoldingResponse(BaseCurrencyFields):
     id: int
     ticker: str

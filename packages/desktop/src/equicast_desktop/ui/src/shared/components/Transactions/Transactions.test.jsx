@@ -88,11 +88,20 @@ describe('Transactions', () => {
   });
 
   it('pages when there are more than five', async () => {
-    const fetchMock = mockApi([trade(1)], 7);
+    const fetchMock = mockApi([trade(1)], 30);
     renderSection();
     await userEvent.click(await screen.findByRole('button', { name: 'Next' }));
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url).includes('page=2'))).toBe(true),
+    );
+  });
+
+  it('asks for more rows when a larger page size is picked', async () => {
+    const fetchMock = mockApi([trade(1)], 7);
+    renderSection();
+    await userEvent.selectOptions(await screen.findByLabelText('Rows per page'), '25');
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('size=25'))).toBe(true),
     );
   });
 

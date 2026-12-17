@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import Any
 
 import pytest
 
@@ -128,7 +129,8 @@ def test_every_income_tax_band_is_valid(band: str) -> None:
     ],
 )
 def test_a_value_outside_the_choices_is_refused(field: str, value: str, label: str) -> None:
-    settings = dataclasses.replace(GeneralSettings(), **{field: value})
+    changes: dict[str, Any] = {field: value}
+    settings = dataclasses.replace(GeneralSettings(), **changes)
     with pytest.raises(ValidationError, match=f"{label} must be one of: "):
         _validate_general(settings)
 

@@ -52,6 +52,10 @@
   min-width: 0;
 }
 
+.account-card-summary .page-title + .muted {
+  margin-bottom: 0;
+}
+
 .account-description {
   position: relative;
   display: block;

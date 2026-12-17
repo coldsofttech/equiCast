@@ -14,3 +14,4 @@ class InstrumentDetails:
     isin: str = ""
     tax_domicile: str = ""
     website: str = ""
+    market_cap: float | None = None  # net assets for a fund; ``None`` if the vendor has none

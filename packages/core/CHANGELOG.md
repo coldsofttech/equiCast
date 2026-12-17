@@ -6,27 +6,28 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
-- A market database shared by all users, filled in the background with prices, history, details and fund holdings for held and watched symbols, with one setting for how often prices refresh.
-- Stored market data can be read without waiting on the vendor.
-- Progress reporting for import previews and saves.
-- Imported instruments carry their name, type and exchange, and holdings saved without a name can be filled in afterwards.
+- A page size setting (5, 10, 25, 50 or 100 rows) and a holding card style setting (normal or slim) for each user.
+- A market database shared by all users, kept up to date in the background for held and watched symbols.
+- Stored market data can be read without waiting on the data vendor.
+- Progress reporting while import previews and saves run.
 - Holdings are flagged as delisted when a ticker has no usable market data.
+- Market cap bands now fill in, using exchange rates and each instrument's market cap.
 - The Screener refresh can be paused and resumed.
-- A pie's holdings for a whole account, and one goal's progress, can be read in one go instead of one by one.
-- A quick symbol search for looking many up at once.
+- A pie's holdings for a whole account, and a goal's progress, can be read in one go.
+- A quick search for looking up many symbols at once.
 
 ### Changed
 
-- Market data updates are faster and run in a better order, with new or imported holdings first. Changing "Requests at once" takes effect while an update runs.
-- Previewing, saving and valuing imports and holdings are faster, and price history loads faster.
-- Imports read European-style numbers such as `1.234,56` and negatives in brackets, refuse ambiguous ones like `1,234`, and combine prices and quantities exactly.
-- Saving to the local databases is all-or-nothing, so a failed save no longer leaves half of it behind.
-- The market data cache now lives in the shared market database; the old `cache.db` is deleted on first use.
+- Market data updates, imports, holdings and price history are faster, and new or imported holdings update first.
+- Imports read European-style numbers such as `1.234,56` and negatives in brackets, and refuse ambiguous ones like `1,234`.
+- Saving to the local databases is all-or-nothing, so a failed save leaves nothing behind.
+- The market data cache now lives in the shared market database, and the old `cache.db` is deleted on first use.
 - A committed import result says which account it went into.
 
 ### Fixed
 
-- An import saves the ISIN of each matched instrument, so it is no longer blank when the market data source has none.
+- Moving a holding into or out of a pie now moves its real trades instead of adding a made-up opening row.
+- An import keeps the ISIN of each matched instrument, and holdings saved without a name can be filled in afterwards.
 - Price history that ended long ago, as a delisted symbol's does, is no longer cached.
 
 ## [0.1.0] - 2026-12-13

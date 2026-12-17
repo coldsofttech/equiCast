@@ -1,8 +1,8 @@
 import './ScreenerResults.css';
 import { BsBoxArrowUpRight } from 'react-icons/bs';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
-import { PAGE_SIZE } from '../../helpers/screenerFilters.js';
 import { ScreenerTable } from './ScreenerTable.jsx';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 /**
  * What matched, a way to ask for a missing ticker, and the pages.
@@ -37,7 +37,7 @@ export function ScreenerResults({
   onSort,
   onPage,
 }) {
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pages = Math.max(1, Math.ceil(total / defaultPageSize()));
   const empty = !error && !busy && rows.length === 0;
 
   return (
@@ -86,7 +86,7 @@ export function ScreenerResults({
         />
       )}
 
-      {total > PAGE_SIZE && (
+      {total > defaultPageSize() && (
         <nav className="screener-pager" aria-label="Pages">
           <button type="button" disabled={page === 0} onClick={() => onPage(page - 1)}>
             Previous

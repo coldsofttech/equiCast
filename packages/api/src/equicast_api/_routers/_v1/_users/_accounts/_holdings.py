@@ -9,7 +9,7 @@ from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market, icon_url
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._routers._v1._users._errors import account_errors
-from equicast_api._schemas._v1 import HoldingCreate, HoldingResponse
+from equicast_api._schemas._v1 import HoldingCreate, HoldingQuantityResponse, HoldingResponse
 from equicast_api._sessions import CurrentSession
 
 if TYPE_CHECKING:
@@ -72,6 +72,23 @@ def list_holdings(
         held = session.holdings.list(account_id)
         bought = session.holdings.bought(account_id)
         return [_response(holding, valuer, bought) for holding in held]
+
+
+@router.get("/quantities", summary="List holding quantities", responses=ACCOUNT_ERRORS)
+def list_holding_quantities(
+    account_id: AccountId, session: CurrentSession
+) -> list[HoldingQuantityResponse]:
+    """Return each ticker the account holds with its quantity, read from stored data only.
+
+    Nothing is priced and no market data is read, so it answers at once; use it where only the
+    amounts held are needed.
+    """
+
+    with account_errors():
+        return [
+            HoldingQuantityResponse(ticker=holding.ticker, quantity=holding.quantity)
+            for holding in session.holdings.list(account_id)
+        ]
 
 
 @router.post(
