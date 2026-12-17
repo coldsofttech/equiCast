@@ -2,7 +2,7 @@ import { StrictMode, createElement } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, configure, renderHook } from '@testing-library/react';
 import { getLiveQuote } from './instruments.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { useLiveQuote } from './useLiveQuote.js';
 
 vi.mock('./instruments.js', () => ({ getLiveQuote: vi.fn() }));

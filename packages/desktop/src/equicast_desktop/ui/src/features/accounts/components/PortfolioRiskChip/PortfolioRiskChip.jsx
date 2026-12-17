@@ -1,4 +1,5 @@
 import './PortfolioRiskChip.css';
+import { SkeletonBlock } from '../SkeletonBlock/SkeletonBlock.jsx';
 import { RiskChip } from '../../../../shared/components/RiskChip/RiskChip.jsx';
 import { percentText } from '../../../../utils/percent.js';
 import { dayText } from '../../../../utils/riskText.js';
@@ -17,10 +18,12 @@ import { RiskUnrated } from '../RiskUnrated/RiskUnrated.jsx';
  * @param {string} [props.view] `single` or `composition`.
  */
 export function PortfolioRiskChip({ data, failed, view = 'single' }) {
+  if (!data && failed) return <span className="chip">Risk unavailable</span>;
   if (!data) {
     return (
-      <span className="chip" role="status">
-        {failed ? 'Risk unavailable' : 'Loading risk…'}
+      <span className="chip chip-skeleton" role="status" aria-busy="true">
+        <span className="visually-hidden">Loading risk…</span>
+        <SkeletonBlock width="5.5rem" height="0.9rem" radius="999px" />
       </span>
     );
   }

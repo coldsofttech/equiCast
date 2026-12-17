@@ -7,7 +7,7 @@ import {
   setScreenerRefreshMode,
   setScreenerThreads,
 } from './screener.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { useScreenerStatus } from './useScreenerStatus.js';
 
 vi.mock('./screener.js', () => ({

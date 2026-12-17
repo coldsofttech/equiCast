@@ -1,5 +1,5 @@
 import { BsX } from 'react-icons/bs';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { CompareSearch } from './CompareSearch.jsx';
 
 const { modes: MODES } = config.charts.price;

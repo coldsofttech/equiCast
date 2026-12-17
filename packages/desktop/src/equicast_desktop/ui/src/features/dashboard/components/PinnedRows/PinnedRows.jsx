@@ -2,7 +2,7 @@ import '../../../../styles/watchlistTable.css';
 import './PinnedRows.css';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { useWatchlistRows } from '../../../../hooks/useWatchlistRows.js';

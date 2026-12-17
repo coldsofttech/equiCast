@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { importProgress } from '../api/accounts/index.js';
-import config from '../config/config.json';
+import config from '../config/config.js';
 
 /**
  * Follow a running import preview, with the time the current stage has left at its speed so far.

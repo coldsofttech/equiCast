@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render } from '@testing-library/react';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { Glyph } from './Glyph.jsx';
 
 /** @param {{ size?: number, strokeWidth?: number }} [props] */

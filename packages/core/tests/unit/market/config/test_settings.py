@@ -38,7 +38,13 @@ def test_yahoo_settings() -> None:
 
 
 def test_yahoo_pacing_and_retries() -> None:
-    assert settings._MIN_INTERVAL_SECONDS == 1.0
+    assert settings._MAX_CONCURRENT == 3
+    assert settings._MIN_INTERVAL_SECONDS == 0.5
+    assert settings._FOREGROUND_SLOTS == 1
+    assert settings._RATE_LIMIT_PAUSE_SECONDS == 30.0
+    assert settings._RAMP_UP_AFTER == 20
+    assert settings._HISTORY_MAX_CONCURRENT == 8
+    assert settings._HISTORY_MIN_INTERVAL_SECONDS == 0.1
     assert settings._MAX_RETRIES == 3
     assert settings._BASE_DELAY_SECONDS == 1.0
     assert settings._MAX_DELAY_SECONDS == 15.0

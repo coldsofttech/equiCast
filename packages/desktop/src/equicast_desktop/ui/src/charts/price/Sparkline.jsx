@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import './Sparkline.css';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 
 const { width: WIDTH, height: HEIGHT, pad: PAD } = config.charts.sparkline;
 

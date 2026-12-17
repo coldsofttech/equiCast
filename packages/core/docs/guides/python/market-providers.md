@@ -51,6 +51,22 @@ Every call takes a symbol such as `"MSFT"`. All of them can raise `MarketDataErr
 `snapshots`, `website`, `fund_facts` and `recent_history` are light lookups meant for filling the
 Screener in bulk.
 
+## Request pacing
+
+Yahoo Finance is asked politely. Requests run a few at a time and start a fixed gap apart, set in
+`yfinance.market.toml`:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `max_concurrent` | 3 | Requests in flight at once; `1` sends them one at a time |
+| `min_interval_seconds` | 0.5 | Least gap between two requests starting |
+| `foreground_slots` | 1 | Slots kept free for a search or adding a holding, so background work never queues them |
+| `history_max_concurrent`, `history_min_interval_seconds` | 8, 0.1 | The same two limits for price history and intraday bars, which are light and numerous, so they run faster and apart from the rest |
+| `rate_limit_pause_seconds` | 30 | How long to stop and halve the concurrency (down to 1) when Yahoo says to slow down |
+| `ramp_up_after` | 20 | Successful requests in a row before the concurrency grows back |
+
+Retry waits happen outside these limits, so one failing request does not hold up the others.
+
 ## News images
 
 `fetch_news_image` downloads the thumbnail in `NewsArticle.image`. It returns the image bytes and

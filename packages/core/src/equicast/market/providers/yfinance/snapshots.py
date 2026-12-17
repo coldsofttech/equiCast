@@ -38,6 +38,7 @@ def snapshot_from_quote(quote: dict[str, _typing.Any]) -> Snapshot:
         open_interest=_number(quote.get("openInterest")),
         sector=str(quote.get("sector") or ""),
         industry=str(quote.get("industry") or ""),
+        quote_type=str(quote.get("quoteType") or ""),
     )
 
 

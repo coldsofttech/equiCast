@@ -13,8 +13,14 @@ def quote_of(symbol):  # (price, quoted currency) or None
     return (quote.price, quote.currency) if quote else None
 
 
-valuer = Valuer(quote_of, "GBP")
-valuer.warm(h.ticker for h in session.holdings.list(isa.id))  # fetch side by side
+def quotes_of(symbols):  # {symbol: (price, quoted currency)}, leaving out any it cannot price
+    return {
+        s.symbol: (s.price, s.currency) for s in market.snapshots(symbols) if s.price is not None
+    }
+
+
+valuer = Valuer(quote_of, "GBP", quotes_of)  # quotes_of is optional
+valuer.warm(h.ticker for h in session.holdings.list(isa.id))  # one request per batch
 
 values = [valuer.value(h) for h in session.holdings.list(isa.id)]
 total = total_of(values)
@@ -23,9 +29,9 @@ print(total.cost, total.value, total.profit, total.profit_pct)
 
 | Member | Returns |
 |---|---|
-| `Valuer(quote_of, currency)` | |
+| `Valuer(quote_of, currency, quotes_of=None)` | |
 | `currency` | The user's currency, upper case |
-| `warm(symbols)` | Looks prices and rates up side by side |
+| `warm(symbols)` | Looks prices and rates up: in batches of `batch_size` (100, in `market.core.toml`) when `quotes_of` is given, otherwise side by side one at a time. A symbol the batch leaves out stays unpriced |
 | `quoted_currency(symbol)` | The quoting currency, or `None` if the price is unknown |
 | `price(symbol)` | Price per unit in the user's currency, or `None` |
 | `value(holding)` | `Valuation` (cost if the price is unknown) |

@@ -1,7 +1,7 @@
 import './PriceChart.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BsCalendar2Event } from 'react-icons/bs';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { normalise } from './helpers/compareTypes.js';
 import { EventFilters, EventPopover } from './helpers/KeyEvents.jsx';
 import { EVENT_KINDS, placeEvents } from './helpers/keyEvents.js';

@@ -1,6 +1,6 @@
 import '../../../../styles/watchlistTable.css';
 import './WatchlistTable.css';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { SortHead } from '../../../../shared/components/SortHead/SortHead.jsx';
 import { DragHandle } from '../../../../shared/components/DragHandle/DragHandle.jsx';
 import { WatchlistRow } from './WatchlistRow.jsx';

@@ -1,0 +1,11 @@
+{
+  "holdings": {
+    "aboutLongDescription": 280,
+    "fundTopHoldings": 10,
+    "news": {
+      "tileMin": 230,
+      "tileGap": 16,
+      "minTiles": 2
+    }
+  }
+}

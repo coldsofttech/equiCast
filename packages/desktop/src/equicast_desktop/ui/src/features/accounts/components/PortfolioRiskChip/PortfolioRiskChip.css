@@ -31,3 +31,8 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.chip-skeleton {
+  display: inline-flex;
+  align-items: center;
+}

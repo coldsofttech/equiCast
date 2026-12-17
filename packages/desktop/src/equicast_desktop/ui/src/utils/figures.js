@@ -1,4 +1,4 @@
-import config from '../config/config.json';
+import config from '../config/config.js';
 import { formatPrice } from '../utils/format.js';
 
 const { fineBelow, fineDecimals } = config.watchlists;

@@ -9,6 +9,7 @@ import './styles/layout.css';
 import './styles/forms.css';
 import './styles/cards.css';
 import './styles/animations.css';
+import './styles/reveal.css';
 
 installGlobalHandlers();
 const root = document.getElementById('root');

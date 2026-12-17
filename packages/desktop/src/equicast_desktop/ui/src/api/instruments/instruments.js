@@ -1,6 +1,6 @@
 // Calls to an instrument's details, prices, news and events.
 import { request } from '../core/api.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 
 /** @param {string} symbol A ticker. */
 export const getInstrument = (symbol) =>

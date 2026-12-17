@@ -1,4 +1,4 @@
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import regions from '../../../config/regions.json';
 import exchanges from '../../../config/exchanges.json';
 import marketCaps from '../../../config/market-caps.json';

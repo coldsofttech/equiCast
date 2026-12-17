@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { PriceToolbar } from './PriceToolbar.jsx';
 
 const { modes: MODES } = config.charts.price;

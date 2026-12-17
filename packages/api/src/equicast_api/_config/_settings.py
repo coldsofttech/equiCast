@@ -15,6 +15,8 @@ _SCREENER = tomllib.loads((_DIR / "screener.api.toml").read_text(encoding="utf-8
 
 IDLE_SECONDS: int = _LIVE["idle_seconds"]
 TICK_SECONDS: float = _LIVE["tick_seconds"]
+PREFETCH_WORKERS: int = _LIVE["prefetch_workers"]
+PREFETCH_RECHECK_SECONDS: int = _LIVE["prefetch_recheck_seconds"]
 REQUEST_ID_HEADER: str = _LOGGING["request_id_header"]
 RATE_WINDOW_SECONDS: int = _LOGGING["rate_window_seconds"]
 RATE_LIMIT: int = _LOGGING["rate_limit"]

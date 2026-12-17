@@ -1,0 +1,62 @@
+{
+  "charts": {
+    "countMs": 900,
+    "cagr": {
+      "periods": [10, 5, 3, 2, 1]
+    },
+    "sparkline": {
+      "width": 80,
+      "height": 24,
+      "pad": 2
+    },
+    "pie": {
+      "size": 24,
+      "stroke": 12
+    },
+    "dividends": {
+      "tileMin": 200,
+      "tileGap": 16,
+      "minTiles": 3,
+      "modes": ["Per payment", "Per year"],
+      "periods": ["1Y", "2Y", "3Y", "5Y", "10Y"],
+      "defaultPeriod": "5Y"
+    },
+    "price": {
+      "ticks": 5,
+      "maxPoints": 360,
+      "maxCandles": 90,
+      "modes": ["Line", "Area", "Candles"],
+      "dayMs": 86400000,
+      "mergeGap": 16,
+      "eventKinds": [
+        {
+          "type": "earnings",
+          "label": "Earnings"
+        },
+        {
+          "type": "rating",
+          "label": "Ratings"
+        },
+        {
+          "type": "split",
+          "label": "Splits"
+        }
+      ]
+    }
+  },
+  "benchmark": {
+    "path": "/market/benchmark"
+  },
+  "heatmap": {
+    "topHoldings": 30,
+    "minTileShare": 0.015
+  },
+  "risk": {
+    "levels": 7,
+    "lowUpTo": 2,
+    "mediumUpTo": 5
+  },
+  "market": {
+    "intradayInterval": "1h"
+  }
+}

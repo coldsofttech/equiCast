@@ -1,6 +1,6 @@
 import './NewsCard.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { apiUrl } from '../../../../api/core/index.js';
 import { getNews } from '../../../../api/instruments/index.js';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';

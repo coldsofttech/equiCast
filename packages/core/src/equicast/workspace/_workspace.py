@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import threading
 from typing import TYPE_CHECKING, Self
 
 from equicast._config import _catalog as catalog
@@ -30,6 +29,8 @@ class Workspace:
     """
 
     def __init__(self, root: Path) -> None:
+        import threading
+
         self._root = root
         self._lock = threading.Lock()
         self._store: ScreenerStore | None = None

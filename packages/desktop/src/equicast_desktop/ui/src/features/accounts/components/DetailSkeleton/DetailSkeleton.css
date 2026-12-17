@@ -1,0 +1,26 @@
+.detail-skeleton__title,
+.detail-skeleton__side,
+.detail-skeleton__figures {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-skeleton__side,
+.detail-skeleton__figures {
+  align-items: flex-end;
+}
+
+.detail-skeleton__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.detail-skeleton__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+}

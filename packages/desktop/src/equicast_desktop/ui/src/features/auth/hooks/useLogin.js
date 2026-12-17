@@ -7,7 +7,7 @@ import {
   resetPassword,
   verifyRecovery,
 } from '../../../api/auth/index.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /** Fewer accounts than this are shown as profile tiles; more use the username field. */
 const PICKER_LIMIT = config.login.pickerLimit;

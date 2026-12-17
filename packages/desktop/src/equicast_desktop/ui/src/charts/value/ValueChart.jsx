@@ -3,7 +3,7 @@ import '../price/helpers/KeyEvents.css';
 import './ValueChart.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BsGraphUp } from 'react-icons/bs';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { formatPrice } from '../../utils/format.js';
 import { PriceLegend } from '../price/helpers/PriceLegend.jsx';
 import { PriceReadout } from '../price/helpers/PriceReadout.jsx';
@@ -22,9 +22,9 @@ import {
   toBars,
   toIntradayBars,
 } from '../price/helpers/priceSeries.js';
-import { useSeries } from './useSeries.js';
-import { useValueCompare } from './useValueCompare.js';
-import { ValueComparePicker } from './ValueComparePicker.jsx';
+import { useSeries } from './helpers/useSeries.js';
+import { useValueCompare } from './helpers/useValueCompare.js';
+import { ValueComparePicker } from './helpers/ValueComparePicker.jsx';
 
 const { maxPoints: MAX_POINTS } = config.charts.price;
 const MODES = ['Line', 'Area'];

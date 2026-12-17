@@ -8,7 +8,7 @@ import {
   BsPeople,
   BsPersonBadge,
 } from 'react-icons/bs';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { getProfile } from '../../../../api/instruments/index.js';
 import { formatDate } from '../../../../utils/time.js';
 

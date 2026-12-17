@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from equicast import MarketSearch
-    from equicast.market import PriceBar
+    from equicast.market import PriceBar, Snapshot
     from equicast.risk import PortfolioHolding, PortfolioRisk, RiskPosition
 
     from equicast_api._schemas._v1 import (
@@ -16,21 +16,24 @@ if TYPE_CHECKING:
     from equicast_api._schemas._v1._risk import UnratedReason
 
 
-def _currencies(market: MarketSearch, symbols: list[str], base: str) -> dict[str, str]:
-    """Return the major currency each symbol the vendor knows is priced in.
-
-    A symbol with no currency given is taken to be in ``base``.
-    """
+def _snapshots(market: MarketSearch, symbols: list[str]) -> dict[str, Snapshot]:
+    """Return the vendor snapshot of each known symbol, by upper-case symbol, in one request."""
     from equicast.errors import MarketDataError
-    from equicast.imports import split_currency
 
     try:
-        snapshots = market.snapshots(symbols)
+        found = market.snapshots(symbols)
     except MarketDataError, ValueError:
         return {}
-    return {
-        s.symbol.upper(): split_currency(s.currency)[0] if s.currency else base for s in snapshots
-    }
+    return {s.symbol.upper(): s for s in found}
+
+
+def _currency_of(snapshot: Snapshot | None, base: str) -> str | None:
+    """Return the major currency a symbol is priced in, ``base`` if none is given, or ``None``."""
+    from equicast.imports import split_currency
+
+    if snapshot is None:
+        return None
+    return split_currency(snapshot.currency)[0] if snapshot.currency else base
 
 
 def _history(market: MarketSearch, symbol: str) -> list[PriceBar]:
@@ -53,18 +56,25 @@ def _positions_to_rate(
 
     from equicast_api._routers._v1._risk_rating import _category
 
-    currencies = _currencies(market, list(values), base)
+    snapshots = _snapshots(market, list(values))
     rates: dict[str, list[PriceBar]] = {base: []}
     positions: list[RiskPosition] = []
     unconverted: set[str] = set()
     for symbol, value in values.items():
-        try:
-            details = market.details(symbol)
-        except MarketDataError, ValueError:
-            details = None
-        quote_type = details.quote_type if details else ""
+        snapshot = snapshots.get(symbol.upper())
+        # The batch quote already carries the kind and the name, so only a symbol it left out
+        # or gave no kind for is looked up on its own.
+        if snapshot is not None and snapshot.quote_type:
+            quote_type, name = snapshot.quote_type, snapshot.name
+        else:
+            try:
+                details = market.details(symbol)
+            except MarketDataError, ValueError:
+                details = None
+            quote_type = details.quote_type if details else ""
+            name = details.name if details else ""
         bars = _history(market, symbol)
-        currency = currencies.get(symbol.upper())
+        currency = _currency_of(snapshot, base)
         if currency and currency not in rates:
             rates[currency] = _history(market, f"{currency}{base}=X")
         converting = rates.get(currency) if currency else None
@@ -80,7 +90,7 @@ def _positions_to_rate(
                 bars=bars,
                 quote_type=quote_type,
                 category=_category(market, symbol, quote_type),
-                name=details.name if details else "",
+                name=name,
                 rates=converting or (),
             )
         )

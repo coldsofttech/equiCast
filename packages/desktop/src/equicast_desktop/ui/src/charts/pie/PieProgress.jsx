@@ -1,4 +1,4 @@
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import './PieProgress.css';
 
 const { size: SIZE, stroke: STROKE } = config.charts.pie;

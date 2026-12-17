@@ -1,4 +1,5 @@
 import './PieHeading.css';
+import { ChangeSkeleton } from '../ChangeSkeleton/ChangeSkeleton.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { GoalStrip } from '../../../../shared/components/GoalStrip/GoalStrip.jsx';
 
@@ -56,6 +57,7 @@ export function PieHeading({
           </div>
         </div>
         <div className="pie-heading-side">
+          {summary === null && <ChangeSkeleton />}
           {change !== null && (
             <div className="live-price" role="status" aria-label="Today's change">
               <span className="live-price-value">

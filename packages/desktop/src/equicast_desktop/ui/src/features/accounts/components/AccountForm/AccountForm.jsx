@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { IconPicker } from '../../../../icons/IconPicker.jsx';
 import { useAccountTypes } from '../../../../api/accounts/index.js';
 import { ACCOUNT_ICONS } from '../../../../icons/helpers/iconSets.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Required } from '../../../../shared/components/Required/Required.jsx';
 import { useMediaQuery } from '../../../../hooks/useMediaQuery.js';
 

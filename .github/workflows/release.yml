@@ -96,11 +96,29 @@ jobs:
         with:
           pattern: dist-*
 
-  desktop-build:
-    name: desktop build (app and setup)
+  # The compiled wheels of the desktop app, one parallel job each.
+  desktop-wheels:
+    name: desktop wheel (${{ matrix.package }})
     needs: check-tag
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [equicast-addon-api, equicast, equicast-api, equicast-desktop]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+      - name: Build the compiled wheel
+        uses: ./.github/actions/build-desktop-wheel
+        with:
+          package: ${{ matrix.package }}
+
+  desktop-build:
+    name: desktop build (app and setup)
+    needs: desktop-wheels
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
@@ -108,10 +126,12 @@ jobs:
         uses: ./.github/actions/setup-uv
         with:
           sync: "false"
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Download the compiled wheels
+        uses: actions/download-artifact@v8
         with:
-          node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist/
       - name: Install NSIS
         uses: ./.github/actions/install-nsis
       - name: Prepare the signing key
@@ -125,7 +145,7 @@ jobs:
           echo "SIGN_PFX=$RUNNER_TEMP/signing.pfx" >> "$GITHUB_ENV"
           echo "SIGN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
       - name: Build the app and the setup
-        run: python packages/desktop/scripts/build.py --setup
+        run: python packages/desktop/scripts/build.py --no-build --setup
       - name: Install and uninstall the setup
         uses: ./.github/actions/test-setup
       - name: Remove the signing key

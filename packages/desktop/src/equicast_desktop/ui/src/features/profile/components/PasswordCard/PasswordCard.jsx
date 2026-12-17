@@ -1,4 +1,4 @@
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useState } from 'react';
 import { changePassword } from '../../../../api/users/index.js';
 import { PasswordInput } from '../../../../shared/components/PasswordInput/PasswordInput.jsx';

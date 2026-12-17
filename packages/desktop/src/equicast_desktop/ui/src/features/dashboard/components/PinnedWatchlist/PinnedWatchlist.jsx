@@ -1,7 +1,7 @@
 import './PinnedWatchlist.css';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useWatchlists } from '../../../../hooks/useWatchlists.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';

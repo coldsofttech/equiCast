@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getLiveQuote } from './instruments.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 
 const POLL_MS = config.polling.liveQuoteMs;
 

@@ -4,7 +4,7 @@ import {
   getWatchlistItems,
   getWatchlistQuotes,
 } from '../api/watchlists/index.js';
-import config from '../config/config.json';
+import config from '../config/config.js';
 import { mergeRows } from '../utils/watchlistRows.js';
 
 const { pendingRetryMs, pendingRetries } = config.watchlists;

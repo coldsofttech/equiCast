@@ -1,4 +1,4 @@
-import config from '../config/config.json';
+import config from '../config/config.js';
 
 const DAY_MS = config.time.dayMs;
 

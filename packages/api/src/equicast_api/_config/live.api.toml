@@ -1,3 +1,8 @@
 [live]
 idle_seconds = 900
 tick_seconds = 5.0
+# Price history downloaded in the background for the holdings on screen, so the charts and the risk
+# rating find it already kept. Workers match the history requests the market allows at once, and a
+# symbol is not queued again for the recheck time.
+prefetch_workers = 8
+prefetch_recheck_seconds = 900

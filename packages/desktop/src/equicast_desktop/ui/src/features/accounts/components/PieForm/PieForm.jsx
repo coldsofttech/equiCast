@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { IconPicker } from '../../../../icons/IconPicker.jsx';
 import { PIE_ICONS } from '../../../../icons/helpers/iconSets.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 
 const NAME_MAX = config.accounts.nameMaxLength;
 const DESCRIPTION_MAX = config.accounts.descriptionMaxLength;

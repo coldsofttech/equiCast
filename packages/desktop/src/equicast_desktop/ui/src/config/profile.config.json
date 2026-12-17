@@ -1,0 +1,7 @@
+{
+  "profile": {
+    "pictureSize": 256,
+    "pictureTypes": ["image/png", "image/jpeg", "image/webp"],
+    "passwordMinLength": 8
+  }
+}

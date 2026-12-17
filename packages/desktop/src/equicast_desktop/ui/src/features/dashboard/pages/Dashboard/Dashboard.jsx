@@ -1,7 +1,7 @@
 import './Dashboard.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { listAccounts } from '../../../../api/accounts/index.js';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';

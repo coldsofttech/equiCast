@@ -1,0 +1,25 @@
+.lazy-section {
+  border-radius: 16px;
+  background: linear-gradient(
+    90deg,
+    rgba(127, 127, 127, 0.08),
+    rgba(127, 127, 127, 0.16),
+    rgba(127, 127, 127, 0.08)
+  );
+  background-size: 200% 100%;
+  animation: cagr-shimmer 1.4s linear infinite;
+}
+
+.lazy-section-tall {
+  min-height: 720px;
+}
+
+.lazy-section-medium {
+  min-height: 360px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lazy-section {
+    animation: none;
+  }
+}

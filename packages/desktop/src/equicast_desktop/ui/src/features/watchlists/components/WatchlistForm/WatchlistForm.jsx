@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { WATCHLIST_ICONS } from '../../../../icons/helpers/iconSets.js';
 import { IconPicker } from '../../../../icons/IconPicker.jsx';
 import { Required } from '../../../../shared/components/Required/Required.jsx';

@@ -1,6 +1,6 @@
 // Calls to Python. Cornea serves the page and the API from one address, so paths are relative and
 // its cookie is sent automatically. The API also needs the signed-in user's bearer token.
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { checkUser, expireSession, sessionToken } from './session.js';
 
 // The market data provider the signed-in user chose, sent with every request once known. Until a

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { apiUrl, onRequestFailed, remember, request } from './api.js';
 
 /** @param {number} status @param {unknown} body */

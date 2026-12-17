@@ -5,7 +5,7 @@ import {
   createWatchlist,
   removeWatchlistItems,
 } from '../../../api/watchlists/index.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { WatchOption } from './WatchOption.jsx';
 import { refreshWatched } from './watchStore.js';
 

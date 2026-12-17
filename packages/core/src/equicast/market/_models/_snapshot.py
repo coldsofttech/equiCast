@@ -27,3 +27,4 @@ class Snapshot:
     open_interest: float | None = None  # a future's open contracts
     sector: str = ""
     industry: str = ""
+    quote_type: str = ""  # the vendor's kind of instrument, such as EQUITY or ETF

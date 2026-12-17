@@ -1,7 +1,7 @@
 import './DividendsCard.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getDividends } from '../../api/instruments/index.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { Drawer } from '../../shared/components/Drawer/Drawer.jsx';
 import { AllDividends } from './helpers/AllDividends.jsx';
 import { Amount } from './helpers/Amount.jsx';

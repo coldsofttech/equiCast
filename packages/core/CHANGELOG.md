@@ -11,10 +11,14 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - Imported instruments carry their name, type and exchange.
 - A quick symbol search for looking many up at once.
 - Holdings are flagged as delisted when a ticker has no usable market data.
+- Market snapshots say what kind of instrument each symbol is.
 
 ### Changed
 
 - Previewing and saving an import are faster.
+- Valuing holdings prices many symbols in one request instead of one request each.
+- Prices and other market data load faster: several Yahoo Finance requests run at once, and ease off if Yahoo asks to slow down.
+- Price history loads faster, with its own faster pace for the many requests a portfolio needs.
 - A committed import result says which account it went into.
 - Price history that ended long ago, as a delisted symbol's does, is no longer cached.
 

@@ -1,4 +1,4 @@
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { request } from '../core/api.js';
 
 /** @returns {Promise<{available: boolean}>} Whether index comparison is unlocked. */

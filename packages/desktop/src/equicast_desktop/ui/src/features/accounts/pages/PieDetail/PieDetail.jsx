@@ -21,10 +21,10 @@ import {
 import { useInstrumentLookup } from '../../hooks/useInstrumentLookup.js';
 import { useRiskChip } from '../../hooks/useRiskChip.jsx';
 import { AllocationEditor } from '../../components/AllocationEditor/AllocationEditor.jsx';
+import { DetailSkeleton } from '../../components/DetailSkeleton/DetailSkeleton.jsx';
 import { PieMoveForm } from '../../components/PieMoveForm/PieMoveForm.jsx';
 import { Drawer } from '../../../../shared/components/Drawer/Drawer.jsx';
 import { Icon } from '../../../../icons/Icon.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { SortMenu } from '../../../../shared/components/SortMenu/SortMenu.jsx';
 import {
   chooseHoldingSort,
@@ -193,7 +193,7 @@ export function PieDetail({ user, balancesHidden = false }) {
       </section>
     );
   }
-  if (!pie) return <PageLoading label="Loading pie…" />;
+  if (!pie) return <DetailSkeleton label="Loading pie…" sections={1} />;
 
   const hidden = '••••••';
   const stats = pieStats(holdings);
@@ -201,7 +201,7 @@ export function PieDetail({ user, balancesHidden = false }) {
   const currency = user.currency || 'GBP';
   const sign = profit < 0 ? '-' : '+';
   return (
-    <section className="profile" aria-labelledby="pie-title">
+    <section className="profile profile-reveal" aria-labelledby="pie-title">
       {compact && (
         <div className="pie-compact">
           <Icon name={pie.icon} size={28} />

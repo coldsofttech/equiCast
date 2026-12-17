@@ -1,6 +1,6 @@
 import './RiskChip.css';
 import { useEffect, useId, useRef, useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { RiskDetails } from '../RiskDetails/RiskDetails.jsx';
 
 const { levels, lowUpTo, mediumUpTo } = config.risk;

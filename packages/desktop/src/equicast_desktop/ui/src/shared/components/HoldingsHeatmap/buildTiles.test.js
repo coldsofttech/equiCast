@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { buildTiles } from './buildTiles.js';
 
 const TOP = config.heatmap.topHoldings;

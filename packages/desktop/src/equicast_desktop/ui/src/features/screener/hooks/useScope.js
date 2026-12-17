@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import {
   getScreenerScope,
   getScreenerScopeOptions,

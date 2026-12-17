@@ -1,0 +1,6 @@
+{
+  "accounts": {
+    "nameMaxLength": 100,
+    "descriptionMaxLength": 500
+  }
+}

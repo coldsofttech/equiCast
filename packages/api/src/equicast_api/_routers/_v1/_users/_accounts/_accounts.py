@@ -1,30 +1,49 @@
 """Investment accounts (ISA, GIA and so on), served under ``/api/v1/users/me/accounts``."""
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._users._accounts._account_view import (
     _ACCOUNT_ERRORS,
     _CREATE_ERRORS,
     _UPDATE_ERRORS,
+    _load,
     _response,
 )
-from equicast_api._routers._v1._users._accounts._holdings import _response as _holding_response
+from equicast_api._routers._v1._users._accounts._detail_view import _detail
+from equicast_api._routers._v1._users._accounts._prefetch_history import HistoryQueue
+from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._routers._v1._users._accounts._valuation import Valued
 from equicast_api._schemas._v1 import AccountCreate, AccountDetailResponse, AccountResponse
-from equicast_api._schemas._v1._users._accounts._accounts import (
-    AccountPieResponse,
-    PiePositionResponse,
-)
 from equicast_api._sessions import CurrentSession
 
 router = APIRouter(prefix="/users/me/accounts", tags=["accounts"])
 
 
-@router.get("", summary="List accounts")
-def list_accounts(session: CurrentSession, valuer: Valued) -> list[AccountResponse]:
+@router.get(
+    "",
+    summary="List accounts",
+    description=(
+        "Return the user's accounts, oldest first, with what their holdings and pies are worth. "
+        "The `Server-Timing` header breaks the time down into `db`, `warm` (live prices) and "
+        "`build` (the response). The holdings' price history is then downloaded in the background."
+    ),
+)
+def list_accounts(
+    session: CurrentSession, valuer: Valued, response: Response, queue: HistoryQueue
+) -> list[AccountResponse]:
     """Return the user's accounts, oldest first, with what their holdings and pies are worth."""
-    return [_response(account, session, valuer) for account in session.accounts.list()]
+    timings = _Timings()
+    with timings.measure("db"):
+        accounts = [(account, _load(account, session)) for account in session.accounts.list()]
+    with timings.measure("warm"):
+        tickers = [ticker for _, loaded in accounts for ticker in loaded.tickers]
+        valuer.warm(tickers)
+    queue(list(dict.fromkeys(tickers)))
+    with timings.measure("build"):
+        result = [_response(account, loaded, valuer) for account, loaded in accounts]
+    timings.apply(response, "list accounts")
+    return result
 
 
 @router.post(
@@ -48,75 +67,47 @@ def create_account(body: AccountCreate, session: CurrentSession) -> AccountRespo
     return _response(account)
 
 
-@router.get("/{account_id}", summary="Get an account", responses=_ACCOUNT_ERRORS)
+@router.get(
+    "/{account_id}",
+    summary="Get an account",
+    description=(
+        "Return one account with its direct holdings and its pies, valued. The `Server-Timing` "
+        "header breaks the time down into `db`, `warm` (live prices) and `build`."
+    ),
+    responses=_ACCOUNT_ERRORS,
+)
 def get_account(
-    account_id: AccountId, session: CurrentSession, valuer: Valued
+    account_id: AccountId,
+    session: CurrentSession,
+    valuer: Valued,
+    response: Response,
+    queue: HistoryQueue,
 ) -> AccountDetailResponse:
     """Return one account with its direct holdings and its pies (each with its holdings), valued.
 
     The account's totals cover the direct holdings and the pies together.
     """
-    from equicast import NotFoundError, UnknownAccountError, total_of
+    from equicast import NotFoundError, UnknownAccountError
 
+    timings = _Timings()
     try:
-        account = session.accounts.get(account_id)
-        held = session.holdings.list(account_id)
-        pie_list = session.pies.list(account_id)
-        pie_holdings = {pie.id: session.pies.holdings(account_id, pie.id) for pie in pie_list}
+        with timings.measure("db"):
+            account = session.accounts.get(account_id)
+            held = session.holdings.list(account_id)
+            pie_list = session.pies.list(account_id)
+            pie_holdings = {pie.id: session.pies.holdings(account_id, pie.id) for pie in pie_list}
     except (UnknownAccountError, NotFoundError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
-    valuer.warm(
-        [h.ticker for h in held] + [p.symbol for items in pie_holdings.values() for p in items]
-    )
-    pie_responses: list[AccountPieResponse] = []
-    values = [valuer.value(holding) for holding in held]
-    for pie in pie_list:
-        positions = [
-            (item, valuer.position(item.symbol, item.quantity, item.average_price))
-            for item in pie_holdings[pie.id]
+    with timings.measure("warm"):
+        tickers = [h.ticker for h in held] + [
+            p.symbol for items in pie_holdings.values() for p in items
         ]
-        total = total_of(valued for _, valued in positions)
-        values.extend(valued for _, valued in positions)
-        pie_responses.append(
-            AccountPieResponse(
-                id=pie.id,
-                name=pie.name,
-                description=pie.description,
-                icon=pie.icon,
-                value=total.value,
-                cost=total.cost,
-                profit=total.profit,
-                profit_pct=total.profit_pct,
-                holdings=[
-                    PiePositionResponse(
-                        symbol=item.symbol,
-                        quantity=item.quantity,
-                        average_price=item.average_price,
-                        price=valued.price,
-                        value=valued.value,
-                        profit=valued.profit,
-                        profit_pct=valued.profit_pct,
-                    )
-                    for item, valued in positions
-                ],
-            )
-        )
-    total = total_of(values)
-    base = _response(account)
-    return AccountDetailResponse(
-        **{
-            **base.model_dump(),
-            "value": total.value,
-            "cost": total.cost,
-            "profit": total.profit,
-            "profit_pct": total.profit_pct,
-            "holdings_count": len(held) + sum(len(p.holdings) for p in pie_responses),
-            "pies_count": len(pie_responses),
-            "unpriced_count": sum(v.price is None for v in values),
-        },
-        holdings=[_holding_response(holding, valuer) for holding in held],
-        pies=pie_responses,
-    )
+        valuer.warm(tickers)
+    queue(list(dict.fromkeys(tickers)))
+    with timings.measure("build"):
+        result = _detail(account, held, pie_list, pie_holdings, valuer)
+    timings.apply(response, "get account")
+    return result
 
 
 @router.put("/{account_id}", summary="Change an account", responses=_UPDATE_ERRORS)

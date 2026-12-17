@@ -44,7 +44,7 @@ if TYPE_CHECKING:
     )
     from equicast._logs import DEFAULT_LOG_LEVEL, LOG_LEVELS, setup_logging
     from equicast._ticker_mapping import TickerMapper
-    from equicast._valuation import Valuation, Valuer, total_of
+    from equicast._valuation import QUOTE_BATCH_SIZE, Valuation, Valuer, total_of
     from equicast.accounts import AccountHistory
     from equicast.community import (
         CommunityFundFamilies,
@@ -76,6 +76,7 @@ if TYPE_CHECKING:
 __all__ = [
     "DEFAULT_LOG_LEVEL",
     "LOG_LEVELS",
+    "QUOTE_BATCH_SIZE",
     "Account",
     "AccountExistsError",
     "AccountHistory",

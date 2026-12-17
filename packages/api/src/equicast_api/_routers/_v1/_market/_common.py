@@ -1,10 +1,11 @@
 """What the market routes share: errors, the market search dependency and icon links."""
 
-import threading
+from __future__ import annotations
+
 from functools import cache
 from typing import TYPE_CHECKING, Annotated, Any
 
-from equicast import MarketSearch, Workspace
+from equicast import MarketSearch
 from equicast.market import Provider
 from equicast.screener import Scope, ScreenerStore, ScreenerSync
 from fastapi import Depends, Header, HTTPException, status
@@ -13,7 +14,9 @@ from equicast_api._live import LiveQuotes
 from equicast_api._sessions import CurrentSession, get_equicast
 
 if TYPE_CHECKING:
-    from equicast.market import Quote
+    import threading
+
+    from equicast import Workspace
 
 ICON_ERRORS: dict[int | str, dict[str, Any]] = {
     status.HTTP_404_NOT_FOUND: {"description": "No icon for this website."},
@@ -39,11 +42,15 @@ Guid = Annotated[str, Depends(_get_user_guid)]
 
 @cache
 def _workspace(guid: str) -> Workspace:
+    from equicast import Workspace
+
     return Workspace.for_user(guid)
 
 
 @cache
 def _shared_workspace() -> Workspace:
+    from equicast import Workspace
+
     return Workspace.shared()
 
 
@@ -56,12 +63,18 @@ def _market_search(guid: str, provider: Provider) -> MarketSearch:
 
 
 _SYNCS: dict[str, ScreenerSync] = {}
-_SYNCS_LOCK = threading.Lock()
+
+
+@cache
+def _syncs_lock() -> threading.Lock:
+    import threading
+
+    return threading.Lock()
 
 
 def screener_sync_for(guid: str) -> ScreenerSync:
     """Return the job that keeps one user's Screener data up to date, created once per user."""
-    with _SYNCS_LOCK:
+    with _syncs_lock():
         if guid not in _SYNCS:
             market = _market_search(guid, Provider.YAHOO_FINANCE)
             store = _screener_store(guid)
@@ -106,7 +119,7 @@ def _current_scope(saved: Scope | None, store: ScreenerStore) -> Scope:
 
 def running_syncs() -> list[ScreenerSync]:
     """Return the refresh jobs created so far, one per user."""
-    with _SYNCS_LOCK:
+    with _syncs_lock():
         return list(_SYNCS.values())
 
 
@@ -116,7 +129,7 @@ def forget_user(guid: str) -> None:
 
     from equicast_api._config import SHUTDOWN_WAIT_SECONDS
 
-    with _SYNCS_LOCK:
+    with _syncs_lock():
         sync = _SYNCS.pop(guid, None)
     if sync is not None:
         sync.stop(wait=SHUTDOWN_WAIT_SECONDS)
@@ -170,12 +183,9 @@ def live_key(guid: str, provider: Provider) -> str:
 @cache
 def get_live_quotes() -> LiveQuotes:
     """Return the background price refresher, created once per process."""
+    from equicast_api._routers._v1._market._batch_quotes import _live_quotes
 
-    def fetch(key: str, symbol: str) -> Quote | None:
-        guid, provider = key.split("|")
-        return _market_search(guid, Provider(provider)).quote(symbol)
-
-    return LiveQuotes(fetch)
+    return _live_quotes(_market_search)
 
 
 Live = Annotated[LiveQuotes, Depends(get_live_quotes)]

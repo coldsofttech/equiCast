@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** @typedef {import('../price/helpers/priceSeries.js').Bar} Bar */
+/** @typedef {import('../../price/helpers/priceSeries.js').Bar} Bar */
 
 /**
  * Loads a series of bars, again every `minutes` minutes when asked, so a live chart stays current.

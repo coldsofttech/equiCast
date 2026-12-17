@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getAccount } from '../../../api/accounts/index.js';
+import { useRefreshTick } from '../../../hooks/useRefreshTick.js';
+import { awaitsPrice } from '../utils/sortHoldings.js';
+
+/**
+ * @typedef {import('../pages/AccountDetail/AccountDetail.jsx').Account} Account
+ * @typedef {import('../pages/AccountDetail/AccountDetail.jsx').Holding} Holding
+ * @typedef {import('../pages/AccountDetail/AccountDetail.jsx').Pie} Pie
+ * @typedef {{ key: string, account: Account | null, holdings: Holding[], pies: Pie[], error: string }} LoadState
+ */
+
+/** @param {string} key @returns {LoadState} */
+const blank = (key) => ({ key, account: null, holdings: [], pies: [], error: '' });
+
+/**
+ * Loads an account with its holdings and pies, and asks again while a price is unknown (every few
+ * seconds) or when `version` changes. Only one request is in flight at a time, so a slow answer is
+ * never cancelled or piled up behind by the next tick (a tick during a request is skipped); a
+ * change of account or version that arrives meanwhile is fetched straight after.
+ *
+ * @param {number} accountId
+ * @param {number} userId
+ * @param {number} version Goes up when the holdings change, to load them again.
+ * @param {number} minutes The Live price refresh setting.
+ */
+export function useAccountLoad(accountId, userId, version, minutes) {
+  const key = `${userId}/${accountId}`;
+  const [state, setState] = useState(() => blank(key));
+  // An answer kept for another account is stale, so it counts as still loading.
+  const shown = state.key === key ? state : blank(key);
+  const tick = useRefreshTick(
+    minutes,
+    !shown.account || shown.account.unpriced_count > 0 || shown.holdings.some(awaitsPrice),
+  );
+
+  const keyRef = useRef(key);
+  const busy = useRef(false);
+  const again = useRef(false);
+  const runRef = useRef(/** @type {(queue: boolean) => void} */ (() => {}));
+  // Kept in a ref, set after each render, so the effects below always call the latest one.
+  useEffect(() => {
+    runRef.current = (queue) => {
+      if (busy.current) {
+        if (queue) again.current = true;
+        return;
+      }
+      busy.current = true;
+      const asked = key;
+      getAccount(accountId)
+        .then((item) => {
+          if (keyRef.current !== asked) return;
+          setState({
+            key: asked,
+            account: item,
+            holdings: item.holdings,
+            pies: item.pies,
+            error: '',
+          });
+        })
+        .catch((err) => {
+          if (keyRef.current !== asked) return;
+          // A refresh that fails keeps what is shown; only the first load reports the error.
+          setState((was) =>
+            was.key === asked && was.account
+              ? was
+              : { ...blank(asked), error: err instanceof Error ? err.message : String(err) },
+          );
+        })
+        .finally(() => {
+          busy.current = false;
+          if (again.current) {
+            again.current = false;
+            runRef.current(false);
+          }
+        });
+    };
+  });
+
+  useEffect(() => {
+    keyRef.current = key;
+    runRef.current(true);
+  }, [key, version]);
+  // A tick is only a reminder to look again, so it is dropped while a request is on its way.
+  useEffect(() => {
+    runRef.current(false);
+  }, [tick]);
+
+  /** @param {'account' | 'holdings' | 'pies'} field */
+  const setter = useCallback(
+    (field) => (/** @type {unknown} */ next) =>
+      setState((was) => ({
+        ...was,
+        // `field` is one of three fixed keys, never user input.
+        // eslint-disable-next-line security/detect-object-injection
+        [field]: typeof next === 'function' ? next(was[field]) : next,
+      })),
+    [],
+  );
+  return {
+    account: shown.account,
+    holdings: shown.holdings,
+    pies: shown.pies,
+    loadError: shown.error,
+    tick,
+    setAccount: setter('account'),
+    setHoldings: setter('holdings'),
+    setPies: setter('pies'),
+  };
+}

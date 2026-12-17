@@ -49,7 +49,7 @@ _EXPORTS = {
         "WatchlistExistsError",
         "WatchlistPinLimitError",
     ),
-    "equicast._valuation": ("Valuation", "Valuer", "total_of"),
+    "equicast._valuation": ("QUOTE_BATCH_SIZE", "Valuation", "Valuer", "total_of"),
     "equicast._isin": ("IsinSource", "IsinStore", "ResolvedIsin", "report_url"),
     "equicast._logs": ("DEFAULT_LOG_LEVEL", "LOG_LEVELS", "setup_logging"),
     "equicast.market": ("MarketSearch",),

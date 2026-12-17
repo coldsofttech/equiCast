@@ -1,4 +1,4 @@
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { apiUrl, request } from '../core/api.js';
 
 /**

@@ -1,4 +1,4 @@
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { periodStart } from '../../price/helpers/priceSeries.js';
 
 // The longer of the price chart's periods; a dividend list is too sparse for a week or a month.

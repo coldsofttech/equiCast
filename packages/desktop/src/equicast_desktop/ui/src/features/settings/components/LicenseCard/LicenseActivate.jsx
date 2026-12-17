@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { readText } from './readText.js';
 
 const { fileExtension, maxFileBytes } = config.license;

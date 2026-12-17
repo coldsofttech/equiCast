@@ -1,4 +1,4 @@
-import { normalise } from '../price/helpers/compareTypes.js';
+import { normalise } from '../../price/helpers/compareTypes.js';
 
 const PREFIX = 'index:';
 

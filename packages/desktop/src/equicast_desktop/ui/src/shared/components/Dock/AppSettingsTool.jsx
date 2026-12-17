@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { SettingsIcon } from '../../../icons/glyphs/glyphs.jsx';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 const { routes } = config.dock;
 

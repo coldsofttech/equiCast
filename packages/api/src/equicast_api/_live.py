@@ -6,13 +6,13 @@ Requests only read what the thread last stored, so they never wait on the market
 from __future__ import annotations
 
 import logging
-import threading
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    import threading
     from collections.abc import Callable
 
     from equicast.market import Quote
@@ -32,8 +32,19 @@ class _Watch:
 class LiveQuotes:
     """Refresh watched symbols every few minutes; forget those nobody has asked about lately."""
 
-    def __init__(self, fetch: Callable[[str, str], Quote | None]) -> None:
+    def __init__(
+        self,
+        fetch: Callable[[str, str], Quote | None],
+        fetch_many: Callable[[str, list[str]], dict[str, Quote]] | None = None,
+    ) -> None:
+        """Refresh with ``fetch`` for one symbol, or ``fetch_many`` for a provider's due symbols.
+
+        ``fetch_many`` answers with a quote for each symbol it could price, keyed in lower case.
+        """
+        import threading
+
         self._fetch = fetch
+        self._fetch_many = fetch_many
         self._watches: dict[tuple[str, str], _Watch] = {}
         self._lock = threading.Lock()
         self._stop = threading.Event()
@@ -54,6 +65,14 @@ class LiveQuotes:
             self._start()
             return watch.quote, watch.updated
 
+    def store(self, provider: str, symbol: str, quote: Quote) -> None:
+        """Keep a quote fetched elsewhere, so the symbol is not fetched again until it is due."""
+        with self._lock:
+            watch = self._watches.get((provider, symbol.strip().casefold()))
+            if watch is not None:
+                watch.quote, watch.updated = quote, datetime.now(UTC)
+                watch.due = time.monotonic() + watch.interval
+
     def forget(self, prefix: str) -> None:
         """Stop watching every symbol whose provider key starts with ``prefix``."""
         with self._lock:
@@ -65,6 +84,8 @@ class LiveQuotes:
         self._stop.set()
 
     def _start(self) -> None:
+        import threading
+
         if self._thread is None or not self._thread.is_alive():
             self._stop.clear()
             self._thread = threading.Thread(target=self._run, name="live-quotes", daemon=True)
@@ -81,12 +102,7 @@ class LiveQuotes:
                 ]:
                     del self._watches[key]
                 due = [key for key, watch in self._watches.items() if watch.due <= now]
-            for key in due:
-                try:
-                    quote = self._fetch(*key)
-                except Exception:
-                    logger.warning("live quote refresh failed", exc_info=True)
-                    quote = None
+            for key, quote in self._refresh(due):
                 with self._lock:
                     watch = self._watches.get(key)
                     if watch is None:
@@ -94,3 +110,26 @@ class LiveQuotes:
                     if quote is not None:
                         watch.quote, watch.updated = quote, datetime.now(UTC)
                     watch.due = time.monotonic() + watch.interval
+
+    def _refresh(self, due: list[tuple[str, str]]) -> list[tuple[tuple[str, str], Quote | None]]:
+        """Fetch the due symbols, together per provider when that is possible."""
+        results: list[tuple[tuple[str, str], Quote | None]] = []
+        if self._fetch_many is not None and len(due) > 1:
+            by_provider: dict[str, list[str]] = {}
+            for provider, symbol in due:
+                by_provider.setdefault(provider, []).append(symbol)
+            for provider, symbols in by_provider.items():
+                try:
+                    found = self._fetch_many(provider, symbols)
+                except Exception:
+                    logger.warning("live quote refresh failed", exc_info=True)
+                    found = {}
+                results.extend(((provider, s), found.get(s)) for s in symbols)
+            return results
+        for key in due:
+            try:
+                results.append((key, self._fetch(*key)))
+            except Exception:
+                logger.warning("live quote refresh failed", exc_info=True)
+                results.append((key, None))
+        return results

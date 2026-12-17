@@ -4,7 +4,7 @@ import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Dashboard } from './Dashboard.jsx';
 
 const USER = { id: 1, currency: 'GBP', first_name: 'Ada', last_name: 'Lovelace', username: 'ada' };

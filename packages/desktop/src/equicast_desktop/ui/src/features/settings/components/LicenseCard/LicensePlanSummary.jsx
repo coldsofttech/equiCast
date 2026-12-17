@@ -1,5 +1,5 @@
 import { BsCheckLg } from 'react-icons/bs';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 
 const { validity, features } = config.license.plans;
 const validityByType = new Map(Object.entries(validity));

@@ -1,6 +1,6 @@
 import './DashboardGoals.css';
 import { Link, useNavigate } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useGoals } from '../../../../hooks/useGoals.js';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { GoalIcon } from '../../../../shared/components/GoalPurpose/GoalIcon.jsx';

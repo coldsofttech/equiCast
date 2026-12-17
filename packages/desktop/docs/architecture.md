@@ -72,7 +72,7 @@ src/equicast_desktop/ui/src/
   api/<domain>/         HTTP calls, all going through api/core/api.js
   charts/<chart>/       chart components and helpers
   hooks/  utils/        code used across features
-  config/               tunable values, in config.json
+  config/               tunable values, in *.config.json
   content/  icons/  logs/  styles/
 ```
 

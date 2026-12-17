@@ -7,7 +7,7 @@ import { useLogin } from '../../hooks/useLogin.js';
 import { SettingsIcon } from '../../../../icons/glyphs/glyphs.jsx';
 import { PasswordInput } from '../../../../shared/components/PasswordInput/PasswordInput.jsx';
 import { ThemeMenu } from '../../../../shared/components/ThemeMenu/ThemeMenu.jsx';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 
 /**
  * Split-screen sign-in: a brand panel and a form with a Sign in / Create account switch.

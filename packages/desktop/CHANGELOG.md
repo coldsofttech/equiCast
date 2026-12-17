@@ -12,9 +12,18 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost.
 - After an import, a notice names the holdings that have no market data.
 
+### Changed
+
+- The Windows app builds faster, as its compiled parts are now built side by side.
+- Account and pie pages open with a shimmering outline of the title, figures, risk chip, today's change and cards, and charts and allocations appear only once their data has loaded.
+- An account's allocations and transactions load only when you scroll near them, so the top of the page shows sooner.
+- The account page does less work on each refresh while prices arrive.
+
 ### Fixed
 
 - Instrument names show as soon as you review an import, and logos fill in from the top of the list.
+- An account that is slow to price no longer keeps asking again and cancelling its own answers, so it fills in instead of staying on "Loading…".
+- The charts and allocations on an account no longer reload every few seconds while prices arrive.
 
 ## [0.1.0] - 2026-12-13
 

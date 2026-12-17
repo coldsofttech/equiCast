@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render } from '@testing-library/react';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { EyeIcon, FunnelIcon, InfoIcon, SearchIcon, SettingsIcon, SunIcon } from './glyphs.jsx';
 
 const GLYPHS = { EyeIcon, FunnelIcon, InfoIcon, SearchIcon, SettingsIcon, SunIcon };

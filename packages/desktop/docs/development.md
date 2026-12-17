@@ -77,7 +77,7 @@ Pass a path to run some tests only, such as `npm test -- src/features/auth`.
 - Put code under its feature; move a component to `shared/components/` once a second feature uses
   it. Add a new feature to `FEATURES` in `vite.config.js`.
 - One component per file, with named exports and its test and CSS beside it.
-- Keep HTTP calls in `api/<domain>/` and tunable values in `config/config.json`.
+- Keep HTTP calls in `api/<domain>/` and tunable values in `config/*.config.json` (merged by `config/config.js`).
 - No inline scripts or styles, `innerHTML` or `dangerouslySetInnerHTML`.
 - Keep controls labelled and usable from the keyboard, and respect reduced motion.
 

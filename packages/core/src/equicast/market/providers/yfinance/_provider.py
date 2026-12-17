@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from equicast.market.providers.yfinance._pacing import _one_at_a_time
+from equicast.market.providers.yfinance._pacing import (
+    _for_history,
+    _in_background,
+    _one_at_a_time,
+)
 from equicast.market.providers.yfinance._screener import _ScreenerLookups
 
 if TYPE_CHECKING:
@@ -38,7 +42,7 @@ class _YahooProvider(_ScreenerLookups):
 
         return _search_instruments(query, limit)
 
-    @_one_at_a_time
+    @_in_background
     def snapshots(self, symbols: list[str]) -> list[Snapshot]:
         """Return the latest figures Yahoo Finance has for many symbols in one request.
 
@@ -84,7 +88,7 @@ class _YahooProvider(_ScreenerLookups):
 
         return _load_fundamentals(symbol)
 
-    @_one_at_a_time
+    @_for_history
     def history(self, symbol: str) -> list[PriceBar]:
         """Return every daily bar Yahoo Finance has for a symbol, oldest first.
 
@@ -130,7 +134,7 @@ class _YahooProvider(_ScreenerLookups):
 
         return _load_ex_dividend(symbol)
 
-    @_one_at_a_time
+    @_for_history
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the hourly (six months) or ``5m`` (60 days) bars Yahoo Finance has, oldest first.
 
@@ -163,7 +167,7 @@ class _YahooProvider(_ScreenerLookups):
 
         return _load_events(symbol)
 
-    @_one_at_a_time
+    @_in_background
     def quote(self, symbol: str) -> Quote | None:
         """Return the latest price Yahoo Finance has for a symbol, or ``None`` if none.
 

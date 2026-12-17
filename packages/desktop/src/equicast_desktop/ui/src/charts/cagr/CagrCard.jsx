@@ -1,7 +1,7 @@
 import './CagrCard.css';
 import { useEffect, useMemo, useState } from 'react';
 import { getCagr } from '../../api/instruments/index.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
 const PERIODS = config.charts.cagr.periods;

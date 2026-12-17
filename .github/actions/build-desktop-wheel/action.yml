@@ -1,0 +1,33 @@
+name: Build a desktop wheel
+description: Build one compiled wheel of the desktop app into dist/. Run after checkout, on Windows.
+
+inputs:
+  package:
+    description: The distribution to build, such as equicast-api.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set up uv
+      uses: ./.github/actions/setup-uv
+      with:
+        sync: "false"
+    - name: Set up Node.js
+      if: inputs.package == 'equicast-desktop'
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: packages/desktop/src/equicast_desktop/ui/.nvmrc
+        cache: npm
+        cache-dependency-path: packages/desktop/src/equicast_desktop/ui/package-lock.json
+    - name: Build the compiled wheel
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+      run: python packages/desktop/scripts/build.py --only "$PACKAGE"
+    - name: Upload the wheel
+      uses: actions/upload-artifact@v7
+      with:
+        name: wheel-${{ inputs.package }}
+        path: dist/*.whl
+        if-no-files-found: error

@@ -1,11 +1,14 @@
 """Account responses and the error statuses the account routes document."""
 
+from __future__ import annotations
+
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from fastapi import status
 
 if TYPE_CHECKING:
-    from equicast import Account, Session, Valuer
+    from equicast import Account, Holding, Pie, PieHolding, Session, Valuer
 
     from equicast_api._schemas._v1 import AccountResponse
 
@@ -24,23 +27,41 @@ _UPDATE_ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
+@dataclass
+class _Loaded:
+    """What an account holds, read from the database."""
+
+    held: list[Holding]
+    pies: list[Pie]
+    pie_items: list[PieHolding]
+
+    @property
+    def tickers(self) -> list[str]:
+        """Return every symbol held, directly or in a pie."""
+        return [h.ticker for h in self.held] + [i.symbol for i in self.pie_items]
+
+
+def _load(account: Account, session: Session) -> _Loaded:
+    """Read an account's holdings, pies and pie holdings."""
+    pies = session.pies.list(account.id)
+    items = [item for pie in pies for item in session.pies.holdings(account.id, pie.id)]
+    return _Loaded(session.holdings.list(account.id), pies, items)
+
+
 def _response(
-    account: Account, session: Session | None = None, valuer: Valuer | None = None
+    account: Account, loaded: _Loaded | None = None, valuer: Valuer | None = None
 ) -> AccountResponse:
-    """Describe the account, with its holdings' (and pies') worth when a valuer is given."""
+    """Describe the account, with its holdings' (and pies') worth when a valuer is given.
+
+    The valuer should already be warmed with the symbols of every account it will value.
+    """
     from equicast import total_of
 
     from equicast_api._schemas._v1 import AccountResponse
 
-    held = session.holdings.list(account.id) if session and valuer else []
-    pie_list = session.pies.list(account.id) if session and valuer else []
-    pie_items = (
-        [item for pie in pie_list for item in session.pies.holdings(account.id, pie.id)]
-        if session
-        else []
-    )
-    if valuer:
-        valuer.warm([h.ticker for h in held] + [item.symbol for item in pie_items])
+    held = loaded.held if loaded else []
+    pie_list = loaded.pies if loaded else []
+    pie_items = loaded.pie_items if loaded else []
     values = (
         [valuer.value(holding) for holding in held]
         + [valuer.position(i.symbol, i.quantity, i.average_price) for i in pie_items]

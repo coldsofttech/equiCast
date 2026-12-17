@@ -30,6 +30,13 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     monkeypatch.setattr("time.sleep", fake.sleep)
     monkeypatch.setattr("random.uniform", lambda low, high: 1.0)
     monkeypatch.setattr("equicast.market.providers.yfinance._pacing._last_call", None, raising=True)
+    monkeypatch.setattr(
+        "equicast.market.providers.yfinance._pacing._last_history_call", None, raising=True
+    )
+    from equicast.market.providers.yfinance import _pacing
+
+    _pacing._limiter.cache_clear()
+    _pacing._history_limiter.cache_clear()
     return fake
 
 

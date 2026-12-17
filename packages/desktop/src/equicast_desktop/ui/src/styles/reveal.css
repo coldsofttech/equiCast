@@ -1,0 +1,8 @@
+/*
+ * On an account or pie page a chart or allocation card stays out of sight while it loads, and
+ * appears, with its own entrance, once it has data. A card that failed to load still shows.
+ */
+.profile-reveal
+  :is(.chart-card, .cagr-card, .sector-allocation):is([aria-busy='true'], :has([role='status'])) {
+  display: none;
+}

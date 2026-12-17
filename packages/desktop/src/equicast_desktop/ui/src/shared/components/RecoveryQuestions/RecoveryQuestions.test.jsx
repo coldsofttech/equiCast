@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { RecoveryQuestions, emptyChoices } from './RecoveryQuestions.jsx';
 
 const SETS = [

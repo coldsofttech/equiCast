@@ -3,7 +3,7 @@ import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { PinnedWatchlist } from './PinnedWatchlist.jsx';
 
 const LISTS = [

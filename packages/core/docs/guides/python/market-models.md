@@ -11,7 +11,7 @@ figure is never mistaken for zero.
 | `Instrument` | `symbol`, `name`, `exchange`, `instrument_type`, `website` |
 | `InstrumentDetails` | `symbol`, `name`, `exchange`, `quote_type`, `isin`, `tax_domicile`, `website` |
 | `Quote` | `price`, `previous_close`, `currency` |
-| `Snapshot` | `symbol`, `name`, `exchange`, `currency`, `price`, `change_percent`, `market_cap`, `pe_ratio`, `dividend_yield`, `average_volume`, `sector`, `industry`, and for crypto `circulating_supply`, for futures `expiry` and `open_interest` |
+| `Snapshot` | `symbol`, `name`, `exchange`, `currency`, `price`, `change_percent`, `market_cap`, `pe_ratio`, `dividend_yield`, `average_volume`, `sector`, `industry`, `quote_type` (the vendor's kind of instrument, such as `EQUITY` or `ETF`, or empty), and for crypto `circulating_supply`, for futures `expiry` and `open_interest` |
 | `PriceBar` | `day`, `open`, `high`, `low`, `close`, `volume` |
 | `IntradayBar` | `time`, `open`, `high`, `low`, `close`, `volume` |
 | `IntradaySeries` | `bars`, `session_start`, `session_end` |

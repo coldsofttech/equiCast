@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FunnelIcon } from '../../../icons/glyphs/glyphs.jsx';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { shortcut } from '../../../utils/shortcuts.js';
 
 const { routes } = config.dock;

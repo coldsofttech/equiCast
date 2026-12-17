@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { PieForm } from './PieForm.jsx';
 
 function renderForm(props = {}) {

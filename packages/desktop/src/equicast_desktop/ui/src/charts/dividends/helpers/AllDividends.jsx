@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { Amount } from './Amount.jsx';
 import { DividendsBarChart } from './DividendsBarChart.jsx';
 import {

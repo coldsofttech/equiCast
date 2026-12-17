@@ -1,4 +1,4 @@
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 
 /**
  * The security questions a forgotten password is verified with.

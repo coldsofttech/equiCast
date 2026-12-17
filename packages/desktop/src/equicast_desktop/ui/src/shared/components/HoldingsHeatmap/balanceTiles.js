@@ -1,4 +1,4 @@
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /** The smallest share of the map a tile gets, so that it stays readable. */
 const MIN_SHARE = config.heatmap.minTileShare;

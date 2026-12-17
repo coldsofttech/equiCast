@@ -2,7 +2,7 @@ import '../Settings/Settings.css';
 import './LicensePlans.css';
 import { useEffect, useRef } from 'react';
 import { BsCheckLg, BsDashLg } from 'react-icons/bs';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 
 const { validity, features } = config.license.plans;
 const PLANS = [

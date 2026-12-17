@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react';
 import { BsSearch } from 'react-icons/bs';
-import { searchMarket } from '../../api/instruments/index.js';
-import { useBenchmark } from '../../hooks/useBenchmark.js';
-import { Icon } from '../../icons/Icon.jsx';
-import { ProBadge } from '../../shared/components/ProBadge/ProBadge.jsx';
+import { searchMarket } from '../../../api/instruments/index.js';
+import { useBenchmark } from '../../../hooks/useBenchmark.js';
+import { Icon } from '../../../icons/Icon.jsx';
+import { ProBadge } from '../../../shared/components/ProBadge/ProBadge.jsx';
 import { indexSymbol, toIndexItems } from './indexItems.js';
 
 /**

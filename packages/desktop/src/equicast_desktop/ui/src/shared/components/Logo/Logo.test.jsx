@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import { Logo, LogoMark } from './Logo.jsx';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 describe('LogoMark', () => {
   it('uses the configured size by default', () => {

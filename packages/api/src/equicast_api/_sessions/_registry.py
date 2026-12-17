@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import secrets
-import threading
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -30,6 +29,8 @@ class SessionRegistry:
     """Hold one core ``Session`` per signed-in token, and end it when idle or revoked."""
 
     def __init__(self, idle_seconds: float, clock: Callable[[], float] = time.monotonic) -> None:
+        import threading
+
         self._idle = idle_seconds
         self._clock = clock
         self._entries: dict[str, _Entry] = {}

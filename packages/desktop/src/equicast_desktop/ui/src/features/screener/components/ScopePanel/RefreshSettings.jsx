@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BsArrowClockwise, BsCheck2, BsTrash } from 'react-icons/bs';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useScreenerStatus } from '../../../../api/screener/index.js';
 
 const MODES = config.settings.refreshModes;

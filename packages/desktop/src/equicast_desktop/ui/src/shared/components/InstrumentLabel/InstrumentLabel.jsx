@@ -1,6 +1,6 @@
 import './InstrumentLabel.css';
 import { useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 // Types arrive as codes (MUTUALFUND) or names (Mutual Fund), so both are matched without spaces.
 const TYPE_LABELS = new Map([

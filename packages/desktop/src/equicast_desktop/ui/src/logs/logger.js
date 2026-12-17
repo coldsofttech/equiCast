@@ -3,7 +3,7 @@
 
 import { onRequestFailed } from '../api/core/index.js';
 import { postLog } from '../api/logs/index.js';
-import config from '../config/config.json';
+import config from '../config/config.js';
 
 const WARNING_LEVEL = 'WARNING';
 const ERROR_LEVEL = 'ERROR';

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { arrangeRows } from '../utils/rows.js';
 
 const { pageSize } = config.watchlists;

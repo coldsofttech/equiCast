@@ -2,7 +2,7 @@ import './GoalDetail.css';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { setGoalSources, updateGoal } from '../../../../api/goals/index.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useGoals } from '../../../../hooks/useGoals.js';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';

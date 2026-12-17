@@ -1,4 +1,4 @@
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 
 /**
  * The shared <svg> wrapper for fixed UI glyphs (not the user-pickable icons in `icons/`).

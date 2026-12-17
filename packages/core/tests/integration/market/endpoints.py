@@ -20,6 +20,7 @@ def raw_json(world: World, url: str, params: dict[str, Any]) -> dict[str, Any]:
                 "longName": world.tickers[symbol]["info"].get("longName"),
                 "exchange": world.tickers[symbol]["info"].get("exchange"),
                 "currency": world.tickers[symbol]["info"].get("currency"),
+                "quoteType": world.tickers[symbol]["info"].get("quoteType"),
                 "regularMarketPrice": float(world.tickers[symbol]["daily"]["Close"].iloc[-1]),
                 "regularMarketChangePercent": 1.5,
                 "marketCap": world.tickers[symbol]["info"].get("marketCap"),

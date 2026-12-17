@@ -2190,6 +2190,12 @@
             "title": "Currency",
             "type": "string"
           },
+          "delisted": {
+            "default": false,
+            "description": "True when the market has no usable data for the ticker; its price is unknown and it is valued at cost.",
+            "title": "Delisted",
+            "type": "boolean"
+          },
           "exchange": {
             "default": "",
             "title": "Exchange",
@@ -2306,6 +2312,19 @@
             "title": "Mappings",
             "type": "object"
           },
+          "progress_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9-]{8,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An id you make up, to read how far this commit is while it runs.",
+            "title": "Progress Id"
+          },
           "tickers": {
             "anyOf": [
               {
@@ -2329,6 +2348,14 @@
       },
       "ImportCommitResponse": {
         "properties": {
+          "delisted": {
+            "description": "Imported tickers the market has no usable data for; valued at cost.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Delisted",
+            "type": "array"
+          },
           "duplicates_skipped": {
             "default": 0,
             "description": "Trades already imported, left out.",
@@ -2755,11 +2782,12 @@
             "type": "integer"
           },
           "stage": {
-            "description": "What the preview is looking up.",
+            "description": "What the preview is looking up, or `saving` while a commit runs.",
             "enum": [
               "reading",
               "rates",
-              "tickers"
+              "tickers",
+              "saving"
             ],
             "examples": [
               "tickers"
@@ -4522,6 +4550,12 @@
             ],
             "description": "Latest price per unit in the base currency; null if unknown.",
             "title": "Base Price"
+          },
+          "delisted": {
+            "default": false,
+            "description": "True when the market has no usable data for the symbol; only a symbol with no price is checked.",
+            "title": "Delisted",
+            "type": "boolean"
           },
           "drift_pct": {
             "anyOf": [
@@ -9362,7 +9396,7 @@
     },
     "/api/v1/users/me/accounts": {
       "get": {
-        "description": "Return the user's accounts, oldest first, with what their holdings and pies are worth.",
+        "description": "Return the user's accounts, oldest first, with what their holdings and pies are worth. The `Server-Timing` header breaks the time down into `db`, `warm` (live prices) and `build` (the response). The holdings' price history is then downloaded in the background.",
         "operationId": "list_accounts_api_v1_users_me_accounts_get",
         "parameters": [
           {
@@ -9506,7 +9540,7 @@
         ]
       },
       "get": {
-        "description": "Return one account with its direct holdings and its pies (each with its holdings), valued.\n\nThe account's totals cover the direct holdings and the pies together.",
+        "description": "Return one account with its direct holdings and its pies, valued. The `Server-Timing` header breaks the time down into `db`, `warm` (live prices) and `build`.",
         "operationId": "get_account_api_v1_users_me_accounts__account_id__get",
         "parameters": [
           {
@@ -9767,7 +9801,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/holdings": {
       "get": {
-        "description": "Return the account's holdings with their latest value and profit, oldest first.",
+        "description": "Return the account's holdings with their latest value and profit, oldest first.\n\nA holding the market has no usable data for is flagged as delisted and valued at its cost.",
         "operationId": "list_holdings_api_v1_users_me_accounts__account_id__holdings_get",
         "parameters": [
           {
@@ -12009,7 +12043,7 @@
     },
     "/api/v1/users/me/accounts/{account_id}/summary": {
       "get": {
-        "description": "Return the profit the account's sells locked in and its change since the previous close.\n\nToday's change values the shares held now at each holding's last two closes, in the user's\ncurrency. It is null when no holding has two closes.",
+        "description": "Return the profit the account's sells locked in and its change since the previous close.\n\nToday's change values the shares held now at each holding's previous close and latest price,\nin the user's currency, from the live quotes. It is null when no holding has a previous close.",
         "operationId": "get_account_summary_api_v1_users_me_accounts__account_id__summary_get",
         "parameters": [
           {
@@ -13064,7 +13098,7 @@
     },
     "/api/v1/users/me/import-progress/{progress_id}": {
       "get": {
-        "description": "Say how far the preview sent with this `progress_id` is.\n\n`stage` is `rates` while exchange rates are looked up and `tickers` while symbols are, with\n`done` of `total` in that stage. It is `reading`, with no total, before the first lookup, and\nfor an id that is not running.",
+        "description": "Say how far the preview or commit sent with this `progress_id` is.\n\n`stage` is `rates` while exchange rates are looked up and `tickers` while symbols are, with\n`done` of `total` in that stage; a commit's stage is `saving`. It is `reading`, with no\ntotal, before the first lookup, and for an id that is not running.",
         "operationId": "import_progress_api_v1_users_me_import_progress__progress_id__get",
         "parameters": [
           {
@@ -13105,7 +13139,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Progress of an import preview",
+        "summary": "Progress of an import preview or commit",
         "tags": [
           "v1",
           "imports"
@@ -13324,7 +13358,7 @@
     },
     "/api/v1/users/me/imports/{import_id}/commit": {
       "post": {
-        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with the name, exchange and type the preview's\nlookup found; only one it found nothing for is asked of the market provider.",
+        "description": "Write a previewed import: every instrument that has a symbol, or only the chosen ones.\n\n`mappings` sets the symbol of an instrument the preview could not match, or replaces one it\nsuggested. An instrument still without a symbol is left out and listed in `unresolved`. The\nsymbols used are remembered for the next import.\n\n`destinations` sends a symbol into one of the account's pies instead of the account: a symbol\nnew to the pie starts at a 0% target (set targets before the pie is next saved), and the\naccount's own holding is neither created nor changed. Each symbol goes to one place.\n\nA ticker the account does not hold yet is saved with the name, exchange and type the preview's\nlookup found; only one it found nothing for is asked of the market provider.\n\nSend a `progress_id` to read how far the commit is from the import progress endpoint: its\nstage is `saving`, with `done` of `total` new tickers looked up.\n\n`delisted` lists imported tickers the market has no usable data for. They are kept and valued\nat cost.",
         "operationId": "commit_import_api_v1_users_me_imports__import_id__commit_post",
         "parameters": [
           {

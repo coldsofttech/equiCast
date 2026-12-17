@@ -16,6 +16,7 @@ from equicast.market._settings import (
     _MIN_INTERVAL_SECONDS,
 )
 from equicast.market.providers.yfinance import _pacing as module
+from equicast.market.providers.yfinance._limiter import _Limiter
 from equicast.market.providers.yfinance._pacing import _one_at_a_time, _wait_for_slot
 
 from .clock import Clock
@@ -167,7 +168,9 @@ def test_the_log_names_a_dash_without_a_text_argument(
     assert any("failed for -" in record.getMessage() for record in caplog.records)
 
 
-def test_requests_run_one_at_a_time() -> None:
+def test_one_permit_runs_requests_one_at_a_time(monkeypatch: pytest.MonkeyPatch) -> None:
+    one = _Limiter(1, 0, 0.0, 1)
+    monkeypatch.setattr(module, "_limiter", lambda: one)
     running = 0
     peak = 0
     guard = threading.Lock()

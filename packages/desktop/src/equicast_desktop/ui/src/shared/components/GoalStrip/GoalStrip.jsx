@@ -2,7 +2,7 @@ import './GoalStrip.css';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listGoals } from '../../../api/goals/index.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { goalMoney } from '../../../utils/goals.js';
 import { GoalIcon } from '../../../shared/components/GoalPurpose/GoalIcon.jsx';
 import { GoalProgressBar } from '../GoalProgressBar/GoalProgressBar.jsx';

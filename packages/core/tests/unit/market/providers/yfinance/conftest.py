@@ -118,4 +118,8 @@ def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     monkeypatch.setattr(time, "sleep", fake.sleep)
     monkeypatch.setattr(random, "uniform", lambda low, high: 1.0)
     monkeypatch.setattr(module, "_last_call", None)
+    monkeypatch.setattr(module, "_last_history_call", None)
+    module._limiter.cache_clear()
+    module._history_limiter.cache_clear()
+    module._spacing_lock.cache_clear()
     return fake

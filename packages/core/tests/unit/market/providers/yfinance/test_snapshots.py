@@ -28,6 +28,7 @@ def test_path_and_fields() -> None:
         "openInterest",
         "sector",
         "industry",
+        "quoteType",
     ]
 
 

@@ -1,5 +1,5 @@
 import './RecoveryQuestions.css';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /** @typedef {{ question: number, answer: string }} Choice */
 

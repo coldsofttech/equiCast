@@ -1,6 +1,6 @@
 import './Settings.css';
 import { useEffect, useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { settingsOptions } from '../../../../api/settings/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
 import { RiskViewSelect } from '../../components/RiskViewSelect/RiskViewSelect.jsx';

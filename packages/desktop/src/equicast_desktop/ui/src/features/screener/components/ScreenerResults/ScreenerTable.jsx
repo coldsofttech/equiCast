@@ -1,7 +1,7 @@
 import { WatchStar } from '../../../../shared/components/WatchStar/WatchStar.jsx';
 import './ScreenerTable.css';
 import { Link } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
 import { InstrumentIcon } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
 import { formatPrice, formatSize } from '../../../../utils/format.js';

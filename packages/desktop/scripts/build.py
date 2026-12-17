@@ -8,8 +8,11 @@ the folder. ``--setup`` also writes ``dist/equicast-desktop-<version>-windows-x6
 (needs NSIS). With ``SIGN_PFX`` and ``SIGN_PASSWORD`` set, the app and the setup are
 Authenticode-signed.
 
-Usage: ``python packages/desktop/scripts/build.py [--no-build] [--setup] [--wheels DIR]
-[--python 3.15]``
+``--only PACKAGE`` builds just that compiled wheel into the folder and stops, so the wheels can be
+built in parallel jobs and frozen afterwards with ``--no-build``.
+
+Usage: ``python packages/desktop/scripts/build.py [--no-build] [--only PACKAGE] [--setup]
+[--wheels DIR] [--python 3.15]``
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(description="Build the desktop app for Windows.")
     parser.add_argument("--no-build", action="store_true", help="freeze the wheels in --wheels")
+    parser.add_argument("--only", metavar="PACKAGE", help="only build this compiled wheel")
     parser.add_argument("--setup", action="store_true", help="also build the setup (needs NSIS)")
     parser.add_argument(
         "--wheels", type=Path, default=paths._ROOT / "dist", help="folder for wheels and results"
@@ -90,6 +94,11 @@ def _main(argv: list[str] | None = None) -> None:
     from _build_wheels import _build_wheels, _wheel
 
     packages = paths._settings()["freeze"]["compiled"]
+    if args.only:
+        if args.only not in packages:
+            raise SystemExit(f"{args.only} is not one of {', '.join(packages)}.")
+        _build_wheels(args.wheels, [args.only], args.python)
+        return
     if not args.no_build:
         _build_wheels(args.wheels, packages, args.python)
     folder = _freeze([_wheel(args.wheels, package) for package in packages], args.python)

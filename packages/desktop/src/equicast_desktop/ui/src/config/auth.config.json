@@ -1,0 +1,9 @@
+{
+  "login": {
+    "pickerLimit": 3
+  },
+  "recovery": {
+    "answerCount": 3,
+    "answerMaxLength": 100
+  }
+}

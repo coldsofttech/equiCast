@@ -18,11 +18,14 @@ if TYPE_CHECKING:
 
     #: Looks up a symbol's latest price and the currency it is quoted in, or ``None`` if unknown.
     _QuoteOf = Callable[[str], tuple[float, str] | None]
+    #: Looks up many symbols at once; a symbol it does not answer for is unknown.
+    _QuotesOf = Callable[[list[str]], dict[str, tuple[float, str] | None]]
 
 
 #: Longest a request waits for the vendor's prices before valuing what it has.
 _WAIT_SECONDS: float = catalog._section("valuation", catalog._MARKET)["wait_seconds"]
 _MAX_WORKERS: int = catalog._section("valuation", catalog._MARKET)["max_workers"]
+QUOTE_BATCH_SIZE: int = catalog._section("valuation", catalog._MARKET)["batch_size"]
 
 
 @dataclass(frozen=True)
@@ -63,10 +66,17 @@ def total_of(valuations: Iterable[Valuation]) -> Valuation:
 
 
 class Valuer:
-    """Values holdings in one currency, looking each price and exchange rate up once."""
+    """Values holdings in one currency, looking each price and exchange rate up once.
 
-    def __init__(self, quote_of: _QuoteOf, currency: str) -> None:
+    Give ``quotes_of`` to price many symbols in one request each, instead of asking for them one
+    by one through ``quote_of``, which then only answers for a single symbol on demand.
+    """
+
+    def __init__(
+        self, quote_of: _QuoteOf, currency: str, quotes_of: _QuotesOf | None = None
+    ) -> None:
         self._quote_of = quote_of
+        self._quotes_of = quotes_of
         self._currency = currency.upper()
         self._quotes: dict[str, tuple[float, str] | None] = {}
 
@@ -91,19 +101,19 @@ class Valuer:
         self._fetch([f"{m}{self._currency}=X" for m in majors if m != self._currency])
 
     def _fetch(self, symbols: list[str]) -> None:
-        from concurrent.futures import ThreadPoolExecutor, wait
+        from equicast._valuation_fetch import _fetch_batches, _fetch_each
 
         todo = [s for s in dict.fromkeys(symbols) if s not in self._quotes]
         if not todo:
             return
-        pool = ThreadPoolExecutor(max_workers=min(_MAX_WORKERS, len(todo)))
-        futures = {symbol: pool.submit(self._quote_of, symbol) for symbol in todo}
-        wait(futures.values(), timeout=_WAIT_SECONDS)
-        pool.shutdown(wait=False)
         # A price the vendor is slow to give is left unknown for now, so a page never hangs on it.
-        for symbol, future in futures.items():
-            done = future.done() and future.exception() is None
-            self._quotes[symbol] = future.result() if done else None
+        if self._quotes_of is None:
+            found = _fetch_each(self._quote_of, todo, _MAX_WORKERS, _WAIT_SECONDS)
+        else:
+            found = _fetch_batches(
+                self._quotes_of, todo, QUOTE_BATCH_SIZE, _MAX_WORKERS, _WAIT_SECONDS
+            )
+        self._quotes.update(found)
 
     @property
     def currency(self) -> str:

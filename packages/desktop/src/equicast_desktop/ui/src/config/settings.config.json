@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "riskViews": [
+      ["single", "Single level"],
+      ["composition", "Composition"]
+    ],
+    "refreshModes": [
+      ["daily", "Daily, when the app first starts each day"],
+      ["weekly", "Weekly"],
+      ["manual", "Only when I ask"]
+    ],
+    "providers": [["yahoo_finance", "Yahoo Finance"]],
+    "defaultPeriod": "MAX",
+    "defaultLogLevel": "WARNING"
+  }
+}

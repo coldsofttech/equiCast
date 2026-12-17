@@ -1,4 +1,4 @@
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /**
  * Scales an image file down to a PNG data URL so it stays small to store.

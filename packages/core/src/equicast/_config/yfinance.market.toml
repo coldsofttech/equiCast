@@ -7,7 +7,20 @@ chart_path = "/v8/finance/chart/"
 history_days = 400
 bulk_retries = 2
 bulk_retry_seconds = 1.0
-min_interval_seconds = 1.0
+# Requests in flight at once; 1 reproduces the old one-by-one behaviour.
+max_concurrent = 3
+# Minimum gap between the starts of two requests. Both this and max_concurrent set the pace.
+min_interval_seconds = 0.5
+# Slots kept free of background work (prices, history), so a search or a new holding never queues.
+foreground_slots = 1
+# After a rate-limit answer the concurrency is halved (at least 1) and new requests pause this long.
+rate_limit_pause_seconds = 30.0
+# Successful requests in a row before the concurrency goes back up by one, to max_concurrent.
+ramp_up_after = 20
+# Price history and intraday bars are light chart requests, so they run faster than the rest. A
+# portfolio needs one per holding, and the benchmark held at about 4 a second with 8 at once.
+history_max_concurrent = 8
+history_min_interval_seconds = 0.1
 max_retries = 3
 base_delay_seconds = 1.0
 max_delay_seconds = 15.0
@@ -37,6 +50,7 @@ quote_fields = [
     "openInterest",
     "sector",
     "industry",
+    "quoteType",
 ]
 
 # Yahoo's fund sector keys, under the names it gives a company's sector.

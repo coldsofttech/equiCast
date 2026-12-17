@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { EyeIcon, SearchIcon } from '../../../icons/glyphs/glyphs.jsx';
 import { useDismiss } from '../../../hooks/useDismiss.js';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { shortcut } from '../../../utils/shortcuts.js';
 import { HoldingSearch } from '../HoldingSearch/HoldingSearch.jsx';
 import { LogoMark } from '../Logo/Logo.jsx';

@@ -6,7 +6,7 @@ import {
   setScreenerRefreshMode,
   setScreenerThreads,
 } from './screener.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 
 const POLL_MS = config.polling.screenerStatusMs;
 

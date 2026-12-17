@@ -1,0 +1,233 @@
+{
+  "screener": {
+    "debounceMs": 400,
+    "pageSize": 25,
+    "scope": {
+      "debounceMs": 400,
+      "defaultLimit": 3000,
+      "fields": [
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "region",
+          "label": "Region"
+        },
+        {
+          "field": "exchange",
+          "label": "Exchange"
+        },
+        {
+          "field": "sector",
+          "label": "Sector",
+          "needsDetails": true
+        },
+        {
+          "field": "industry",
+          "label": "Industry",
+          "needsDetails": true
+        },
+        {
+          "field": "tickers",
+          "label": "Custom tickers"
+        }
+      ]
+    },
+    "types": [
+      {
+        "code": "EQUITY",
+        "label": "Stocks",
+        "cap": "Market cap",
+        "valuation": true,
+        "beta": "5-year",
+        "growth": true,
+        "pe": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "ETF",
+        "label": "ETFs",
+        "cap": "Fund size",
+        "fund": true,
+        "beta": "3-year",
+        "growth": true,
+        "pe": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "MUTUALFUND",
+        "label": "Funds",
+        "cap": "Fund size",
+        "fund": true,
+        "beta": "3-year",
+        "growth": true,
+        "dividend": true,
+        "region": true,
+        "exchange": true
+      },
+      {
+        "code": "INDEX",
+        "label": "Indexes",
+        "region": true,
+        "growth": true,
+        "noPrice": true,
+        "volatility": true
+      },
+      {
+        "code": "CURRENCY",
+        "label": "Currencies",
+        "growth": true,
+        "volatility": true,
+        "pair": true
+      },
+      {
+        "code": "FUTURE",
+        "label": "Futures",
+        "region": true,
+        "exchange": true,
+        "growth": true,
+        "volume": true,
+        "categories": true,
+        "contracts": true
+      },
+      {
+        "code": "CRYPTOCURRENCY",
+        "label": "Crypto",
+        "cap": "Market cap",
+        "growth": true,
+        "volatility": true,
+        "volume": true,
+        "coins": true
+      }
+    ],
+    "currencies": [
+      "AUD",
+      "CAD",
+      "CHF",
+      "CNY",
+      "EUR",
+      "GBP",
+      "HKD",
+      "INR",
+      "JPY",
+      "NZD",
+      "SEK",
+      "SGD",
+      "USD"
+    ],
+    "sorts": {
+      "volume": "Avg volume",
+      "volatility": "Volatility",
+      "expiry": "Expiry",
+      "market_cap": "Size",
+      "price": "Price",
+      "change": "Day change",
+      "cagr": "1-year growth",
+      "symbol": "Ticker",
+      "name": "Name"
+    },
+    "defaultSorts": {
+      "sized": {
+        "key": "market_cap",
+        "ascending": false
+      },
+      "unsized": {
+        "key": "symbol",
+        "ascending": true
+      }
+    },
+    "emptyFilters": {
+      "type": "EQUITY",
+      "text": "",
+      "symbols": "",
+      "region": "",
+      "exchange": "",
+      "sector": "",
+      "industry": "",
+      "duplicates": "",
+      "marketCapMin": "",
+      "marketCapMax": "",
+      "baseCurrency": "",
+      "quoteCurrency": "",
+      "volumeMin": "",
+      "volume24hMin": "",
+      "supplyMin": "",
+      "expiresWithin": "",
+      "openInterestMin": "",
+      "priceMin": "",
+      "priceMax": "",
+      "peMax": "",
+      "yieldMin": "",
+      "cagrMin": "",
+      "changeMin": "",
+      "changeMax": "",
+      "betaMax": "",
+      "volatilityMax": "",
+      "expenseMax": "",
+      "fundFamily": "",
+      "fundCategory": "",
+      "fundAge": ""
+    },
+    "params": {
+      "text": "q",
+      "symbols": "symbols",
+      "region": "region",
+      "exchange": "exchange",
+      "sector": "sector",
+      "industry": "industry",
+      "duplicates": "include_duplicates",
+      "marketCapMin": "market_cap_min",
+      "marketCapMax": "market_cap_max",
+      "baseCurrency": "base_currency",
+      "quoteCurrency": "quote_currency",
+      "volumeMin": "volume_min",
+      "volume24hMin": "volume_24h_min",
+      "supplyMin": "circulating_supply_min",
+      "expiresWithin": "expires_within_days",
+      "openInterestMin": "open_interest_min",
+      "priceMin": "price_min",
+      "priceMax": "price_max",
+      "peMax": "pe_max",
+      "yieldMin": "dividend_yield_min",
+      "cagrMin": "cagr_min",
+      "changeMin": "change_min",
+      "changeMax": "change_max",
+      "betaMax": "beta_max",
+      "volatilityMax": "volatility_max",
+      "expenseMax": "expense_ratio_max",
+      "fundFamily": "fund_family",
+      "fundCategory": "fund_category",
+      "fundAge": "fund_age_min"
+    },
+    "chipLabels": {
+      "text": "“{value}”",
+      "symbols": "Selected list",
+      "duplicates": "Including other exchanges",
+      "marketCapMin": "Size ≥ {value}",
+      "marketCapMax": "Size ≤ {value}",
+      "baseCurrency": "Base {value}",
+      "quoteCurrency": "Quote {value}",
+      "volumeMin": "Volume ≥ {value}",
+      "volume24hMin": "24h volume ≥ {value}",
+      "supplyMin": "Supply ≥ {value}",
+      "expiresWithin": "Expires within {value} days",
+      "openInterestMin": "Open interest ≥ {value}",
+      "priceMin": "Price ≥ {value}",
+      "priceMax": "Price ≤ {value}",
+      "peMax": "P/E ≤ {value}",
+      "yieldMin": "Yield ≥ {value}%",
+      "cagrMin": "{years}-year growth ≥ {value}%",
+      "changeMin": "Day change ≥ {value}%",
+      "changeMax": "Day change ≤ {value}%",
+      "betaMax": "Beta ≤ {value}",
+      "volatilityMax": "Volatility ≤ {value}%",
+      "expenseMax": "Cost ≤ {value}%",
+      "fundAge": "Launched {value}+ years ago"
+    }
+  }
+}

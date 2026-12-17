@@ -1,7 +1,7 @@
 import '../../../../styles/watchlistTable.css';
 import './GoalList.css';
 import { Link } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { DragHandle } from '../../../../shared/components/DragHandle/DragHandle.jsx';
 import { GoalIcon } from '../../../../shared/components/GoalPurpose/GoalIcon.jsx';
 import { GoalProgressBar } from '../../../../shared/components/GoalProgressBar/GoalProgressBar.jsx';

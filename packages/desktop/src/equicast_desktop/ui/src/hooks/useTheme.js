@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import config from '../config/config.json';
+import config from '../config/config.js';
 import { useMediaQuery } from './useMediaQuery.js';
 
 const { storageKey, default: fallback } = config.theme;

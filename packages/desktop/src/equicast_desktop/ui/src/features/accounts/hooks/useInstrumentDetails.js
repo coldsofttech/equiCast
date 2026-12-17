@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getInstrument, getStats } from '../../../api/instruments/instruments.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /** @typedef {{ name: string, type: string, icon: string, currency: string }} Details */
 

@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import { BsTrash } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
 import {
   InstrumentIcon,

@@ -85,6 +85,8 @@ unknown = "Unknown"
 [valuation]
 wait_seconds = 12.0
 max_workers = 8
+# Symbols asked for in one batch request when the caller can price many at once.
+batch_size = 100
 # A holding whose latest price bar is older than this many days is treated as delisted.
 stale_days = 30
 

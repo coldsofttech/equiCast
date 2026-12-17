@@ -1,4 +1,4 @@
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useState } from 'react';
 import { updateProfile } from '../../../../api/users/index.js';
 import { messageOf } from '../../utils/messageOf.js';

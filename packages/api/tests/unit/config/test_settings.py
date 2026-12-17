@@ -27,6 +27,10 @@ def test_the_live_price_timing() -> None:
     assert (settings.IDLE_SECONDS, settings.TICK_SECONDS) == (900, 5.0)
 
 
+def test_the_history_prefetch_settings() -> None:
+    assert (settings.PREFETCH_WORKERS, settings.PREFETCH_RECHECK_SECONDS) == (8, 900)
+
+
 def test_the_logging_settings() -> None:
     assert settings.REQUEST_ID_HEADER == "X-Request-ID"
     assert (settings.RATE_WINDOW_SECONDS, settings.RATE_LIMIT) == (60, 60)

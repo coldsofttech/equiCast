@@ -20,16 +20,17 @@ def _wheel(folder: Path, package: str) -> Path:
 
 
 def _build_wheels(folder: Path, packages: Sequence[str], python: str) -> None:
-    """Build the front end, then compiled wheels of ``packages`` into ``folder``.
+    """Build the front end if ``packages`` holds the window, then their compiled wheels.
 
-    Needs Node.js and a C compiler (Nuitka offers to download one).
+    Needs Node.js for the front end and a C compiler (Nuitka offers to download one).
     """
     import os
 
     npm = paths._tool("npm")
     uv = paths._tool("uv")
-    paths._run(npm, "ci", "--prefix", paths._UI)
-    paths._run(npm, "run", "build", "--prefix", paths._UI)
+    if "equicast-desktop" in packages:
+        paths._run(npm, "ci", "--prefix", paths._UI)
+        paths._run(npm, "run", "build", "--prefix", paths._UI)
     env = {**os.environ, "PYD_BUILD": "1"}
     for package in packages:
         for old in folder.glob(f"{package.replace('-', '_')}-*.whl"):

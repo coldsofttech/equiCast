@@ -1,4 +1,4 @@
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 import { REGIONS, TYPES, exchangeLabel } from './screenerFilters.js';
 
 /** The fields a rule can match on, in the order the picker lists them. */

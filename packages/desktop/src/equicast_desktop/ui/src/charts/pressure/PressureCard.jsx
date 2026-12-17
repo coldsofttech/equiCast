@@ -1,7 +1,7 @@
 import './PressureCard.css';
 import { useEffect, useState } from 'react';
 import { getPressure } from '../../api/instruments/index.js';
-import config from '../../config/config.json';
+import config from '../../config/config.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion.js';
 
 const COUNT_MS = config.charts.countMs;

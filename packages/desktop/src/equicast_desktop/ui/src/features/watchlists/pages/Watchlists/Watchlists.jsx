@@ -9,7 +9,7 @@ import {
   setWatchlistPinned,
   updateWatchlist,
 } from '../../../../api/watchlists/index.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { HoldingSearch } from '../../../../shared/components/HoldingSearch/HoldingSearch.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';

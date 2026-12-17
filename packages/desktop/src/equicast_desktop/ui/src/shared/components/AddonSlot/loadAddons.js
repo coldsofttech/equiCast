@@ -1,5 +1,5 @@
 import { addonFileUrl, listAddonUis } from '../../../api/addons/index.js';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 /**
  * What an add-on's script exports.

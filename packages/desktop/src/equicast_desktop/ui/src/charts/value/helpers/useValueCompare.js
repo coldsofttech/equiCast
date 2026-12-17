@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { getBenchmarkHistory } from '../../api/benchmark/index.js';
-import { useBenchmark } from '../../hooks/useBenchmark.js';
-import { toBars } from '../price/helpers/priceSeries.js';
+import { getBenchmarkHistory } from '../../../api/benchmark/index.js';
+import { useBenchmark } from '../../../hooks/useBenchmark.js';
+import { toBars } from '../../price/helpers/priceSeries.js';
 import { indexSymbol } from './indexItems.js';
 import { useSeries } from './useSeries.js';
 

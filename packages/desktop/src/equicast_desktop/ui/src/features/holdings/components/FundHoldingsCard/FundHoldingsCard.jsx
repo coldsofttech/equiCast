@@ -1,6 +1,6 @@
 import './FundHoldingsCard.css';
 import { useEffect, useState } from 'react';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { getFundHoldings } from '../../../../api/instruments/index.js';
 import { AllocationBar } from './AllocationBar.jsx';
 import { SectorWeights } from './SectorWeights.jsx';

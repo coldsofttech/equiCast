@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from equicast_api._config import get_settings
 from equicast_api._main import create_app
+from equicast_api._prefetch import get_history_prefetch
 from equicast_api._routers._v1._market._common import (
     _get_market_search,
     _get_shared_market,
@@ -58,7 +59,14 @@ class FakeMarket:
         return self._call("quick_search", q, limit) or []
 
     def snapshots(self, symbols: list[str]) -> Any:
-        return self._call("snapshots", symbols) or []
+        found = self._call("snapshots", symbols)
+        if found is None and self.results.get("quote") is not None:
+            # With no snapshots set, price every symbol asked for at the one ``quote`` result.
+            from equicast.market import Snapshot
+
+            quote = self.results["quote"]
+            return [Snapshot(s, price=quote.price, currency=quote.currency) for s in symbols]
+        return found or []
 
     def lookup_fund_facts(self, symbol: str) -> Any:
         return self._call("lookup_fund_facts", symbol)
@@ -118,10 +126,30 @@ class FakeLive:
     def __init__(self) -> None:
         self.answer: tuple[Any, Any] = (None, None)
         self.calls: list[tuple[str, str, int]] = []
+        self.stored: list[tuple[str, str, Any]] = []
 
     def watch(self, provider: str, symbol: str, minutes: int) -> tuple[Any, Any]:
         self.calls.append((provider, symbol, minutes))
         return self.answer
+
+    def store(self, provider: str, symbol: str, quote: Any) -> None:
+        self.stored.append((provider, symbol, quote))
+
+
+class FakePrefetch:
+    """Stands in for ``HistoryPrefetch``: records what is queued and fetches nothing."""
+
+    def __init__(self) -> None:
+        self.requests: list[tuple[str, list[str]]] = []
+
+    def request(self, scope: str, symbols: Any, fetch: Any) -> int:
+        self.requests.append((scope, list(symbols)))
+        return len(self.requests[-1][1])
+
+
+@pytest.fixture
+def prefetch() -> FakePrefetch:
+    return FakePrefetch()
 
 
 @pytest.fixture
@@ -145,6 +173,7 @@ def client(
     equicast: EquiCast,
     market: FakeMarket,
     live: FakeLive,
+    prefetch: FakePrefetch,
     monkeypatch: pytest.MonkeyPatch,
 ) -> TestClient:
     """An app on the database above, with the fake market and live prices."""
@@ -155,6 +184,7 @@ def client(
     app.dependency_overrides[_get_market_search] = lambda: market
     app.dependency_overrides[_get_shared_market] = lambda: market
     app.dependency_overrides[get_live_quotes] = lambda: live
+    app.dependency_overrides[get_history_prefetch] = lambda: prefetch
     return TestClient(app)
 
 

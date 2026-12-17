@@ -1,5 +1,5 @@
 import './Logo.css';
-import config from '../../../config/config.json';
+import config from '../../../config/config.js';
 
 export function LogoMark({ size = config.logo.size }) {
   return (

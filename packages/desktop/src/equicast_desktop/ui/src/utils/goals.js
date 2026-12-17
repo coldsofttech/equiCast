@@ -1,5 +1,5 @@
 // How goals are named and their figures written, shared by every place that shows them.
-import config from '../config/config.json';
+import config from '../config/config.js';
 
 const { mask } = config.format;
 const currencyDisplay = /** @type {'narrowSymbol'} */ (config.format.currencyDisplay);

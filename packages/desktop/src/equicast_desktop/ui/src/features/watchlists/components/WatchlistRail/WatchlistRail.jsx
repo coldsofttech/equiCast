@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { BsChevronDown, BsPinAngleFill, BsStarFill } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import { reorderWatchlists } from '../../../../api/watchlists/index.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { useDragOrder } from '../../../../hooks/useDragOrder.js';
 import { BUILT_INS } from '../../utils/builtIns.js';

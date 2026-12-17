@@ -11,8 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market
+from equicast_api._routers._v1._users._accounts._day_pricing import _day_priced
 from equicast_api._routers._v1._users._accounts._pie_pricing import _priced
-from equicast_api._routers._v1._users._accounts._valuation import Valued
+from equicast_api._routers._v1._users._accounts._valuation import PreviousClose, Valued
 from equicast_api._schemas._v1 import (
     PieHistoryResponse,
     PieIntradayResponse,
@@ -132,13 +133,13 @@ def get_account_summary(
     account_id: AccountId,
     session: CurrentSession,
     histories: Histories,
-    market: Market,
     valued: Valued,
+    previous_of: PreviousClose,
 ) -> PieSummaryResponse:
     """Return the profit the account's sells locked in and its change since the previous close.
 
-    Today's change values the shares held now at each holding's last two closes, in the user's
-    currency. It is null when no holding has two closes.
+    Today's change values the shares held now at each holding's previous close and latest price,
+    in the user's currency, from the live quotes. It is null when no holding has a previous close.
     """
     from equicast import NotFoundError, UnknownAccountError
     from equicast.errors import MarketDataError
@@ -147,7 +148,7 @@ def get_account_summary(
     try:
         steps = histories.steps(session.user.id, account_id)
         realised = histories.realised(session.user.id, account_id)
-        change, before = day_change(steps, _priced(market, valued, steps, None))
+        change, before = day_change(steps, _day_priced(valued, previous_of, steps))
     except (UnknownAccountError, NotFoundError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except MarketDataError as exc:

@@ -2,7 +2,7 @@ import './Goals.css';
 import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { createGoal, reorderGoals } from '../../../../api/goals/index.js';
-import config from '../../../../config/config.json';
+import config from '../../../../config/config.js';
 import { useDragOrder } from '../../../../hooks/useDragOrder.js';
 import { useGoals } from '../../../../hooks/useGoals.js';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
