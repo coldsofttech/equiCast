@@ -52,7 +52,7 @@ def currency(value: str | None) -> str | None:
     from equicast.integrations._config import _load
 
     text = clean(value)
-    return _load("common")["currency_aliases"].get(text, text) if text else None
+    return _load()["currency_aliases"].get(text, text) if text else None
 
 
 def positive(value: str | None, field: str) -> float:

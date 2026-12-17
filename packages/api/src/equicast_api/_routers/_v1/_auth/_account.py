@@ -2,7 +2,7 @@
 
 import logging
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
 from equicast_api._routers._v1._users._common import (
     REGISTER_ERRORS,
@@ -66,15 +66,24 @@ def register(body: Registration, equicast: Equi) -> UserResponse:
 
 
 @router.post("/login", summary="Sign in", responses=UNAUTHORIZED)
-def login(body: Credentials, equicast: Equi, registry: Registry) -> LoginResponse:
-    """Check the username and password and return a token for the user routes."""
+def login(
+    body: Credentials, equicast: Equi, registry: Registry, background: BackgroundTasks
+) -> LoginResponse:
+    """Check the username and password and return a token for the user routes.
+
+    Signing in also gets the market data vendor ready in the background, so the first import is
+    not slowed by its start-up.
+    """
     from equicast import InvalidCredentialsError
+
+    from equicast_api._routers._v1._market._warm import _warm_market
 
     try:
         session = equicast.login(body.username, body.password)
     except InvalidCredentialsError as exc:
         logger.warning("sign-in failed: wrong username or password")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=str(exc)) from exc
+    background.add_task(_warm_market)
     return LoginResponse(token=registry.open(session), user=user_response(session.user))
 
 

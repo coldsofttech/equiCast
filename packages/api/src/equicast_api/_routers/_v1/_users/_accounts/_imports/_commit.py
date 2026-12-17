@@ -1,13 +1,16 @@
 """Committing a previewed import."""
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from equicast_api._routers._v1._market._common import Market, Sync
+from equicast_api._routers._v1._users._accounts._details import _vendor_describe
 from equicast_api._routers._v1._users._accounts._imports._ids import _ImportId
 from equicast_api._routers._v1._users._accounts._imports._progress import _forget, _reporter
 from equicast_api._routers._v1._users._accounts._imports._responses import _invalid, _position
+from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._schemas._v1 import ImportCommit, ImportCommitResponse
 from equicast_api._sessions import CurrentSession
 
@@ -33,6 +36,7 @@ def commit_import(
     session: CurrentSession,
     market: Market,
     sync: Sync,
+    response: Response,
 ) -> ImportCommitResponse:
     """Write a previewed import: every instrument that has a symbol, or only the chosen ones.
 
@@ -45,33 +49,35 @@ def commit_import(
     account's own holding is neither created nor changed. Each symbol goes to one place.
 
     A ticker the account does not hold yet is saved with the name, exchange and type the preview's
-    lookup found; only one it found nothing for is asked of the market provider.
+    lookup found. The market is then asked, side by side with the delisting check, for the rest, so
+    the commit waits for the slower of the two, not both. Whatever is still missing is filled in
+    when the account is next opened.
 
     Send a `progress_id` to read how far the commit is from the import progress endpoint: its
     stage is `saving`, with `done` of `total` new tickers looked up.
 
     `delisted` lists imported tickers the market has no usable data for. They are kept and valued
-    at cost.
+    at cost. The `Server-Timing` header breaks the time into `save`, `names` and `delisting`.
+    Tickers are priced with batched quotes, and only those left unpriced have their price
+    history checked, which keeps a large commit fast.
     """
     from equicast import DuplicateImportError, UnknownImportError
 
-    def describe(ticker: str) -> tuple[str, str, str, str] | None:
-        found = market.details(ticker)
-        if found is None:
-            return None
-        return found.name, found.exchange, found.quote_type, found.website
-
     user_id, progress_id = session.user.id, body.progress_id
+    timings = _Timings()
     sync.pause()  # the Screener waits while the import is saved, and carries on right after
     try:
-        result = session.imports.commit(
-            import_id,
-            body.tickers,
-            describe,
-            body.mappings,
-            body.destinations,
-            _reporter(user_id, progress_id) if progress_id else None,
-        )
+        with timings.measure("save"):
+            result = session.imports.commit(
+                import_id,
+                body.tickers,
+                lambda _ticker: (
+                    None
+                ),  # only what the preview found now; the rest is filled in below
+                body.mappings,
+                body.destinations,
+                _reporter(user_id, progress_id) if progress_id else None,
+            )
     except UnknownImportError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except DuplicateImportError as exc:
@@ -83,7 +89,22 @@ def commit_import(
         if progress_id:
             _forget(user_id, progress_id)
     held = [p.ticker.upper() for p in result.positions if not p.pie_id]
-    delisted = session.holdings.refresh_delisted(result.account_id, market.history, held)
+
+    def name_holdings() -> None:
+        with timings.measure("names"):
+            session.holdings.fill_details(result.account_id, _vendor_describe(market))
+
+    def check_delisting() -> list[str]:
+        with timings.measure("delisting"):
+            return session.holdings.refresh_delisted(
+                result.account_id, market.history, held, market.snapshots
+            )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        naming = pool.submit(name_holdings)
+        delisted = pool.submit(check_delisting).result()
+        naming.result()
+    timings.apply(response, "commit import")
     return ImportCommitResponse(
         positions=[_position(position) for position in result.positions],
         trades_added=result.trades_added,

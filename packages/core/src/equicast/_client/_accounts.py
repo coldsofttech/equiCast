@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
-    from equicast.market import PriceBar
+    from equicast.market import PriceBar, Snapshot
     from equicast.models import Account, Holding
 
 
@@ -107,9 +107,30 @@ class Holdings:
         account_id: int,
         history: Callable[[str], builtins.list[PriceBar]],
         unpriced: Iterable[str] = (),
+        snapshots: Callable[[builtins.list[str]], builtins.list[Snapshot]] | None = None,
     ) -> builtins.list[str]:
-        """Flag the positions the market has no usable data for; return the delisted tickers."""
-        return self._store.refresh_delisted(self._scope.id, account_id, history, unpriced)
+        """Flag the positions the market has no usable data for; return the delisted tickers.
+
+        ``snapshots`` prices many symbols in one request; a holding it gives a recent price for is
+        cleared without downloading its history.
+        """
+        return self._store.refresh_delisted(
+            self._scope.id, account_id, history, unpriced, snapshots
+        )
+
+    def fill_details(
+        self,
+        account_id: int,
+        describe: Callable[[str], tuple[str, str, str, str] | None],
+    ) -> int:
+        """Look up the name, exchange, type and website of holdings saved without a name.
+
+        ``describe`` returns ``(name, exchange, instrument_type, website)`` for a ticker. Return
+        how many holdings were filled in.
+        """
+        from equicast._holding_details import _fill_details
+
+        return _fill_details(self._store, self._scope.id, account_id, describe)
 
     def delisted(
         self,

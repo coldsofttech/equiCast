@@ -188,6 +188,14 @@ def client(
     return TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def _no_market_warm_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Signing in must not reach the real market vendor from a test."""
+    from equicast_api._routers._v1._market import _warm
+
+    monkeypatch.setattr(_warm, "_warm_market", lambda: None)
+
+
 @pytest.fixture
 def make_user(equicast: EquiCast, client: TestClient) -> Callable[..., User]:
     """Register a user, sign them in and send their token with the client's requests."""

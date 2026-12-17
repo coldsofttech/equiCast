@@ -28,3 +28,4 @@ class Snapshot:
     sector: str = ""
     industry: str = ""
     quote_type: str = ""  # the vendor's kind of instrument, such as EQUITY or ETF
+    price_time: float | None = None  # when the price last traded, in Unix seconds

@@ -11,8 +11,8 @@ if TYPE_CHECKING:
 
     from equicast._client._scope import _Scope
     from equicast._db._database import Database
-    from equicast._imports._types import ImportPreview, ImportResult
     from equicast._isin_lookup import _Search
+    from equicast.imports._types import ImportPreview, ImportResult
 
 
 _PAGE_LIMIT: int = catalog._section("import_paging", catalog._IMPORTS)["default_limit"]
@@ -22,7 +22,7 @@ class Imports:
     """Review, remap and commit imported positions and trades, and look back at past runs."""
 
     def __init__(self, database: Database, scope: _Scope) -> None:
-        from equicast._imports._store import _ImportStore
+        from equicast.imports._store import _ImportStore
 
         self._store = _ImportStore(database)
         self._scope = scope

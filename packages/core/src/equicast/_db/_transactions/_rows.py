@@ -57,8 +57,8 @@ class _Change(NamedTuple):
 
 
 def _cost(change: _Change, currency: str, fees: float) -> float:
-    """Return a share's cost in the default currency, as ``equicast._imports.cost_price`` does."""
-    from equicast._imports import split_currency
+    """Return a share's cost in the default currency, as ``equicast.imports.cost_price`` does."""
+    from equicast.imports import split_currency
 
     cost = change.price / split_currency(currency)[1] * (change.fx_rate or 1.0)
     if change.side == "BUY" and change.quantity:
@@ -67,6 +67,6 @@ def _cost(change: _Change, currency: str, fees: float) -> float:
 
 
 def _opening_date() -> str:
-    from equicast._imports import OPENING_DATE
+    from equicast.imports import OPENING_DATE
 
     return OPENING_DATE

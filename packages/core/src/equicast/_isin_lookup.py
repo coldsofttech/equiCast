@@ -9,7 +9,8 @@ if TYPE_CHECKING:
 
     from equicast._ticker_mapping import ImportInstrument
 
-_LOOKUP_WORKERS = 8  # more risks the provider throttling the requests
+_LOOKUP_WORKERS = 16  # cold, 16 took a 148-ticker file from ~6.5s to ~5s with no throttling; more
+# gains little and risks the provider throttling the requests
 
 
 class _Found(Protocol):

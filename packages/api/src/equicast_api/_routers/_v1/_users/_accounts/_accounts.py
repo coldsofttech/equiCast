@@ -1,8 +1,9 @@
 """Investment accounts (ISA, GIA and so on), served under ``/api/v1/users/me/accounts``."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
 
 from equicast_api._routers._v1._ids import AccountId
+from equicast_api._routers._v1._market._common import Market
 from equicast_api._routers._v1._users._accounts._account_view import (
     _ACCOUNT_ERRORS,
     _CREATE_ERRORS,
@@ -11,6 +12,7 @@ from equicast_api._routers._v1._users._accounts._account_view import (
     _response,
 )
 from equicast_api._routers._v1._users._accounts._detail_view import _detail
+from equicast_api._routers._v1._users._accounts._details import _vendor_describe
 from equicast_api._routers._v1._users._accounts._prefetch_history import HistoryQueue
 from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._routers._v1._users._accounts._valuation import Valued
@@ -82,10 +84,13 @@ def get_account(
     valuer: Valued,
     response: Response,
     queue: HistoryQueue,
+    market: Market,
+    background: BackgroundTasks,
 ) -> AccountDetailResponse:
     """Return one account with its direct holdings and its pies (each with its holdings), valued.
 
-    The account's totals cover the direct holdings and the pies together.
+    The account's totals cover the direct holdings and the pies together. A holding saved without
+    a name, such as after an import that was closed early, is looked up in the background.
     """
     from equicast import NotFoundError, UnknownAccountError
 
@@ -98,6 +103,8 @@ def get_account(
             pie_holdings = {pie.id: session.pies.holdings(account_id, pie.id) for pie in pie_list}
     except (UnknownAccountError, NotFoundError) as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    if any(not h.name for h in held):
+        background.add_task(session.holdings.fill_details, account_id, _vendor_describe(market))
     with timings.measure("warm"):
         tickers = [h.ticker for h in held] + [
             p.symbol for items in pie_holdings.values() for p in items

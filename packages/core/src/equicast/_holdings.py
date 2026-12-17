@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
     from equicast._db import HoldingRow
     from equicast._db._database import Database
-    from equicast.market import PriceBar
+    from equicast.market import PriceBar, Snapshot
     from equicast.models import Holding
 
 
@@ -142,8 +142,12 @@ class _HoldingStore:
         account_id: int,
         history: Callable[[str], list[PriceBar]],
         unpriced: Iterable[str] = (),
+        snapshots: Callable[[list[str]], list[Snapshot]] | None = None,
     ) -> list[str]:
         """Check which holdings the market has no usable data for, and remember the answer.
+
+        ``snapshots`` prices many symbols in one request. A holding it gives a recent price for is
+        cleared without a history lookup; the rest are checked from their history.
 
         Only holdings never checked, already flagged, or named in ``unpriced`` are looked at, and
         not twice in a day. A check that fails changes nothing. Return the upper-case tickers now
@@ -154,18 +158,14 @@ class _HoldingStore:
         """
         from datetime import date
 
-        from equicast._delisting import _answers
+        from equicast._delisting import _answers, _due, _live
 
         self._require_account(user_id, account_id)
         today = date.today()
-        extra = {t.upper() for t in unpriced}
-        rows = [
-            row
-            for row in self._holdings.for_account(account_id)
-            if row.delisted_checked != today.isoformat()
-            and (not row.delisted_checked or row.delisted or row.ticker.upper() in extra)
-        ]
-        answers = _answers(history, [row.ticker for row in rows], today)
+        rows = _due(self._holdings.for_account(account_id), today, unpriced)
+        tickers = [row.ticker for row in rows]
+        priced = _live(snapshots, tickers, today) if snapshots else ()
+        answers = _answers(history, tickers, today, priced)
         for row in rows:
             if (answer := answers[row.ticker]) is not None:
                 self._holdings.set_delisted(account_id, row.ticker, answer, today.isoformat())

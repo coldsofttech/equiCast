@@ -90,7 +90,7 @@ class Valuer:
 
         Valuing afterwards then finds every quote already in hand instead of asking one by one.
         """
-        from equicast._imports import split_currency
+        from equicast.imports import split_currency
 
         self._fetch(list(symbols))
         majors = {
@@ -127,7 +127,7 @@ class Valuer:
 
     def price(self, symbol: str) -> float | None:
         """Return the symbol's price per unit in the user's currency, or ``None`` if unknown."""
-        from equicast._imports import split_currency
+        from equicast.imports import split_currency
 
         quote = self._quote(symbol)
         if quote is None:
@@ -160,7 +160,7 @@ class Valuer:
 
         Works as :meth:`base` for a position that is not an account holding, such as a pie's.
         """
-        from equicast._imports import split_currency
+        from equicast.imports import split_currency
 
         quote = self._quote(symbol)
         if quote is None:

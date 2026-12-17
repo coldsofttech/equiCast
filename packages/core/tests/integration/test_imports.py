@@ -12,8 +12,8 @@ from equicast import (
     ValidationError,
 )
 from equicast._holdings import _HoldingStore
-from equicast._imports._store import _ImportStore
 from equicast.accounts._store import _AccountStore
+from equicast.imports._store import _ImportStore
 from equicast.users._store._store import _UserStore
 
 FIXTURES = Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "imports" / "generic"

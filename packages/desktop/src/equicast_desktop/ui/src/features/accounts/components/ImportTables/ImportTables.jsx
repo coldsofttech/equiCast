@@ -1,3 +1,7 @@
+import { useEffect } from 'react';
+import config from '../../../../config/config.js';
+import { usePager } from '../../../../hooks/usePager.js';
+import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
 import { formatPrice } from '../../../../utils/format.js';
 import {
   InstrumentIcon,
@@ -12,70 +16,81 @@ import {
  */
 
 /**
- * A plain table of trades, in the order the API sends them (by date).
+ * A table of trades, in the order the API sends them (by date), one page at a time.
+ * `onPage` is told which tickers are on the page, and none once the table goes away, so the
+ * caller only looks up what is on show.
  *
  * @param {{ trades: Trade[], label: string, currency: string,
- *   details: Record<string, Details> }} props
+ *   details: Record<string, Details>, onPage?: (tickers: string[]) => void }} props
  */
-export function TradeTable({ trades, label, currency, details }) {
+export function TradeTable({ trades, label, currency, details, onPage }) {
+  const pager = usePager(trades, config.imports.pageSize);
+  const onPageTickers = [...new Set(pager.shown.map((trade) => trade.ticker))].join(',');
+  useEffect(() => {
+    onPage?.(onPageTickers ? onPageTickers.split(',') : []);
+    return () => onPage?.([]);
+  }, [onPage, onPageTickers]);
   return (
-    <table className="screener-table import-table" aria-label={label}>
-      <thead>
-        <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Holding</th>
-          <th scope="col">Type</th>
-          <th scope="col">Side</th>
-          <th scope="col" className="num">
-            Shares
-          </th>
-          <th scope="col" className="num">
-            Original price
-          </th>
-          <th scope="col" className="num">
-            FX rate
-          </th>
-          <th scope="col" className="num">
-            Average price
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {trades.map((trade) => (
-          <tr key={trade.row_number}>
-            <td>{trade.trade_date}</td>
-            <td>
-              <span className="instrument-name">
-                <InstrumentIcon
-                  url={details[trade.ticker]?.icon}
-                  symbol={trade.ticker}
-                  type={details[trade.ticker]?.type}
-                />
-                <strong>{trade.ticker}</strong>
-                {details[trade.ticker]?.name && (
-                  <span className="muted">{details[trade.ticker].name}</span>
-                )}
-              </span>
-            </td>
-            <td>
-              <TypeBadge type={details[trade.ticker]?.type} />
-            </td>
-            <td>
-              <span className="chip">{trade.side === 'SELL' ? 'Sell' : 'Buy'}</span>
-            </td>
-            <td className="num">{trade.no_of_shares}</td>
-            <td className="num">{formatPrice(trade.price, trade.currency || currency)}</td>
-            <td
-              className="num"
-              title={trade.fx_rate_date ? `Rate on ${trade.fx_rate_date}` : undefined}
-            >
-              {trade.fx_rate ?? '–'}
-            </td>
-            <td className="num">{formatPrice(trade.average_price ?? trade.price, currency)}</td>
+    <>
+      <table className="screener-table import-table" aria-label={label}>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Holding</th>
+            <th scope="col">Type</th>
+            <th scope="col">Side</th>
+            <th scope="col" className="num">
+              Shares
+            </th>
+            <th scope="col" className="num">
+              Original price
+            </th>
+            <th scope="col" className="num">
+              FX rate
+            </th>
+            <th scope="col" className="num">
+              Average price
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {pager.shown.map((trade) => (
+            <tr key={trade.row_number}>
+              <td>{trade.trade_date}</td>
+              <td>
+                <span className="instrument-name">
+                  <InstrumentIcon
+                    url={details[trade.ticker]?.icon}
+                    symbol={trade.ticker}
+                    type={details[trade.ticker]?.type}
+                  />
+                  <strong>{trade.ticker}</strong>
+                  {details[trade.ticker]?.name && (
+                    <span className="muted">{details[trade.ticker].name}</span>
+                  )}
+                </span>
+              </td>
+              <td>
+                <TypeBadge type={details[trade.ticker]?.type} />
+              </td>
+              <td>
+                <span className="chip">{trade.side === 'SELL' ? 'Sell' : 'Buy'}</span>
+              </td>
+              <td className="num">{trade.no_of_shares}</td>
+              <td className="num">{formatPrice(trade.price, trade.currency || currency)}</td>
+              <td
+                className="num"
+                title={trade.fx_rate_date ? `Rate on ${trade.fx_rate_date}` : undefined}
+              >
+                {trade.fx_rate ?? '–'}
+              </td>
+              <td className="num">{formatPrice(trade.average_price ?? trade.price, currency)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Pager page={pager.page} pages={pager.pages} onPage={pager.setPage} />
+    </>
   );
 }
 

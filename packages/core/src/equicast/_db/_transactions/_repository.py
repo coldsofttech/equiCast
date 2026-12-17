@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from equicast._db._transaction_ledger import _TransactionLedger
+from equicast._db._transactions._ledger import _TransactionLedger
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -37,8 +37,8 @@ class TransactionRepository(_TransactionLedger):
         """
         from sqlalchemy import select
 
-        from equicast._db._transaction_view import _annotate, _arrange
         from equicast._db._transactions._rows import _opening_date, _TradeOriginal, _TradeRow
+        from equicast._db._transactions._view import _annotate, _arrange
         from equicast._db.models import TransactionEditTable, TransactionTable
 
         with self._database.session() as session:

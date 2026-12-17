@@ -2,13 +2,14 @@
 
 from typing import TYPE_CHECKING, Any
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Response, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market, Sync
 from equicast_api._routers._v1._users._accounts._imports._ids import _ImportId
 from equicast_api._routers._v1._users._accounts._imports._progress import _forget, _reporter
 from equicast_api._routers._v1._users._accounts._imports._responses import _preview_response
+from equicast_api._routers._v1._users._accounts._timing import _Timings
 from equicast_api._schemas._v1 import ImportPreviewRequest, ImportPreviewResponse, ImportRemap
 from equicast_api._sessions import CurrentSession
 
@@ -42,6 +43,7 @@ def preview_import(
     session: CurrentSession,
     market: Market,
     sync: Sync,
+    response: Response,
 ) -> ImportPreviewResponse:
     """Read a file and return what it would write. Nothing is saved until commit.
 
@@ -53,6 +55,9 @@ def preview_import(
     A file you imported only in part can be previewed again: the tickers imported from it
     before are listed in `already_imported` and left out. It is refused (409) once every ticker
     in it has been imported.
+
+    The `Server-Timing` header breaks the time into `read` (parsing and finding symbols) and
+    `build`.
 
     A file of positions is refused (422) when your transaction type is per transaction. A file of
     trades is accepted in either; with average cost, `notes` says the trades are folded into one
@@ -85,17 +90,19 @@ def preview_import(
         return found.close if found and found.close > 0 else None
 
     user_id, progress_id = session.user.id, body.progress_id
+    timings = _Timings()
     sync.pause()  # the Screener waits while the file loads, and carries on right after
     try:
-        preview = session.imports.preview(
-            account_id,
-            body.source,
-            body.content.encode(),
-            find,
-            rate,
-            rate_on,
-            _reporter(user_id, progress_id) if progress_id else None,
-        )
+        with timings.measure("read"):
+            preview = session.imports.preview(
+                account_id,
+                body.source,
+                body.content.encode(),
+                find,
+                rate,
+                rate_on,
+                _reporter(user_id, progress_id) if progress_id else None,
+            )
     except UnknownAccountError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except DuplicateImportError as exc:
@@ -106,7 +113,10 @@ def preview_import(
         sync.resume()
         if progress_id:
             _forget(user_id, progress_id)
-    return _preview_response(preview)
+    with timings.measure("build"):
+        built = _preview_response(preview)
+    timings.apply(response, "preview import")
+    return built
 
 
 @_router.post(

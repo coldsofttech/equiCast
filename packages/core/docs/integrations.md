@@ -22,7 +22,7 @@ equicast/integrations/
   _reading.py    CSV and number helpers the readers share
   _generic/      the positions and trades CSV readers
   _trading212/   the Trading 212 History export reader and its action rules
-  _config/       settings read from the .integrations.toml files
+  _config/       settings read from integrations.toml
 ```
 
 - A file that is not UTF-8 or lacks a required column raises `ImportParseError` (also a
@@ -33,6 +33,6 @@ equicast/integrations/
 - Every `TradeRow` has a `dedup_key`, so the same trade in overlapping files counts once. It is the
   file's own id (`id:` for the generic CSV, `t212:` for Trading 212) or, without one, a hash of the
   trade. Changing either format would break duplicate detection for trades already imported.
-- Settings live in `_config/`: `common.integrations.toml` (broker spellings of currencies) and
-  `trading212.integrations.toml` (order types, corporate action words and column names). Each is
-  read on first use.
+- Settings live in `_config/`: `integrations.toml`: `[currency_aliases]` (broker spellings of currencies) shared by every reader,
+  and one `[<broker>.*]` section per broker, such as `[trading212.*]` (order types, corporate action
+  words and column names). It is read on first use.

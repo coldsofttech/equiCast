@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-    from equicast._db._pie_trades import _PieTrade
+    from equicast._db._pies._pie_trades import _PieTrade
 
 
 @dataclass(frozen=True)

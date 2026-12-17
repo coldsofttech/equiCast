@@ -12,10 +12,15 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 - A quick symbol search for looking many up at once.
 - Holdings are flagged as delisted when a ticker has no usable market data.
 - Market snapshots say what kind of instrument each symbol is.
+- Holdings saved without a name can be looked up and filled in afterwards.
+- Market snapshots say when their price last traded.
 
 ### Changed
 
+- Import settings now live in a single file.
+- Saving a large import no longer downloads each ticker's price history to check for delisting; tickers with a live price are cleared at once.
 - Previewing and saving an import are faster.
+- Looking up the symbols of a large import runs more requests at once, so the preview is faster.
 - Valuing holdings prices many symbols in one request instead of one request each.
 - Prices and other market data load faster: several Yahoo Finance requests run at once, and ease off if Yahoo asks to slow down.
 - Price history loads faster, with its own faster pace for the many requests a portfolio needs.

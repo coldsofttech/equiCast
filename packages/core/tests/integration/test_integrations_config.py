@@ -1,4 +1,4 @@
-"""Every value in the .integrations.toml files works through the public readers."""
+"""Every value in integrations.toml works through the public readers."""
 
 import io
 import tomllib
@@ -18,12 +18,12 @@ from equicast.integrations import (
 CONFIG = Path(equicast.integrations.__file__).parent / "_config"
 
 
-def _load(topic: str) -> dict[str, Any]:
-    return tomllib.loads((CONFIG / f"{topic}.integrations.toml").read_text(encoding="utf-8"))
+def _load() -> dict[str, Any]:
+    return tomllib.loads((CONFIG / "integrations.toml").read_text(encoding="utf-8"))
 
 
-ACTIONS = _load("trading212")["actions"]
-COLUMNS = _load("trading212")["columns"]
+ACTIONS = _load()["trading212"]["actions"]
+COLUMNS = _load()["trading212"]["columns"]
 NAMES = COLUMNS["names"]
 
 
@@ -72,7 +72,7 @@ def test_every_required_column_has_a_name() -> None:
     assert set(COLUMNS["required"]) <= set(NAMES)
 
 
-@pytest.mark.parametrize(("alias", "code"), _load("common")["currency_aliases"].items())
+@pytest.mark.parametrize(("alias", "code"), _load()["currency_aliases"].items())
 def test_every_currency_alias_is_applied(alias: str, code: str) -> None:
     text = f"ticker,no_of_shares,average_price,currency\nVOD,1,10,{alias}\n"
 

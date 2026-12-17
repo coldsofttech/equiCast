@@ -1,0 +1,45 @@
+# Settings for the file readers. [currency_aliases] is shared; each broker has its own section.
+
+# Broker spellings of a currency, written the way the market provider spells it.
+[currency_aliases]
+GBX = "GBp"
+
+# The Trading 212 History export. Action and column names are matched in lower case.
+
+[trading212.actions]
+buys = ["market buy", "limit buy", "stop buy", "stop limit buy"]
+sells = ["market sell", "limit sell", "stop sell", "stop limit sell"]
+# Words in an action that mean the share count or the instrument itself changed.
+corporate_words = [
+  "split",
+  "spin",
+  "acquisition",
+  "merger",
+  "consolidation",
+  "stock distribution",
+  "stock dividend",
+  "conversion",
+  "reorganisation",
+  "reorganization",
+]
+# Actions starting with these move cash, not shares, so they are never corporate actions.
+cash_prefixes = ["currency conversion"]
+
+[trading212.columns]
+# The time column is "Time (UTC)" in some exports and "Time" in others.
+time = ["time (utc)", "time"]
+# Besides a time column, the file must have these, named by their keys in [trading212.columns.names].
+required = ["action", "ticker", "shares", "price", "currency", "exchange_rate", "id"]
+
+[trading212.columns.names]
+action = "action"
+ticker = "ticker"
+shares = "no. of shares"
+price = "price / share"
+currency = "currency (price / share)"
+exchange_rate = "exchange rate"
+id = "id"
+isin = "isin"
+name = "name"
+stamp_duty = "stamp duty reserve tax"
+conversion_fee = "currency conversion fee"

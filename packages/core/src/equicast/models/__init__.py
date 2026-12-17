@@ -10,16 +10,16 @@ from equicast.models._exports import _EXPORTS
 if TYPE_CHECKING:
     from equicast._allocation import SectorWeight, Weight
     from equicast._db._ticker_mappings import TickerMappingRow
-    from equicast._imports._types import (
+    from equicast._isin import ResolvedIsin
+    from equicast._ticker_mapping import ImportInstrument
+    from equicast._valuation import Valuation
+    from equicast.imports._types import (
         ImportPreview,
         ImportResult,
         LedgerEntry,
         PlannedPosition,
         TradePlan,
     )
-    from equicast._isin import ResolvedIsin
-    from equicast._ticker_mapping import ImportInstrument
-    from equicast._valuation import Valuation
     from equicast.integrations import (
         AveragePriceRow,
         CorporateAction,

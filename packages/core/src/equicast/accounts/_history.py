@@ -16,7 +16,7 @@ class AccountHistory:
 
     def __init__(self, path: Path | Database | None = None) -> None:
         from equicast._db import AccountRepository, Database, HoldingRepository, PieRepository
-        from equicast._db._pie_trades import _PieTradeRepository
+        from equicast._db._pies._pie_trades import _PieTradeRepository
         from equicast.pies._history import PieHistory
 
         database = Database.of(path)
@@ -35,7 +35,7 @@ class AccountHistory:
         Raises:
             UnknownAccountError: If the user has no account with this id.
         """
-        from equicast._imports import OPENING_DATE
+        from equicast.imports import OPENING_DATE
         from equicast.pies._history import _rebase
         from equicast.pies._value_series import Step, _replay
 

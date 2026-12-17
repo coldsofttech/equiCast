@@ -1,4 +1,4 @@
-"""The values in the .integrations.toml files beside this module, each read on first use."""
+"""The values in integrations.toml beside this module, read on first use."""
 
 from __future__ import annotations
 
@@ -7,9 +7,9 @@ from typing import Any
 
 
 @cache
-def _load(topic: str) -> dict[str, Any]:
+def _load() -> dict[str, Any]:
     import tomllib
     from pathlib import Path
 
-    file = Path(__file__).parent / f"{topic}.integrations.toml"
+    file = Path(__file__).parent / "integrations.toml"
     return tomllib.loads(file.read_text(encoding="utf-8"))

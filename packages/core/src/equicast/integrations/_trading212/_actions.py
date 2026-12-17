@@ -7,7 +7,7 @@ def side(action: str) -> str | None:
     """Return ``"BUY"`` or ``"SELL"`` for a trade action, else ``None``."""
     from equicast.integrations._config import _load
 
-    actions = _load("trading212")["actions"]
+    actions = _load()["trading212"]["actions"]
     key = action.strip().lower()
     if key in actions["buys"]:
         return "BUY"
@@ -23,7 +23,7 @@ def is_corporate_action(action: str) -> bool:
     """
     from equicast.integrations._config import _load
 
-    actions = _load("trading212")["actions"]
+    actions = _load()["trading212"]["actions"]
     key = action.strip().lower()
     if key.startswith(tuple(actions["cash_prefixes"])):
         return False

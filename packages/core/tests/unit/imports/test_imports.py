@@ -5,14 +5,14 @@ from typing import NamedTuple, cast
 
 import pytest
 
-from equicast._imports import (
-    _PRESETS,
+from equicast.imports import (
     AveragePriceRow,
     ImportParseError,
     InvalidRow,
-    _plan_average_positions,
     parse_average_price_csv,
 )
+from equicast.imports._positions_plan import _plan_average_positions
+from equicast.imports._types import _PRESETS
 
 
 class Parsed(NamedTuple):

@@ -1,7 +1,8 @@
 {
   "imports": {
     "progressPollMs": 500,
-    "detailWorkers": 3
+    "detailWorkers": 3,
+    "pageSize": 25
   },
   "theme": {
     "storageKey": "equicast.theme",

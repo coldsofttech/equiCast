@@ -3,7 +3,7 @@ from __future__ import annotations
 import pytest
 
 from equicast._db import Database
-from equicast._db._isin_overrides import _IsinOverrideRepository
+from equicast._db._ticker_mappings._isin_overrides import _IsinOverrideRepository
 from equicast._db.models import IsinOverrideTable
 
 VWRL = "IE00B3RBWM25"

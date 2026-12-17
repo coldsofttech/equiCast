@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from equicast._db._pie_trades import _PieTrade
+from equicast._db._pies._pie_trades import _PieTrade
 from equicast.pies._value_series import (
     Priced,
     Step,

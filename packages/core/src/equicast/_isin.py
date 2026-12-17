@@ -82,7 +82,7 @@ class IsinStore:
         self, path: Path | Database | None = None, community: CommunityIsinList | None = None
     ) -> None:
         from equicast._db._database import Database
-        from equicast._db._isin_overrides import _IsinOverrideRepository
+        from equicast._db._ticker_mappings._isin_overrides import _IsinOverrideRepository
         from equicast.community._isin import CommunityIsinList
 
         self._overrides = _IsinOverrideRepository(Database.of(path))

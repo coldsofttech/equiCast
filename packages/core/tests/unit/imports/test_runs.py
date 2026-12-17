@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from equicast._imports._store import _ImportStore
 from equicast.errors import UnknownImportError
+from equicast.imports._store import _ImportStore
 
 
 @pytest.fixture

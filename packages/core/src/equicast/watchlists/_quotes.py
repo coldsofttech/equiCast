@@ -83,7 +83,7 @@ def _change(price: float | None, trend: Sequence[float], weeks: int) -> float | 
 
 def _since(price: float | None, currency: str, added: tuple[float, str] | None) -> float | None:
     """Return the percent change since added, if both prices are in the same currency."""
-    from equicast._imports import split_currency
+    from equicast.imports import split_currency
 
     if price is None or added is None or added[0] <= 0:
         return None
@@ -102,7 +102,7 @@ def _quote(
     added: tuple[float, str] | None,
     native: bool = False,
 ) -> WatchlistQuote:
-    from equicast._imports import split_currency
+    from equicast.imports import split_currency
     from equicast.watchlists._quote import WatchlistQuote
 
     trend = row.trend if row else ()

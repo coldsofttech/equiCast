@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from equicast._imports._store import _ImportStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
+from equicast.imports._store import _ImportStore
 from equicast.users._store._store import _UserStore
 
 CSV = (

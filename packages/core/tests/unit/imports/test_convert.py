@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from equicast._imports._convert import _ConvertPart
+from equicast.imports._convert import _ConvertPart
 from equicast.integrations import AveragePriceRow, TradeRow
 
 

@@ -39,6 +39,7 @@ def snapshot_from_quote(quote: dict[str, _typing.Any]) -> Snapshot:
         sector=str(quote.get("sector") or ""),
         industry=str(quote.get("industry") or ""),
         quote_type=str(quote.get("quoteType") or ""),
+        price_time=_number(quote.get("regularMarketTime")),
     )
 
 

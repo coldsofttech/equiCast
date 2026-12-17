@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-from equicast._config import _catalog as catalog
 from equicast.metrics import _config as config
 from equicast.metrics._config import _settings as settings
 
@@ -30,16 +29,14 @@ quarterly_payments = 4
 
 @pytest.fixture
 def reload_with(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[[str], None]]:
-    """Reload settings as if figures.core.toml held the given text, then restore the real one."""
+    """Reload settings as if metrics.toml held the given text, then restore the real one."""
 
     def reload(text: str) -> None:
         monkeypatch.setattr(Path, "read_text", lambda *_, **__: text)
-        catalog._read_toml.cache_clear()
         importlib.reload(settings)
 
     yield reload
     monkeypatch.undo()
-    catalog._read_toml.cache_clear()
     importlib.reload(settings)
 
 

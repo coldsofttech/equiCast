@@ -7,7 +7,7 @@ from equicast.integrations._trading212._parser import parse_trading212
 def _matches(present: set[str]) -> bool:
     from equicast.integrations._config import _load
 
-    columns = _load("trading212")["columns"]
+    columns = _load()["trading212"]["columns"]
     return columns["names"]["action"] in present and not present.isdisjoint(columns["time"])
 
 

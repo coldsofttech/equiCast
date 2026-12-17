@@ -76,7 +76,7 @@ def parse_trading212(file: IO[Any]) -> ParseResult:
         TradeRow,
     )
 
-    columns = _load("trading212")["columns"]
+    columns = _load()["trading212"]["columns"]
     names = columns["names"]
     reader = read(file)
     present = normalise_header(reader)

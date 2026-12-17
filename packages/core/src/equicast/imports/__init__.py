@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING
 from equicast._lazy import lazy
 
 if TYPE_CHECKING:
-    from equicast._imports._positions_plan import cost_price, split_currency
-    from equicast._imports._types import (
+    from equicast._ticker_mapping import ImportInstrument
+    from equicast.imports._positions_plan import cost_price, split_currency
+    from equicast.imports._types import (
         MAX_FILE_BYTES,
         MAX_ROWS,
         OPENING_DATE,
@@ -18,7 +19,6 @@ if TYPE_CHECKING:
         PlannedPosition,
         TradePlan,
     )
-    from equicast._ticker_mapping import ImportInstrument
     from equicast.integrations import (
         PROVIDERS,
         AveragePriceRow,
@@ -65,25 +65,25 @@ _EXPORTS: dict[str, str | tuple[str, str]] = {
     "CorporateAction": "equicast.integrations",
     "ImportInstrument": "equicast._ticker_mapping",
     "ImportParseError": "equicast.integrations",
-    "ImportPreview": "equicast._imports._types",
+    "ImportPreview": "equicast.imports._types",
     "ImportProvider": "equicast.integrations",
-    "ImportResult": "equicast._imports._types",
+    "ImportResult": "equicast.imports._types",
     "InvalidRow": "equicast.integrations",
-    "LedgerEntry": "equicast._imports._types",
-    "MAX_FILE_BYTES": "equicast._imports._types",
-    "MAX_ROWS": "equicast._imports._types",
-    "OPENING_DATE": "equicast._imports._types",
+    "LedgerEntry": "equicast.imports._types",
+    "MAX_FILE_BYTES": "equicast.imports._types",
+    "MAX_ROWS": "equicast.imports._types",
+    "OPENING_DATE": "equicast.imports._types",
     "PROVIDERS": "equicast.integrations",
     "ParseResult": "equicast.integrations",
-    "PlannedPosition": "equicast._imports._types",
-    "TradePlan": "equicast._imports._types",
+    "PlannedPosition": "equicast.imports._types",
+    "TradePlan": "equicast.imports._types",
     "TradeRow": "equicast.integrations",
-    "cost_price": "equicast._imports._positions_plan",
+    "cost_price": "equicast.imports._positions_plan",
     "detect_provider": "equicast.integrations",
     "parse_average_price_csv": "equicast.integrations",
     "parse_trades_csv": "equicast.integrations",
     "parse_trading212": "equicast.integrations",
-    "split_currency": "equicast._imports._positions_plan",
+    "split_currency": "equicast.imports._positions_plan",
 }
 
 __getattr__, __dir__ = lazy(__name__, _EXPORTS, __all__)

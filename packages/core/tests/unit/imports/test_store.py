@@ -11,9 +11,9 @@ from equicast import (
     ValidationError,
 )
 from equicast._holdings import _HoldingStore
-from equicast._imports._store import _ImportStore
 from equicast._security import _passwords as password_module
 from equicast.accounts._store import _AccountStore
+from equicast.imports._store import _ImportStore
 from equicast.users._store._store import _UserStore
 
 CSV = b"ticker,no_of_shares,average_price\nAAPL,2,100\nMSFT,1,50\nbad,x,1\n"
@@ -139,11 +139,11 @@ def test_preview_checks_source_account_and_size(
         world.imports.preview(world.alice, world.isa, "nope", CSV)
     with pytest.raises(UnknownAccountError):
         world.imports.preview(world.bob, world.isa, "average_price", CSV)
-    monkeypatch.setattr("equicast._imports._types.MAX_FILE_BYTES", 10)
+    monkeypatch.setattr("equicast.imports._types.MAX_FILE_BYTES", 10)
     with pytest.raises(ValidationError, match="MB"):
         world.imports.preview(world.alice, world.isa, "average_price", CSV)
-    monkeypatch.setattr("equicast._imports._types.MAX_FILE_BYTES", 10**6)
-    monkeypatch.setattr("equicast._imports._types.MAX_ROWS", 2)
+    monkeypatch.setattr("equicast.imports._types.MAX_FILE_BYTES", 10**6)
+    monkeypatch.setattr("equicast.imports._types.MAX_ROWS", 2)
     with pytest.raises(ValidationError, match="rows"):
         world.imports.preview(world.alice, world.isa, "average_price", CSV)
 

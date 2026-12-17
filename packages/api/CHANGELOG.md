@@ -11,9 +11,13 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - Holdings say whether they are delisted, and a committed import lists the tickers with no market data.
 - The Screener pauses while an import file loads or is saved.
 - The account list and account detail say where their time went, in a `Server-Timing` header.
+- Previewing and committing an import say where their time went, in a `Server-Timing` header.
+- Signing in gets the market data vendor ready in the background, so the first import preview is faster.
+- Committing an import looks up missing names while it checks for delisted holdings, so it is faster. A holding still without a name is filled in when its account is opened.
 
 ### Changed
 
+- Committing a large import is much faster: holdings are priced in batched requests and only unpriced ones have their history checked.
 - Account prices load far faster: many symbols are priced in one request, once for the whole account list, and the live refresh does the same.
 - An account's change since the previous close comes from live quotes, so it no longer waits on each holding's price history.
 - Opening the account list or an account starts downloading its holdings' price history in the background, so charts and the risk rating are ready sooner.

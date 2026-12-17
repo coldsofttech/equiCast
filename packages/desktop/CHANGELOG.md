@@ -11,6 +11,7 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - Importing and saving a file show progress and time left, and importing can be cancelled.
 - Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost.
 - After an import, a notice names the holdings that have no market data.
+- The import review shows long lists one page at a time, and looks up names and icons only for the rows on show, so a large file loads faster, and saving no longer waits behind those lookups.
 
 ### Changed
 

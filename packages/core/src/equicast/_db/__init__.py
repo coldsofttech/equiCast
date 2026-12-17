@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from equicast._db._accounts import AccountRepository, AccountRow
-    from equicast._db._app_settings import AppSettingsRepository
     from equicast._db._database import Database
     from equicast._db._holdings import HoldingRepository, HoldingRow
     from equicast._db._imports import ImportRepository
@@ -18,6 +17,7 @@ if TYPE_CHECKING:
     from equicast._db._transactions import TransactionRepository
     from equicast._db._users import UserRepository, UserRow
     from equicast._db.settings import SettingsRepository
+    from equicast._db.settings._app_settings import AppSettingsRepository
 
 __all__ = [
     "AccountRepository",
@@ -45,7 +45,7 @@ __all__ = [
 # Each public name is imported from its module the first time it is used.
 _EXPORTS = {
     "equicast._db._accounts": ("AccountRepository", "AccountRow"),
-    "equicast._db._app_settings": ("AppSettingsRepository",),
+    "equicast._db.settings._app_settings": ("AppSettingsRepository",),
     "equicast._db._database": ("Database",),
     "equicast._db._holdings": ("HoldingRepository", "HoldingRow"),
     "equicast._db._imports": ("ImportRepository",),

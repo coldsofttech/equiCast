@@ -1,4 +1,4 @@
-"""The shipped figures.core.toml, read through the package's public API."""
+"""The shipped metrics.toml, read through the package's public API."""
 
 import pytest
 

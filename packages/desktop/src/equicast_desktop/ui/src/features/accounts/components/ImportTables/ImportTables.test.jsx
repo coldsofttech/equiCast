@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import config from '../../../../config/config.js';
 import { HoldingTable, TradeTable } from './ImportTables.jsx';
 
 vi.mock('../../../../utils/format.js', () => ({
@@ -71,5 +72,39 @@ describe('HoldingTable', () => {
     );
     expect(first).toHaveTextContent('AAPLAppleEquity3GBP 12');
     expect(second).toHaveTextContent('XYZno type1GBP 4');
+  });
+});
+
+describe('TradeTable paging', () => {
+  const many = Array.from({ length: 60 }, (_, i) => ({
+    row_number: i + 1,
+    trade_date: '2025-04-18',
+    ticker: `T${i}`,
+    side: 'buy',
+    no_of_shares: 1,
+    price: 1,
+    currency: null,
+  }));
+
+  it('shows one page and tells the caller which tickers are on it', () => {
+    const onPage = vi.fn();
+    render(<TradeTable trades={many} label="Trades" currency="GBP" details={{}} onPage={onPage} />);
+    expect(screen.getAllByRole('row')).toHaveLength(config.imports.pageSize + 1);
+    expect(onPage).toHaveBeenLastCalledWith(
+      many.slice(0, config.imports.pageSize).map((t) => t.ticker),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(onPage).toHaveBeenLastCalledWith(
+      many.slice(config.imports.pageSize, config.imports.pageSize * 2).map((t) => t.ticker),
+    );
+  });
+
+  it('tells the caller nothing is on show once it goes away', () => {
+    const onPage = vi.fn();
+    const { unmount } = render(
+      <TradeTable trades={many} label="Trades" currency="GBP" details={{}} onPage={onPage} />,
+    );
+    unmount();
+    expect(onPage).toHaveBeenLastCalledWith([]);
   });
 });
