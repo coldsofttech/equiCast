@@ -57,7 +57,7 @@ def test_user_response_copies_every_field() -> None:
         "default_period": "1Y",
         "screener_show_all": False,
         "risk_view": "single",
-        "page_size": 25,
+        "page_size": 10,
         "holding_card_style": "normal",
     }
 

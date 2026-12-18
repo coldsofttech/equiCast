@@ -4,6 +4,7 @@
     "descriptionMaxLength": 500,
     "holdingSortKey": "equicast.holdingSort",
     "pieSortKey": "equicast.pieSort",
-    "lookupRetryMs": 1500
+    "lookupRetryMs": 1500,
+    "lookupBatchSize": 50
   }
 }

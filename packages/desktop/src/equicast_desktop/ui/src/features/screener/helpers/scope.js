@@ -105,7 +105,7 @@ export function settingsWith(user, showAll) {
     news_days: user.news_days ?? 30,
     market_provider: user.market_provider ?? 'yahoo_finance',
     live_refresh_minutes: user.live_refresh_minutes ?? 5,
-    default_period: user.default_period ?? 'MAX',
+    default_period: user.default_period ?? '1D',
     screener_show_all: showAll,
   };
 }

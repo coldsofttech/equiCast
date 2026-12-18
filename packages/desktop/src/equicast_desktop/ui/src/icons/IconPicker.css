@@ -22,12 +22,11 @@
 }
 
 .icon-picker-list {
-  position: absolute;
-  z-index: 10;
-  inset-inline: 0;
+  /* In flow, not absolute: inside a scrolling dialog an absolute list gets clipped at its edge. */
+  position: static;
   margin: 0.35rem 0 0;
   padding: 0.35rem;
-  max-height: 18rem;
+  max-height: 13rem;
   overflow-y: auto;
   list-style: none;
   background: var(--surface);

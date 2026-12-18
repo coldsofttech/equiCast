@@ -82,16 +82,6 @@ def test_entries_expire_after_their_time_to_live(
     assert world.count("history", "AAPL") == 2
 
 
-def test_market_open_is_kept_for_only_a_minute(market: Any, world: World, clock: Clock) -> None:
-    market.market_open("AAPL")
-    clock.advance(30)
-    market.market_open("AAPL")
-    assert world.count("info", "AAPL") == 1
-    clock.advance(31)
-    market.market_open("AAPL")
-    assert world.count("info", "AAPL") == 2
-
-
 def test_clear_makes_the_next_question_go_to_the_vendor(market: Any, world: World) -> None:
     market.history("AAPL")
     market.clear()

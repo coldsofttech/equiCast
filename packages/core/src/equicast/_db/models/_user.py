@@ -32,7 +32,7 @@ class UserTable(Base):
     income_tax_band: Mapped[str] = mapped_column(default="basic", server_default="basic")
     news_days: Mapped[int] = mapped_column(default=30, server_default="30")
     live_refresh_minutes: Mapped[int] = mapped_column(default=5, server_default="5")
-    default_period: Mapped[str] = mapped_column(default="MAX", server_default="MAX")
+    default_period: Mapped[str] = mapped_column(default="1D", server_default="1D")
     market_provider: Mapped[str] = mapped_column(
         default="yahoo_finance", server_default="yahoo_finance"
     )
@@ -43,5 +43,5 @@ class UserTable(Base):
     scope_growth_years: Mapped[int] = mapped_column(default=1, server_default="1")
     screener_show_all: Mapped[bool] = mapped_column(default=False, server_default="0")
     risk_view: Mapped[str] = mapped_column(default="single", server_default="single")
-    page_size: Mapped[int] = mapped_column(default=25, server_default="25")
+    page_size: Mapped[int] = mapped_column(default=10, server_default="25")
     holding_card_style: Mapped[str] = mapped_column(default="normal", server_default="normal")

@@ -10,7 +10,7 @@ from equicast.market._cache import _CACHE_VERSION, CachedProvider
 from equicast.market._models import InstrumentDetails
 from equicast.market._settings import CacheTtls
 
-from .fakes import ARTICLE, BAR, INSTRUMENT, FakeProvider
+from .fakes import INSTRUMENT, FakeProvider
 
 
 def test_ttls_defaults() -> None:
@@ -36,7 +36,7 @@ def test_ttls_are_frozen_and_overridable() -> None:
 def test_entries_use_their_ttl(
     vendor: FakeProvider, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ttls = CacheTtls(search=1, news=3, market_open=4, history=6)
+    ttls = CacheTtls(search=1)
     provider = CachedProvider(vendor, tmp_path / "c", ttls)
     seen: dict[str, float] = {}
     original = provider._cache._set
@@ -48,15 +48,9 @@ def test_entries_use_their_ttl(
     monkeypatch.setattr(provider._cache, "_set", spy)
     vendor.results.update(
         search=[INSTRUMENT],
-        news=[ARTICLE],
-        market_open=True,
-        history=[BAR],
     )
     provider.search("a")
-    provider.news("A")
-    provider.market_open("A")
-    provider.history("A")
-    assert seen == {"search": 1, "news": 3, "market_open": 4, "history": 6}
+    assert seen == {"search": 1}
     provider._cache._close()
 
 

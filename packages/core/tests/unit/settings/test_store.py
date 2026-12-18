@@ -50,7 +50,7 @@ def test_a_new_user_has_the_default_preferences(world: World) -> None:
         "average_cost",
         "UK",
     )
-    assert (user.income_tax_band, user.news_days, user.default_period) == ("basic", 30, "MAX")
+    assert (user.income_tax_band, user.news_days, user.default_period) == ("basic", 30, "1D")
     assert (user.market_provider, user.live_refresh_minutes) == ("yahoo_finance", 5)
 
 

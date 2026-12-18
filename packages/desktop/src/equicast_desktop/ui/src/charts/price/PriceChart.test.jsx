@@ -49,7 +49,7 @@ describe('PriceChart', () => {
   afterEach(() => vi.resetAllMocks());
 
   it('shows a loading state, then the chart', async () => {
-    render(<PriceChart symbol="AAA" />);
+    render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
     expect(screen.getByRole('status')).toHaveTextContent('Loading chart…');
     expect(await screen.findByRole('img', { name: 'AAA line chart, MAX' })).toBeInTheDocument();
     expect(getHistory).toHaveBeenCalledWith('AAA');
@@ -57,18 +57,18 @@ describe('PriceChart', () => {
 
   it('shows a failed call', async () => {
     vi.mocked(getHistory).mockRejectedValue(new Error('Boom'));
-    render(<PriceChart symbol="AAA" />);
+    render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Boom');
   });
 
   it('says so when there is no history', async () => {
     vi.mocked(getHistory).mockResolvedValue({ dates: [], open: [], high: [], low: [], close: [] });
-    render(<PriceChart symbol="AAA" />);
+    render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
     expect(await screen.findByText('No price history yet.')).toBeInTheDocument();
   });
 
   it('offers only the periods the history covers', async () => {
-    render(<PriceChart symbol="AAA" />);
+    render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
     await screen.findByRole('img', { name: /AAA line chart/ });
     const group = screen.getByRole('group', { name: 'Time period' });
     const names = [...group.querySelectorAll('button')].map((button) => button.textContent);
@@ -77,7 +77,7 @@ describe('PriceChart', () => {
   });
 
   it('switches period and chart type', async () => {
-    render(<PriceChart symbol="AAA" />);
+    render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
     await screen.findByRole('img', { name: /AAA line chart/ });
     await userEvent.click(screen.getByRole('button', { name: '3M' }));
     expect(screen.getByRole('button', { name: '3M' })).toHaveAttribute('aria-pressed', 'true');
@@ -94,14 +94,14 @@ describe('PriceChart', () => {
 
   describe('key events', () => {
     it('offers the toggle only for an instrument that has events', async () => {
-      render(<PriceChart symbol="AAA" />);
+      render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);
       await screen.findByRole('img', { name: /AAA line chart/ });
       expect(screen.queryByRole('button', { name: /Key events/ })).not.toBeInTheDocument();
     });
 
     it('shows the filters once switched on', async () => {
       vi.mocked(getEvents).mockResolvedValue({ events: [earnings] });
-      render(<PriceChart symbol="AAA" instrumentType="EQUITY" />);
+      render(<PriceChart symbol="AAA" instrumentType="EQUITY" defaultPeriod="MAX" />);
       const toggle = await screen.findByRole('button', { name: /Key events/ });
       expect(toggle).toHaveAttribute('aria-pressed', 'false');
       await userEvent.click(toggle);
@@ -110,7 +110,7 @@ describe('PriceChart', () => {
     });
 
     it('does not ask for events of an index', async () => {
-      render(<PriceChart symbol="^AAA" instrumentType="INDEX" />);
+      render(<PriceChart symbol="^AAA" instrumentType="INDEX" defaultPeriod="MAX" />);
       await screen.findByRole('img', { name: /\^AAA line chart/ });
       expect(getEvents).not.toHaveBeenCalled();
     });
@@ -121,7 +121,7 @@ describe('PriceChart', () => {
       vi.mocked(searchMarket).mockResolvedValue([
         { symbol: '^IDX', exchange: 'SNP', name: 'The Index', instrument_type: 'INDEX' },
       ]);
-      render(<PriceChart symbol="AAA" instrumentType={subjectType} />);
+      render(<PriceChart symbol="AAA" instrumentType={subjectType} defaultPeriod="MAX" />);
       await screen.findByRole('img', { name: /AAA line chart/ });
       await userEvent.type(
         screen.getByRole('searchbox', { name: 'Compare against a stock or ETF' }),
@@ -154,7 +154,7 @@ describe('PriceChart', () => {
       vi.mocked(searchMarket).mockResolvedValue([
         { symbol: 'BBB', exchange: 'LSE', name: 'Bee Fund', instrument_type: 'ETF' },
       ]);
-      render(<PriceChart symbol="AAA" instrumentType="ETF" />);
+      render(<PriceChart symbol="AAA" instrumentType="ETF" defaultPeriod="MAX" />);
       await screen.findByRole('img', { name: /AAA line chart/ });
       await userEvent.type(
         screen.getByRole('searchbox', { name: 'Compare against a stock or ETF' }),
@@ -185,7 +185,9 @@ describe('PriceChart', () => {
   it('has no accessibility violations', async () => {
     // Not with key events switched on: their focusable markers sit inside the chart's role="img".
     vi.mocked(getEvents).mockResolvedValue({ events: [earnings] });
-    const { container } = render(<PriceChart symbol="AAA" instrumentType="EQUITY" />);
+    const { container } = render(
+      <PriceChart symbol="AAA" instrumentType="EQUITY" defaultPeriod="MAX" />,
+    );
     await screen.findByRole('img', { name: /AAA line chart/ });
     await screen.findByRole('button', { name: /Key events/ });
     expect(await axe(container)).toHaveNoViolations();

@@ -71,7 +71,7 @@ export function AccountValueChart({ user, accountId, accountName, onSettled }) {
       compareItems={compareItems}
       loadCompare={loadCompare}
       refreshMinutes={user.live_refresh_minutes ?? 5}
-      defaultPeriod={user.default_period ?? 'MAX'}
+      defaultPeriod={user.default_period ?? '1D'}
       onSettled={onSettled}
     />
   );

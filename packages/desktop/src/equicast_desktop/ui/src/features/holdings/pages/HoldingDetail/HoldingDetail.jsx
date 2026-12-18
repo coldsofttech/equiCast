@@ -20,7 +20,7 @@ import { OwnedShares } from '../../components/OwnedShares/OwnedShares.jsx';
 import { Transactions } from '../../../../shared/components/Transactions/Transactions.jsx';
 import { NewsCard } from '../../components/NewsCard/NewsCard.jsx';
 import { StatsCard } from '../../components/StatsCard/StatsCard.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { HoldingSkeleton } from '../../components/HoldingSkeleton/HoldingSkeleton.jsx';
 import { chartAverage } from '../../utils/chartAverage.js';
 
 /**
@@ -104,7 +104,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
       </section>
     );
   }
-  if (!instrument) return <PageLoading label={`Loading ${symbol}…`} />;
+  if (!instrument) return <HoldingSkeleton label={`Loading ${symbol}…`} />;
 
   return (
     <section className="profile" aria-labelledby="holding-title">
@@ -142,7 +142,7 @@ export function HoldingDetail({ user, balancesHidden = false }) {
         averagePrice={chartAverage(owned, live?.currency)}
         currency={live?.currency}
         refreshMinutes={user?.live_refresh_minutes ?? 5}
-        defaultPeriod={user?.default_period ?? 'MAX'}
+        defaultPeriod={user?.default_period ?? '1D'}
         onSettled={onChartSettled}
       />
       <NewsCard symbol={instrument.symbol} days={user?.news_days ?? 30} />

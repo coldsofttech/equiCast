@@ -16,7 +16,7 @@ class UserResponse(BaseModel):
     news_days: int = 30
     market_provider: str = "yahoo_finance"
     live_refresh_minutes: int = 5
-    default_period: str = "MAX"
+    default_period: str = "1D"
     screener_show_all: bool = Field(
         default=False,
         description="Whether the Screener also lists securities outside the scope.",
@@ -24,7 +24,7 @@ class UserResponse(BaseModel):
     risk_view: str = Field(
         default="single", description="How the risk of a pie or account is shown."
     )
-    page_size: int = Field(default=25, description="How many rows a list shows per page.")
+    page_size: int = Field(default=10, description="How many rows a list shows per page.")
     holding_card_style: str = Field(
         default="normal", description="How holding and pie cards are shown: normal or slim."
     )

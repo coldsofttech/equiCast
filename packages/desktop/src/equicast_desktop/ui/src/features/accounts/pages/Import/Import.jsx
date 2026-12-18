@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { ImportCard } from '../../../settings/components/ImportCard/ImportCard.jsx';
 import { TickerMappingsCard } from '../../../settings/components/TickerMappingsCard/TickerMappingsCard.jsx';
 import { ImportTransactions } from '../../components/ImportTransactions/ImportTransactions.jsx';
@@ -13,13 +14,17 @@ const TABS = /** @type {const} */ (['import', 'transactions']);
  */
 export function Import({ user }) {
   const [tab, setTab] = useState(/** @type {'import' | 'transactions'} */ ('import'));
+  const headingRef = useRef(null);
   return (
     <section className="profile" aria-labelledby="import-page-title">
-      <h2 id="import-page-title" className="eyebrow">
-        Import
-      </h2>
-      <h1 className="page-title">Import your positions</h1>
-      <p className="muted">Bring your current holdings into an account from a CSV file.</p>
+      <CompactBar headingRef={headingRef} name="Import positions" />
+      <div ref={headingRef}>
+        <h2 id="import-page-title" className="eyebrow">
+          Import
+        </h2>
+        <h1 className="page-title">Import your positions</h1>
+        <p className="muted">Bring your current holdings into an account from a CSV file.</p>
+      </div>
       <div className="login-tabs" role="tablist" aria-label="Import">
         {TABS.map((name) => (
           <button
@@ -35,9 +40,7 @@ export function Import({ user }) {
       </div>
       {tab === 'import' ? (
         <>
-          <div className="settings-pair">
-            <ImportCard />
-          </div>
+          <ImportCard />
           <TickerMappingsCard />
         </>
       ) : (

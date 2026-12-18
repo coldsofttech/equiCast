@@ -14,3 +14,7 @@ export const setMarketSyncRefreshMinutes = (minutes) =>
 /** @param {number} threads How many requests to the data vendor run at once; 0 is one after another. */
 export const setMarketSyncThreads = (threads) =>
   request('/market/sync/threads', { method: 'PUT', body: JSON.stringify({ threads }) });
+
+/** Tells the sync a search is open, so it makes way for it for a few seconds. */
+export const holdMarketSyncForSearch = () =>
+  request('/market/sync/search-active', { method: 'POST' });

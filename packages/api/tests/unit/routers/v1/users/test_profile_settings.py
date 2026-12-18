@@ -64,7 +64,7 @@ def test_settings_have_defaults_for_the_market_part(
     assert (body["news_days"], body["live_refresh_minutes"], body["default_period"]) == (
         30,
         5,
-        "MAX",
+        "1D",
     )
 
 

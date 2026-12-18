@@ -1,22 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
-import { getInstrument, getStats } from '../../../api/instruments/instruments.js';
+import { getInstruments, getStats } from '../../../api/instruments/instruments.js';
 import { useInstrumentDetails } from './useInstrumentDetails.js';
 
 vi.mock('../../../api/instruments/instruments.js', () => ({
-  getInstrument: vi.fn(),
+  getInstruments: vi.fn(),
   getStats: vi.fn(),
 }));
 
 beforeEach(() => {
-  vi.mocked(getInstrument).mockReset();
+  vi.mocked(getInstruments).mockReset();
   vi.mocked(getStats).mockReset();
-  vi.mocked(getInstrument).mockImplementation(
-    async (ticker) =>
+  vi.mocked(getInstruments).mockImplementation(
+    async (tickers) =>
       /** @type {any} */ ({
-        name: `${ticker} Inc`,
-        quote_type: 'EQUITY',
-        icon_url: `${ticker}.png`,
+        instruments: tickers.map((ticker) => ({
+          symbol: ticker,
+          name: `${ticker} Inc`,
+          quote_type: 'EQUITY',
+          icon_url: `${ticker}.png`,
+        })),
       }),
   );
   vi.mocked(getStats).mockResolvedValue(/** @type {any} */ ({ currency: 'USD' }));
@@ -39,12 +42,12 @@ describe('useInstrumentDetails', () => {
     // StrictMode runs the effect twice, so compare with a list that names the ticker once.
     const single = renderHook(() => useInstrumentDetails(['AAPL']));
     await waitFor(() => expect(single.result.current.AAPL?.currency).toBe('USD'));
-    const expected = vi.mocked(getInstrument).mock.calls.length;
+    const expected = vi.mocked(getInstruments).mock.calls.length;
     single.unmount();
-    vi.mocked(getInstrument).mockClear();
+    vi.mocked(getInstruments).mockClear();
     const { result } = renderHook(() => useInstrumentDetails(['AAPL', 'AAPL']));
     await waitFor(() => expect(result.current.AAPL?.currency).toBe('USD'));
-    expect(getInstrument).toHaveBeenCalledTimes(expected);
+    expect(getInstruments).toHaveBeenCalledTimes(expected);
   });
 
   it('leaves out the currency when figures are not wanted', async () => {
@@ -55,15 +58,24 @@ describe('useInstrumentDetails', () => {
   });
 
   it('keeps a ticker that cannot be found bare', async () => {
-    vi.mocked(getInstrument).mockRejectedValue(new Error('unknown'));
+    vi.mocked(getInstruments).mockRejectedValue(new Error('unknown'));
     vi.mocked(getStats).mockRejectedValue(new Error('unknown'));
     const { result } = renderHook(() => useInstrumentDetails(['ZZZ']));
-    await waitFor(() => expect(getInstrument).toHaveBeenCalled());
+    await waitFor(() => expect(getInstruments).toHaveBeenCalled());
     expect(result.current.ZZZ ?? { name: '' }).toMatchObject({ name: '' });
+  });
+
+  it('looks several tickers up in one call', async () => {
+    const { result } = renderHook(() => useInstrumentDetails(['AAPL', 'MSFT', 'AMD']));
+    await waitFor(() => expect(result.current.AMD?.currency).toBe('USD'));
+    // StrictMode runs the effect twice, but never one call a ticker.
+    for (const [asked] of vi.mocked(getInstruments).mock.calls) {
+      expect(asked).toEqual(['AAPL', 'AMD', 'MSFT']);
+    }
   });
 
   it('does nothing without tickers', () => {
     renderHook(() => useInstrumentDetails([]));
-    expect(getInstrument).not.toHaveBeenCalled();
+    expect(getInstruments).not.toHaveBeenCalled();
   });
 });

@@ -146,6 +146,17 @@ class _IconTable(_Base):
     expires_at: Mapped[float] = mapped_column(Float)
 
 
+class _NewsImageTable(_Base):
+    """A news thumbnail kept by a hash of its address, so a site is asked for it once."""
+
+    __tablename__ = "news_images"
+
+    key: Mapped[str] = mapped_column(String, primary_key=True)
+    content_type: Mapped[str] = mapped_column(String)
+    image: Mapped[bytes] = mapped_column(LargeBinary)
+    fetched_at: Mapped[str] = mapped_column(String, index=True)
+
+
 class _FundHoldingsTable(_Base):
     """What an ETF or fund holds, kept so sector allocation can look through it."""
 

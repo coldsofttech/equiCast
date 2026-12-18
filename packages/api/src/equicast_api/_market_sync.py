@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from equicast.market import FundHoldings, MarketSync, Quote
+    from equicast.market import FundHoldings, IntradaySeries, MarketSync, Quote
 
 
 def _symbols() -> list[str]:
@@ -81,6 +81,41 @@ def stored_closes(
     the result is empty.
     """
     return _safe(lambda sync: sync.closes(symbols, interval), {}, _READ_FAILED)
+
+
+def history_pending(symbols: list[str]) -> set[str]:
+    """Return the symbols, in upper case, whose full daily history is still downloading."""
+    return _safe(lambda sync: sync.history_pending(symbols), set(), _READ_FAILED)
+
+
+def stored_intraday(symbol: str, interval: str = "1h") -> IntradaySeries | None:
+    """Return the intraday bars and trading session stored in the market database, oldest first.
+
+    Nothing is fetched: a symbol with no bars is queued for the background sync and gives ``None``,
+    as does a database that cannot be read, so the caller can fall back on the vendor.
+    """
+    return _safe(lambda sync: sync.intraday(symbol, interval), None, _READ_FAILED)
+
+
+def stored_news_image(url: str) -> tuple[bytes, str] | None:
+    """Return a news thumbnail kept in the market database and its content type, or ``None``.
+
+    Nothing is fetched. If the database cannot be read the result is ``None``, so the caller asks
+    the site.
+    """
+    return _safe(lambda sync: sync.news_image(url), None, _READ_FAILED)
+
+
+def keep_news_image(url: str, image: bytes, content_type: str) -> None:
+    """Keep a thumbnail just fetched from its site, so it is not fetched again.
+
+    The market data is an extra, so a failure here never fails the request that asked.
+    """
+    return _safe(
+        lambda sync: sync.keep_news_image(url, image, content_type),
+        None,
+        "cannot keep the news image",
+    )
 
 
 def stored_cagr(symbol: str) -> dict[int, float | None] | None:

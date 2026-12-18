@@ -25,6 +25,7 @@ def _intervals(price_minutes: int | None = None) -> dict[str, timedelta]:
     s = _settings()
     return {
         "price": timedelta(minutes=price_minutes or s["price_fresh_minutes"]),
+        "market_state": timedelta(minutes=price_minutes or s["price_fresh_minutes"]),
         "bars_recent": timedelta(days=1),
         "intraday_5m": timedelta(minutes=s["intraday_5m_minutes"]),
         "intraday_1h": timedelta(minutes=s["intraday_1h_minutes"]),

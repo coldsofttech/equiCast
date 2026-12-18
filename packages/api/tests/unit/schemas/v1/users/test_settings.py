@@ -27,7 +27,7 @@ def test_settings_have_defaults_for_the_market_part() -> None:
         30,
         "yahoo_finance",
         5,
-        "MAX",
+        "1D",
     )
 
 

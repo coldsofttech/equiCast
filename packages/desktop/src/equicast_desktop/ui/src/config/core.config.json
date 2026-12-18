@@ -1,8 +1,9 @@
 {
   "imports": {
-    "progressPollMs": 500,
+    "progressPollMs": 1000,
     "detailWorkers": 3,
-    "pageSize": 25,
+    "detailBatchSize": 10,
+    "pageSize": 10,
     "pageSizes": [5, 10, 25, 50, 100],
     "shareDecimals": 8,
     "fxDecimals": 8
@@ -34,6 +35,7 @@
   "polling": {
     "screenerStatusMs": 2000,
     "marketSyncStatusMs": 2000,
+    "searchHoldMs": 5000,
     "liveQuoteMs": 15000,
     "pricesRetryMs": 3000,
     "pricesMaxRetries": 10,
@@ -41,6 +43,7 @@
     "seriesMaxRetries": 60,
     "infoMaxRetries": 3,
     "accountRefreshMs": 60000,
+    "syncRefreshMs": 8000,
     "accountRefreshIdleMs": 2000
   },
   "lazyLoad": {

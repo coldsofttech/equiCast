@@ -2,10 +2,11 @@ import './Spotlight.css';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useKeyDown } from '../../../hooks/useKeyDown.js';
+import { useSearchHold } from '../../../hooks/useSearchHold.js';
 
 /**
  * A search box floating over a blurred page. Closes on Escape or a click outside it, and gives
- * focus back to whatever opened it.
+ * focus back to whatever opened it. While open, the market sync makes way for the search.
  * @param {object} props
  * @param {boolean} props.open
  * @param {string} props.label
@@ -16,6 +17,7 @@ export function Spotlight({ open, label, onClose, children }) {
   const panelRef = useRef(/** @type {HTMLDivElement | null} */ (null));
 
   useKeyDown('Escape', onClose, open);
+  useSearchHold(open);
 
   useEffect(() => {
     if (!open) return undefined;

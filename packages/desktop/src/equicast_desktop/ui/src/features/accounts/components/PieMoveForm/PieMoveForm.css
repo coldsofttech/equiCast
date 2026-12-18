@@ -36,7 +36,9 @@
   flex-wrap: nowrap;
 }
 
+/* Icon, ticker and type everywhere; the company name only on wider screens. */
 .pie-move-picker .instrument-name > .muted {
+  display: none;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -48,6 +50,12 @@
 .pie-move-held {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .pie-move-picker .instrument-name > .muted {
+    display: block;
+  }
 }
 
 .pie-move-none {

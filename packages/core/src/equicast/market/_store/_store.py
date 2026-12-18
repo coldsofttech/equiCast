@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from equicast.market._store._allocation import _Allocation
 from equicast.market._store._bars import _Bars
 from equicast.market._store._icons import _IconSites
+from equicast.market._store._news_images import _NewsImages
 from equicast.market._store._state import _now, _SyncState
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ class _StoredPrice:
     as_of: str
 
 
-class _MarketStore(_Bars, _Allocation, _IconSites, _SyncState):
+class _MarketStore(_Bars, _Allocation, _IconSites, _NewsImages, _SyncState):
     """Reads and writes of one :class:`_MarketDatabase`; every call opens its own session."""
 
     def _prices(self, symbols: Iterable[str]) -> dict[str, _StoredPrice]:

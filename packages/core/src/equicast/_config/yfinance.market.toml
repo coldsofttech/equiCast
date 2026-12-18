@@ -22,6 +22,7 @@ ramp_up_after = 20
 history_max_concurrent = 8
 history_min_interval_seconds = 0.1
 max_retries = 3
+failure_memory_seconds = 900
 base_delay_seconds = 1.0
 max_delay_seconds = 15.0
 isin_length = 12

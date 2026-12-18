@@ -33,6 +33,21 @@ class _Allocation:
                 found.update({r.symbol: (r.sector, r.industry) for r in session.execute(query)})
         return found
 
+    def _exchanges(self, symbols: Iterable[str]) -> dict[str, str]:
+        """Return the stored exchange of each symbol that has one."""
+        from sqlalchemy import select
+
+        from equicast.market._db._models import _InstrumentTable as T
+
+        wanted, found = list(symbols), {}
+        with self._database.session() as session:
+            for start in range(0, len(wanted), _CHUNK):
+                query = select(T.symbol, T.exchange).where(
+                    T.symbol.in_(wanted[start : start + _CHUNK]), T.exchange != ""
+                )
+                found.update({r.symbol: r.exchange for r in session.execute(query)})
+        return found
+
     def _documents(self, dataset: str, symbols: list[str]) -> dict[str, Any]:
         """Return the stored JSON of a dataset for each of the symbols that has it."""
         import json

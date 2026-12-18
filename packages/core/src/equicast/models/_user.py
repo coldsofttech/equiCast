@@ -21,9 +21,9 @@ class User:
     income_tax_band: str = "basic"
     news_days: int = 30
     live_refresh_minutes: int = 5
-    default_period: str = "MAX"
+    default_period: str = "1D"
     market_provider: str = "yahoo_finance"
     screener_show_all: bool = False
     risk_view: str = "single"
-    page_size: int = 25
+    page_size: int = 10
     holding_card_style: str = "normal"

@@ -159,3 +159,26 @@ def test_only_delete_resets_the_cache(client: TestClient) -> None:
 def test_the_router_has_the_market_prefix_and_tag() -> None:
     assert module.router.prefix == "/market"
     assert module.router.tags == ["market"]
+
+
+def test_a_stored_news_image_is_returned_without_asking_the_site(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from equicast_api import _market_sync
+
+    monkeypatch.setattr(_market_sync, "stored_news_image", lambda url: (b"kept", "image/png"))
+    monkeypatch.setattr(module, "fetch_news_image", lambda url: pytest.fail("asked the site"))
+    response = client.get(f"{PUBLIC}/news-image", params={"url": "https://s.yimg.com/a.jpg"})
+    assert (response.content, response.headers["content-type"]) == (b"kept", "image/png")
+
+
+def test_a_fetched_news_image_is_kept_for_next_time(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from equicast_api import _market_sync
+
+    kept: list[tuple[str, bytes, str]] = []
+    monkeypatch.setattr(module, "fetch_news_image", lambda url: (b"jpegdata", "image/jpeg"))
+    monkeypatch.setattr(_market_sync, "keep_news_image", lambda *args: kept.append(args))
+    client.get(f"{PUBLIC}/news-image", params={"url": "https://s.yimg.com/a.jpg"})
+    assert kept == [("https://s.yimg.com/a.jpg", b"jpegdata", "image/jpeg")]

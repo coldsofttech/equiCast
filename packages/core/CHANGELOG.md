@@ -6,18 +6,22 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Added
 
+- A market database shared by all users, kept up to date in the background for held and watched symbols, and readable without waiting on the data vendor.
 - A page size setting (5, 10, 25, 50 or 100 rows) and a holding card style setting (normal or slim) for each user.
-- A market database shared by all users, kept up to date in the background for held and watched symbols.
-- Stored market data can be read without waiting on the data vendor.
-- Progress reporting while import previews and saves run.
+- News thumbnails are kept once fetched, up to 1000 for 30 days.
+- The market sync makes way for an open search and keeps each market's open or closed state up to date.
 - Holdings are flagged as delisted when a ticker has no usable market data.
-- Market cap bands now fill in, using exchange rates and each instrument's market cap.
+- Market cap bands now fill in.
 - The Screener refresh can be paused and resumed.
 - A pie's holdings for a whole account, and a goal's progress, can be read in one go.
 - A quick search for looking up many symbols at once.
+- Progress reporting while import previews and saves run.
 
 ### Changed
 
+- New users start with the 1D price period and 10 rows per page.
+- Price history, news, events, dividends, fund holdings and market open state come from stored data first, and from the vendor only when nothing is stored.
+- A symbol Yahoo Finance cannot find is not asked about again for 15 minutes.
 - Market data updates, imports, holdings and price history are faster, and new or imported holdings update first.
 - Imports read European-style numbers such as `1.234,56` and negatives in brackets, and refuse ambiguous ones like `1,234`.
 - Saving to the local databases is all-or-nothing, so a failed save leaves nothing behind.
@@ -26,6 +30,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 ### Fixed
 
+- A busy market database no longer fails a page that had to fetch data.
 - Moving a holding into or out of a pie now moves its real trades instead of adding a made-up opening row.
 - An import keeps the ISIN of each matched instrument, and holdings saved without a name can be filled in afterwards.
 - Price history that ended long ago, as a delisted symbol's does, is no longer cached.

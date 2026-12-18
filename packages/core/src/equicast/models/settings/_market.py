@@ -24,7 +24,7 @@ class MarketSettings:
 
     market_provider: str = "yahoo_finance"
     news_days: int = 30
-    default_period: str = "MAX"
+    default_period: str = "1D"
     live_refresh_minutes: int = 5
     screener_show_all: bool | None = None
     risk_view: str | None = None

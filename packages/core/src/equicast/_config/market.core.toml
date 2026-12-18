@@ -128,6 +128,7 @@ news_minutes = 60
 failure_base_minutes = 15      # wait after a symbol's first failure; doubles each time
 failure_max_hours = 24
 rate_limit_wait_seconds = 60   # pause after the vendor refuses requests, before carrying on
+search_hold_seconds = 10        # how long one search signal keeps the sync out of a search's way
 default_threads = 0
 
 [sync.worker_cap]              # most fetches of a dataset at once, however many threads are set

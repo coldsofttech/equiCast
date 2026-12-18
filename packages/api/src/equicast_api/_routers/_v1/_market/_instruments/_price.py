@@ -1,11 +1,12 @@
 """Market status and prices: live, daily and intraday."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from equicast.market import Provider
 from fastapi import APIRouter, HTTPException, Query, status
 
+from equicast_api import _market_sync
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Guid, Live, Market, live_key
 from equicast_api._routers._v1._market._market_errors import market_errors
 from equicast_api._routers._v1._market._params import ProviderHeader, Symbol
@@ -35,6 +36,15 @@ def get_instrument_market_status(
     return MarketStatusResponse(open=is_open)
 
 
+def _updated(as_of: str) -> datetime | None:
+    """Return when a stored price was reported, in UTC, or ``None`` if it is not a time."""
+    try:
+        when = datetime.fromisoformat(as_of)
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=UTC)
+
+
 @router.get(
     "/{symbol}/live",
     summary="Get an instrument's live price",
@@ -49,17 +59,20 @@ def get_instrument_live_price(
     ] = 5,
     x_market_provider: ProviderHeader = Provider.YAHOO_FINANCE,
 ) -> LiveQuoteResponse:
-    """Return the latest price a background thread has stored, and keep refreshing it.
+    """Return the latest price in the market database, kept up to date by its background sync.
 
-    The first call starts watching the symbol, so the price is null until the first refresh
-    lands. The request never waits on the vendor. A symbol nobody asks about for 15 minutes is
-    dropped.
+    Only a symbol with no stored price yet is watched and fetched from the vendor once, so the
+    price is null until that first refresh lands. The request never waits on the vendor.
     """
     if not symbol.strip():
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, detail="symbol must not be empty"
         )
-    quote, updated = live.watch(live_key(guid, x_market_provider), symbol, refresh_minutes)
+    stored = _market_sync.stored_quotes([symbol]).get(symbol.upper())
+    if stored is None:
+        quote, updated = live.watch(live_key(guid, x_market_provider), symbol, refresh_minutes)
+    else:
+        quote, updated = stored[0], _updated(stored[1])
     if quote is None:
         return LiveQuoteResponse(
             price=None, previous_close=None, change_percent=None, updated=updated
@@ -156,9 +169,15 @@ def get_instrument_intraday(
         Query(description="Bar size: hourly for six months, or five-minute for 60 days."),
     ] = "1h",
 ) -> IntradayResponse:
-    """Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first."""
-    with market_errors():
-        series = market.intraday(symbol, interval)
+    """Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first.
+
+    The bars come from the market database. Only a symbol with none stored yet is fetched from the
+    vendor, and it is queued so that the background sync keeps it from then on.
+    """
+    series = _market_sync.stored_intraday(symbol, interval)
+    if series is None:
+        with market_errors():
+            series = market.intraday(symbol, interval)
     return IntradayResponse(
         times=[bar.time.isoformat() for bar in series.bars],
         open=[bar.open for bar in series.bars],

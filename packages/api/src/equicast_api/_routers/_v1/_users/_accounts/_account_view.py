@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 from fastapi import status
 
+from equicast_api._routers._v1._users._accounts._unpriced import unpriced_count
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -105,7 +107,7 @@ def _response(
             "profit_pct": total.profit_pct,
             "holdings_count": len(held) + len(pie_items),
             "pies_count": len(pie_list),
-            "unpriced_count": sum(v.price is None for v in values),
+            "unpriced_count": unpriced_count(held, values),
         }
     return AccountResponse(
         id=account.id,

@@ -28,3 +28,43 @@ it('cancels a running read when the route changes', async () => {
   );
   expect(await read).toBe('AbortError');
 });
+
+it('cancels a running read as soon as the address changes, before the route commits', async () => {
+  window.location.hash = '#/account';
+  const read = scheduleRead(
+    (signal) =>
+      new Promise((_, reject) =>
+        signal.addEventListener('abort', () => reject(new DOMException('', 'AbortError'))),
+      ),
+  ).catch((err) => err.name);
+  render(
+    <MemoryRouter>
+      <CancelOnLeave />
+    </MemoryRouter>,
+  );
+  window.location.hash = '#/holdings/AMD';
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  expect(await read).toBe('AbortError');
+});
+
+it('keeps a read of the page that already opened when its address change is reported late', async () => {
+  window.location.hash = '#/account';
+  let aborted = false;
+  render(
+    <MemoryRouter initialEntries={['/dashboard']}>
+      <CancelOnLeave />
+    </MemoryRouter>,
+  );
+  // Started after mounting: StrictMode's extra mount cleanup would otherwise cancel it.
+  const read = scheduleRead(
+    (signal) =>
+      new Promise((resolve) => {
+        signal.addEventListener('abort', () => (aborted = true));
+        setTimeout(() => resolve('done'), 10);
+      }),
+  );
+  window.location.hash = '#/dashboard';
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  expect(await read).toBe('done');
+  expect(aborted).toBe(false);
+});

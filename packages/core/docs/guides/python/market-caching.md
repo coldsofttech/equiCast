@@ -22,6 +22,11 @@ is in the general `cache` table. An icon is kept once per domain, so every symbo
 website) on that domain shares it. If the vendor cannot be reached when one of these has expired,
 the older answer is used instead of failing; for an icon the next refresh is then a day away.
 
+Price history, news, events, dividends, fund holdings and whether a market is open are read from
+what the background sync has stored, and asked of the vendor only when nothing is stored yet. A busy
+database never fails a call: the answer is returned and stored on a later pass. News thumbnails are
+kept too, up to 1000 for 30 days.
+
 The background sync fetches each symbol's details, profile and icon along with its prices, so a
 holding's name, sector and logo are ready before they are asked for.
 
@@ -69,7 +74,8 @@ provider = create_provider(
 ## Request pacing
 
 Yahoo Finance requests go out one at a time, at least a second apart. A failed request is tried
-again up to three times, waiting longer each time, before a `MarketDataError` reaches you. If the
+again up to three times, waiting longer each time, before a `MarketDataError` reaches you. A symbol
+Yahoo Finance cannot find is not asked about again for 15 minutes. If the
 vendor asks you to slow down, you get a `RateLimitError` instead.
 
 `website`, `fund_facts` and `recent_history` are meant to be run many at a time, so they don't wait
@@ -85,7 +91,7 @@ The defaults live in `config/vendor.market.toml` and `config/yfinance.market.tom
 | `[yfinance]` | (in `yfinance.market.toml`) Pause between requests, retries and delays, how many news items to ask for, the quote fields |
 | `[cache]` | Size from which stored values are compressed, and the compression level |
 | `[icons]` | Icon source and the largest icon accepted |
-| `[images]` | The largest news image accepted |
+| `[images]` | The largest news image accepted, and how many are kept and for how long |
 | `[hosts]` | Image hosts trusted from the start, and where learned ones are saved |
 | `[cache_ttl_seconds]` | How long each kind of answer is kept |
 

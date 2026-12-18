@@ -26,7 +26,9 @@ describe('usePieToday', () => {
       initialProps: { tick: 0 },
     });
     await waitFor(() => expect(result.current).not.toBeNull());
-    rerender({ tick: 1 });
+    // StrictMode asks twice on mount, so count from what mounting did.
     await waitFor(() => expect(getPieToday).toHaveBeenCalledTimes(2));
+    rerender({ tick: 1 });
+    await waitFor(() => expect(getPieToday).toHaveBeenCalledTimes(3));
   });
 });

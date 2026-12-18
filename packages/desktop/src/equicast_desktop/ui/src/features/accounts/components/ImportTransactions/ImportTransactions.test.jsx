@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as api from '../../../../api/accounts/index.js';
 import { ImportTransactions } from './ImportTransactions.jsx';
+import { defaultPageSize } from '../../../../utils/pageSize.js';
 
 vi.mock('../../../../api/accounts/index.js', () => ({
   listAccounts: vi.fn(),
@@ -55,7 +56,8 @@ describe('ImportTransactions', () => {
     show();
     expect(await screen.findByRole('link', { name: 'ISA' })).toHaveAttribute('href', '/accounts/1');
     expect(screen.getByText('GBP 100')).toBeInTheDocument();
-    expect(screen.getByText('5')).toBeInTheDocument();
+    const row = screen.getByRole('link', { name: 'ISA' }).closest('tr');
+    expect(within(/** @type {HTMLElement} */ (row)).getByText('5')).toBeInTheDocument();
   });
 
   it('asks the API for the newest first, a page at a time', async () => {
@@ -64,7 +66,7 @@ describe('ImportTransactions', () => {
     expect(api.listImportRuns).toHaveBeenCalledWith({
       sort: 'created_at',
       descending: true,
-      limit: 25,
+      limit: defaultPageSize(),
       offset: 0,
     });
   });
@@ -113,13 +115,17 @@ describe('ImportTransactions', () => {
   });
 
   it('pages through many imports', async () => {
-    vi.mocked(api.listImportRuns).mockResolvedValue(/** @type {any} */ (runs(60)));
+    vi.mocked(api.listImportRuns).mockResolvedValue(
+      /** @type {any} */ (runs(6 * defaultPageSize())),
+    );
     show();
-    expect(await screen.findByText('Page 1 of 3')).toBeInTheDocument();
+    expect(await screen.findByText('Page 1 of 6')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument();
-    expect(api.listImportRuns).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 25 }));
+    expect(await screen.findByText('Page 2 of 6')).toBeInTheDocument();
+    expect(api.listImportRuns).toHaveBeenLastCalledWith(
+      expect.objectContaining({ offset: defaultPageSize() }),
+    );
   });
 
   it('sorts by a column and starts again from the first page', async () => {

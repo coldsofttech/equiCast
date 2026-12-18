@@ -30,6 +30,7 @@ _EXPORTS = {
         "FundSectorWeightResponse",
     ),
     "equicast_api._schemas._v1._market._instruments._instrument": (
+        "InstrumentBatchResponse",
         "InstrumentDetailsResponse",
         "OfficerResponse",
         "ProfileResponse",

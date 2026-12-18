@@ -3772,6 +3772,23 @@
         "title": "IndustrySectionResponse",
         "type": "object"
       },
+      "InstrumentBatchResponse": {
+        "properties": {
+          "instruments": {
+            "description": "The instruments found, in the order asked. A symbol with no match is left out.",
+            "items": {
+              "$ref": "#/components/schemas/InstrumentDetailsResponse"
+            },
+            "title": "Instruments",
+            "type": "array"
+          }
+        },
+        "required": [
+          "instruments"
+        ],
+        "title": "InstrumentBatchResponse",
+        "type": "object"
+      },
       "InstrumentDetailsResponse": {
         "properties": {
           "exchange": {
@@ -7788,7 +7805,7 @@
             "type": "string"
           },
           "default_period": {
-            "default": "MAX",
+            "default": "1D",
             "description": "The period a price chart opens on.",
             "enum": [
               "1D",
@@ -8851,7 +8868,7 @@
             "type": "string"
           },
           "default_period": {
-            "default": "MAX",
+            "default": "1D",
             "title": "Default Period",
             "type": "string"
           },
@@ -8896,7 +8913,7 @@
             "type": "integer"
           },
           "page_size": {
-            "default": 25,
+            "default": 10,
             "description": "How many rows a list shows per page.",
             "title": "Page Size",
             "type": "integer"
@@ -10187,7 +10204,7 @@
     },
     "/api/v1/market/news-image": {
       "get": {
-        "description": "Return a news thumbnail, fetched here so the app never loads it from another site.",
+        "description": "Return a news thumbnail, kept in the market database once it is fetched from its site.\n\nThe app never loads the picture from another site itself.",
         "operationId": "get_news_image_api_v1_market_news_image_get",
         "parameters": [
           {
@@ -15710,6 +15727,68 @@
         ]
       }
     },
+    "/api/v1/users/me/market/instruments": {
+      "get": {
+        "description": "Return the details of several instruments in one call, in the order asked.\n\nA symbol with no match, or that the vendor cannot answer for, is left out, so one bad symbol\nnever costs the rest. Use it instead of one call per holding.",
+        "operationId": "get_instruments_api_v1_users_me_market_instruments_get",
+        "parameters": [
+          {
+            "description": "Up to 100 tickers, separated by commas.",
+            "in": "query",
+            "name": "symbols",
+            "required": true,
+            "schema": {
+              "description": "Up to 100 tickers, separated by commas.",
+              "examples": [
+                "AAPL,MSFT"
+              ],
+              "maxLength": 2100,
+              "title": "Symbols",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The market data provider the signed-in user chose.",
+            "in": "header",
+            "name": "x-market-provider",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Provider",
+              "default": "yahoo_finance",
+              "description": "The market data provider the signed-in user chose."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentBatchResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Invalid search."
+          },
+          "502": {
+            "description": "The market data vendor could not be reached."
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get several instruments",
+        "tags": [
+          "v1",
+          "market"
+        ]
+      }
+    },
     "/api/v1/users/me/market/instruments/{symbol}": {
       "get": {
         "description": "Return the details of one instrument, such as its exchange, ISIN and tax domicile.",
@@ -16226,7 +16305,7 @@
     },
     "/api/v1/users/me/market/instruments/{symbol}/intraday": {
       "get": {
-        "description": "Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first.",
+        "description": "Return the last six months of hourly prices, or 60 days of five-minute ones, oldest first.\n\nThe bars come from the market database. Only a symbol with none stored yet is fetched from the\nvendor, and it is queued so that the background sync keeps it from then on.",
         "operationId": "get_instrument_intraday_api_v1_users_me_market_instruments__symbol__intraday_get",
         "parameters": [
           {
@@ -16304,7 +16383,7 @@
     },
     "/api/v1/users/me/market/instruments/{symbol}/live": {
       "get": {
-        "description": "Return the latest price a background thread has stored, and keep refreshing it.\n\nThe first call starts watching the symbol, so the price is null until the first refresh\nlands. The request never waits on the vendor. A symbol nobody asks about for 15 minutes is\ndropped.",
+        "description": "Return the latest price in the market database, kept up to date by its background sync.\n\nOnly a symbol with no stored price yet is watched and fetched from the vendor once, so the\nprice is null until that first refresh lands. The request never waits on the vendor.",
         "operationId": "get_instrument_live_price_api_v1_users_me_market_instruments__symbol__live_get",
         "parameters": [
           {

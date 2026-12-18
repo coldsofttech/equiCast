@@ -5,7 +5,10 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
+from equicast.market._sync._news_images import _NewsImageReader
 from equicast.market._sync._readers import _Readers
+from equicast.market._sync._search_hold import _SearchHold
+from equicast.market._sync._series import _SeriesReader
 from equicast.market._sync._steps import _Steps
 from equicast.market._sync._threads import _max_threads, _Threads
 
@@ -18,7 +21,7 @@ if TYPE_CHECKING:
     from equicast.market.providers import Provider
 
 
-class MarketSync(_Threads, _Steps, _Readers):
+class MarketSync(_Threads, _SearchHold, _Steps, _Readers, _SeriesReader, _NewsImageReader):
     """Fetches prices, history and instrument data for every symbol in scope into the database.
 
     Only one run is active at a time. It saves after each step, so a stopped run carries on at

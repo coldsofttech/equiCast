@@ -3,6 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GoalActions } from './GoalActions.jsx';
 
+// The confirm dialog tells the market sync to make way; that call is not what is counted here.
+vi.mock('../../../../hooks/useSearchHold.js', () => ({ useSearchHold: () => {} }));
+
 describe('GoalActions', () => {
   afterEach(() => vi.unstubAllGlobals());
 

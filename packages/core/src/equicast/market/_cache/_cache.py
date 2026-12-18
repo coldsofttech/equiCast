@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from equicast.market._cache._lookup import _CachedLookups
+from equicast.market._cache._shared import _SharedStore
 from equicast.market._cache._store import _DbStore
 from equicast.market._info import _InfoStore
 from equicast.market._settings import CacheTtls
@@ -44,6 +45,7 @@ class CachedProvider(_CachedLookups):
         self._ttls = ttls or CacheTtls()
         self._cache = _DbStore(directory)
         self._info = _InfoStore(self._cache._database, self._ttls)
+        self._shared = _SharedStore(self._cache._database)
 
     def clear(self) -> None:
         """Forget everything cached, so the next lookups ask the vendor again."""
@@ -117,36 +119,36 @@ class CachedProvider(_CachedLookups):
         return self._lookup("fundamentals", symbol, lambda: self._provider.fundamentals(symbol))
 
     def history(self, symbol: str) -> list[PriceBar]:
-        """Return the cached daily bars for this symbol, asking the vendor on a miss.
+        """Return the daily bars the market sync stored, asking the vendor only if none are.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup_history(symbol, lambda: self._provider.history(symbol))
+        return self._shared.history(symbol, lambda: self._provider.history(symbol))
 
     def news(self, symbol: str) -> list[NewsArticle]:
-        """Return the cached news for this symbol, asking the vendor on a miss.
+        """Return the news the market sync stored, asking the vendor only if none is.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup_list("news", symbol, lambda: self._provider.news(symbol))
+        return self._shared.listing("news", symbol, lambda: self._provider.news(symbol))
 
     def events(self, symbol: str) -> list[MarketEvent]:
-        """Return the cached events for this symbol, asking the vendor on a miss.
+        """Return the events the market sync stored, asking the vendor only if none are.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup_list("events", symbol, lambda: self._provider.events(symbol))
+        return self._shared.listing("events", symbol, lambda: self._provider.events(symbol))
 
     def dividends(self, symbol: str) -> list[Dividend]:
-        """Return the cached dividends for this symbol, asking the vendor on a miss.
+        """Return the dividends the market sync stored, asking the vendor only if none are.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup_list("dividends", symbol, lambda: self._provider.dividends(symbol))
+        return self._shared.listing("dividends", symbol, lambda: self._provider.dividends(symbol))
 
     def ex_dividend(self, symbol: str) -> str:
         """Return the cached ex-dividend date for this symbol, asking the vendor on a miss.
@@ -158,12 +160,12 @@ class CachedProvider(_CachedLookups):
         return self._lookup("ex_dividend", symbol, lambda: self._provider.ex_dividend(symbol)) or ""
 
     def fund_holdings(self, symbol: str) -> FundHoldings | None:
-        """Return the cached holdings of this fund, asking the vendor on a miss.
+        """Return the holdings the market sync stored, asking the vendor only if none are.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup("fund_holdings", symbol, lambda: self._provider.fund_holdings(symbol))
+        return self._shared.fund_holdings(symbol, lambda: self._provider.fund_holdings(symbol))
 
     def intraday(self, symbol: str, interval: str = "1h") -> IntradaySeries:
         """Return the bars of the given size; never cached, so every call asks the vendor.
@@ -182,12 +184,12 @@ class CachedProvider(_CachedLookups):
         return self._provider.quote(symbol)
 
     def market_open(self, symbol: str) -> bool | None:
-        """Return whether the market is open, kept briefly, asking the vendor on a miss.
+        """Return whether the market is open, from the market sync's recent answer.
 
         Raises:
             MarketDataError: If the vendor is asked and cannot be reached.
         """
-        return self._lookup("market_open", symbol, lambda: self._provider.market_open(symbol))
+        return self._shared.market_open(symbol, lambda: self._provider.market_open(symbol))
 
     def icon(self, website: str) -> bytes | None:
         """Return the cached icon of this website's domain, asking the vendor on a miss.

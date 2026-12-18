@@ -35,7 +35,7 @@ def test_the_market_defaults() -> None:
     settings = MarketSettings()
     assert settings.market_provider == "yahoo_finance"
     assert settings.news_days == 30
-    assert settings.default_period == "MAX"
+    assert settings.default_period == "1D"
     assert settings.live_refresh_minutes == 5
     assert settings.screener_show_all is None
 

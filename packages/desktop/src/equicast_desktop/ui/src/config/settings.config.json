@@ -14,7 +14,7 @@
       ["manual", "Only when I ask"]
     ],
     "providers": [["yahoo_finance", "Yahoo Finance"]],
-    "defaultPeriod": "MAX",
+    "defaultPeriod": "1D",
     "defaultLogLevel": "WARNING"
   }
 }

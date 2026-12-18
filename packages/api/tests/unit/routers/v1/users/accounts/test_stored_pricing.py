@@ -50,3 +50,13 @@ def test_a_missing_rate_leaves_the_symbol_unpriced(monkeypatch: pytest.MonkeyPat
     found, unpriced = _stored_priced(_valuer({"AAPL": "USD"}), {"AAPL": STEPS["AAPL"]}, None)
     assert found == {}
     assert unpriced == 1
+
+
+def test_a_symbol_still_downloading_its_history_is_counted(
+    closes: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_market_sync, "history_pending", lambda symbols: {"AAPL"})
+    found, unpriced = _stored_priced(_valuer({"AAPL": "USD"}), {"AAPL": STEPS["AAPL"]}, None)
+    assert "AAPL" in found  # its recent bars are still used
+    assert unpriced == 1
+    assert _stored_priced(_valuer({"AAPL": "USD"}), {"AAPL": STEPS["AAPL"]}, "1h")[1] == 0

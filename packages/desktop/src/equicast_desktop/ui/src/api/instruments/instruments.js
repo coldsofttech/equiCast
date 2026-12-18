@@ -6,6 +6,14 @@ import config from '../../config/config.js';
 export const getInstrument = (symbol) =>
   request(`/market/instruments/${encodeURIComponent(symbol)}`);
 
+/**
+ * Several instruments in one call, in the order asked. A symbol with no match is left out.
+ * @param {string[]} symbols Tickers.
+ * @returns {Promise<{ instruments: { symbol: string, name: string, icon_url: string | null, quote_type: string }[] }>}
+ */
+export const getInstruments = (symbols) =>
+  request(`/market/instruments?${new URLSearchParams({ symbols: symbols.join(',') })}`);
+
 /** @param {string} symbol A ticker. */
 export const getCagr = (symbol) =>
   request(`/market/instruments/${encodeURIComponent(symbol)}/cagr`);

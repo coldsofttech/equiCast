@@ -95,3 +95,19 @@ def set_market_sync_refresh_minutes(body: RefreshMinutesRequest, sync: Syncer) -
     except InvalidRefreshIntervalError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+    "/sync/search-active",
+    summary="Tell the market data sync a search is open",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+)
+def hold_market_sync_for_search(sync: Syncer) -> Response:
+    """Make the sync leave the data vendor to the search for the next few seconds.
+
+    With several sync threads one is left free; with one thread the sync waits. Call it again
+    while the search stays open.
+    """
+    sync.hold_for_search()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

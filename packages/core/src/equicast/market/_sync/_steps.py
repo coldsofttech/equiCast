@@ -33,6 +33,8 @@ class _Steps:
     _provider: MarketDataProvider
     _stop: threading.Event
     _bases: Callable[[], set[str]]
+    _wait_for_search: Callable[[], None]
+    _workers: Callable[[tuple[str, ...]], int]
 
     @property
     def refresh_minutes(self) -> int:
@@ -77,6 +79,7 @@ class _Steps:
         for start in range(0, len(symbols), size):
             if self._stop.is_set():
                 return
+            self._wait_for_search()
             chunk = symbols[start : start + size]
             try:
                 snapshots = {s.symbol.upper(): s for s in self._provider.snapshots(chunk)}
@@ -104,13 +107,6 @@ class _Steps:
         majors = _minor_majors()
         quoted = {p.currency for p in self._store._prices(symbols).values() if p.currency}
         return _pairs({majors.get(c, c) for c in quoted}, self._bases())
-
-    def _workers(self, stage: tuple[str, ...]) -> int:
-        """Return how many fetches of a stage run at once: the threads, up to the stage's cap."""
-        if self.threads == 0:
-            return 0
-        caps = _settings()["worker_cap"]
-        return int(min([self.threads, *(caps[d] for d in stage if d in caps)]))
 
     def _datasets_step(self, symbols: list[str]) -> None:
         """Fetch what is due of every dataset for ``symbols``, the lanes side by side.
@@ -153,6 +149,7 @@ class _Steps:
             for start in range(0, len(items), size):
                 if self._stop.is_set():
                     return
+                self._wait_for_search()
                 # The threads setting is read again for every batch, so a change applies live.
                 self._dataset_step(items[start : start + size], self._workers(stage))
 
@@ -161,7 +158,7 @@ class _Steps:
         from equicast.errors import RateLimitError
         from equicast.screener._sync._fetching import _fetch_each
 
-        intervals = _intervals()
+        intervals = _intervals(self.refresh_minutes)
         states = self._store._states(list({s for s, _ in items}))
 
         def work(pair: tuple[str, str]) -> object:

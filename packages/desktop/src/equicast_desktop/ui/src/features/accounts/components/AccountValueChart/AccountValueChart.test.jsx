@@ -62,6 +62,6 @@ describe('AccountValueChart', () => {
       defaultPeriod: '1Y',
     });
     rerender(<AccountValueChart user={{ id: 1 }} accountId={1} accountName="ISA" />);
-    expect(lastProps()).toMatchObject({ currency: 'GBP', refreshMinutes: 5, defaultPeriod: 'MAX' });
+    expect(lastProps()).toMatchObject({ currency: 'GBP', refreshMinutes: 5, defaultPeriod: '1D' });
   });
 });

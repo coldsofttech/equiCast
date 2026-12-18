@@ -8,6 +8,7 @@ import {
   exchangeLabel,
   toParams,
 } from './screenerFilters.js';
+import { defaultPageSize } from '../../../utils/pageSize.js';
 
 const SORT = { key: 'market_cap', ascending: false };
 
@@ -23,7 +24,7 @@ describe('toParams', () => {
     expect(params.get('region')).toBe('us');
     expect(params.get('pe_max')).toBe('15');
     expect(params.has('q')).toBe(false);
-    expect(params.get('offset')).toBe('50');
+    expect(params.get('offset')).toBe(String(2 * defaultPageSize()));
     expect(params.get('sort')).toBe('market_cap');
   });
 

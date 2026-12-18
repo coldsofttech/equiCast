@@ -106,16 +106,3 @@ def test_intraday_passes_the_interval(cached: CachedProvider, vendor: FakeProvid
     cached.intraday("AAPL", "5m")
     cached.intraday("AAPL")
     assert vendor.calls == [("intraday", ("AAPL", "5m")), ("intraday", ("AAPL", "1h"))]
-
-
-def test_a_history_that_ended_long_ago_is_kept_only_briefly_and_not_downloaded_again(
-    cached: CachedProvider, vendor: FakeProvider
-) -> None:
-    from dataclasses import replace
-    from datetime import date, timedelta
-
-    old = replace(BAR, day=date.today() - timedelta(days=130))
-    vendor.results["history"] = [old]
-    assert cached.history("EA") == [old]
-    assert cached.history("EA") == [old]
-    assert vendor.count("history") == 1

@@ -1,6 +1,7 @@
 // Keeps the page's reads from filling the browser's connection limit (about six at once), which
 // left a click or a save waiting behind a screenful of background calls.
 import config from '../../config/config.js';
+import { forgetReads } from './dedupe.js';
 
 /** @typedef {{ start: () => void }} Waiting */
 
@@ -34,6 +35,7 @@ function startNext() {
 
 /** Cancels every read of the page being left, running or still waiting for its turn. */
 export function leavePage() {
+  forgetReads();
   page.abort();
   page = new AbortController();
 }

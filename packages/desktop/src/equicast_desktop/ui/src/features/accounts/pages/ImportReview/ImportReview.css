@@ -180,6 +180,22 @@
   cursor: pointer;
 }
 
+/* The Match filter sits at the right above the table, as wide as its longest option. */
+.import-match-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  margin-left: auto;
+}
+
+.import-match-filter select {
+  width: auto;
+  min-width: 10rem;
+  padding-right: 0.5rem;
+  cursor: pointer;
+}
+
 .import-accordion {
   margin-bottom: 1rem;
 }

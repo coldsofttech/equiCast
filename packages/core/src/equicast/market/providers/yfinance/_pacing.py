@@ -128,8 +128,14 @@ def _paced(
                 _MAX_DELAY_SECONDS,
                 _MAX_RETRIES,
             )
+            from equicast.market.providers.yfinance._failures import (
+                _recent_failure,
+                _remember_failure,
+            )
 
             target = next((a for a in args[1:] if isinstance(a, str)), "-")
+            if (recent := _recent_failure(method.__name__, target)) is not None:
+                raise recent
             limiter = _history_limiter() if history else _limiter()
             wait = _wait_for_history_slot if history else _wait_for_slot
             for attempt in range(_MAX_RETRIES + 1):
@@ -155,12 +161,9 @@ def _paced(
                         "ok" if failure is None else "failed",
                     )
                 if attempt == _MAX_RETRIES:
-                    _logger.error(
-                        "%s failed for %s, retries exhausted",
-                        method.__name__,
-                        target,
-                        exc_info=failure,
-                    )
+                    _logger.warning("%s failed for %s, retries exhausted", method.__name__, target)
+                    if not _is_rate_limit(failure):
+                        _remember_failure(method.__name__, target, failure)
                     raise failure
                 _logger.warning(
                     "%s failed for %s (try %d of %d): %s",

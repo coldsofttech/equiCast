@@ -30,7 +30,7 @@ export function InstrumentTable({
   const pager = usePager(view, defaultPageSize());
   return (
     <>
-      <div className="login-field import-destination">
+      <div className="login-field import-match-filter">
         <label htmlFor="instrument-match-filter">Match</label>
         <select
           id="instrument-match-filter"

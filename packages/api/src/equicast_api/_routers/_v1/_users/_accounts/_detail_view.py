@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from equicast_api._routers._v1._users._accounts._unpriced import unpriced_count
+
 if TYPE_CHECKING:
     from equicast import Account, Holding, Pie, PieHolding, Valuer
 
@@ -72,7 +74,7 @@ def _detail(
             "profit_pct": total.profit_pct,
             "holdings_count": len(held) + sum(len(p.holdings) for p in pie_responses),
             "pies_count": len(pie_responses),
-            "unpriced_count": sum(v.price is None for v in values),
+            "unpriced_count": unpriced_count(held, values),
         },
         holdings=[_holding_response(holding, valuer) for holding in held],
         pies=pie_responses,

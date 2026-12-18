@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { getInstrument, getStats } from '../../../api/instruments/instruments.js';
+import { getInstruments, getStats } from '../../../api/instruments/instruments.js';
 import config from '../../../config/config.js';
 
 /** @typedef {{ name: string, type: string, icon: string, currency: string }} Details */
 
 /**
  * Look up the name, type, icon and currency of each ticker, since a file only has the tickers.
- * A few are looked up at a time, in ticker order, so the top of a list fills in first. A ticker
- * that cannot be found stays bare.
+ * A few batches are looked up at a time, in ticker order, so the top of a list fills in first. A
+ * ticker that cannot be found stays bare.
  *
  * @param {string[]} tickers
  * @param {{ figures?: boolean }} [options] `figures: false` leaves out the currency, which needs
@@ -33,31 +33,38 @@ export function useInstrumentDetails(tickers, { figures = true } = {}) {
         };
       });
 
-    /** Take tickers off the queue until none are left. */
+    /** Take batches of tickers off the queue until none are left. */
     const work = async () => {
       while (current && queue.length) {
-        const ticker = queue.shift();
-        const info = getInstrument(ticker).then(
-          (found) => {
+        const batch = queue.splice(0, config.imports.detailBatchSize);
+        const info = getInstruments(batch).then(
+          ({ instruments }) => {
             if (!current) return;
-            learn(ticker, {
-              name: found.name ?? '',
-              type: found.quote_type ?? '',
-              icon: found.icon_url ?? '',
-            });
+            for (const found of instruments) {
+              const ticker = batch.find(
+                (item) => item.toUpperCase() === found.symbol.toUpperCase(),
+              );
+              learn(ticker ?? found.symbol, {
+                name: found.name ?? '',
+                type: found.quote_type ?? '',
+                icon: found.icon_url ?? '',
+              });
+            }
           },
           () => {},
         );
-        const stats =
-          figures &&
-          getStats(ticker).then(
-            (found) => {
-              if (current) learn(ticker, { currency: found.currency ?? '' });
-            },
-            () => {},
-          );
-        await Promise.all([info, stats]);
-        if (current) done.current.add(ticker);
+        const stats = figures
+          ? batch.map((ticker) =>
+              getStats(ticker).then(
+                (found) => {
+                  if (current) learn(ticker, { currency: found.currency ?? '' });
+                },
+                () => {},
+              ),
+            )
+          : [];
+        await Promise.all([info, ...stats]);
+        if (current) batch.forEach((ticker) => done.current.add(ticker));
       }
     };
 

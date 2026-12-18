@@ -8,7 +8,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from equicast.market._cache._store import _DbStore
-    from equicast.market._models import PriceBar
     from equicast.market._settings import CacheTtls
 
 _T = TypeVar("_T")
@@ -92,19 +91,3 @@ class _CachedLookups:
         expire = getattr(self._ttls, kind) if kept else self._ttls.missing
         self._cache._set(key, tuple(found), expire=expire)
         return found
-
-    def _lookup_history(self, symbol: str, fetch: Callable[[], list[PriceBar]]) -> list[PriceBar]:
-        """Return a symbol's cached daily history, or fetch it.
-
-        A delisted symbol's last bars are kept only for the short ``CacheTtls.missing`` time, so
-        they never pass for current prices for long, yet are not downloaded again on every request.
-        """
-        from equicast._clock import _today
-        from equicast.holdings._delisting import _is_stale
-
-        return self._lookup_list(
-            "history",
-            symbol,
-            fetch,
-            keep=lambda bars: not _is_stale(bars, _today()),
-        )

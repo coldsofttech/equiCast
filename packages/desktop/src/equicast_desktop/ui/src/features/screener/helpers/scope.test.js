@@ -103,7 +103,7 @@ describe('settingsWith', () => {
       news_days: 30,
       market_provider: 'yahoo_finance',
       live_refresh_minutes: 5,
-      default_period: 'MAX',
+      default_period: '1D',
       screener_show_all: true,
     });
   });

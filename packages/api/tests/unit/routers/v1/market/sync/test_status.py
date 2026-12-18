@@ -21,6 +21,7 @@ class FakeSync:
         self.current = MarketSyncStatus("idle", 0, 0, 3, None, None, False, 0, 8, 5)
         self.can_start = True
         self.threads: list[int] = []
+        self.searches = 0
         self.minutes: list[int] = []
         self.error: Exception | None = None
 
@@ -34,6 +35,9 @@ class FakeSync:
         if self.error:
             raise self.error
         self.minutes.append(minutes)
+
+    def hold_for_search(self) -> None:
+        self.searches += 1
 
     def set_threads(self, count: int) -> None:
         if self.error:
@@ -87,3 +91,8 @@ def test_refresh_minutes_are_set_or_refused(client: TestClient, sync: FakeSync) 
     sync.error = InvalidRefreshIntervalError("no")
     assert client.put(f"{BASE}/refresh-minutes", json={"minutes": 3}).status_code == 422
     assert client.put(f"{BASE}/refresh-minutes", json={"minutes": 0}).status_code == 422
+
+
+def test_an_open_search_holds_the_sync(client: TestClient, sync: FakeSync) -> None:
+    assert client.post(f"{BASE}/search-active").status_code == 204
+    assert sync.searches == 1

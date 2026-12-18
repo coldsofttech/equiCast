@@ -33,16 +33,23 @@ def _stored_priced(
     }
     closes = _market_sync.stored_closes(list(parts), interval)
     rates = _market_sync.stored_closes(sorted(pairs))
+    # The recent bars arrive before the full history, so a symbol with only those still counts as
+    # unpriced: the caller asks again until the whole history is stored. Intraday bars are fetched
+    # on demand, so they are not held to that.
+    pending = _market_sync.history_pending([*parts, *pairs]) if interval is None else set()
     found: dict[str, Priced] = {}
+    partial = 0
     for symbol, (major, divisor) in parts.items():
         series = closes.get(symbol.upper())
         if series is None:
             continue
+        pair = f"{major}{valued.currency}=X".upper()
         if major == valued.currency:
             rate: tuple[list[str], list[float]] = ([], [])
-        elif (stored := rates.get(f"{major}{valued.currency}=X".upper())) is not None:
+        elif (stored := rates.get(pair)) is not None:
             rate = stored
         else:
             continue
         found[symbol] = Priced(series[0], [c / divisor for c in series[1]], *rate)
-    return found, len(steps) - len(found)
+        partial += symbol.upper() in pending or pair in pending
+    return found, len(steps) - len(found) + partial

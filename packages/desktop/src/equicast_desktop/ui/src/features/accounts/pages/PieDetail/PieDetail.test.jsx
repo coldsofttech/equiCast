@@ -8,7 +8,7 @@ import { PieDetail } from './PieDetail.jsx';
 const api = vi.hoisted(() => ({
   exportFromPie: vi.fn(),
   getPieInfo: vi.fn(),
-  getInstrument: vi.fn(),
+  getInstruments: vi.fn(),
   importIntoPie: vi.fn(),
   listHoldingQuantities: vi.fn(),
   listPieHoldings: vi.fn(),
@@ -81,7 +81,7 @@ describe('PieDetail', () => {
     api.getPieInfo.mockResolvedValue({ ...pie, account_name: 'Main ISA', has_transactions: false });
     api.listHoldingQuantities.mockResolvedValue([accountHolding]);
     api.listPieHoldings.mockResolvedValue([inPie, empty]);
-    api.getInstrument.mockRejectedValue(new Error('offline'));
+    api.getInstruments.mockRejectedValue(new Error('offline'));
   });
 
   it('shows the pie with each holding’s target, actual weight and drift', async () => {
@@ -107,10 +107,12 @@ describe('PieDetail', () => {
     api.listPieHoldings.mockResolvedValue([
       { ...inPie, symbol: 'NVDA', value: null, actual_pct: null, drift_pct: null },
     ]);
-    api.getInstrument.mockResolvedValue({ name: 'Nvidia', icon_url: null, quote_type: 'Equity' });
+    api.getInstruments.mockResolvedValue({
+      instruments: [{ symbol: 'NVDA', name: 'Nvidia', icon_url: null, quote_type: 'Equity' }],
+    });
     renderPage();
     expect(await screen.findByText('Nvidia')).toBeInTheDocument();
-    expect(api.getInstrument).toHaveBeenCalledWith('NVDA');
+    expect(api.getInstruments).toHaveBeenCalledWith(['NVDA']);
     expect(screen.getByText('— / 60.00%')).toBeInTheDocument();
   });
 

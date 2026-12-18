@@ -14,7 +14,9 @@ refreshed, never dropped.
   charts draw from them), `documents` (one compressed JSON per symbol and dataset: instrument,
   fundamentals, events, dividends, news), `sync_state` (`fetched_at`, coverage, failures,
   `next_due`) and `meta` (the sync's threads and `last_completed`). Icons, instrument details and
-  profiles have tables of their own; an icon is shared by every symbol on the same domain.
+  profiles have tables of their own; an icon is shared by every symbol on the same domain. News
+  thumbnails are kept in `news_images`, by a hash of their address, so a site is asked for a picture
+  once: up to `max_news_stored` (1000) for `news_keep_days` (30), the oldest going first.
 
 ## The sync (`MarketSync`)
 
@@ -34,6 +36,11 @@ events, dividends, news (also fund holdings, net assets and category). Symbols p
 - Only the run's thread writes, and results are saved after each step, so a stopped run resumes.
 - `threads` (0 = one after another, up to the processor count) and the latest-price interval
   (`refresh_minutes`, 1 to 1440) are global, kept in `meta`.
+- A search someone is waiting on comes first: `hold_for_search()` makes the sync leave one thread
+  free for `search_hold_seconds`, or wait before its next fetch when it has only one thread.
+- Each pass also keeps whether every market is open up to date at the price refresh rate, asking
+  the vendor once per exchange. A symbol the vendor cannot find is not asked about again for
+  `failure_memory_seconds` (15 minutes).
 - It does not use the Screener's download slot, but the vendor limiter in
   `providers/yfinance/_pacing.py` still applies.
 
@@ -43,6 +50,9 @@ of the result, so a later call finds it: `quotes`, `instruments`, `icon_websites
 
 The API owns the single sync (`equicast_api/_market_sync.py`), exposes
 `GET /market/sync/status`, `POST /market/sync/refresh` and `PUT /market/sync/threads`, and the
-Valuer reads the database first, then the live cache, then the vendor. History, details, news and
-other datasets for the charts and instrument pages are still served by the older cache
-(`market/_cache`, now a table in `market.db`).
+Valuer reads the database first, then the live cache, then the vendor. History, news, events,
+dividends, fund holdings and whether a market is open for the charts and instrument pages are read
+from what the sync stored and fetched from the vendor only when nothing is stored yet. If the
+database is busy, the fetched data is returned and stored on a later pass. Intraday prices and the
+trading session can be read without waiting on the vendor, and `news_image()` and
+`keep_news_image()` read and save thumbnails.

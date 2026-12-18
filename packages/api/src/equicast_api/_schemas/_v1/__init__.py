@@ -37,6 +37,7 @@ if TYPE_CHECKING:
         FundSectorWeightResponse as FundSectorWeightResponse,
     )
     from equicast_api._schemas._v1._market._instruments._instrument import (
+        InstrumentBatchResponse as InstrumentBatchResponse,
         InstrumentDetailsResponse as InstrumentDetailsResponse,
         OfficerResponse as OfficerResponse,
         ProfileResponse as ProfileResponse,

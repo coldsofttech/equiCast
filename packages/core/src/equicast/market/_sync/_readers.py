@@ -153,3 +153,16 @@ class _Readers:
         if missing := [s for s in wanted if s not in found]:
             self.request(missing)
         return found
+
+    def history_pending(self, symbols: list[str]) -> set[str]:
+        """Return the symbols, in upper case, whose full daily history is still being downloaded.
+
+        The recent bars arrive first, so a symbol can have some bars before its full history is
+        stored. A symbol the vendor keeps failing on is not pending, so callers do not wait on it.
+        """
+        wanted = list(dict.fromkeys(s.upper() for s in symbols))
+        states = self._store._states(wanted)
+        started = {s for s in wanted if (s, "bars_full") in states}
+        waiting = {s for s in started if states[(s, "bars_full")][0] is None}
+        failing = {s for s in waiting if states[(s, "bars_full")][1]}
+        return (set(wanted) - started) | (waiting - failing)

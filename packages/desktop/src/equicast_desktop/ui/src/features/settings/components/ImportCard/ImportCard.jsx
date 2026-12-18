@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { listAccounts } from '../../../../api/accounts/index.js';
 import { ImportProgress } from '../../../../shared/components/ImportProgress/ImportProgress.jsx';
 import { ImportSourcePicker } from '../../../accounts/components/ImportSourceSelect/ImportSourceSelect.jsx';
+import { ImportCardSkeleton } from './ImportCardSkeleton.jsx';
 import { useImportFile } from '../../../accounts/hooks/useImportFile.js';
 
 const TEMPLATE = 'ticker,no_of_shares,average_price\nAAPL,10,150.25\nVOD.L,500,72.5\n';
@@ -14,7 +15,9 @@ const TRADES_TEMPLATE =
  */
 export function ImportCard() {
   const { start, busy, progressProps, pickerProps, inputProps } = useImportFile();
-  const [accounts, setAccounts] = useState(/** @type {{ id: number, name: string }[]} */ ([]));
+  const [accounts, setAccounts] = useState(
+    /** @type {{ id: number, name: string }[] | null} */ (null),
+  );
   const [accountId, setAccountId] = useState('');
 
   useEffect(() => {
@@ -25,7 +28,7 @@ export function ImportCard() {
         setAccounts(items);
         setAccountId((chosen) => chosen || String(items[0]?.id ?? ''));
       })
-      .catch(() => {});
+      .catch(() => current && setAccounts([]));
     return () => {
       current = false;
     };
@@ -36,7 +39,9 @@ export function ImportCard() {
       <h3 id="import-title" className="settings-danger-title">
         Import positions
       </h3>
-      {accounts.length === 0 ? (
+      {accounts === null ? (
+        <ImportCardSkeleton />
+      ) : accounts.length === 0 ? (
         <p className="muted">Add an account first, then import positions into it from a CSV.</p>
       ) : (
         <>

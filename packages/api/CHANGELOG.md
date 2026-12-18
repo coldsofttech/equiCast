@@ -6,29 +6,25 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
-- Account endpoints for a page of accounts, plus an account's info, figures, quantities, icons and today's change, all answered at once from stored prices.
-- The same info, figures, quantities, icons and today's change for a pie.
-- User settings for rows per page (`page_size`) and holding card style (`holding_card_style`), with the page sizes listed in the settings options.
-- Instrument history can be limited to part of a history with `start` and `end`.
-- One app-wide setting for how often prices refresh. The per-user setting is deprecated and ignored.
-- Market data shared by all users is fetched in the background, with a status and a refresh-now.
-- Import previews and saves show progress, each instrument's name and type, and tickers with no market data; committing an import saves each instrument's ISIN.
-- Holdings say whether they are delisted.
-- Account and import responses report where their time went in a `Server-Timing` header.
+- Endpoints for a page of accounts, and for an account's or pie's info, figures, quantities, icons and today's change.
+- Settings for rows per page and holding card style.
+- Market data is fetched in the background, with a status, a refresh-now and a way to pause it for an open search.
+- Import previews and saves show progress and each instrument's name and type.
+- Several instruments can be fetched at once with `GET /instruments?symbols=AAPL,MSFT`, and history can be limited with `start` and `end`.
+- Holdings say whether they are delisted, and a `Server-Timing` header shows where time went.
 
 ### Changed
 
-- Account lists and pages, goals, risk, allocations, value history, growth and pie history answer much faster from stored market data, and may return `pending: true` while data is still being fetched.
-- Previewing and committing an import are much faster.
-- Live prices are fetched in batches from several providers side by side, and opening an account downloads its holdings' history in the background.
-- Company icons are kept for 30 days and support `ETag`.
-- Fetching market data during a run restarts it instead of being refused, and the Screener pauses while an import loads or saves.
+- The default price period is now 1D and the default page size is 10 rows.
+- Instrument prices, history, news and other details come from the stored market data, and are fetched only when nothing is stored.
+- Account and pie pages, history and imports are much faster, and may return `pending: true` while data is still loading.
+- Price refresh timing is one app-wide setting; the per-user setting is deprecated and ignored.
 
 ### Fixed
 
-- An unknown pie or holding answers 404 on more account routes instead of a server error.
-- Quitting during the market sync and failed live price refreshes no longer log long errors.
-- A holding whose price cannot be found is no longer asked about on every request.
+- Charts fill in on their own after a first start, and delisted or unpriced holdings are no longer asked about on every request.
+- An unknown pie or holding answers 404 instead of a server error.
+- Quitting during a market sync and failed price refreshes no longer log long errors.
 
 ## [0.1.0] - 2026-12-13
 

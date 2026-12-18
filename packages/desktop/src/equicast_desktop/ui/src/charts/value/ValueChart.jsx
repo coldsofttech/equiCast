@@ -59,7 +59,7 @@ export function ValueChart({
   compareItems = [],
   loadCompare,
   refreshMinutes = 5,
-  defaultPeriod = 'MAX',
+  defaultPeriod = '1D',
   onSettled,
 }) {
   const { bars, error, pricing, waiting } = useSeries(loadDaily, toBars);

@@ -16,6 +16,9 @@ max_bytes = 200_000
 
 [images]
 max_news_bytes = 3_000_000
+# Stored news thumbnails: kept this many days, and at most this many (the oldest go first).
+news_keep_days = 30
+max_news_stored = 1000
 
 [cache]
 # A stored value is compressed from this many bytes (once pickled); smaller ones are not worth it.

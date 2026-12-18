@@ -4,6 +4,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Spotlight } from './Spotlight.jsx';
 
+vi.mock('../../../api/market-sync', () => ({
+  holdMarketSyncForSearch: vi.fn(() => Promise.resolve()),
+}));
+
 function renderSpotlight(props = {}) {
   const onClose = vi.fn();
   const utils = render(

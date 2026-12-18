@@ -41,3 +41,9 @@ class ProfileResponse(BaseModel):
         examples=["1980-12-12"],
     )
     ceos: list[OfficerResponse] = Field(default_factory=list)
+
+
+class InstrumentBatchResponse(BaseModel):
+    instruments: list[InstrumentDetailsResponse] = Field(
+        description="The instruments found, in the order asked. A symbol with no match is left out."
+    )

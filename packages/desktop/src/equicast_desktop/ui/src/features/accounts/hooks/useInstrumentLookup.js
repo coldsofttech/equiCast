@@ -1,11 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { getInstrument } from '../../../api/instruments/index.js';
+import { getInstruments } from '../../../api/instruments/index.js';
 import config from '../../../config/config.js';
 
 /**
  * @typedef {Record<string, { name: string, icon_url: string, instrument_type: string }>}
  *   Instruments
  */
+
+/** @param {string[]} list @param {number} size */
+function chunks(list, size) {
+  return Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+    list.slice(i * size, (i + 1) * size),
+  );
+}
 
 /**
  * Fills in the details of holdings that are not among the instruments yet.
@@ -16,7 +23,8 @@ import config from '../../../config/config.js';
  */
 export function useInstrumentLookup(holdings, instruments, setInstruments) {
   // Holdings the account does not hold have no details yet (including ones just allocated): look
-  // each one up once, retrying, since the market can be slow the first time it sees a symbol.
+  // them up once, many to a call, retrying the ones not answered, since the market can be slow the
+  // first time it sees a symbol.
   const requested = useRef(/** @type {Set<string>} */ (new Set()));
   const mounted = useRef(true);
   useEffect(() => {
@@ -30,30 +38,40 @@ export function useInstrumentLookup(holdings, instruments, setInstruments) {
       .map((item) => item.symbol)
       .filter((symbol) => !Object.hasOwn(instruments, symbol) && !requested.current.has(symbol));
     missing.forEach((symbol) => requested.current.add(symbol));
-    /** @param {string} symbol @param {number} [attempts] */
-    const lookup = async (symbol, attempts = 3) => {
+    /** @param {string[]} symbols @param {number} [attempts] */
+    const lookup = async (symbols, attempts = 3) => {
+      /** @type {string[]} */
+      let unanswered = symbols;
       try {
-        return await getInstrument(symbol);
-      } catch (err) {
-        if (attempts <= 1 || !mounted.current) throw err;
-        await new Promise((resolve) => setTimeout(resolve, config.accounts.lookupRetryMs));
-        return lookup(symbol, attempts - 1);
-      }
-    };
-    missing.forEach((symbol) => {
-      lookup(symbol)
-        .then((item) => {
-          if (!mounted.current) return;
-          setInstruments((existing) => ({
-            ...existing,
-            [symbol]: {
+        const { instruments: found } = await getInstruments(symbols);
+        if (!mounted.current) return;
+        const answered = new Set(found.map((item) => item.symbol.toUpperCase()));
+        unanswered = symbols.filter((symbol) => !answered.has(symbol.toUpperCase()));
+        setInstruments((existing) => {
+          const next = { ...existing };
+          for (const item of found) {
+            const symbol = symbols.find((s) => s.toUpperCase() === item.symbol.toUpperCase());
+            next[symbol ?? item.symbol] = {
               name: item.name,
-              icon_url: item.icon_url,
+              icon_url: item.icon_url ?? '',
               instrument_type: item.quote_type,
-            },
-          }));
-        })
-        .catch(() => requested.current.delete(symbol));
+            };
+          }
+          return next;
+        });
+      } catch {
+        // The whole call failed: every symbol is tried again below.
+      }
+      if (unanswered.length === 0) return;
+      if (attempts <= 1 || !mounted.current) {
+        unanswered.forEach((symbol) => requested.current.delete(symbol));
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, config.accounts.lookupRetryMs));
+      if (mounted.current) await lookup(unanswered, attempts - 1);
+    };
+    chunks(missing, config.accounts.lookupBatchSize).forEach((symbols) => {
+      lookup(symbols);
     });
   }, [holdings, instruments, setInstruments]);
 }

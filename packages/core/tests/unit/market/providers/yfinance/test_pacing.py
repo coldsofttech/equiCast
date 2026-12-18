@@ -151,7 +151,7 @@ def test_retries_are_logged(clock: Clock, caplog: pytest.LogCaptureFixture) -> N
     with caplog.at_level(logging.WARNING, logger="equicast.market"), pytest.raises(MarketDataError):
         host.fetch("AAPL")
     levels = [record.levelno for record in caplog.records]
-    assert levels == [logging.WARNING] * _MAX_RETRIES + [logging.ERROR]
+    assert levels == [logging.WARNING] * (_MAX_RETRIES + 1)
     assert all("AAPL" in record.getMessage() for record in caplog.records)
 
 

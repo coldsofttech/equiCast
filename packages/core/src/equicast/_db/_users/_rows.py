@@ -26,11 +26,11 @@ class UserRow(NamedTuple):
     news_days: int = 30
     market_provider: str = "yahoo_finance"
     live_refresh_minutes: int = 5
-    default_period: str = "MAX"
+    default_period: str = "1D"
     guid: str = ""
     screener_show_all: bool = False
     risk_view: str = "single"
-    page_size: int = 25
+    page_size: int = 10
     holding_card_style: str = "normal"
 
 

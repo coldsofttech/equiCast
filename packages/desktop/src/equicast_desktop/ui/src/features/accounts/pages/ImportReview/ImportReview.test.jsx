@@ -9,7 +9,7 @@ import { ImportReview } from './ImportReview.jsx';
 const accounts = vi.hoisted(() => ({ commitImport: vi.fn(), remapImport: vi.fn() }));
 vi.mock('../../../../api/accounts/index.js', () => accounts);
 const instruments = vi.hoisted(() => ({
-  getInstrument: vi.fn(),
+  getInstruments: vi.fn(),
   getStats: vi.fn(),
   searchMarket: vi.fn(),
 }));
@@ -60,7 +60,7 @@ function renderReview(shown = preview) {
 describe('ImportReview with trades', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    instruments.getInstrument.mockResolvedValue({});
+    instruments.getInstruments.mockResolvedValue({ instruments: [] });
     instruments.getStats.mockResolvedValue({});
   });
 
@@ -109,7 +109,7 @@ const t212 = {
 describe('ImportReview with a Trading 212 file', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    instruments.getInstrument.mockResolvedValue({});
+    instruments.getInstruments.mockResolvedValue({ instruments: [] });
     instruments.getStats.mockResolvedValue({});
     accounts.commitImport.mockResolvedValue({});
   });

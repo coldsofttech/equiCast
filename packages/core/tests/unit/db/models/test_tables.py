@@ -213,7 +213,7 @@ def test_the_defaults_of_a_user_match_the_server_defaults() -> None:
         "income_tax_band": "basic",
         "news_days": 30,
         "live_refresh_minutes": 5,
-        "default_period": "MAX",
+        "default_period": "1D",
         "market_provider": "yahoo_finance",
         "first_name": "",
         "last_name": "",

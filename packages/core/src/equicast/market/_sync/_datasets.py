@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 _HISTORY_LANE = (("bars_recent",), ("intraday_5m",), ("intraday_1h",), ("bars_full",))
 _INFO_LANE = (
     ("instrument", "profile"),
+    ("market_state",),
     ("fund_facts",),
     ("fund_holdings",),
     ("icon",),
@@ -84,6 +85,10 @@ def _fetch(provider: MarketDataProvider, symbol: str, dataset: str, store: _Mark
 
     if dataset == "icon":
         return _fetch_icon(provider, symbol, store)
+    if dataset == "market_state":
+        from equicast.market._sync._exchange_state import _fetch_market_state
+
+        return _fetch_market_state(provider, symbol, store)
     if dataset == "fund_facts":
         return _fetch_fund_facts(provider, symbol, store)
     if dataset == "fund_holdings":
@@ -91,7 +96,7 @@ def _fetch(provider: MarketDataProvider, symbol: str, dataset: str, store: _Mark
     if dataset == "bars_recent":
         return provider.recent_history(symbol, _settings()["bars_recent_years"])
     if dataset.startswith("intraday_"):
-        return provider.intraday(symbol, dataset.removeprefix("intraday_")).bars
+        return provider.intraday(symbol, dataset.removeprefix("intraday_"))
     return {
         "bars_full": provider.history,
         "instrument": provider.details,
@@ -114,7 +119,14 @@ def _save(
     settings = _settings()
     if dataset.startswith("intraday_"):
         keep = settings[f"{dataset}_days"]
-        return store._save_intraday(symbol, dataset.removeprefix("intraday_"), result, keep)
+        if result.session_start is not None and result.session_end is not None:
+            # Both bar sizes share the session, so it is kept once for the symbol.
+            store._save_document(
+                symbol,
+                "intraday_session",
+                {"start": result.session_start, "end": result.session_end},
+            )
+        return store._save_intraday(symbol, dataset.removeprefix("intraday_"), result.bars, keep)
     if dataset.startswith("bars"):
         # Only the latest days are rewritten once history is stored; the full fetch rewrites all,
         # as splits and dividends can change old bars.

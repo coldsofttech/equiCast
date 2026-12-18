@@ -50,6 +50,20 @@ def test_a_stored_live_price_is_returned_with_its_change(
     assert body["updated"].startswith("2026-03-02T12:00:00")
 
 
+def test_a_price_in_the_market_database_is_returned_without_the_live_refresher(
+    client: TestClient, live: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from equicast_api import _market_sync
+
+    stored = {"AAPL": (Quote(110.0, 100.0, "USD"), "2026-03-02T12:00:00+00:00")}
+    monkeypatch.setattr(_market_sync, "stored_quotes", lambda symbols: stored)
+    body = client.get(f"{BASE}/aapl/live").json()
+    assert (body["price"], body["currency"]) == (110.0, "USD")
+    assert body["change_percent"] == pytest.approx(0.1)
+    assert body["updated"].startswith("2026-03-02T12:00:00")
+    assert live.calls == []
+
+
 @pytest.mark.parametrize("previous", [None, 0.0])
 def test_no_change_without_a_previous_close(
     client: TestClient, live: Any, previous: float | None
@@ -145,3 +159,19 @@ def test_the_interval_is_passed_on(
 def test_an_unsupported_interval_is_422(client: TestClient, market: Any, interval: str) -> None:
     assert client.get(f"{BASE}/AAPL/intraday", params={"interval": interval}).status_code == 422
     assert market.calls == []
+
+
+def test_stored_intraday_bars_are_returned_without_asking_the_vendor(
+    client: TestClient, market: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from equicast_api import _market_sync
+
+    start = datetime(2026, 3, 2, 14, 30, tzinfo=UTC)
+    bar = IntradayBar(datetime(2026, 3, 2, 15, tzinfo=UTC), 1.0, 2.0, 0.5, 1.5, 10)
+    monkeypatch.setattr(
+        _market_sync, "stored_intraday", lambda symbol, interval="1h": IntradaySeries([bar], start)
+    )
+    body = client.get(f"{BASE}/AAPL/intraday", params={"interval": "5m"}).json()
+    assert body["close"] == [1.5]
+    assert body["session_start"].startswith("2026-03-02T14:30:00")
+    assert market.called("intraday") == []

@@ -5,6 +5,10 @@ import { usePieToday } from '../../hooks/usePieToday.js';
 import { usePieMetrics } from '../../hooks/usePieMetrics.js';
 import { usePieQuantities } from '../../hooks/usePieQuantities.js';
 import { usePieInstruments } from '../../hooks/usePieInstruments.js';
+import { useMoveInstruments } from '../../hooks/useMoveInstruments.js';
+
+/** @type {{ symbol: string }[]} */
+const NO_OPTIONS = [];
 import { PieFigures } from '../../components/PieFigures/PieFigures.jsx';
 import { PieCompactHeader } from '../../components/PieCompactHeader/PieCompactHeader.jsx';
 import { pieStats } from '../../utils/pieSummary.js';
@@ -73,7 +77,7 @@ export function PieDetail({ user, balancesHidden = false }) {
     user.live_refresh_minutes || 5,
   );
   const quantities = usePieQuantities(accountId, pieId, version);
-  const today = usePieToday(accountId, pieId, tick);
+  const today = usePieToday(accountId, pieId, tick, loaded);
   const metrics = usePieMetrics(accountId, pieId, version);
   const [compact, setCompact] = useState(false);
   const [holdingSort, setHoldingSort] = useState(loadHoldingSort);
@@ -83,6 +87,11 @@ export function PieDetail({ user, balancesHidden = false }) {
   const [chartSettled, onChartSettled] = useChartSettled(`${accountId}/${pieId}`, version);
   const [renaming, setRenaming] = useState(false);
   const move = usePieMove(accountId, holdings);
+  const moveInstruments = useMoveInstruments(
+    accountId,
+    move.mode === 'import' ? move.options : NO_OPTIONS,
+    instruments,
+  );
 
   // Start from a blank page when the route points at another pie.
   const loadKey = `${user.id}/${accountId}/${pieId}`;
@@ -269,7 +278,7 @@ export function PieDetail({ user, balancesHidden = false }) {
         options={move.options}
         loading={move.loading}
         error={move.error}
-        instruments={instruments}
+        instruments={moveInstruments}
         onClose={move.close}
         onSubmit={async (moved) => {
           const run = move.mode === 'import' ? importIntoPie : exportFromPie;

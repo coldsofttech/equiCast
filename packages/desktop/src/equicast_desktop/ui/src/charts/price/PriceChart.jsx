@@ -52,7 +52,7 @@ export function PriceChart({
   averagePrice = null,
   currency,
   refreshMinutes = 5,
-  defaultPeriod = 'MAX',
+  defaultPeriod = '1D',
   onSettled,
 }) {
   const { bars, error } = useHistory(symbol);

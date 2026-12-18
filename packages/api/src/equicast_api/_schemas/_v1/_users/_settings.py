@@ -75,7 +75,7 @@ class SettingsUpdate(BaseModel):
         ),
     )
     default_period: str = Field(
-        default="MAX",
+        default="1D",
         max_length=10,
         description="The period a price chart opens on.",
         json_schema_extra=_enum(PRICE_PERIOD_CODES),

@@ -42,7 +42,7 @@ def test_the_preference_defaults() -> None:
     assert user.income_tax_band == "basic"
     assert user.news_days == 30
     assert user.live_refresh_minutes == 5
-    assert user.default_period == "MAX"
+    assert user.default_period == "1D"
     assert user.screener_show_all is False
     assert user.market_provider == "yahoo_finance"
 

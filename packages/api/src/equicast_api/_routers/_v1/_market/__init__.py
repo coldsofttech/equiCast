@@ -6,6 +6,7 @@ from equicast.errors import MarketDataError
 from equicast.market import fetch_news_image
 from fastapi import APIRouter, Header, HTTPException, Query, Response, status
 
+from equicast_api import _market_sync
 from equicast_api._routers._v1._market import (
     _benchmark,
     _heatmap,
@@ -73,13 +74,19 @@ def get_news_image(
         str, Query(max_length=2000, description="Thumbnail address from a news article.")
     ],
 ) -> Response:
-    """Return a news thumbnail, fetched here so the app never loads it from another site."""
-    try:
-        found = fetch_news_image(url)
-    except MarketDataError as exc:
-        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    """Return a news thumbnail, kept in the market database once it is fetched from its site.
+
+    The app never loads the picture from another site itself.
+    """
+    found = _market_sync.stored_news_image(url)
     if found is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no image at this address")
+        try:
+            found = fetch_news_image(url)
+        except MarketDataError as exc:
+            raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+        if found is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="no image at this address")
+        _market_sync.keep_news_image(url, *found)
     body, kind = found
     return Response(body, media_type=kind, headers={"Cache-Control": "max-age=86400"})
 

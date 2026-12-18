@@ -1,5 +1,7 @@
 """Instrument details and company profile."""
 
+from typing import Any
+
 from fastapi import APIRouter, HTTPException, status
 
 from equicast_api._routers._v1._market._common import SEARCH_ERRORS, Market, icon_url
@@ -8,6 +10,20 @@ from equicast_api._routers._v1._market._params import Symbol
 from equicast_api._schemas._v1 import InstrumentDetailsResponse, ProfileResponse
 
 router = APIRouter()
+
+
+def details_response(found: Any) -> InstrumentDetailsResponse:
+    """Return the response for a found instrument."""
+    return InstrumentDetailsResponse(
+        symbol=found.symbol,
+        name=found.name,
+        exchange=found.exchange,
+        quote_type=found.quote_type,
+        isin=found.isin,
+        tax_domicile=found.tax_domicile,
+        website=found.website,
+        icon_url=icon_url(found.website),
+    )
 
 
 @router.get(

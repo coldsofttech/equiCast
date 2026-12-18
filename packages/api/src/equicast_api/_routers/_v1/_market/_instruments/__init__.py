@@ -2,7 +2,9 @@
 
 from fastapi import APIRouter
 
+from equicast_api._routers._v1._market._common import SEARCH_ERRORS
 from equicast_api._routers._v1._market._instruments import (
+    _batch,
     _events,
     _holdings,
     _instrument,
@@ -13,6 +15,7 @@ from equicast_api._routers._v1._market._instruments import (
 )
 
 router = APIRouter(prefix="/instruments")
+router.get("", summary="Get several instruments", responses=SEARCH_ERRORS)(_batch.get_instruments)
 router.include_router(_instrument.router)
 router.include_router(_price.router)
 router.include_router(_metrics.router)

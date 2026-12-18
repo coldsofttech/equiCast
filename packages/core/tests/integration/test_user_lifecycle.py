@@ -134,7 +134,7 @@ def test_preferences_are_saved_per_account_and_reach_the_user(db_path: Path) -> 
     assert (changed.currency, changed.income_tax_band, changed.news_days) == ("USD", "higher", 7)
     assert users.authenticate("alice", "correct horse") == changed
     other = users.authenticate("bob", "correct horse")
-    assert (other.currency, other.news_days, other.default_period) == ("GBP", 30, "MAX")
+    assert (other.currency, other.news_days, other.default_period) == ("GBP", 30, "1D")
     assert other.id == bob.id
 
 

@@ -40,6 +40,7 @@ function renderChart(props = {}) {
       loadIntraday={loadIntraday}
       compareItems={items}
       loadCompare={loadCompare}
+      defaultPeriod="MAX"
       {...props}
     />,
   );

@@ -3,6 +3,7 @@
 import config from '../../config/config.js';
 import { rememberCardStyle } from '../../utils/cardStyle.js';
 import { rememberPageSize } from '../../utils/pageSize.js';
+import { forgetReads, shareRead } from './dedupe.js';
 import { scheduleRead } from './scheduler.js';
 import { checkUser, expireSession, sessionToken } from './session.js';
 
@@ -68,10 +69,17 @@ export function pendingRequests() {
 export async function request(path, options) {
   pending += 1;
   try {
-    // Reads queue behind a cap and stop when the page is left; saves go straight out.
+    // Reads queue behind a cap, stop when the page is left and share an identical read already on
+    // its way; saves go straight out, and reads after one start fresh.
     if ((options?.method ?? 'GET') === 'GET') {
-      return await scheduleRead((signal) => send(path, { ...options, signal }), options?.signal);
+      const key = `${sessionToken()}|${marketProvider}|${apiUrl(path)}`;
+      return await shareRead(
+        key,
+        (signal) => scheduleRead((own) => send(path, { ...options, signal: own }), signal),
+        options?.signal,
+      );
     }
+    forgetReads();
     return await send(path, options);
   } finally {
     pending -= 1;

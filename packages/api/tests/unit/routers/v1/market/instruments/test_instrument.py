@@ -64,3 +64,19 @@ def test_an_empty_profile(client: TestClient, market: Any) -> None:
     market.results["profile"] = CompanyProfile()
     body = client.get(f"{BASE}/AAPL/profile").json()
     assert (body["employees"], body["ceos"]) == (None, [])
+
+
+def test_several_instruments_in_one_call(client: TestClient, market: Any) -> None:
+    market.results["details"] = InstrumentDetails("AAPL", "Apple Inc.")
+    body = client.get(BASE, params={"symbols": "AAPL, AAPL"}).json()
+    assert [item["symbol"] for item in body["instruments"]] == ["AAPL"]
+
+
+def test_a_symbol_with_no_match_is_left_out(client: TestClient, market: Any) -> None:
+    market.results["details"] = None
+    assert client.get(BASE, params={"symbols": "NOPE"}).json() == {"instruments": []}
+
+
+def test_too_many_symbols_are_refused(client: TestClient) -> None:
+    symbols = ",".join(f"S{n}" for n in range(101))
+    assert client.get(BASE, params={"symbols": symbols}).status_code == 422

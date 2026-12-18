@@ -7,6 +7,7 @@ import {
   updateTickerMapping,
 } from '../../../../api/ticker-mappings/index.js';
 import { defaultPageSize } from '../../../../utils/pageSize.js';
+import { TickerMappingsSkeleton } from './TickerMappingsSkeleton.jsx';
 
 /**
  * @typedef {{ id: number, source: string, source_ticker: string, isin: string, symbol: string,
@@ -134,6 +135,7 @@ export function TickerMappingsCard() {
           {error}
         </p>
       )}
+      {!mappings && !error && <TickerMappingsSkeleton />}
       {mappings && mappings.length === 0 ? (
         <p className="muted">{query ? 'No mappings match.' : 'No mappings saved yet.'}</p>
       ) : (

@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 import pytest
 
 from equicast.market.providers.yfinance import _pacing as module
+from equicast.market.providers.yfinance._failures import _forget_failures
 
 from .clock import Clock
 
@@ -117,6 +118,11 @@ def ticker(monkeypatch: pytest.MonkeyPatch) -> FakeTickerObject:
     module.Ticker = make  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "yfinance", module)
     return instance
+
+
+@pytest.fixture(autouse=True)
+def _no_remembered_failures() -> None:
+    _forget_failures()
 
 
 @pytest.fixture
