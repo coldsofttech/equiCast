@@ -38,7 +38,7 @@ export function Watchlists() {
     /** @type {'new' | 'rename' | null} */ (state?.create ? 'new' : null),
   );
   const [failure, setFailure] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(Boolean(state?.add));
   // Counts additions, so the open list is read again after each one.
   const [added, setAdded] = useState(0);
   // The list in the address, else the default one.

@@ -10,6 +10,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 - Endpoints for a page of accounts, and for an account's or pie's info, figures, quantities, icons and today's change.
 - `GET /users/me/accounts/totals` returns the value and profit or loss of all accounts together.
 - Settings for rows per page and holding card style.
+- A setting for how the Dashboard orders the goals it shows.
 - A setting for how the Dashboard ranks accounts, and `include=today` on the accounts list to add each account's change since the previous close.
 - Market data is fetched in the background, with a status, a refresh-now and a way to pause it for an open search.
 - Import previews and saves show progress and each instrument's name and type.

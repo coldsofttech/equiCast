@@ -67,17 +67,20 @@ describe('PinnedRows', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 
-  it('says when the watchlist is empty', () => {
+  it('offers to add the first holding when the watchlist is empty', () => {
     mockRows({});
     show();
-    expect(screen.getByText('Tech is empty.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add your first holding' })).toHaveAttribute(
+      'href',
+      '/watchlists/7',
+    );
   });
 
   it('shows an error instead of the empty note', () => {
     mockRows({ error: 'offline' });
     show();
     expect(screen.getByRole('alert')).toHaveTextContent('offline');
-    expect(screen.queryByText('Tech is empty.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Add your first holding' })).not.toBeInTheDocument();
   });
 
   it('lists each instrument with its price, day change and trend', () => {

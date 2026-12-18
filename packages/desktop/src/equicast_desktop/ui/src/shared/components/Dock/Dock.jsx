@@ -12,6 +12,7 @@ import { ThemeMenu } from '../ThemeMenu/ThemeMenu.jsx';
 import { NavArrows } from '../NavArrows/NavArrows.jsx';
 import { Spotlight } from '../Spotlight/Spotlight.jsx';
 import { AccountsTool } from './AccountsTool.jsx';
+import { NavShortcuts } from './NavShortcuts.jsx';
 import { ImportTool } from './ImportTool.jsx';
 import { InfoTool } from './InfoTool.jsx';
 import { ScreenerTool } from './ScreenerTool.jsx';
@@ -21,29 +22,10 @@ import { GoalsTool } from './GoalsTool.jsx';
 const { logoSize, routes } = config.dock;
 const { defaultCurrency } = config.format;
 const searchKeys = shortcut('search');
-const accountsKeys = shortcut('accounts');
 const dashboardKeys = shortcut('dashboard');
 const helpKeys = shortcut('help');
-
-/** Ctrl+Shift+A opens all accounts, Ctrl+Shift+H the dashboard and F1 the help, from anywhere. */
-function NavShortcuts() {
-  const navigate = useNavigate();
-
-  useKeyDown(accountsKeys.matches, (event) => {
-    event.preventDefault();
-    navigate(routes.accounts);
-  });
-  useKeyDown(dashboardKeys.matches, (event) => {
-    event.preventDefault();
-    navigate(routes.dashboard);
-  });
-  useKeyDown(helpKeys.matches, (event) => {
-    event.preventDefault();
-    navigate(routes.help);
-  });
-
-  return null;
-}
+const settingsKeys = shortcut('settings');
+const appSettingsKeys = shortcut('appSettings');
 
 function SearchTool() {
   const [open, setOpen] = useState(false);
@@ -127,6 +109,8 @@ function AccountTool({ user, onLogout }) {
             href={`#${routes.settings}`}
             role="menuitem"
             className="account-item"
+            aria-keyshortcuts={settingsKeys.aria}
+            title={`User Settings (${settingsKeys.label})`}
             onClick={() => setOpen(false)}
           >
             User Settings
@@ -135,6 +119,8 @@ function AccountTool({ user, onLogout }) {
             href={`#${routes.appSettings}`}
             role="menuitem"
             className="account-item"
+            aria-keyshortcuts={appSettingsKeys.aria}
+            title={`App Settings (${appSettingsKeys.label})`}
             onClick={() => setOpen(false)}
           >
             App Settings

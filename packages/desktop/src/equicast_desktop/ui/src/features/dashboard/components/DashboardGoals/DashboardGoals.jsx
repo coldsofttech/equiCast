@@ -6,39 +6,45 @@ import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.
 import { GoalIcon } from '../../../../shared/components/GoalPurpose/GoalIcon.jsx';
 import { GoalProgressBar } from '../../../../shared/components/GoalProgressBar/GoalProgressBar.jsx';
 import { GoalPurpose } from '../../../../shared/components/GoalPurpose/GoalPurpose.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { goalDate, goalMoney } from '../../../../utils/goals.js';
+import { useAccountCount } from '../../hooks/useAccountCount.js';
+import { sortGoals } from '../../utils/sortGoals.js';
+import { DashboardGoalsSkeleton } from '../DashboardGoalsSkeleton/DashboardGoalsSkeleton.jsx';
 import { SectionHeading } from '../SectionHeading/SectionHeading.jsx';
 
 const { routes } = config.dock;
-const { dashboardCount } = config.goals;
 
 /**
- * The first few active goals, in the user's order.
- * @param {{ refreshMinutes?: number, hidden?: boolean }} props
+ * The first few active goals, in the order the user chose.
+ * @param {{ refreshMinutes?: number, hidden?: boolean, sort?: string }} props
  */
-export function DashboardGoals({ refreshMinutes, hidden = false }) {
+export function DashboardGoals({ refreshMinutes, hidden = false, sort = 'order' }) {
   const navigate = useNavigate();
   const { goals, error } = useGoals(refreshMinutes);
-  const active = (goals ?? []).filter((goal) => goal.status === 'active').slice(0, dashboardCount);
+  // As many as the accounts above: more as the window gets wider.
+  const dashboardCount = useAccountCount();
+  const active = sortGoals(
+    (goals ?? []).filter((goal) => goal.status === 'active'),
+    sort,
+  ).slice(0, dashboardCount);
   const create = () => navigate(routes.goals, { state: { create: true } });
 
   return (
-    <section aria-labelledby="goals-title">
+    <section className="bento-goals" aria-labelledby="goals-title">
       <SectionHeading
         id="goals-title"
         title="Goals"
         to={routes.goals}
         seeAll={active.length > 0 ? { to: routes.goals, label: 'See all goals' } : undefined}
         addLabel="New goal"
-        onAdd={create}
+        onAdd={active.length > 0 ? create : undefined}
       />
       {error && (
         <p className="login-error" role="alert">
           {error}
         </p>
       )}
-      {!goals && !error && <PageLoading label="Loading goals…" />}
+      {!goals && !error && <DashboardGoalsSkeleton count={dashboardCount} />}
       {goals && active.length === 0 && (
         <EmptyState
           title="No active goals"

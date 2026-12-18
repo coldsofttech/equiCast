@@ -51,6 +51,14 @@ export function GoalFilters({ filters, funding, onChange, onReset }) {
           Reset
         </button>
       </div>
+      <label className="filter-check">
+        <input
+          type="checkbox"
+          checked={filters.showClosed}
+          onChange={(event) => onChange({ showClosed: event.target.checked })}
+        />
+        Show achieved / archived
+      </label>
       {field('Search', 'search', { type: 'search', placeholder: 'Goal name' })}
       {select('Status', 'status', Object.entries(STATUS_LABELS))}
       {select(
@@ -65,14 +73,6 @@ export function GoalFilters({ filters, funding, onChange, onReset }) {
       </div>
       {field('Target date from', 'from', { type: 'date' })}
       {field('Target date to', 'to', { type: 'date' })}
-      <label className="filter-check">
-        <input
-          type="checkbox"
-          checked={filters.showClosed}
-          onChange={(event) => onChange({ showClosed: event.target.checked })}
-        />
-        Show achieved / archived
-      </label>
     </form>
   );
 }

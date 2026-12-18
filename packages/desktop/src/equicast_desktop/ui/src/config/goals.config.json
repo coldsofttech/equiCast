@@ -3,7 +3,6 @@
     "nameMaxLength": 80,
     "descriptionMaxLength": 500,
     "customPurposeMaxLength": 40,
-    "dashboardCount": 3,
     "refreshMinutes": 5,
     "purposes": [
       {

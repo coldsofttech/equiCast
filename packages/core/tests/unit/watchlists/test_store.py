@@ -68,7 +68,8 @@ def test_lists_are_reordered_only_as_a_whole(store: _WatchlistStore) -> None:
 
 def test_no_more_than_five_lists_can_be_pinned(store: _WatchlistStore) -> None:
     lists = [store._create(1, f"List {n}") for n in range(6)]
-    for watchlist in lists[:5]:
+    # The default list is pinned as soon as it is created, so it holds one of the five places.
+    for watchlist in lists[:4]:
         store._pin(1, watchlist.id)
     with pytest.raises(WatchlistPinLimitError):
         store._pin(1, lists[5].id)

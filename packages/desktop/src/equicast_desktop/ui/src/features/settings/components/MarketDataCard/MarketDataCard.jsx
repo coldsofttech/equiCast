@@ -1,6 +1,7 @@
 import { useMarketSyncStatus } from '../../../../api/market-sync/index.js';
 import config from '../../../../config/config.js';
 import { Select } from '../Select/Select.jsx';
+import { ThreadsField } from '../ThreadsField/ThreadsField.jsx';
 import './MarketDataCard.css';
 
 /**
@@ -54,16 +55,8 @@ export function MarketDataCard() {
         </p>
       )}
       {status && (
-        <div className="profile-row">
-          <Select
-            label="Requests at once"
-            value={String(status.threads)}
-            options={Array.from({ length: status.max_threads + 1 }, (_, count) => [
-              String(count),
-              count === 0 ? 'One after another' : String(count),
-            ])}
-            onChange={(event) => chooseThreads(Number(event.target.value))}
-          />
+        <div className="profile-row market-data__row">
+          <ThreadsField value={status.threads} max={status.max_threads} onSave={chooseThreads} />
           <Select
             label="Live price refresh (minutes)"
             value={String(status.refresh_minutes)}

@@ -21,3 +21,5 @@ def _apply_general(user: UserTable, settings: GeneralSettings) -> None:
         user.holding_card_style = settings.holding_card_style
     if settings.dashboard_accounts_sort is not None:
         user.dashboard_accounts_sort = settings.dashboard_accounts_sort
+    if settings.dashboard_goals_sort is not None:
+        user.dashboard_goals_sort = settings.dashboard_goals_sort

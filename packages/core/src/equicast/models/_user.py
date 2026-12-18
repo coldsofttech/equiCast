@@ -28,3 +28,4 @@ class User:
     page_size: int = 10
     holding_card_style: str = "normal"
     dashboard_accounts_sort: str = "value"
+    dashboard_goals_sort: str = "order"

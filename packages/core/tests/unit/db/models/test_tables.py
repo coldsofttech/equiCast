@@ -113,6 +113,7 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "page_size",
                 "holding_card_style",
                 "dashboard_accounts_sort",
+                "dashboard_goals_sort",
             ],
         ),
     ],

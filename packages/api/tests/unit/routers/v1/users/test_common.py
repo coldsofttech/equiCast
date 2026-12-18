@@ -60,6 +60,7 @@ def test_user_response_copies_every_field() -> None:
         "page_size": 10,
         "holding_card_style": "normal",
         "dashboard_accounts_sort": "value",
+        "dashboard_goals_sort": "order",
     }
 
 

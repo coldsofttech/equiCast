@@ -71,7 +71,9 @@ describe('MarketDataCard', () => {
     const calls = mockApi();
     render(<MarketDataCard />);
     await screen.findByRole('status');
-    await userEvent.selectOptions(screen.getByLabelText('Requests at once'), '2');
+    const field = screen.getByLabelText('Requests at once');
+    await userEvent.clear(field);
+    await userEvent.type(field, '2{Enter}');
     await waitFor(() => expect(calls.find((c) => c.method === 'PUT')?.body).toBe('{"threads":2}'));
   });
 

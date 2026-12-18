@@ -57,6 +57,13 @@ DASHBOARD_ACCOUNT_SORTS: tuple[str, ...] = (
     "day_change",
     "holdings",
 )
+DASHBOARD_GOAL_SORTS: tuple[str, ...] = (
+    "order",
+    "percent_high",
+    "percent_low",
+    "date_earliest",
+    "date_latest",
+)
 
 
 def _validate_general(settings: GeneralSettings) -> None:
@@ -79,6 +86,10 @@ def _validate_general(settings: GeneralSettings) -> None:
     if settings.dashboard_accounts_sort not in (None, *DASHBOARD_ACCOUNT_SORTS):
         raise ValidationError(
             f"dashboard accounts sort must be one of: {', '.join(DASHBOARD_ACCOUNT_SORTS)}"
+        )
+    if settings.dashboard_goals_sort not in (None, *DASHBOARD_GOAL_SORTS):
+        raise ValidationError(
+            f"dashboard goals sort must be one of: {', '.join(DASHBOARD_GOAL_SORTS)}"
         )
 
 

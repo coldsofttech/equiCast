@@ -3,6 +3,14 @@
     "accountCounts": { "narrow": 3, "medium": 4, "wide": 5 },
     "accountBreakpoints": { "medium": "(min-width: 900px)", "wide": "(min-width: 1280px)" },
     "defaultAccountSort": "value",
+    "defaultGoalSort": "order",
+    "goalSorts": [
+      ["order", "Your order"],
+      ["percent_high", "Highest % complete"],
+      ["percent_low", "Lowest % complete"],
+      ["date_earliest", "Earliest target date"],
+      ["date_latest", "Latest target date"]
+    ],
     "accountSorts": [
       ["value", "Top total value"],
       ["invested", "Top invested value"],

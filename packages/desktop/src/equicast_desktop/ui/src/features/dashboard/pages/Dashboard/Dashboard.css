@@ -45,6 +45,39 @@
   gap: 24px;
 }
 
+@media (min-width: 1200px) {
+  .bento {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .bento-accounts {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .bento-goals {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .bento-watchlist {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bento-watchlist > :last-child {
+    flex: 1;
+  }
+
+  .bento-watchlist > .empty-state {
+    justify-content: center;
+  }
+}
+
 .bento .section-title {
   margin-top: 0;
 }

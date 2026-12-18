@@ -35,8 +35,8 @@ class IncomeTaxBand:
 class GeneralSettings:
     """Currency, transaction type, tax details, rows per page, card style and dashboard sort.
 
-    A page size, holding card style (``normal`` or ``slim``) or dashboard accounts sort left out
-    keeps the stored one.
+    A page size, holding card style (``normal`` or ``slim``), dashboard accounts sort or dashboard
+    goals sort left out keeps the stored one.
     """
 
     currency: str = "GBP"
@@ -46,3 +46,4 @@ class GeneralSettings:
     page_size: int | None = None
     holding_card_style: str | None = None
     dashboard_accounts_sort: str | None = None
+    dashboard_goals_sort: str | None = None

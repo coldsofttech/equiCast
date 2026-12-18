@@ -5,6 +5,10 @@
 
 .goals-page .filter-layout,
 .goals-page > .empty-state {
+  margin-top: 0.75rem;
+}
+
+.goals-page > .empty-state {
   margin-top: 1.25rem;
 }
 
@@ -18,8 +22,15 @@
   margin: 0;
 }
 
+.goals-results-head p {
+  margin: 0;
+}
+
 .goals-results-head {
+  margin-top: 1.25rem;
   display: flex;
+  /* The count sits at the right edge; "Back to my order" appears at the left. */
+  flex-direction: row-reverse;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;

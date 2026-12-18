@@ -124,6 +124,17 @@ class SettingsUpdate(BaseModel):
         ),
     )
 
+    dashboard_goals_sort: (
+        Literal["order", "percent_high", "percent_low", "date_earliest", "date_latest"] | None
+    ) = Field(
+        default=None,
+        description=(
+            "How the Dashboard orders the goals it shows: your own order, highest or lowest "
+            "percent complete, or earliest or latest target date. "
+            "Left out, the stored choice is kept."
+        ),
+    )
+
     risk_view: Literal["single", "composition"] | None = Field(
         default=None,
         description=(

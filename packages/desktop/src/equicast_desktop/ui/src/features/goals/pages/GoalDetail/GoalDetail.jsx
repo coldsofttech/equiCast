@@ -1,13 +1,10 @@
 import './GoalDetail.css';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { setGoalSources, updateGoal } from '../../../../api/goals/index.js';
 import config from '../../../../config/config.js';
-import { useGoals } from '../../../../hooks/useGoals.js';
+import { useGoal } from '../../../../hooks/useGoal.js';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
-import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { GoalIcon } from '../../../../shared/components/GoalPurpose/GoalIcon.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
 import { SummaryStrip } from '../../../../shared/components/SummaryStrip/SummaryStrip.jsx';
 import '../../../../styles/highlights.css';
 import {
@@ -18,7 +15,8 @@ import {
   purposeLabel,
 } from '../../../../utils/goals.js';
 import { GoalActions } from '../../components/GoalActions/GoalActions.jsx';
-import { GoalForm } from '../../components/GoalForm/GoalForm.jsx';
+import { GoalDetailSkeleton } from '../../components/GoalDetailSkeleton/GoalDetailSkeleton.jsx';
+import { GoalEditor } from '../../components/GoalEditor/GoalEditor.jsx';
 import { ProgressPanel } from './ProgressPanel.jsx';
 import { SourceList } from './SourceList.jsx';
 
@@ -28,14 +26,12 @@ const { routes } = config.dock;
 export function GoalDetail({ user, balancesHidden = false }) {
   const { goalId } = useParams();
   const navigate = useNavigate();
-  // Every goal, so that the form can warn of shares claimed elsewhere.
-  const { goals, error, reload } = useGoals(user.live_refresh_minutes);
+  const { goal, error, reload } = useGoal(goalId, user.live_refresh_minutes);
   const [editing, setEditing] = useState(false);
   const headingRef = useRef(null);
-  const goal = goals?.find((item) => String(item.id) === goalId);
 
   if (!goal) {
-    if (!goals && !error) return <PageLoading label="Loading goal…" />;
+    if (!error) return <GoalDetailSkeleton />;
     return (
       <section className="profile">
         <p className="login-error" role="alert">
@@ -111,22 +107,15 @@ export function GoalDetail({ user, balancesHidden = false }) {
         <ProgressPanel goal={goal} money={money} />
       </div>
 
-      <Spotlight open={editing} label="Edit goal" onClose={() => setEditing(false)}>
-        <div className="spotlight-confirm">
-          <h2>Edit goal</h2>
-          <GoalForm
-            initial={goal}
-            goals={goals ?? []}
-            submitLabel="Save changes"
-            onSubmit={async (details, sources) => {
-              await updateGoal(goal.id, details);
-              await setGoalSources(goal.id, sources);
-              setEditing(false);
-              reload();
-            }}
-          />
-        </div>
-      </Spotlight>
+      <GoalEditor
+        goal={goal}
+        open={editing}
+        onClose={() => setEditing(false)}
+        onSaved={() => {
+          setEditing(false);
+          reload();
+        }}
+      />
     </section>
   );
 }

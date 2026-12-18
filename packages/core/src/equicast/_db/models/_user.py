@@ -46,3 +46,4 @@ class UserTable(Base):
     page_size: Mapped[int] = mapped_column(default=10, server_default="25")
     holding_card_style: Mapped[str] = mapped_column(default="normal", server_default="normal")
     dashboard_accounts_sort: Mapped[str] = mapped_column(default="value", server_default="value")
+    dashboard_goals_sort: Mapped[str] = mapped_column(default="order", server_default="order")

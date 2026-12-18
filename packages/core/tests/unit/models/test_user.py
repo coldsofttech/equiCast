@@ -79,6 +79,7 @@ def test_the_field_names() -> None:
         "page_size",
         "holding_card_style",
         "dashboard_accounts_sort",
+        "dashboard_goals_sort",
     ]
 
 

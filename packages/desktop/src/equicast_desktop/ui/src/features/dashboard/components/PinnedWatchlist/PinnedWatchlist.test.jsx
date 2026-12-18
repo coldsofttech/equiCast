@@ -51,7 +51,8 @@ describe('PinnedWatchlist', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(config.watchlists.dashboardRows + 1);
     expect(screen.queryByText('FFF')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Other' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Tech', selected: true })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Other' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Watchlist' })).toHaveAttribute(
       'href',
       '/watchlists/1',
@@ -62,7 +63,7 @@ describe('PinnedWatchlist', () => {
   it('remembers the list chosen', async () => {
     mockApi(LISTS);
     const { unmount } = renderCard();
-    await userEvent.click(await screen.findByRole('button', { name: 'Income' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Income' }));
     unmount();
     renderCard();
 

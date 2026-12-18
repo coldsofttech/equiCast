@@ -156,6 +156,7 @@ class _ListsStore:
         else:
             try:
                 new_id = self._watchlists._add(user_id, _default_name(), "", None, _now())
+                self._watchlists._set_pinned(new_id, True)
             except WatchlistExistsError:
                 # Another request created it at the same moment.
                 new_id = self._watchlists._for_user(user_id)[0].id

@@ -7,7 +7,7 @@ import { Icon } from '../../../../icons/Icon.jsx';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { Logo } from '../../../../shared/components/Logo/Logo.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { AccountTilesSkeleton } from '../../components/AccountTilesSkeleton/AccountTilesSkeleton.jsx';
 import { changeText, moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
@@ -22,7 +22,8 @@ import { topAccounts } from '../../utils/sortAccounts.js';
  *   cost?: number, profit: number, profit_pct: number, holdings_count: number, pies_count: number,
  *   today_change?: number | null }} Account
  * @typedef {{ id: number, currency?: string, first_name?: string, last_name?: string, username?: string,
- *   live_refresh_minutes?: number, dashboard_accounts_sort?: string }} User
+ *   live_refresh_minutes?: number, dashboard_accounts_sort?: string,
+ *   dashboard_goals_sort?: string }} User
  */
 
 const { defaultCurrency, mask, shortMask } = config.format;
@@ -106,7 +107,7 @@ export function Dashboard({ user, balancesHidden = false }) {
       </section>
 
       <div className="bento">
-        <section className="bento-wide" aria-labelledby="accounts-title">
+        <section className="bento-wide bento-accounts" aria-labelledby="accounts-title">
           <SectionHeading
             id="accounts-title"
             title="Accounts"
@@ -123,7 +124,7 @@ export function Dashboard({ user, balancesHidden = false }) {
             </p>
           )}
           {!loaded ? (
-            <PageLoading label="Loading accounts…" />
+            <AccountTilesSkeleton count={count} />
           ) : accounts.length === 0 ? (
             <EmptyState
               title="No accounts yet"
@@ -161,9 +162,13 @@ export function Dashboard({ user, balancesHidden = false }) {
           )}
         </section>
 
-        <PinnedWatchlist refreshMinutes={user.live_refresh_minutes} />
+        <DashboardGoals
+          refreshMinutes={user.live_refresh_minutes}
+          hidden={balancesHidden}
+          sort={user.dashboard_goals_sort ?? config.dashboard.defaultGoalSort}
+        />
 
-        <DashboardGoals refreshMinutes={user.live_refresh_minutes} hidden={balancesHidden} />
+        <PinnedWatchlist refreshMinutes={user.live_refresh_minutes} />
       </div>
     </>
   );

@@ -31,6 +31,9 @@ class UserResponse(BaseModel):
     dashboard_accounts_sort: str = Field(
         default="value", description="How the Dashboard ranks the accounts it shows."
     )
+    dashboard_goals_sort: str = Field(
+        default="order", description="How the Dashboard orders the goals it shows."
+    )
 
 
 class ProfileUpdate(BaseModel):

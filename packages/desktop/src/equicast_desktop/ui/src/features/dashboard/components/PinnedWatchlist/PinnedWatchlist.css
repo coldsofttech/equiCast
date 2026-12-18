@@ -1,17 +1,43 @@
+.pinned-card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 16px;
+  border: 1px dashed var(--border-dashed);
+  border-radius: var(--radius);
+}
+
 .pinned-switch {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-dashed);
 }
 
-.pinned-switch button {
-  border: 1px solid transparent;
-  cursor: pointer;
+.pinned-tab {
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: inherit;
   font: inherit;
+  cursor: pointer;
+  opacity: 0.7;
 }
 
-.pinned-switch button[aria-pressed='true'] {
-  border-color: var(--accent);
+.pinned-tab:hover {
+  opacity: 1;
+}
+
+.pinned-tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
   color: var(--accent);
+  opacity: 1;
+}
+
+.pinned-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 12px;
 }

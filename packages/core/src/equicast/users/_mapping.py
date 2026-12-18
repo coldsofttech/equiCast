@@ -30,4 +30,5 @@ def _user_from_row(row: UserRow) -> User:
         page_size=row.page_size,
         holding_card_style=row.holding_card_style,
         dashboard_accounts_sort=row.dashboard_accounts_sort,
+        dashboard_goals_sort=row.dashboard_goals_sort,
     )

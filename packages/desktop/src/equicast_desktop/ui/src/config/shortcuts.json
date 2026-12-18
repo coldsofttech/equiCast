@@ -42,6 +42,18 @@
     "detail": "Opens the Dashboard, your home page."
   },
   {
+    "id": "settings",
+    "keys": ["Ctrl", "Shift", "U"],
+    "action": "User settings",
+    "detail": "Opens your user settings."
+  },
+  {
+    "id": "appSettings",
+    "keys": ["Ctrl", ","],
+    "action": "App settings",
+    "detail": "Opens the app settings."
+  },
+  {
     "id": "help",
     "keys": ["F1"],
     "action": "Help",

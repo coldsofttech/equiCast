@@ -38,7 +38,7 @@ describe('GoalDetail', () => {
   it('shows the figures and links each source', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify([GOAL]), { status: 200 })),
+      vi.fn(async () => new Response(JSON.stringify(GOAL), { status: 200 })),
     );
     render(
       <MemoryRouter initialEntries={['/goals/1']}>

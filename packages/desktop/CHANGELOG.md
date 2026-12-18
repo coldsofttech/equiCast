@@ -9,6 +9,10 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - Your accounts are shown in a table, and you can click a column heading to sort them by it (the largest total value comes first by default).
 - The Accounts page keeps a title bar in view as you scroll, showing the overall value and profit or loss of all your accounts.
 - The Settings page keeps its title in view as you scroll.
+- The Goals page shows a placeholder list while your goals load.
+- The Dashboard shows as many goals as accounts (3, 4 or 5 depending on the window width).
+- A goal's page shows a placeholder while it loads, and opens faster.
+- The Dashboard's Goals section shows placeholders instead of a spinner while goals load, and hides the add button when there are no goals (the "Set a goal" button remains).
 - Lists are shown in pages with a "Rows per page" choice (5, 10, 25, 50 or 100) and a "Page size" setting for the default.
 - A Holding card style setting (Normal or Slim) in Settings.
 - The Dashboard shows only your top 3, 4 or 5 accounts depending on the window width, and a new Dashboard setting chooses how they are ranked.
@@ -18,11 +22,18 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 - The import review's instruments can be filtered and sorted, and long lists load one page at a time.
 - Holdings with no market data, such as delisted shares, show a Delisted chip and are valued at cost.
 - App settings show how market data is kept up to date, with an update-now button and refresh settings.
+- A "Show goals by" Dashboard setting orders goals by your order, highest or lowest % complete, or earliest or latest target date.
+- Goals now sit directly below Accounts on the Dashboard.
+- The Dashboard shows placeholder account tiles while your accounts load, instead of a spinner.
+- Ctrl+Shift+U opens User settings and Ctrl+, opens App settings from any page.
 - `--browser-mode` serves the app and prints its address to paste into a browser.
 - `--demo` starts an empty, unlicensed app whose data is deleted on exit.
 
 ### Changed
 
+- Dashboard watchlist shows its pinned lists as tabs, with an "Add your first holding" button when the list is empty.
+- Dashboard uses two columns on wide windows, with Accounts and Goals on the left and the Watchlist alongside them.
+- Requests at once in App settings is a number field (0 means one after another) instead of a long list.
 - Charts and lists open on the 1D price period and 10 rows per page by default.
 - Account, pie and holding pages load faster, and allocations, icons and growth fill in as market data downloads.
 - The import review and the Import into pie dialog load faster and show holding icons and names.

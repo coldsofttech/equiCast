@@ -1,13 +1,14 @@
 import '../../../../styles/watchlistTable.css';
 import './PinnedRows.css';
 import { useEffect } from 'react';
+import { BsInbox } from 'react-icons/bs';
 import { Link } from 'react-router-dom';
 import config from '../../../../config/config.js';
 import { Sparkline } from '../../../../charts/price/Sparkline.jsx';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 import { useWatchlistRows } from '../../../../hooks/useWatchlistRows.js';
 import { InstrumentIcon } from '../../../../shared/components/InstrumentLabel/InstrumentLabel.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { PinnedWatchlistRowsSkeleton } from '../PinnedWatchlistSkeleton/PinnedWatchlistSkeleton.jsx';
 import { PercentCell } from '../../../../shared/components/PercentCell/PercentCell.jsx';
 import { formatFigure } from '../../../../utils/figures.js';
 
@@ -29,7 +30,7 @@ export function PinnedRows({ list, refreshMinutes = 5 }) {
     if (tick) reload();
   }, [tick, reload]);
 
-  if (loading) return <PageLoading label={`Loading ${list.name}…`} />;
+  if (loading) return <PinnedWatchlistRowsSkeleton label={`Loading ${list.name}…`} />;
   return (
     <>
       {error && (
@@ -38,7 +39,19 @@ export function PinnedRows({ list, refreshMinutes = 5 }) {
         </p>
       )}
       {rows.length === 0 ? (
-        !error && <p className="muted">{list.name} is empty.</p>
+        !error && (
+          <div className="pinned-empty">
+            <BsInbox className="pinned-empty-icon" aria-hidden="true" />
+            <p className="muted">Nothing in {list.name} yet.</p>
+            <Link
+              className="button-primary"
+              to={`${config.dock.routes.watchlists}/${list.id}`}
+              state={{ add: true }}
+            >
+              Add your first holding
+            </Link>
+          </div>
+        )
       ) : (
         <div className="watchlist-table-wrap">
           <table className="watchlist-table">

@@ -29,3 +29,20 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* Keep both controls the same height and on one line, whatever sits under them. */
+.market-data__row {
+  align-items: start;
+}
+
+.market-data__row .login-field {
+  height: 3rem;
+  box-sizing: border-box;
+}
+
+.market-data__row .login-field input,
+.market-data__row .login-field select {
+  height: 100%;
+  box-sizing: border-box;
+  padding-block: 0;
+}

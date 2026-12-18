@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -38,6 +38,9 @@ const earnings = {
 
 describe('PriceChart', () => {
   beforeEach(() => {
+    // Reset before each test, not after: a chart still mounted at the end of a test would
+    // otherwise re-run its effects against mocks that have just been emptied.
+    vi.resetAllMocks();
     vi.mocked(getHistory).mockResolvedValue(history());
     vi.mocked(getEvents).mockResolvedValue({ events: [] });
     // Hourly data is not what these tests are about.
@@ -45,8 +48,6 @@ describe('PriceChart', () => {
     vi.mocked(searchMarket).mockResolvedValue([]);
     vi.mocked(getBenchmarkStatus).mockResolvedValue({ available: false });
   });
-
-  afterEach(() => vi.resetAllMocks());
 
   it('shows a loading state, then the chart', async () => {
     render(<PriceChart symbol="AAA" defaultPeriod="MAX" />);

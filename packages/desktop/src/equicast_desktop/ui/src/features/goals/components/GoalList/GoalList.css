@@ -8,7 +8,7 @@
 }
 
 .goal-table .goal-progress {
-  min-width: 12rem;
+  min-width: 7rem;
 }
 
 /* The name's link is stretched over its row, so the whole row opens the goal. */

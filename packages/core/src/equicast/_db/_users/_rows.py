@@ -33,6 +33,7 @@ class UserRow(NamedTuple):
     page_size: int = 10
     holding_card_style: str = "normal"
     dashboard_accounts_sort: str = "value"
+    dashboard_goals_sort: str = "order"
 
 
 def _user_row(user: UserTable) -> UserRow:
@@ -59,4 +60,5 @@ def _user_row(user: UserTable) -> UserRow:
         user.page_size,
         user.holding_card_style,
         user.dashboard_accounts_sort,
+        user.dashboard_goals_sort,
     )

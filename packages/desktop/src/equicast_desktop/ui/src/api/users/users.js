@@ -43,7 +43,7 @@ export const deleteAccount = (password) =>
   }).then(endSession);
 
 /**
- * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number, market_provider: string, live_refresh_minutes?: number, default_period?: string, screener_show_all?: boolean, risk_view?: string, page_size?: number, holding_card_style?: string, dashboard_accounts_sort?: string}} settings
+ * @param {{currency: string, transaction_type: string, tax_residency: string, income_tax_band: string, news_days: number, market_provider: string, live_refresh_minutes?: number, default_period?: string, screener_show_all?: boolean, risk_view?: string, page_size?: number, holding_card_style?: string, dashboard_accounts_sort?: string, dashboard_goals_sort?: string}} settings
  */
 export const updateSettings = (settings) =>
   request(`/users/me/settings`, {

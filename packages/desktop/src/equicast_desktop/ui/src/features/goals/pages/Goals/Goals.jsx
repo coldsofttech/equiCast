@@ -8,7 +8,7 @@ import { useGoals } from '../../../../hooks/useGoals.js';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
-import { PageLoading } from '../../../../shared/components/PageLoading/PageLoading.jsx';
+import { GoalListSkeleton } from '../../components/GoalListSkeleton/GoalListSkeleton.jsx';
 import { GoalFilters } from '../../components/GoalFilters/GoalFilters.jsx';
 import { GoalForm } from '../../components/GoalForm/GoalForm.jsx';
 import { GoalTable } from '../../components/GoalList/GoalTable.jsx';
@@ -50,8 +50,13 @@ export function Goals({ user, balancesHidden = false }) {
   );
   // Dragging only makes sense in the user's own order.
   const mine = sort.key === MY_ORDER.key;
+  // Achieved and archived goals are left out until asked for, so say how many are.
+  const closed =
+    goals && !filters.showClosed && !filters.status
+      ? goals.filter((goal) => goal.status !== 'active').length
+      : 0;
 
-  if (!goals && !error) return <PageLoading label="Loading goals…" />;
+  const loading = !goals && !error;
 
   return (
     <section className="goals-page" aria-labelledby="goals-page-title">
@@ -80,6 +85,7 @@ export function Goals({ user, balancesHidden = false }) {
           {error || failure}
         </p>
       )}
+      {loading && <GoalListSkeleton />}
       {goals && goals.length === 0 && (
         <EmptyState
           title="No goals yet"
@@ -87,40 +93,44 @@ export function Goals({ user, balancesHidden = false }) {
         />
       )}
       {goals && goals.length > 0 && (
-        <div className="filter-layout">
-          <GoalFilters
-            filters={filters}
-            funding={fundingOptions(goals)}
-            onChange={(changes) => setFilters((current) => ({ ...current, ...changes }))}
-            onReset={() => setFilters(NO_FILTERS)}
-          />
-          <div className="goals-results">
-            <div className="goals-results-head">
-              <p className="muted" aria-live="polite">
-                {shown.length} of {goals.length} {goals.length === 1 ? 'goal' : 'goals'}
-              </p>
-              {!mine && (
-                <button type="button" className="filter-clear" onClick={() => setSort(MY_ORDER)}>
-                  Back to my order
-                </button>
-              )}
-            </div>
-            {shown.length === 0 ? (
-              <p className="muted">No goals match.</p>
-            ) : (
-              <GoalTable
-                goals={order.ordered}
-                hidden={balancesHidden}
-                sort={sort}
-                onSort={(key) => setSort((current) => nextSort(current, key))}
-                order={mine ? order : null}
-              />
-            )}
-            <p className="visually-hidden" aria-live="polite">
-              {order.announcement}
+        <>
+          {/* Above both panes, so that the filters and the table start level. */}
+          <div className="goals-results-head">
+            <p className="muted" aria-live="polite">
+              {shown.length} of {goals.length} {goals.length === 1 ? 'goal' : 'goals'}
+              {closed > 0 && ` (${closed} achieved or archived hidden)`}
             </p>
+            {!mine && (
+              <button type="button" className="filter-clear" onClick={() => setSort(MY_ORDER)}>
+                Back to my order
+              </button>
+            )}
           </div>
-        </div>
+          <div className="filter-layout">
+            <GoalFilters
+              filters={filters}
+              funding={fundingOptions(goals)}
+              onChange={(changes) => setFilters((current) => ({ ...current, ...changes }))}
+              onReset={() => setFilters(NO_FILTERS)}
+            />
+            <div className="goals-results">
+              {shown.length === 0 ? (
+                <p className="muted">No goals match.</p>
+              ) : (
+                <GoalTable
+                  goals={order.ordered}
+                  hidden={balancesHidden}
+                  sort={sort}
+                  onSort={(key) => setSort((current) => nextSort(current, key))}
+                  order={mine ? order : null}
+                />
+              )}
+              <p className="visually-hidden" aria-live="polite">
+                {order.announcement}
+              </p>
+            </div>
+          </div>
+        </>
       )}
       <Spotlight open={adding} label="Create goal" onClose={() => setAdding(false)}>
         <div className="spotlight-confirm">

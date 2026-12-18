@@ -7,3 +7,29 @@
 .bento .watchlist-table th:first-child {
   width: 100%;
 }
+
+/* An empty watchlist shows an icon, centred in the room the card has. */
+.pinned-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 0;
+}
+
+.pinned-empty p {
+  margin: 0;
+}
+
+.pinned-empty-icon {
+  width: 56px;
+  height: 56px;
+  color: var(--accent);
+  opacity: 0.6;
+}
+
+.pinned-empty .button-primary {
+  text-decoration: none;
+}

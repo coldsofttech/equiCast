@@ -67,4 +67,5 @@ def user_response(user: User) -> UserResponse:
         page_size=user.page_size,
         holding_card_style=user.holding_card_style,
         dashboard_accounts_sort=user.dashboard_accounts_sort,
+        dashboard_goals_sort=user.dashboard_goals_sort,
     )

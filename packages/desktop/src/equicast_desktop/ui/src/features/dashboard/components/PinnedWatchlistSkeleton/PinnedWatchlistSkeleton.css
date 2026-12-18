@@ -1,0 +1,23 @@
+.pinned-skeleton-tab {
+  padding: 8px 14px;
+}
+
+.pinned-skeleton-table {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--border-dashed);
+  border-radius: var(--radius);
+}
+
+.pinned-skeleton-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+.pinned-skeleton-name {
+  display: grid;
+  gap: 6px;
+}

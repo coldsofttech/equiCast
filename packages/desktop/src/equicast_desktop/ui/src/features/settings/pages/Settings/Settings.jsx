@@ -3,6 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import config from '../../../../config/config.js';
 import { settingsOptions } from '../../../../api/settings/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
+import {
+  choiceOptions,
+  currencyChoices,
+  newsChoices,
+  taxBandChoices,
+} from '../../utils/settingsOptions.js';
 import { PageSizeSelect } from '../../components/PageSizeSelect/PageSizeSelect.jsx';
 import { RiskViewSelect } from '../../components/RiskViewSelect/RiskViewSelect.jsx';
 import { DashboardCard } from '../../components/DashboardCard/DashboardCard.jsx';
@@ -34,6 +40,7 @@ export function Settings({ user, onSaved }) {
   const [riskView, setRiskView] = useState(user.risk_view ?? 'single');
   const [cardStyle, setCardStyle] = useState(user.holding_card_style ?? 'normal');
   const [accountSort, setAccountSort] = useState(user.dashboard_accounts_sort ?? 'value');
+  const [goalSort, setGoalSort] = useState(user.dashboard_goals_sort ?? 'order');
   const [pageSize, setPageSize] = useState(String(user.page_size ?? config.imports.pageSize));
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
@@ -58,28 +65,9 @@ export function Settings({ user, onSaved }) {
       .catch((err) => setError(err instanceof Error ? err.message : String(err)));
   }, []);
 
-  /** @type {Option[]} */
-  const currencyOptions = currencies.length
-    ? currencies.map(({ code, name, symbol }) => [code, `${symbol} ${code} — ${name}`])
-    : [[currency, currency]];
-
-  /**
-   * @param {any[]} items
-   * @param {string} current
-   * @returns {Option[]}
-   */
-  const choiceOptions = (items, current) =>
-    items.length ? items.map(({ code, name }) => [code, name]) : [[current, current]];
-
-  /** @type {Option[]} */
-  const newsOptions = newsWindows.length
-    ? newsWindows.map(({ days, name }) => [String(days), name])
-    : [[newsDays, newsDays]];
-
-  /** @type {Option[]} */
-  const taxBandOptions = taxBands.length
-    ? taxBands.map(({ code, name, rate }) => [code, `${name} (${rate}%)`])
-    : [[incomeTaxBand, incomeTaxBand]];
+  const currencyOptions = currencyChoices(currencies, currency);
+  const newsOptions = newsChoices(newsWindows, newsDays);
+  const taxBandOptions = taxBandChoices(taxBands, incomeTaxBand);
 
   /** @param {(value: string) => void} setter */
   const edit =
@@ -108,6 +96,7 @@ export function Settings({ user, onSaved }) {
         page_size: Number(pageSize),
         holding_card_style: cardStyle,
         dashboard_accounts_sort: accountSort,
+        dashboard_goals_sort: goalSort,
       });
       onSaved(updated);
       setSaved(true);
@@ -184,7 +173,12 @@ export function Settings({ user, onSaved }) {
                 setDefaultPeriod={setDefaultPeriod}
               />
               <DisplayCard holdingCardStyle={cardStyle} onChange={edit(setCardStyle)} />
-              <DashboardCard accountSort={accountSort} onChange={edit(setAccountSort)} />
+              <DashboardCard
+                accountSort={accountSort}
+                goalSort={goalSort}
+                onAccountSort={edit(setAccountSort)}
+                onGoalSort={edit(setGoalSort)}
+              />
             </div>
           </div>
           <div className="profile-actions">
