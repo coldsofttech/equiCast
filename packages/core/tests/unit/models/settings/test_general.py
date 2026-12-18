@@ -39,6 +39,7 @@ def test_income_tax_band() -> None:
                 "income_tax_band",
                 "page_size",
                 "holding_card_style",
+                "dashboard_accounts_sort",
             ],
         ),
     ],

@@ -6,8 +6,12 @@ All notable changes to `equicast-desktop` are documented here. The format follow
 
 ### Added
 
+- Your accounts are shown in a table, and you can click a column heading to sort them by it (the largest total value comes first by default).
+- The Accounts page keeps a title bar in view as you scroll, showing the overall value and profit or loss of all your accounts.
+- The Settings page keeps its title in view as you scroll.
 - Lists are shown in pages with a "Rows per page" choice (5, 10, 25, 50 or 100) and a "Page size" setting for the default.
 - A Holding card style setting (Normal or Slim) in Settings.
+- The Dashboard shows only your top 3, 4 or 5 accounts depending on the window width, and a new Dashboard setting chooses how they are ranked.
 - Account, pie and holding pages open at once and fill in step by step, with placeholders while they load.
 - Account and pie pages refresh their figures every minute while visible.
 - Importing and saving a file show progress and time left, and importing can be cancelled.

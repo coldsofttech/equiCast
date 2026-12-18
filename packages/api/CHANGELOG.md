@@ -6,8 +6,11 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Added
 
+- `sort` and `order` on the accounts page endpoint to sort all accounts by name, type, provider, value, profit or loss, return, pies or holdings.
 - Endpoints for a page of accounts, and for an account's or pie's info, figures, quantities, icons and today's change.
+- `GET /users/me/accounts/totals` returns the value and profit or loss of all accounts together.
 - Settings for rows per page and holding card style.
+- A setting for how the Dashboard ranks accounts, and `include=today` on the accounts list to add each account's change since the previous close.
 - Market data is fetched in the background, with a status, a refresh-now and a way to pause it for an open search.
 - Import previews and saves show progress and each instrument's name and type.
 - Several instruments can be fetched at once with `GET /instruments?symbols=AAPL,MSFT`, and history can be limited with `start` and `end`.
@@ -15,6 +18,7 @@ All notable changes to `equicast-api` are documented here. The format follows [K
 
 ### Changed
 
+- Sorting the accounts page by value, profit or loss, return, pies or holdings is much faster after the first load.
 - The default price period is now 1D and the default page size is 10 rows.
 - Instrument prices, history, news and other details come from the stored market data, and are fetched only when nothing is stored.
 - Account and pie pages, history and imports are much faster, and may return `pending: true` while data is still loading.

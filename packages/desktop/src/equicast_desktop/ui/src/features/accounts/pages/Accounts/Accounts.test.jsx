@@ -9,6 +9,7 @@ import { Accounts } from './Accounts.jsx';
 const api = vi.hoisted(() => ({
   createAccount: vi.fn(),
   listAccountsPage: vi.fn(),
+  getAccountsTotals: vi.fn(),
   useAccountTypes: () => [{ code: 'ISA', name: 'Individual Savings Account' }],
 }));
 vi.mock('../../../../api/accounts/index.js', () => api);
@@ -42,19 +43,38 @@ describe('Accounts', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     api.listAccountsPage.mockResolvedValue({ total: 1, items: [isa] });
+    api.getAccountsTotals.mockResolvedValue({
+      value: 0,
+      profit: 0,
+      profit_pct: 0,
+      unpriced_count: 0,
+    });
   });
 
   it('lists the accounts, each linking to its page', async () => {
     const { container } = renderPage();
     const link = await screen.findByRole('link', { name: 'Main ISA' });
-    expect(api.listAccountsPage).toHaveBeenCalledWith(1, expect.any(Number));
+    expect(api.listAccountsPage).toHaveBeenCalledWith(1, expect.any(Number), 'value', 'desc');
     expect(link).toHaveAttribute('href', '/accounts/7');
     expect(screen.getByText('Vanguard')).toBeInTheDocument();
-    expect(screen.getByText('Long term')).toBeInTheDocument();
     expect(screen.getByText('£0.00')).toBeInTheDocument();
     expect(screen.getByText('150')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('sorts by a column, flipping the order on a second click', async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByRole('link', { name: 'Main ISA' });
+    expect(screen.getByRole('columnheader', { name: /Total value/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
+    await user.click(screen.getByRole('button', { name: 'Name' }));
+    expect(api.listAccountsPage).toHaveBeenLastCalledWith(1, expect.any(Number), 'name', 'asc');
+    await user.click(screen.getByRole('button', { name: /Name/ }));
+    expect(api.listAccountsPage).toHaveBeenLastCalledWith(1, expect.any(Number), 'name', 'desc');
   });
 
   it('pages through the accounts', async () => {
@@ -67,7 +87,7 @@ describe('Accounts', () => {
     await screen.findByRole('link', { name: 'Account 1' });
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('link', { name: 'Account 2' })).toBeInTheDocument();
-    expect(api.listAccountsPage).toHaveBeenLastCalledWith(2, expect.any(Number));
+    expect(api.listAccountsPage).toHaveBeenLastCalledWith(2, expect.any(Number), 'value', 'desc');
   });
 
   it('shows an empty state when there are no accounts', async () => {

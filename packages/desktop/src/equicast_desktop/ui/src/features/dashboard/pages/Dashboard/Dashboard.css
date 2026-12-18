@@ -54,8 +54,11 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 300px);
   gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
 }
 
 .account-tile {

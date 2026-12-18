@@ -2,7 +2,7 @@ import './Dashboard.css';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import config from '../../../../config/config.js';
-import { listAccounts } from '../../../../api/accounts/index.js';
+import { listAccounts, listAccountsWithToday } from '../../../../api/accounts/index.js';
 import { Icon } from '../../../../icons/Icon.jsx';
 import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
@@ -12,14 +12,17 @@ import { changeText, moneyFormat } from '../../../../utils/format.js';
 import { profitClass } from '../../../../utils/profit.js';
 import { greeting } from '../../../../utils/time.js';
 import { DashboardGoals } from '../../components/DashboardGoals/DashboardGoals.jsx';
+import { useAccountCount } from '../../hooks/useAccountCount.js';
 import { PinnedWatchlist } from '../../components/PinnedWatchlist/PinnedWatchlist.jsx';
 import { SectionHeading } from '../../components/SectionHeading/SectionHeading.jsx';
+import { topAccounts } from '../../utils/sortAccounts.js';
 
 /**
  * @typedef {{ id: number, name: string, icon: string, account_type: string, value: number,
- *   profit: number, profit_pct: number, holdings_count: number, pies_count: number }} Account
+ *   cost?: number, profit: number, profit_pct: number, holdings_count: number, pies_count: number,
+ *   today_change?: number | null }} Account
  * @typedef {{ id: number, currency?: string, first_name?: string, last_name?: string, username?: string,
- *   live_refresh_minutes?: number }} User
+ *   live_refresh_minutes?: number, dashboard_accounts_sort?: string }} User
  */
 
 const { defaultCurrency, mask, shortMask } = config.format;
@@ -34,13 +37,15 @@ export function Dashboard({ user, balancesHidden = false }) {
   const [loadError, setLoadError] = useState('');
   const [loaded, setLoaded] = useState(false);
   const headingRef = useRef(null);
+  const sort = user.dashboard_accounts_sort ?? config.dashboard.defaultAccountSort;
+  const count = useAccountCount();
   const change = (/** @type {number} */ profit, /** @type {number} */ percent) => {
     return changeText(money, profit, percent);
   };
 
   useEffect(() => {
     let current = true;
-    listAccounts()
+    (sort === 'day_change' ? listAccountsWithToday : listAccounts)()
       .then((items) => {
         if (current) setAccounts(items);
       })
@@ -53,7 +58,7 @@ export function Dashboard({ user, balancesHidden = false }) {
     return () => {
       current = false;
     };
-  }, []);
+  }, [sort]);
 
   const createAccount = () => navigate(accountsRoute, { state: { create: true } });
 
@@ -128,7 +133,7 @@ export function Dashboard({ user, balancesHidden = false }) {
             />
           ) : (
             <ul className="account-tiles">
-              {accounts.map((account) => (
+              {topAccounts(accounts, sort, count).map((account) => (
                 <li key={account.id} className="account-tile">
                   <div className="account-tile-head">
                     <Icon name={account.icon} />

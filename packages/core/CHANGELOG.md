@@ -8,6 +8,7 @@ All notable changes to `equicast` are documented here. The format follows [Keep 
 
 - A market database shared by all users, kept up to date in the background for held and watched symbols, and readable without waiting on the data vendor.
 - A page size setting (5, 10, 25, 50 or 100 rows) and a holding card style setting (normal or slim) for each user.
+- A setting for how the Dashboard ranks the accounts it shows.
 - News thumbnails are kept once fetched, up to 1000 for 30 days.
 - The market sync makes way for an open search and keeps each market's open or closed state up to date.
 - Holdings are flagged as delisted when a ticker has no usable market data.

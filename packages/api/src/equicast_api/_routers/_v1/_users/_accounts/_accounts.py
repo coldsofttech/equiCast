@@ -1,6 +1,8 @@
 """Investment accounts (ISA, GIA and so on), served under ``/api/v1/users/me/accounts``."""
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response, status
 
 from equicast_api._routers._v1._ids import AccountId
 from equicast_api._routers._v1._market._common import Market
@@ -12,11 +14,16 @@ from equicast_api._routers._v1._users._accounts._account_view import (
     _response,
     _valued,
 )
+from equicast_api._routers._v1._users._accounts._accounts_today import _with_today
 from equicast_api._routers._v1._users._accounts._detail_view import _detail
 from equicast_api._routers._v1._users._accounts._details import _vendor_describe
 from equicast_api._routers._v1._users._accounts._prefetch_history import HistoryQueue
 from equicast_api._routers._v1._users._accounts._timing import _Timings
-from equicast_api._routers._v1._users._accounts._valuation import StoredValued, Valued
+from equicast_api._routers._v1._users._accounts._valuation import (
+    PreviousClose,
+    StoredValued,
+    Valued,
+)
 from equicast_api._routers._v1._users._errors import account_errors
 from equicast_api._schemas._v1 import (
     AccountCreate,
@@ -35,14 +42,28 @@ router = APIRouter(prefix="/users/me/accounts", tags=["accounts"])
     description=(
         "Return the user's accounts, oldest first, with what their holdings and pies are worth. "
         "The `Server-Timing` header breaks the time down into `db`, `warm` (live prices) and "
-        "`build` (the response). The holdings' price history is then downloaded in the background."
+        "`build` (the response). The holdings' price history is then downloaded in the background. "
+        "With `include=today` each account also carries its change since the previous close "
+        "(`today_change` and `today_pct`), from the stored prices; without it both are null."
     ),
 )
 def list_accounts(
-    session: CurrentSession, valuer: StoredValued, response: Response, queue: HistoryQueue
+    session: CurrentSession,
+    valuer: StoredValued,
+    response: Response,
+    queue: HistoryQueue,
+    histories: Histories,
+    previous_of: PreviousClose,
+    include: Annotated[
+        Literal["today"] | None,
+        Query(description="Set to `today` to add each account's change since the previous close."),
+    ] = None,
 ) -> list[AccountResponse]:
     """Return the user's accounts, oldest first, with what their holdings and pies are worth."""
-    return _valued(session.accounts.list(), session, valuer, queue, response, "list accounts")
+    listed = _valued(session.accounts.list(), session, valuer, queue, response, "list accounts")
+    if include == "today":
+        return _with_today(listed, session.user.id, histories, valuer, previous_of)
+    return listed
 
 
 @router.post(

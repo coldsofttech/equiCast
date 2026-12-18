@@ -10,3 +10,5 @@ export * from './holdingIcons.js';
 export * from './holdingQuantities.js';
 export { importProgress, previewImport } from './importPreview.js';
 export * from './pieView.js';
+export * from './accountsToday.js';
+export * from './accountsTotals.js';

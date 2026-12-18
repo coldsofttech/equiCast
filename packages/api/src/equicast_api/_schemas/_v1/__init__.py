@@ -114,6 +114,7 @@ if TYPE_CHECKING:
         AccountInfoResponse as AccountInfoResponse,
         AccountPageResponse as AccountPageResponse,
         AccountResponse as AccountResponse,
+        AccountTotalsResponse as AccountTotalsResponse,
     )
     from equicast_api._schemas._v1._users._accounts._holdings import (
         HoldingCreate as HoldingCreate,

@@ -1,0 +1,17 @@
+{
+  "dashboard": {
+    "accountCounts": { "narrow": 3, "medium": 4, "wide": 5 },
+    "accountBreakpoints": { "medium": "(min-width: 900px)", "wide": "(min-width: 1280px)" },
+    "defaultAccountSort": "value",
+    "accountSorts": [
+      ["value", "Top total value"],
+      ["invested", "Top invested value"],
+      ["profit", "Top profit"],
+      ["loss", "Top loss"],
+      ["return_best", "Best return %"],
+      ["return_worst", "Worst return %"],
+      ["day_change", "Biggest day change"],
+      ["holdings", "Most holdings"]
+    ]
+  }
+}

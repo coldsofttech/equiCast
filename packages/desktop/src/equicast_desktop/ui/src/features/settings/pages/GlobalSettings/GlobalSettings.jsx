@@ -1,5 +1,6 @@
 import '../Settings/Settings.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 import { AddonSlot } from '../../../../shared/components/AddonSlot/AddonSlot.jsx';
 import { CommunityIsinCard } from '../../components/CommunityIsinCard/CommunityIsinCard.jsx';
 import { LicenseCard } from '../../components/LicenseCard/LicenseCard.jsx';
@@ -18,14 +19,18 @@ export function GlobalSettings({ onBack, onShowPlans }) {
   // Before sign-in there is no router, so the plans are held here.
   const [plansOpen, setPlansOpen] = useState(false);
   const [addonProps] = useState({});
+  const headingRef = useRef(null);
   if (plansOpen) return <LicensePlans onBack={() => setPlansOpen(false)} />;
   return (
     <section className="profile" aria-labelledby="global-settings-title">
+      <CompactBar headingRef={headingRef} name="App settings" />
       <h2 id="global-settings-title" className="eyebrow">
         App settings
       </h2>
       <div className="settings-heading">
-        <h1 className="page-title">App settings</h1>
+        <h1 ref={headingRef} className="page-title">
+          App settings
+        </h1>
         {onBack && (
           <button type="button" className="profile-link profile-back" onClick={onBack}>
             <span aria-hidden="true">←</span> Back

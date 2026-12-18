@@ -51,6 +51,11 @@ const cases = [
     `/users/me/accounts/page?page=2&size=10`,
   ],
   [
+    'lists a sorted page of accounts',
+    () => listAccountsPage(1, 5, 'name', 'desc'),
+    `/users/me/accounts/page?page=1&size=5&sort=name&order=desc`,
+  ],
+  [
     'creates an account',
     () => createAccount(account),
     `/users/me/accounts`,

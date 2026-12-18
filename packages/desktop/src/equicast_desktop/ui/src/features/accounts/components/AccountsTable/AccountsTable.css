@@ -1,0 +1,85 @@
+.accounts-table-wrap {
+  overflow-x: auto;
+}
+
+.accounts-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.accounts-table th,
+.accounts-table td {
+  padding: 0.75rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  white-space: nowrap;
+}
+
+.accounts-table th button {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted, inherit);
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.accounts-table th button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.accounts-table-num {
+  text-align: right !important;
+}
+
+.accounts-table-arrow {
+  display: inline-block;
+  min-width: 0.8em;
+  font-size: 0.7em;
+}
+
+.accounts-table-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.accounts-table tbody tr {
+  position: relative;
+}
+
+.accounts-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.accounts-table tbody tr:has(.accounts-table-link:focus-visible) {
+  outline: 2px solid var(--accent);
+}
+
+.accounts-table .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.accounts-table-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The link's box is stretched over its row, so the whole row is clickable. Headers sit outside
+   the rows, so they stay free to sort. */
+.accounts-table-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.accounts-table-link:hover,
+.accounts-table-link:focus-visible {
+  text-decoration: underline;
+}

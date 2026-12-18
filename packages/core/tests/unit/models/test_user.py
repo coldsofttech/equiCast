@@ -78,6 +78,7 @@ def test_the_field_names() -> None:
         "risk_view",
         "page_size",
         "holding_card_style",
+        "dashboard_accounts_sort",
     ]
 
 

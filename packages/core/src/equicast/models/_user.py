@@ -27,3 +27,4 @@ class User:
     risk_view: str = "single"
     page_size: int = 10
     holding_card_style: str = "normal"
+    dashboard_accounts_sort: str = "value"

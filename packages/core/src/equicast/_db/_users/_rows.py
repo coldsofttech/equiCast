@@ -32,6 +32,7 @@ class UserRow(NamedTuple):
     risk_view: str = "single"
     page_size: int = 10
     holding_card_style: str = "normal"
+    dashboard_accounts_sort: str = "value"
 
 
 def _user_row(user: UserTable) -> UserRow:
@@ -57,4 +58,5 @@ def _user_row(user: UserTable) -> UserRow:
         user.risk_view,
         user.page_size,
         user.holding_card_style,
+        user.dashboard_accounts_sort,
     )

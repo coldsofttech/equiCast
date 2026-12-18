@@ -93,6 +93,7 @@ _EXPORTS = {
         "AccountInfoResponse",
         "AccountPageResponse",
         "AccountResponse",
+        "AccountTotalsResponse",
     ),
     "equicast_api._schemas._v1._users._accounts._holdings": (
         "HoldingCreate",

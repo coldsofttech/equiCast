@@ -54,6 +54,23 @@ function renderDashboard({ balancesHidden = false, user = USER } = {}) {
 describe('Dashboard', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('shows only the top accounts by the chosen sort', async () => {
+    const many = [1, 2, 3, 4, 5].map((id) => ({
+      id,
+      name: `Account ${id}`,
+      icon: 'wallet',
+      account_type: 'ISA',
+      value: id * 100,
+      profit: 0,
+      profit_pct: 0,
+    }));
+    mockApi(accountsReply(many));
+    renderDashboard({ user: { ...USER, dashboard_accounts_sort: 'value' } });
+    expect(await screen.findByText('Account 5')).toBeInTheDocument();
+    expect(screen.getByText('Account 3')).toBeInTheDocument();
+    expect(screen.queryByText('Account 2')).not.toBeInTheDocument();
+  });
+
   it('greets the user by name and shows the net worth in their currency', async () => {
     mockApi(accountsReply([]));
     renderDashboard();

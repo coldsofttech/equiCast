@@ -47,6 +47,16 @@ MIN_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["min"]
 MAX_LIVE_REFRESH_MINUTES: int = _LIVE_REFRESH["max"]
 MARKET_PROVIDERS = tuple(provider.value for provider in Provider)
 PAGE_SIZES: tuple[int, ...] = (5, 10, 25, 50, 100)
+DASHBOARD_ACCOUNT_SORTS: tuple[str, ...] = (
+    "value",
+    "invested",
+    "profit",
+    "loss",
+    "return_best",
+    "return_worst",
+    "day_change",
+    "holdings",
+)
 
 
 def _validate_general(settings: GeneralSettings) -> None:
@@ -66,6 +76,10 @@ def _validate_general(settings: GeneralSettings) -> None:
         raise ValidationError(f"page size must be one of: {', '.join(map(str, PAGE_SIZES))}")
     if settings.holding_card_style not in (None, "normal", "slim"):
         raise ValidationError("holding card style must be one of: normal, slim")
+    if settings.dashboard_accounts_sort not in (None, *DASHBOARD_ACCOUNT_SORTS):
+        raise ValidationError(
+            f"dashboard accounts sort must be one of: {', '.join(DASHBOARD_ACCOUNT_SORTS)}"
+        )
 
 
 def _validate_market(settings: MarketSettings) -> None:

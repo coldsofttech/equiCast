@@ -33,9 +33,10 @@ class IncomeTaxBand:
 
 @dataclass(frozen=True)
 class GeneralSettings:
-    """Currency, transaction type, tax details, rows per page and holding card style.
+    """Currency, transaction type, tax details, rows per page, card style and dashboard sort.
 
-    A page size or holding card style (``normal`` or ``slim``) left out keeps the stored one.
+    A page size, holding card style (``normal`` or ``slim``) or dashboard accounts sort left out
+    keeps the stored one.
     """
 
     currency: str = "GBP"
@@ -44,3 +45,4 @@ class GeneralSettings:
     income_tax_band: str = "basic"
     page_size: int | None = None
     holding_card_style: str | None = None
+    dashboard_accounts_sort: str | None = None

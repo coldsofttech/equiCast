@@ -28,6 +28,9 @@ class UserResponse(BaseModel):
     holding_card_style: str = Field(
         default="normal", description="How holding and pie cards are shown: normal or slim."
     )
+    dashboard_accounts_sort: str = Field(
+        default="value", description="How the Dashboard ranks the accounts it shows."
+    )
 
 
 class ProfileUpdate(BaseModel):

@@ -112,6 +112,7 @@ def test_the_metadata_knows_exactly_these_tables() -> None:
                 "risk_view",
                 "page_size",
                 "holding_card_style",
+                "dashboard_accounts_sort",
             ],
         ),
     ],

@@ -1,13 +1,15 @@
 import './Settings.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import config from '../../../../config/config.js';
 import { settingsOptions } from '../../../../api/settings/index.js';
 import { updateSettings } from '../../../../api/users/index.js';
 import { PageSizeSelect } from '../../components/PageSizeSelect/PageSizeSelect.jsx';
 import { RiskViewSelect } from '../../components/RiskViewSelect/RiskViewSelect.jsx';
+import { DashboardCard } from '../../components/DashboardCard/DashboardCard.jsx';
 import { DisplayCard } from '../../components/DisplayCard/DisplayCard.jsx';
 import { MarketCard } from '../../components/MarketCard/MarketCard.jsx';
 import { Select } from '../../components/Select/Select.jsx';
+import { CompactBar } from '../../../../shared/components/CompactBar/CompactBar.jsx';
 
 // JSON arrays are typed string[][], so the pairs are asserted here.
 const PROVIDERS = /** @type {Option[]} */ (config.settings.providers);
@@ -20,6 +22,7 @@ const PROVIDERS = /** @type {Option[]} */ (config.settings.providers);
  * @param {{ user: User, onSaved: (user: User) => void }} props
  */
 export function Settings({ user, onSaved }) {
+  const headingRef = useRef(null);
   const [currency, setCurrency] = useState(user.currency);
   const [transactionType, setTransactionType] = useState(user.transaction_type);
   const [taxResidency, setTaxResidency] = useState(user.tax_residency);
@@ -30,6 +33,7 @@ export function Settings({ user, onSaved }) {
   );
   const [riskView, setRiskView] = useState(user.risk_view ?? 'single');
   const [cardStyle, setCardStyle] = useState(user.holding_card_style ?? 'normal');
+  const [accountSort, setAccountSort] = useState(user.dashboard_accounts_sort ?? 'value');
   const [pageSize, setPageSize] = useState(String(user.page_size ?? config.imports.pageSize));
   const [provider, setProvider] = useState(user.market_provider ?? PROVIDERS[0][0]);
   const [currencies, setCurrencies] = useState(/** @type {any[]} */ ([]));
@@ -103,6 +107,7 @@ export function Settings({ user, onSaved }) {
         risk_view: riskView,
         page_size: Number(pageSize),
         holding_card_style: cardStyle,
+        dashboard_accounts_sort: accountSort,
       });
       onSaved(updated);
       setSaved(true);
@@ -115,10 +120,13 @@ export function Settings({ user, onSaved }) {
 
   return (
     <section className="profile" aria-labelledby="settings-title">
+      <CompactBar headingRef={headingRef} name="Settings" />
       <h2 id="settings-title" className="eyebrow">
         Settings
       </h2>
-      <h1 className="page-title">Your settings</h1>
+      <h1 ref={headingRef} className="page-title">
+        Your settings
+      </h1>
       <p className="muted">Choose how equiCast shows and works out your numbers.</p>
       {error && (
         <p className="login-error" role="alert">
@@ -176,6 +184,7 @@ export function Settings({ user, onSaved }) {
                 setDefaultPeriod={setDefaultPeriod}
               />
               <DisplayCard holdingCardStyle={cardStyle} onChange={edit(setCardStyle)} />
+              <DashboardCard accountSort={accountSort} onChange={edit(setAccountSort)} />
             </div>
           </div>
           <div className="profile-actions">

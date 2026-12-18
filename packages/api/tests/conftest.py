@@ -19,6 +19,7 @@ def _clear_caches() -> None:
         _shared_workspace,
         _workspace,
     )
+    from equicast_api._routers._v1._users._accounts._valued_cache import _clear
     from equicast_api._sessions._deps import get_equicast, get_registry
 
     get_settings.cache_clear()
@@ -27,6 +28,7 @@ def _clear_caches() -> None:
     _workspace.cache_clear()
     _shared_workspace.cache_clear()
     _SYNCS.clear()
+    _clear()
 
 
 @pytest.fixture(autouse=True)

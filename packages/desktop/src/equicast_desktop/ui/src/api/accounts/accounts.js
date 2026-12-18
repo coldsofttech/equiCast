@@ -8,11 +8,17 @@ export const listAccounts = () => request(`/users/me/accounts`);
  *
  * @param {number} page From 1.
  * @param {number} size
+ * @param {string} [sort] The column to sort all accounts by.
+ * @param {'asc' | 'desc'} [order]
  */
-export const listAccountsPage = (page, size) =>
-  request(
-    `/users/me/accounts/page?${new URLSearchParams({ page: String(page), size: String(size) })}`,
-  );
+export const listAccountsPage = (page, size, sort, order) => {
+  const query = new URLSearchParams({ page: String(page), size: String(size) });
+  if (sort) {
+    query.set('sort', sort);
+    query.set('order', order || 'asc');
+  }
+  return request(`/users/me/accounts/page?${query}`);
+};
 
 /**
  * @param {{name: string, description: string, account_type: string, vendor: string, icon: string | null}} account

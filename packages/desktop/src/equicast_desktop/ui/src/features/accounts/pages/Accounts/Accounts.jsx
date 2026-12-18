@@ -1,16 +1,18 @@
 import './Accounts.css';
 import { useCallback, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { moneyFormat } from '../../../../utils/format.js';
-import { profitClass } from '../../../../utils/profit.js';
 import { createAccount } from '../../../../api/accounts/index.js';
 import { AccountForm } from '../../components/AccountForm/AccountForm.jsx';
+import { AccountsCompactHeader } from '../../components/AccountsCompactHeader/AccountsCompactHeader.jsx';
+import { AccountsTable } from '../../components/AccountsTable/AccountsTable.jsx';
 import { AccountListSkeleton } from '../../components/AccountListSkeleton/AccountListSkeleton.jsx';
-import { Icon } from '../../../../icons/Icon.jsx';
 import { EmptyState } from '../../../../shared/components/EmptyState/EmptyState.jsx';
 import { Spotlight } from '../../../../shared/components/Spotlight/Spotlight.jsx';
 import { Pager } from '../../../../shared/components/Pager/Pager.jsx';
 import { useAccountsPage } from '../../hooks/useAccountsPage.js';
+import { useAccountsTotals } from '../../hooks/useAccountsTotals.js';
+import { useScrolledPast } from '../../hooks/useScrolledPast.js';
 import { useRefreshTick } from '../../../../hooks/useRefreshTick.js';
 
 /**
@@ -28,6 +30,8 @@ export function Accounts({ user, balancesHidden = false }) {
   const [unpriced, setUnpriced] = useState(false);
   const tick = useRefreshTick(user.live_refresh_minutes ?? 5, unpriced);
   const list = useAccountsPage(tick);
+  const totals = useAccountsTotals(tick + list.version);
+  const [headingRef, compact] = useScrolledPast();
   const accounts = list.items;
   const loadError = list.error;
   const hasUnpriced = accounts.some((account) => account.unpriced_count > 0);
@@ -36,10 +40,11 @@ export function Accounts({ user, balancesHidden = false }) {
 
   return (
     <section className="profile" aria-labelledby="accounts-page-title">
+      {compact && <AccountsCompactHeader totals={totals} hidden={balancesHidden} money={money} />}
       <h2 id="accounts-page-title" className="eyebrow">
         Accounts
       </h2>
-      <div className="page-heading">
+      <div className="page-heading" ref={headingRef}>
         <h1 className="page-title">Your accounts</h1>
         <button type="button" className="button-primary" onClick={() => setDrawerOpen(true)}>
           Create account
@@ -61,61 +66,13 @@ export function Accounts({ user, balancesHidden = false }) {
             description="Create an account to start tracking pies and holdings against it."
           />
         ) : (
-          <ul className="account-list">
-            {accounts.map((account) => {
-              const sign = account.profit < 0 ? '-' : '+';
-              return (
-                <li key={account.id} className="account-card">
-                  <div className="account-card-summary">
-                    <Icon name={account.icon} />
-                    <span>
-                      <Link className="account-card-link" to={`/accounts/${account.id}`}>
-                        <strong>{account.name}</strong>
-                      </Link>{' '}
-                      <span className="chip">{account.account_type}</span>
-                      {account.vendor && (
-                        <>
-                          {' '}
-                          <span className="chip">{account.vendor}</span>
-                        </>
-                      )}
-                      {account.description && (
-                        <span className="account-card-meta muted">{account.description}</span>
-                      )}
-                    </span>
-                  </div>
-                  <dl className="account-card-stats">
-                    <div>
-                      <dt>Total value</dt>
-                      <dd>{balancesHidden ? '••••••' : money(account.value)}</dd>
-                    </div>
-                    <div>
-                      <dt>Profit / loss</dt>
-                      <dd className={profitClass(account.profit)}>
-                        {balancesHidden ? '••••••' : `${sign}${money(Math.abs(account.profit))}`}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Profit / loss %</dt>
-                      <dd className={profitClass(account.profit)}>
-                        {balancesHidden
-                          ? '••••'
-                          : `${sign}${Math.abs(account.profit_pct).toFixed(1)}%`}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>Pies</dt>
-                      <dd>{account.pies_count}</dd>
-                    </div>
-                    <div>
-                      <dt>Holdings</dt>
-                      <dd>{account.holdings_count}</dd>
-                    </div>
-                  </dl>
-                </li>
-              );
-            })}
-          </ul>
+          <AccountsTable
+            accounts={accounts}
+            sorting={list.sorting}
+            onSort={list.sortBy}
+            hidden={balancesHidden}
+            money={money}
+          />
         )}
         {list.total > 0 && (
           <Pager

@@ -38,6 +38,8 @@ def test_the_response_copies_an_account() -> None:
         "unpriced_count": 0,
         "holdings_count": 0,
         "pies_count": 0,
+        "today_change": None,
+        "today_pct": None,
     }
 
 

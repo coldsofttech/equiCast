@@ -103,6 +103,27 @@ class SettingsUpdate(BaseModel):
         ),
     )
 
+    dashboard_accounts_sort: (
+        Literal[
+            "value",
+            "invested",
+            "profit",
+            "loss",
+            "return_best",
+            "return_worst",
+            "day_change",
+            "holdings",
+        ]
+        | None
+    ) = Field(
+        default=None,
+        description=(
+            "How the Dashboard ranks the accounts it shows: by value, invested amount, profit, "
+            "loss, best or worst return, today's change or number of holdings. "
+            "Left out, the stored choice is kept."
+        ),
+    )
+
     risk_view: Literal["single", "composition"] | None = Field(
         default=None,
         description=(

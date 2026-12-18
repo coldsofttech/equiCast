@@ -12,7 +12,7 @@ from equicast_api._routers._v1._users._accounts._unpriced import unpriced_count
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from equicast import Account, Holding, Pie, PieHolding, Session, Valuer
+    from equicast import Account, Holding, Pie, PieHolding, Session, Valuation, Valuer
     from fastapi import Response
 
     from equicast_api._schemas._v1 import AccountResponse
@@ -53,6 +53,13 @@ def _load(account: Account, session: Session) -> _Loaded:
     return _Loaded(session.holdings.list(account.id), pies, items)
 
 
+def _values_of(loaded: _Loaded, valuer: Valuer) -> list[Valuation]:
+    """Value the direct holdings first, then the pies' positions."""
+    return [valuer.value(holding) for holding in loaded.held] + [
+        valuer.position(i.symbol, i.quantity, i.average_price) for i in loaded.pie_items
+    ]
+
+
 def _valued(
     accounts: list[Account],
     session: Session,
@@ -91,12 +98,7 @@ def _response(
     held = loaded.held if loaded else []
     pie_list = loaded.pies if loaded else []
     pie_items = loaded.pie_items if loaded else []
-    values = (
-        [valuer.value(holding) for holding in held]
-        + [valuer.position(i.symbol, i.quantity, i.average_price) for i in pie_items]
-        if valuer
-        else []
-    )
+    values = _values_of(loaded, valuer) if loaded and valuer else []
     total = total_of(values) if valuer else None
     figures: dict[str, Any] = {}
     if total:

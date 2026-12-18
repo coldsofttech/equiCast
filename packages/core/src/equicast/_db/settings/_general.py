@@ -19,3 +19,5 @@ def _apply_general(user: UserTable, settings: GeneralSettings) -> None:
         user.page_size = settings.page_size
     if settings.holding_card_style is not None:
         user.holding_card_style = settings.holding_card_style
+    if settings.dashboard_accounts_sort is not None:
+        user.dashboard_accounts_sort = settings.dashboard_accounts_sort

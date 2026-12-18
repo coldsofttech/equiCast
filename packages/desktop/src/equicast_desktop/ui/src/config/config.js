@@ -9,6 +9,7 @@ import accounts from './accounts.config.json';
 import holdings from './holdings.config.json';
 import settings from './settings.config.json';
 import charts from './charts.config.json';
+import dashboard from './dashboard.config.json';
 
 /** Merged tunable values, assembled from the per-area `*.config.json` files. */
 export default {
@@ -23,4 +24,5 @@ export default {
   ...holdings,
   ...settings,
   ...charts,
+  ...dashboard,
 };

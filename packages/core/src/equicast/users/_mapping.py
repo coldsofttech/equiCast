@@ -29,4 +29,5 @@ def _user_from_row(row: UserRow) -> User:
         risk_view=row.risk_view,
         page_size=row.page_size,
         holding_card_style=row.holding_card_style,
+        dashboard_accounts_sort=row.dashboard_accounts_sort,
     )

@@ -66,4 +66,5 @@ def user_response(user: User) -> UserResponse:
         risk_view=user.risk_view,
         page_size=user.page_size,
         holding_card_style=user.holding_card_style,
+        dashboard_accounts_sort=user.dashboard_accounts_sort,
     )

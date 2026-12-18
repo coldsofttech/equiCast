@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { listAccountsPage } from '../../../api/accounts/index.js';
+import { defaultSorting, nextSorting } from '../utils/accountColumns.js';
 import { defaultPageSize } from '../../../utils/pageSize.js';
 
 /**
@@ -17,14 +18,15 @@ export function useAccountsPage(refreshKey) {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(defaultPageSize);
   const [version, setVersion] = useState(0);
+  const [sorting, setSorting] = useState(defaultSorting);
   const [found, setFound] = useState(
     /** @type {{ key: string, total: number, items: Account[], error: string } | null} */ (null),
   );
-  const key = `${page}|${size}|${version}|${refreshKey}`;
+  const key = `${page}|${size}|${version}|${refreshKey}|${sorting.sort}|${sorting.order}`;
 
   useEffect(() => {
     let active = true;
-    listAccountsPage(page, size)
+    listAccountsPage(page, size, sorting.sort, sorting.order)
       .then((result) => {
         if (!active) return;
         // The last account of a page can go away, leaving it empty: step back to the one before.
@@ -37,11 +39,16 @@ export function useAccountsPage(refreshKey) {
     return () => {
       active = false;
     };
-  }, [page, size, key]);
+  }, [page, size, sorting, key]);
 
   /** @param {number} next */
   const changeSize = useCallback((next) => {
     setSize(next);
+    setPage(1);
+  }, []);
+  /** @param {string} column Sorts by it, or flips the order when it is already the one. */
+  const sortBy = useCallback((column) => {
+    setSorting((was) => nextSorting(was, column));
     setPage(1);
   }, []);
   const reload = useCallback(() => setVersion((was) => was + 1), []);
@@ -55,6 +62,9 @@ export function useAccountsPage(refreshKey) {
     setPage,
     size,
     changeSize,
+    sorting,
+    sortBy,
     reload,
+    version,
   };
 }

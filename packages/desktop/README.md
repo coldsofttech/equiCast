@@ -5,8 +5,8 @@ built in, so there is no server to set up, and your data stays on your own compu
 
 ## What it does
 
-- **Dashboard**: your net worth, and each account's value and profit or loss, and the first five instruments of your pinned watchlists, and your first three active goals. Accounts, Watchlist and Goals each have a See all link and an add button. As you scroll, your net worth and total gain stay in a bar at the top.
-- **Investment accounts and pies**: keep holdings in accounts and pies, set target allocations and
+- **Dashboard**: your net worth, and your top accounts (3 to 5 depending on the window width, ranked by total value, invested value, profit, loss, return, day change or holdings, as chosen in Settings), and the first five instruments of your pinned watchlists, and your first three active goals. Accounts, Watchlist and Goals each have a See all link and an add button. As you scroll, your net worth and total gain stay in a bar at the top.
+- **Investment accounts and pies**: see your accounts in a table you can sort by any column, and keep holdings in accounts and pies, set target allocations and
   rebalance, and move holdings between them. Rename a pie or change its description and icon from
   its page.
 - **Performance**: value over time against what you invested, sector, asset and market cap

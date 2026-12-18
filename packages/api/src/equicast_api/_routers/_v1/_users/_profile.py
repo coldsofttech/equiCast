@@ -70,6 +70,7 @@ def update_settings(body: SettingsUpdate, session: CurrentSession) -> UserRespon
                 body.income_tax_band,
                 body.page_size,
                 body.holding_card_style,
+                body.dashboard_accounts_sort,
             ),
             MarketSettings(
                 body.market_provider,

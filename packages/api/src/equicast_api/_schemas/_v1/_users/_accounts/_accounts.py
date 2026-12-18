@@ -52,6 +52,16 @@ class AccountResponse(BaseModel):
         default=0, description="How many holdings the account holds, in its pies too."
     )
     pies_count: int = Field(default=0, description="How many pies the account has.")
+    today_change: float | None = Field(
+        default=None,
+        description="Change since the previous close, in your currency. Only with "
+        "`include=today`, and null when no holding has a previous close.",
+    )
+    today_pct: float | None = Field(
+        default=None,
+        description="That change as a percentage of the value at the previous close. "
+        "Only with `include=today`.",
+    )
 
 
 class PiePositionResponse(BaseModel):
@@ -86,3 +96,13 @@ class AccountDetailResponse(AccountResponse):
 class AccountPageResponse(BaseModel):
     total: int = Field(description="How many accounts the user has, across every page.")
     items: list[AccountResponse] = Field(description="The accounts on this page, oldest first.")
+
+
+class AccountTotalsResponse(BaseModel):
+    value: float = Field(default=0, description="Worth of every account, in your currency.")
+    cost: float = Field(default=0, description="What every account cost, in your currency.")
+    profit: float = Field(default=0, description="Value minus cost, in your currency.")
+    profit_pct: float = Field(default=0, description="Profit as a percentage of cost.")
+    unpriced_count: int = Field(
+        default=0, description="How many holdings have no latest price yet, so count at cost."
+    )
