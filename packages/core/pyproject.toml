@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=1.13"]
+requires = ["setuptools>=77", "nuitka>=4.3", "mypy>=2.5.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -52,7 +52,7 @@ archs = ["AMD64"]
 
 [dependency-groups]
 dev = [
-  "mypy>=1.13",
+  "mypy>=2.5.0",
   "pandas-stubs",
   "pytest>=8.3",
   "pytest-cov>=6.0",
