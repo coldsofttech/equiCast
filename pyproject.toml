@@ -14,15 +14,15 @@ dev = [
   "equicast",
   "equicast-addon-api",
   "equicast-desktop",
-  "mypy>=1.13",
+  "mypy>=2.5.0",
   "pandas-stubs",
   "pre-commit>=4.0",
   "pytest>=8.3",
   "pytest-cov>=6.0",
   "pytest-html>=4.1",
-  "pytest-xdist>=3.6",
+  "pytest-xdist>=3.9.0",
   "pytest-split>=0.10",
-  "ruff>=0.17.4",
+  "ruff>=0.17.8",
 ]
 
 [tool.ruff]
